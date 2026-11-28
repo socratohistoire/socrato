@@ -907,6 +907,7 @@
 .historical-document-image[src$="Wheelock_Engine_Illustration.png"] {
   border: 0;
   border-radius: 0;
+}
 
 /* Section C: one page scroll, with the documentary dossier below the response. */
 html:has(.session-layout--development) { height: auto; overflow-y: auto; }
