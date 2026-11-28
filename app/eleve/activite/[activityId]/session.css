@@ -1135,3 +1135,45 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   .learning-session .session-layout--development .response-composer textarea { min-height:56px; max-height:112px; padding:6px 4px; line-height:1.35; font-size:16px; }
   .learning-session .session-layout--development .composer-toolbar { width:auto; }
 }
+
+.document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(2):last-child):has([data-document-id="FOR-I-001"]) {
+  grid-template-rows: minmax(320px, 1.45fr) minmax(175px, 1fr) !important;
+  overflow-y: auto !important;
+}
+
+.stacked-document .document-visual-viewport:has(> [data-document-id="FOR-I-001"]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.stacked-document .historical-document-figure[data-document-id="FOR-I-001"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.historical-document-figure[data-document-id="FOR-I-001"] > .historical-document-image {
+  border: 0;
+  border-radius: 0;
+}
+
+.stacked-document .historical-document-figure[data-document-id="FOR-I-001"] > .historical-document-image {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.historical-document-figure[data-document-id="FOR-I-001"] > .historical-document-caption {
+  flex: none;
+  gap: 2px;
+  width: min(100%, 72ch);
+  margin: 5px auto 0;
+  border: 0;
+  padding: 0;
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.3;
+}

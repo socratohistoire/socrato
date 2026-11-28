@@ -1732,7 +1732,7 @@ function DocumentContent({ document, expanded = false, compact = false, hideHead
             <button type="button" aria-label="Agrandir la carte de 5 %" disabled={imageZoom >= 3} onClick={() => onImageZoomChange(Math.min(3, Number((imageZoom + .05).toFixed(2))))}>+</button>
           </div> : null}
           <div className={`document-visual-viewport${expanded ? " document-visual-viewport--expanded" : ""}`}>
-            <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} style={imageZoom > 1 ? { width: `${imageZoom * 100}%` } : undefined}>
+            <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} data-document-id={document.id} style={imageZoom > 1 ? { width: `${imageZoom * 100}%` } : undefined}>
               <Image className="historical-document-image" src={document.content.localSrc} alt={document.content.alt} width={1600} height={1100} unoptimized />
               {document.id !== "IND-I-005" && document.id !== "IND-I-006" ? <figcaption className={document.content.visibleCaption ? "historical-document-caption historical-document-caption--expanded" : "historical-document-caption"}>
                 {document.content.visibleCaption ? <>{document.id !== "RFP-I-003" && document.id !== "MIG-I-002" ? <strong>{document.id === "RFP-I-001" ? "Description factuelle" : "Description traduite"}</strong> : null}<span>{document.content.visibleCaption}</span>{document.content.visibleCaptionNote ? <small>{document.content.visibleCaptionNote}</small> : null}</> : document.title}
