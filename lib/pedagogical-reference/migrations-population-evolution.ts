@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -62,7 +63,7 @@ export const MIGRATIONS_POPULATION_EVOLUTION_QUESTION = {
   format: "short-answer",
   prompt: "Quel mouvement de population contribue à expliquer l’évolution présentée dans le document 1?",
   instruction: "À l’aide du document 1 et de tes connaissances, nomme le mouvement de population et précise le sens du déplacement.",
-  initialGuidance: "Je suis prêt à t’aider…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "L’exode rural contribue à expliquer cette évolution. Des habitants quittent les campagnes pour s’établir dans les villes, ce qui contribue à l’augmentation de la part de la population urbaine et à la diminution de la part de la population rurale au Québec.",
   historicalDocumentIds: [MIGRATIONS_URBAN_POPULATION_EVOLUTION_DOCUMENT.id],
   commonErrors: [

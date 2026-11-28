@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { POLITIQUE_NATIONALE_CPR_CONTRACT_DOCUMENT, POLITIQUE_NATIONALE_CPR_SETTLEMENT_BROCHURE_DOCUMENT } from "./politique-nationale-causal-links.ts";
 import { POLITIQUE_NATIONALE_BUSINESS_FAILURES_DOCUMENT } from "./politique-nationale-crisis-manifestations.ts";
 import { POLITIQUE_NATIONALE_MANUFACTURER_TARIFF_DOCUMENT } from "./politique-nationale-tariff-comparison.ts";
@@ -42,7 +43,7 @@ export const POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION = {
   format: "document-interpretation",
   prompt: "Explique comment la crise de 1873, le tarif protecteur, le Canadien Pacifique et la colonisation de l’Ouest forment un même projet économique et territorial.",
   instruction: "À l’aide des quatre documents, construis une explication qui relie les quatre éléments. Montre comment les mesures économiques répondent à la crise et comment le chemin de fer ainsi que la colonisation contribuent à intégrer l’Ouest au reste du Canada.",
-  initialGuidance: "Je suis prêt à t’aider…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "La crise commencée en 1873 entraîne d’importantes difficultés économiques, comme l’indiquent les montants élevés associés aux faillites commerciales durant la seconde moitié des années 1870. Le gouvernement adopte alors un tarif protecteur afin de limiter la concurrence étrangère, de stimuler les manufactures canadiennes et de leur réserver une plus grande part du marché intérieur. Il soutient aussi le Canadien Pacifique au moyen de 25 millions de dollars et de 25 millions d’acres de terre afin de construire une liaison transcontinentale. Le chemin de fer facilite ensuite l’établissement de colons dans l’Ouest et le transport des personnes, du matériel et des récoltes. La population colonisatrice devient à la fois productrice de denrées agricoles et consommatrice de machines ainsi que de produits manufacturés de l’Est. Ces mesures forment donc un même projet économique, qui développe la production et les échanges à l’intérieur du Canada, et territorial, qui favorise la colonisation de l’Ouest et relie cette région au reste du pays.",
   historicalDocumentIds: POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

@@ -95,7 +95,7 @@
 .multiple-choice-actions .hint-button { position:relative; inset:auto; float:none; margin:0; }
 .multiple-choice-check { min-height:44px; display:block; margin:0; border:1px solid #294f70; border-radius:8px; padding:0 18px; background:#17344b; color:#fff5df; font-weight:800; }
 .multiple-choice-check:disabled { opacity:.48; }
-.multiple-choice-response { display:flex; align-items:center; gap:14px; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:color-mix(in srgb,var(--surface) 88%,transparent); }
+.multiple-choice-response { display:flex; flex-direction:column; align-items:stretch; gap:14px; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:color-mix(in srgb,var(--surface) 88%,transparent); }
 .multiple-choice-response > button { min-height:42px; border:1px solid var(--gold); border-radius:8px; padding:0 16px; background:color-mix(in srgb,var(--gold) 18%,var(--surface)); color:var(--ink); font-weight:800; }
 .multiple-choice-response > button:disabled { opacity:.48; }
 .multiple-choice-response p { font-size:14px; line-height:1.4; }

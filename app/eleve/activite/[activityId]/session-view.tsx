@@ -20,7 +20,6 @@ import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQu
 import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
 import { SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
-import { sectionCOpeningMessage } from "@/lib/student-learning-session/section-c-writing-plan";
 import { HistoricalComparisonChart } from "@/app/components/historical-comparison-chart";
 
 // Le serveur interrompt son analyse avant cette limite; l’élève récupère ainsi
@@ -887,10 +886,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     }
   }
 
-  function renderMultipleChoiceResponse(showWelcome = false) {
+  function renderMultipleChoiceResponse(useFullPanel: boolean) {
     return (
-      <section ref={choiceFeedbackRef} className={`multiple-choice-response${showWelcome ? " multiple-choice-socrato-panel" : ""}`} aria-label="Validation du choix de réponse">
-        {showWelcome ? <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div> : null}
+      <section ref={choiceFeedbackRef} className={`multiple-choice-response${useFullPanel ? " multiple-choice-socrato-panel" : ""}`} aria-label="Validation du choix de réponse">
+        <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div>
         {choiceFeedback ? <div className={choiceFeedback.startsWith("Bonne") ? "choice-feedback-correct" : "choice-feedback-retry"} role="status"><strong>Socrato</strong><p>{choiceFeedback}</p>{activeQuestionState.status === "completed" && engineState.currentQuestionIndex < data.questions.length - 1 ? <button type="button" className="socrato-next-question" onClick={() => moveToQuestion(1)}>Passer à la question suivante →</button> : null}</div> : null}
         {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} strengths={engineState.summary.strengths} consolidationTargets={engineState.summary.consolidationTargets} teacherPreview={teacherPreview} /> : null}
       </section>
@@ -979,7 +978,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               {currentHint ? <p className="local-hint" role="status">{currentHint}</p> : null}
             </div>
 
-            {isMultipleChoice ? (question.answerOptions?.some(option => option.imageUrl) ? (choiceFeedback ? renderMultipleChoiceResponse() : null) : questionDocuments.length === 0 ? renderMultipleChoiceResponse(true) : choiceFeedback ? renderMultipleChoiceResponse() : null) : (
+            {isMultipleChoice ? renderMultipleChoiceResponse(questionDocuments.length === 0 && !question.answerOptions?.some(option => option.imageUrl)) : (
             <div className={`conversation-frame${isDevelopment ? " development-conversation-frame" : ""}`}>
             {isDevelopment && questionDocuments.length > 0 ? <DocumentaryDossierCue side="left" /> : null}
             <section ref={conversationRef} className={`conversation${developmentConversationExpanded ? " conversation--expanded" : ""}`} aria-label="Conversation avec Socrato">
@@ -987,7 +986,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               {messages.map((message, index) => (
                 <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
                   <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>
-                  <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content) : message.content} revision={message.revision} />
+                  <ConversationMessageContent content={message.content} revision={message.revision} />
                   {isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={`socrato:section-c-plan:${data.id}:${data.activityId}:${question.id}`} /> : null}
                   {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className="socrato-next-question" onClick={continueAfterSocratoFeedback}>Continuer avec la question suivante →</button> : null}
                   {message.author === "socrato" && index === messages.length - 1 && analysisUnavailable ? <div className="analysis-recovery-actions">

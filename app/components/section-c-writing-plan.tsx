@@ -67,6 +67,7 @@ export function SectionCWritingPlan({ questionId, storageKey }: { questionId: st
   return <div ref={slotRef} className="section-c-plan-slot" style={pinned ? { minHeight: pinned.height } : undefined}>
     <section ref={panelRef} className={`section-c-plan${pinned ? " section-c-plan--pinned" : ""}`} style={pinned ? { left: pinned.left, width: pinned.width, top: `calc(${pinned.top ?? 4}px + env(safe-area-inset-top))` } : undefined} aria-label="Plan de rédaction — non évalué">
       <header><h4>Mon plan de rédaction</h4></header>
+      <p className="section-c-plan-instruction">Consulte le dossier documentaire et remplis ton plan avant d’écrire ton texte.</p>
       <table>
         <thead><tr><th scope="col">{columns[0]}</th><th scope="col">{columns[1]}</th></tr></thead>
         <tbody>
