@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { BRITISH_NORTH_AMERICA_MACDONALD_CONFEDERATION_DOCUMENT } from "./british-north-america-confederation-documents.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -70,7 +71,7 @@ export const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION = {
   format: "document-interpretation",
   prompt: "Pourquoi John A. Macdonald propose-t-il la Politique nationale dans les années 1870?",
   instruction: "Appuie-toi sur l’extrait pertinent, puis explique deux raisons données par Macdonald.",
-  initialGuidance: "Je suis prêt à t’aider…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "Macdonald propose la Politique nationale afin de rétablir la prospérité des industries en difficulté, de protéger le marché canadien contre les surplus étrangers, de stimuler le commerce entre les provinces et d’obtenir une meilleure réciprocité commerciale avec les pays voisins. Deux raisons pertinentes suffisent.",
   historicalDocumentIds: POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

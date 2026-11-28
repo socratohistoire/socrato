@@ -2,7 +2,7 @@
 .section-c-plan { --plan-heading-size:14px; --surface:#dce7ed; --page:#fffdf8; --ink:#152f43; --muted:#486072; --line:#8197a7; --gold:#785728; box-sizing:border-box; border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line)); border-radius:12px; padding:12px; background:var(--surface); color:var(--ink); }
 .section-c-plan header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
 .section-c-plan h4 { margin:0; font-size:15px; color:var(--gold); }
-.message .section-c-plan header p { margin:0; font-size:12px; line-height:1.3; }
+.message .section-c-plan-instruction { margin:0 0 8px; font-size:12px; line-height:1.3; }
 .section-c-plan table { table-layout:fixed; width:calc(100% + 32px); margin-inline:-16px; border-collapse:separate; border-spacing:16px 0; }
 .section-c-plan th { padding:7px 9px; background:color-mix(in srgb,var(--ink) 9%,var(--surface)); font-size:var(--plan-heading-size); text-align:center; font-weight:750; }
 .section-c-plan th,.section-c-plan td { width:50%; border:1px solid color-mix(in srgb,var(--ink) 28%,var(--surface)); }
@@ -22,7 +22,6 @@
   .section-c-plan table { width:calc(100% + 12px); margin-inline:-6px; border-spacing:6px 0; }
   .section-c-plan header { align-items:start; flex-direction:row; gap:8px; margin-bottom:6px; }
   .section-c-plan h4 { font-size:13px; line-height:1.25; }
-  .message .section-c-plan header p { max-width:95px; font-size:10px; line-height:1.25; text-align:right; }
   .section-c-plan th { padding:4px; line-height:1.25; }
   .section-c-plan td { padding:4px; }
   .section-c-plan label { margin-bottom:3px; line-height:1.25; }

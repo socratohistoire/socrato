@@ -1,13 +1,6 @@
-import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "./initial-message.ts";
-
-export const SECTION_C_PLANNING_GREETING = "Bonjour ! Consulte d’abord le dossier documentaire et remplis ton plan avant d’écrire ton texte.";
 export const SECTION_C_PLAN_FIELDS = ["firstElement", "firstExplanation", "secondElement", "secondExplanation"] as const;
 export type SectionCPlanField = typeof SECTION_C_PLAN_FIELDS[number];
 export type SectionCPlan = Record<SectionCPlanField, string>;
-
-export function sectionCOpeningMessage(format: string | undefined, original: string) {
-  return format === "development-150" && original === SOCRATO_INITIAL_RESPONSE_PROMPT ? SECTION_C_PLANNING_GREETING : original;
-}
 
 export function sectionCPlanColumns(questionId: string): readonly [string, string] {
   const columns: Record<string, readonly [string, string]> = {

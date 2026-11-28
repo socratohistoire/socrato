@@ -1,15 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../lib/student-learning-session/initial-message.ts";
-import { parseSectionCPlan, sectionCOpeningMessage, sectionCPlanColumns, SECTION_C_PLANNING_GREETING } from "../lib/student-learning-session/section-c-writing-plan.ts";
-
-test("réserve le nouveau message d’accueil à la section C et conserve les avis techniques", () => {
-  assert.equal(sectionCOpeningMessage("development-150", SOCRATO_INITIAL_RESPONSE_PROMPT), SECTION_C_PLANNING_GREETING);
-  for (const format of [undefined, "short-answer", "multiple-choice", "document-interpretation"]) {
-    assert.equal(sectionCOpeningMessage(format, SOCRATO_INITIAL_RESPONSE_PROMPT), SOCRATO_INITIAL_RESPONSE_PROMPT);
-  }
-  assert.equal(sectionCOpeningMessage("development-150", "Le service d’analyse est indisponible."), "Le service d’analyse est indisponible.");
-});
+import { parseSectionCPlan, sectionCPlanColumns } from "../lib/student-learning-session/section-c-writing-plan.ts";
 
 test("adapte les deux volets à la question sans remplir les réponses", () => {
   assert.deepEqual(sectionCPlanColumns("question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development"), ["Une cause politique", "Une cause économique"]);

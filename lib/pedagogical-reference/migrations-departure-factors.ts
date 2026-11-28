@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT } from "./migrations-spatial-causality.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -66,7 +67,7 @@ export const MIGRATIONS_DEPARTURE_FACTORS_QUESTION = {
   format: "short-answer",
   prompt: "Entre 1840 et 1896, expliquez deux facteurs qui contribuent au départ de familles des milieux ruraux du Québec vers les États-Unis.",
   instruction: "Appuyez les deux facteurs sur le document pertinent.",
-  initialGuidance: "Je suis prêt à t’aider…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "Plusieurs réponses sont possibles : l’endettement force certaines familles à vendre leurs terres et leurs biens; les mauvaises récoltes et les difficultés de l’agriculture réduisent leurs ressources; l’éloignement des marchés et le manque de voies de communication empêchent les cultivateurs de vendre avantageusement leurs produits. L’élève doit expliquer deux de ces facteurs.",
   historicalDocumentIds: [
     MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT.id,

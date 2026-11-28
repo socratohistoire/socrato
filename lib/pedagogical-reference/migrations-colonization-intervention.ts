@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -104,7 +105,7 @@ export const MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION = {
   format: "document-interpretation",
   prompt: "Décrivez une intervention mise en œuvre au Québec à la fin du XIXe siècle pour prévenir l’émigration des Canadiens français.",
   instruction: "Appuyez-vous sur le document pertinent pour décrire l’intervention mise en œuvre.",
-  initialGuidance: "J’attends votre réponse…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "Le gouvernement finance l’aménagement du chemin Kenogami afin de soutenir la colonisation vers le Lac-Saint-Jean. Cette intervention facilite l’établissement de familles dans cette région et favorise un déplacement à l’intérieur du Québec plutôt qu’une émigration vers les États-Unis.",
   historicalDocumentIds: MIGRATIONS_COLONIZATION_INTERVENTION_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

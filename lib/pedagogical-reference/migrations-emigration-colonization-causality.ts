@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { MIGRATIONS_QUEBEC_SETTLEMENT_INTERVENTION_DOCUMENT, MIGRATIONS_RURAL_LAND_SHORTAGE_DISTRACTOR_DOCUMENT } from "./migrations-colonization-intervention.ts";
 import { MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT } from "./migrations-spatial-causality.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -38,7 +39,7 @@ export const MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION = {
   format: "short-answer",
   prompt: "Établissez un lien de causalité entre l’émigration des Canadiens français vers les États-Unis et le financement de chemins de colonisation au Québec à la fin du XIXe siècle.",
   instruction: "Présentez le phénomène de départ, le but de l’intervention et la façon dont cette intervention devait modifier les déplacements de population.",
-  initialGuidance: "J’attends votre réponse…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "Le manque de terres agricoles accessibles, l’endettement, les mauvaises récoltes et la difficulté d’atteindre les marchés poussent des familles rurales canadiennes-françaises à émigrer vers les États-Unis. Afin de freiner ces départs, le gouvernement du Québec finance des chemins de colonisation, comme le chemin Kenogami, pour rendre de nouvelles régions plus accessibles. Ces infrastructures facilitent l’établissement de familles au Lac-Saint-Jean et offrent une destination à l’intérieur du Québec. L’intervention cherche donc à rediriger une partie de l’émigration vers des régions de colonisation québécoises et à limiter la dépopulation des campagnes canadiennes-françaises.",
   historicalDocumentIds: MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { FORESTRY_CHANGE_QUESTION } from "./forestry-change.ts";
 import { WOMEN_ROLE_QUESTIONS } from "./role-des-femmes-questions.ts";
 import { INDUSTRIALIZATION_URBANIZATION_HOUSING_QUESTION } from "./industrialization-urbanization-housing.ts";
@@ -1779,7 +1780,7 @@ export const INDIAN_AFFAIRS_RESERVES_EXPANSION_CHANGE_CONTINUITY_QUESTION = {
   format: "document-interpretation",
   prompt: "Détermine un changement dans le développement du système des réserves autochtones au Québec avec la loi de 1851.",
   instruction: "Compare les symboles qui désignent les réserves antérieures à 1851 et celles créées en vertu de la loi de 1851. Appuie le changement sur une observation précise de la carte.",
-  initialGuidance: "Je suis prêt à t’aider…",
+  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "La loi de 1851 entraîne la création de nouvelles réserves autochtones dans plusieurs régions du Québec.",
   historicalDocumentIds: indianAffairsReserveExpansionDocuments.map(({ id }) => id),
   commonErrors: ["Présenter la carte comme une carte dessinée en 1851 plutôt que comme une synthèse historique.", "Affirmer que toutes les réserves représentées ont été créées par la loi de 1851.", "Affirmer que les espaces sans symbole étaient inhabités par les peuples autochtones.", "Confondre les réserves administratives avec l’ensemble des territoires ancestraux.", "Nommer seulement des lieux sans formuler clairement le changement."],

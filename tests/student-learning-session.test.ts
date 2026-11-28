@@ -773,7 +773,7 @@ test("affiche les choix A à D et remplace la réponse libre pour une question �
   assert.match(cssSource, /\.multiple-choice-options button \{/);
   assert.match(viewSource, /isMultipleChoice && questionDocuments\.length === 0 \? null : <div className="documents-heading-copy">/);
   assert.match(viewSource, /<strong>Socrato<\/strong><p>\{SOCRATO_INITIAL_RESPONSE_PROMPT\}<\/p>/);
-  assert.match(viewSource, /questionDocuments\.length === 0 \? renderMultipleChoiceResponse\(true\)/);
+  assert.match(viewSource, /isMultipleChoice \? renderMultipleChoiceResponse\(questionDocuments\.length === 0 && !question\.answerOptions\?\.some/);
   assert.match(viewSource, /\{questionDocuments\.length === 0 \|\| usesEmbeddedCauseDocumentBank \? null : <>/);
   assert.match(cssSource, /\.multiple-choice-socrato-panel \{/);
   assert.match(viewSource, /session-layout--choice-no-documents/);
