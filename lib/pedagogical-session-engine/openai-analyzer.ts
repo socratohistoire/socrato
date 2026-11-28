@@ -1,3 +1,4 @@
+import { createResponseRevision } from "../student-learning-session/response-revision.ts";
 import type { ResponseAnalyzer } from "./ports.ts";
 import type { PedagogicalQuestionDefinition, StructuredResponseAnalysis, StudentResponse } from "./types.ts";
 import { discardUnknownPedagogicalIds, InvalidAnalysisError, validateStructuredAnalysis } from "./validation.ts";
@@ -34,7 +35,7 @@ const ANALYSIS_SCHEMA = {
     "responseDisposition", "pedagogicalOutcome", "historicalAccuracy", "documentUse",
     "justificationQuality", "primaryOperationPerformance", "demonstratedKnowledgeIds",
     "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements",
-    "nextAction", "confidence",
+    "nextAction", "confidence", "correctionPassages",
   ],
   properties: {
     responseDisposition: { type: "string", description: "classe le sens pédagogique du message, y compris une demande d’aide, de réponse ou une diversion légère", enum: ["substantive", "too_short", "help_request", "answer_request", "playful_diversion", "off_topic", "incomprehensible", "nonsense_or_spam", "inappropriate"] },
@@ -48,6 +49,16 @@ const ANALYSIS_SCHEMA = {
     usedDocumentIds: { type: "array", items: { type: "string" } },
     observedStrengths: { type: "array", items: { type: "string" } },
     missingElements: { type: "array", items: { type: "string" } },
+    correctionPassages: {
+      type: "array", maxItems: 1,
+      items: {
+        type: "object", additionalProperties: false, required: ["quote", "explanation"],
+        properties: {
+          quote: { type: "string", maxLength: 2000 },
+          explanation: { type: "string", maxLength: 1000 },
+        },
+      },
+    },
     nextAction: { type: "string", enum: ["complete_question", "request_revision", "offer_hint", "handle_non_exploitable"] },
     confidence: { type: "string", enum: ["low", "medium", "high"] },
   },
@@ -285,7 +296,10 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
     this.model = required(options.model, "SOCRATO_PEDAGOGICAL_AI_MODEL");
     this.fetcher = options.fetch ?? fetch;
     this.endpoint = options.endpoint ?? "https://api.openai.com/v1/responses";
-    this.instructions = options.contractVersion === "v1" ? PEDAGOGICAL_ANALYSIS_CONTRACT_V1 : PEDAGOGICAL_ANALYSIS_CONTRACT_V2;
+    const contract = options.contractVersion === "v1" ? PEDAGOGICAL_ANALYSIS_CONTRACT_V1 : PEDAGOGICAL_ANALYSIS_CONTRACT_V2;
+    this.instructions = `${contract}
+
+REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse contient une erreur historique ou une relation à corriger, renseigne correctionPassages avec au plus un objet. quote doit reproduire exactement, caractère pour caractère (accents, ponctuation et espaces compris), le plus petit passage permettant de comprendre la confusion. Choisis un extrait qui apparaît une seule fois dans studentResponse. explanation s’adresse directement à l’élève en une ou deux phrases : précise pourquoi ce passage pose problème et quelle date, quel fait ou quelle relation vérifier dans le dossier, sans fournir une réponse complète. Cette précision ne doit pas poser une autre question : la seule question d’aide reste dans missingElements. Ce repérage est distinct des formules de reconnaissance : ne recopie pas le texte dans observedStrengths ou missingElements. Pour une absence d’élément sans passage erroné, une simple précision facultative, une faute de langue, une réponse entièrement juste ou non exploitable, retourne correctionPassages=[]. Ne cite jamais un message précédent ou un document à la place de studentResponse. N’invente jamais un extrait à souligner.`;
     this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? 300;
   }
@@ -353,7 +367,12 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
           validated = validateCandidate(discardUnknownPedagogicalIds(repaired, question));
         }
       }
-      return preserveCumulativeStrengths(requirePersonalExplanation(validated, response, question), response);
+      const personal = requirePersonalExplanation(validated, response, question);
+      if (personal.correctionPassages !== undefined) {
+        const revision = createResponseRevision(response.content, personal);
+        personal.correctionPassages = revision ? [revision.passage] : [];
+      }
+      return preserveCumulativeStrengths(personal, response);
     };
 
     const finalAttemptInstructions = response.attemptNumber >= 3

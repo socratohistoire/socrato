@@ -9,7 +9,7 @@ const ALLOWED_KEYS = new Set([
   "responseDisposition", "pedagogicalOutcome", "historicalAccuracy", "documentUse",
   "justificationQuality", "primaryOperationPerformance", "demonstratedKnowledgeIds",
   "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements",
-  "nextAction", "confidence",
+  "nextAction", "confidence", "correctionPassages",
 ]);
 
 export class InvalidAnalysisError extends Error {
@@ -67,6 +67,14 @@ export function validateStructuredAnalysis(
   }
   for (const key of ["demonstratedKnowledgeIds", "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements"] as const) {
     if (!isStringArray(record[key])) throw new InvalidAnalysisError(`Le champ ${key} doit être une liste de textes.`);
+  }
+  if (record.correctionPassages !== undefined && (!Array.isArray(record.correctionPassages)
+    || record.correctionPassages.length > 1
+    || record.correctionPassages.some((passage) => !passage || typeof passage !== "object"
+      || Object.keys(passage).some((key) => !["quote", "explanation"].includes(key))
+      || typeof passage.quote !== "string" || !passage.quote.trim() || passage.quote.length > 2000
+      || typeof passage.explanation !== "string" || !passage.explanation.trim() || passage.explanation.length > 1000))) {
+    throw new InvalidAnalysisError("Le passage à corriger doit contenir une citation et une précision courtes.");
   }
   ensureKnownIds(record.demonstratedKnowledgeIds as string[], question.historicalKnowledgeIds, "de connaissance");
   ensureKnownIds(record.observedOperationIds as string[], question.operationIds, "d’opération");

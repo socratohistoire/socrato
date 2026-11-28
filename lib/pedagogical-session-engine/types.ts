@@ -40,6 +40,11 @@ export type StudentResponse = PedagogicalIdentifiers & {
   };
 };
 
+export type ResponseCorrectionPassage = {
+  quote: string;
+  explanation: string;
+};
+
 export type StructuredResponseAnalysis = {
   responseDisposition: ResponseDisposition;
   pedagogicalOutcome: PedagogicalOutcome;
@@ -52,6 +57,7 @@ export type StructuredResponseAnalysis = {
   usedDocumentIds: string[];
   observedStrengths: string[];
   missingElements: string[];
+  correctionPassages?: ResponseCorrectionPassage[];
   nextAction: NextAction;
   confidence: "low" | "medium" | "high";
 };
