@@ -1,3 +1,4 @@
+import type { ResponseRevision } from "./response-revision";
 import type { HistoricalPeriod } from "../student-dashboard/types.ts";
 import type { StudentProgressContract } from "../student-progress/types.ts";
 import type { HistoricalComparisonChart } from "../pedagogical-reference/historical-comparison-charts.ts";
@@ -46,6 +47,7 @@ export type LearningSessionQuestionDocument = {
 };
 
 export type LearningSessionMessage = {
+  revision?: ResponseRevision;
   id: string;
   author: "socrato" | "student" | "system";
   content: string;

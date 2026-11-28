@@ -444,7 +444,7 @@ export const BRITISH_NORTH_AMERICA_COALITION_AGREEMENT_DOCUMENT = {
 export const BRITISH_NORTH_AMERICA_GOVERNMENT_INSTABILITY_TABLE_DOCUMENT = {
   schemaVersion: 1,
   id: "AANB-S-002",
-  title: "Neuf changements de ministère avant la Grande Coalition",
+  title: "Changements de gouvernement et de ministres dans la Province du Canada",
   kind: "statistics",
   status: "ready-for-review",
   periodIds: ["1840-1896"],
@@ -551,7 +551,7 @@ export const BRITISH_NORTH_AMERICA_CAUSES_POLITICAL_ECONOMIC_DEVELOPMENT_QUESTIO
   status: "ready-for-review",
   format: "development-150",
   developmentContext: "Entre 1864 et 1867, les dirigeants de plusieurs colonies britanniques d’Amérique du Nord cherchent une nouvelle organisation politique. Ils doivent aussi répondre à des problèmes de défense, de commerce et de transport.",
-  prompt: "Explique une cause politique et une cause économique qui ont favorisé la création de la fédération canadienne en 1867 (150 mots).",
+  prompt: "Explique une cause politique et une cause économique qui ont favorisé la création de la fédération canadienne en 1867.",
   instruction: [
     "Rédige un texte d’environ 150 mots en t’appuyant sur le dossier documentaire.",
     "Présente une cause politique et une cause économique.",

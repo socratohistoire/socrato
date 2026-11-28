@@ -377,14 +377,12 @@ test("ne répète pas automatiquement un appel d’analyse externe en échec", (
   assert.match(actionSource, /const analysis = validateStructuredAnalysis/);
 });
 
-test("envoie au clavier avec Entrée sans dupliquer la logique du formulaire", () => {
-  const keyboardHandler = viewSource.match(/function handleResponseKeyDown[\s\S]*?\n  \}/)?.[0] ?? "";
+test("réserve Entrée au saut de ligne et conserve l’envoi par le formulaire", () => {
+  const responseTextarea = viewSource.match(/<textarea ref=\{responseInputRef\}[^>]*>/)?.[0] ?? "";
   const sharedSender = viewSource.match(/async function sendLocalResponse[\s\S]*?\n  \}/)?.[0] ?? "";
-  assert.match(keyboardHandler, /event\.key !== "Enter" \|\| event\.shiftKey/);
-  assert.match(keyboardHandler, /event\.nativeEvent\.isComposing/);
-  assert.match(keyboardHandler, /event\.keyCode === 229/);
-  assert.match(keyboardHandler, /event\.preventDefault\(\)/);
-  assert.match(keyboardHandler, /void sendLocalResponse\(\)/);
+  assert.ok(responseTextarea);
+  assert.doesNotMatch(responseTextarea, /onKeyDown|onKeyPress/);
+  assert.doesNotMatch(viewSource, /function handleResponseKeyDown/);
   assert.match(viewSource, /function submitLocalResponse[\s\S]*void sendLocalResponse\(\)/);
   assert.equal(viewSource.match(/submitStudentResponse\(engineDefinition, engineState, content, analyzer\)/g)?.length, 1);
   assert.match(sharedSender, /const content = response\.trim\(\)/);

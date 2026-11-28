@@ -40,7 +40,7 @@ test("publie l’aperçu avec les deux documents dans l’ordre chronologique", 
   assert.ok(session);
   assert.equal(session.questions[0]?.id, MANIFESTATIONS_WOMEN_LITERARY_LIFE_CHANGE_QUESTION.id);
   assert.equal(session.questions[0]?.intellectualOperations[0]?.label, "Déterminer des changements et des continuités");
-  assert.equal(session.questions[0]?.initialMessages[0]?.content, "J’attends ta réponse.");
+  assert.equal(session.questions[0]?.initialMessages[0]?.content, "Je suis prêt à t’aider…");
   assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["MSC-T-005", "MSC-T-006"]);
   assert.deepEqual(session.documentCatalog.map(({ content }) => content.kind), ["historical_excerpt", "historical_excerpt"]);
 });

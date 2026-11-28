@@ -11,7 +11,7 @@ export default async function MigrationsTeacherPage() {
   return <MigrationsPartieB teacherMode storageScope={`teacher-${teacher.id}`}>
     <section className="partieb-correction" aria-labelledby="migrations-teacher-correction-title">
       <h2 id="migrations-teacher-correction-title">Corrigé et critères de correction - espace enseignant</h2>
-      <p>Attribuez 2 points à l’objet, puis jusqu’à 3 points à chacune des deux mises en relation selon la grille. Les quatre précisions ne valent pas chacune un point indépendant : la qualité de l’élément central détermine le résultat de la branche. N’attribuez aucun point supplémentaire au classement des documents.</p>
+      <p>Attribuez 2 points à l’objet, puis jusqu’à 3 points à chacune des deux mises en relation. Les quatre précisions ne valent pas chacune un point indépendant : la qualité de l’élément central détermine le résultat de la branche. N’attribuez aucun point supplémentaire au classement des documents.</p>
       <dl>{MIGRATIONS_SCHEMA_FIELDS.map(({ id, prompt }) => {
         const correction = MIGRATIONS_CORRECTION[id];
         return <div key={id}>

@@ -188,7 +188,6 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
         {error ? <p role="alert">{error}</p> : null}
       </footer>
 
-      <MigrationsRubric />
       {teacherMode ? children : null}
     </div>
     {expandedDocument ? <MigrationsDocumentDialog document={expandedDocument} onClose={() => setExpandedDocument(null)} /> : null}
@@ -233,25 +232,4 @@ function MigrationsDocumentDialog({ document: expandedDocument, onClose }: { doc
         </article>}
     </div>
   </dialog>;
-}
-
-function MigrationsRubric() {
-  return <section className="migrations-rubric" aria-labelledby="migrations-rubric-title">
-    <h2 id="migrations-rubric-title">Grille d’évaluation de la section B</h2>
-    <p>Critère : représentation cohérente d’une période de l’histoire du Québec et du Canada.</p>
-    <h3>Objet de la description - /2</h3>
-    <div className="migrations-table-scroll"><table>
-      <thead><tr><th>Objet correct</th><th>Objet plus ou moins correct</th><th>Objet incorrect ou absent</th></tr></thead>
-      <tbody><tr><td>2 points</td><td>1 point</td><td>0 point</td></tr></tbody>
-    </table></div>
-    {[1, 2].map((relation) => <div key={relation}>
-      <h3>{relation === 1 ? "Première" : "Deuxième"} mise en relation - /3</h3>
-      <div className="migrations-table-scroll"><table>
-        <thead><tr><th scope="col">Élément central</th><th scope="col">Les deux précisions sont correctes</th><th scope="col">Une précision est correcte</th><th scope="col">Aucune précision n’est correcte</th></tr></thead>
-        <tbody>{MIGRATIONS_RELATION_RUBRIC.map((row) => <tr key={row.central}><th scope="row">{row.label}</th>{row.scores.map((score, index) => <td key={index}>{score} point{score > 1 ? "s" : ""}</td>)}</tr>)}</tbody>
-      </table></div>
-    </div>)}
-    <p><strong>Total : /8.</strong> Une réponse correcte est complète, exacte et claire. Une réponse plus ou moins correcte est incomplète, imprécise ou contient une inexactitude. Les formulations équivalentes sont acceptées. Chaque précision doit se rattacher à l’élément central de sa branche. La sélection des documents ne reçoit pas de points distincts.</p>
-    <p>Barème repris des <a href="https://cdn-contenu.quebec.ca/cdn-contenu/education/evaluation-epreuves-ministerielles/documents-information/HQC_Precisions_outils_evaluation.pdf" target="_blank" rel="noreferrer">précisions ministérielles sur les outils d’évaluation</a>. Cette activité est une évaluation locale de Socrato.</p>
-  </section>;
 }

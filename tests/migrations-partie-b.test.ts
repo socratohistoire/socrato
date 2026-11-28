@@ -157,6 +157,6 @@ test("le corrigé reste dans la route enseignant authentifiée, sans comparaison
   assert.match(student, /teacherMode \? children : null/);
   assert.match(teacher, /await requireTeacherActor\(\)/);
   assert.match(teacher, /MIGRATIONS_CORRECTION/);
-  assert.match(student, /<MigrationsRubric \/>/);
+  assert.doesNotMatch(student, /MigrationsRubric|migrations-rubric-title/);
   assert.match(student, /Finaliser et télécharger mes réponses/);
 });

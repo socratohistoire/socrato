@@ -611,3 +611,21 @@ test("utilise la configuration pédagogique avant l’ancien réglage Sol", asyn
   await analyzer.analyze(response, question);
   assert.equal(requestBody?.model, "gpt-5.6-terra");
 });
+
+test("renvoie un passage exact à souligner et ignore une citation inventée sans refaire un appel IA", async () => {
+  const { OpenAIPedagogicalResponseAnalyzer } = await import("../lib/pedagogical-session-engine/openai-analyzer.ts");
+  const text = "L’Acte d’Union sépare les deux Canadas.";
+  for (const quote of [text, "L’Acte d’Union crée deux pays."]) {
+    let calls = 0;
+    const analyzer = new OpenAIPedagogicalResponseAnalyzer({ apiKey: "test-key", model: "test-model", fetch: async (_input, init) => {
+      calls += 1;
+      const request = JSON.parse(String(init?.body));
+      assert.ok(request.text.format.schema.required.includes("correctionPassages"));
+      assert.match(request.instructions, /caractère pour caractère/);
+      return new Response(JSON.stringify({ output: [{ content: [{ type: "output_text", text: JSON.stringify({ ...validAnalysis, correctionPassages: [{ quote, explanation: "Vérifie si les deux Canadas sont réunis ou séparés." }] }) }] }] }), { status: 200 });
+    } });
+    const result = await analyzer.analyze({ ...response, content: text }, question);
+    assert.equal(result.correctionPassages?.length, quote === text ? 1 : 0);
+    assert.equal(calls, 1);
+  }
+});

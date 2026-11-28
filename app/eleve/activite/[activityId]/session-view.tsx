@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { DragEvent as ReactDragEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { DragEvent as ReactDragEvent, FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "../../tableau-de-bord/theme-toggle";
 import { StudentLogoutButton } from "../../logout-button";
 import { saveConsolidationOutcomeToDatabase, saveStudentOutcomeToDatabase, saveStudentProgressToDatabase } from "../progress-actions";
@@ -17,7 +17,10 @@ import { createDemoPedagogicalDefinition, createPedagogicalFeedback, createPedag
 import { getHistoricalPeriodLabel } from "@/lib/student-dashboard/historical-period";
 import { getCurrentLearningQuestion, getInitialQuestionDocument, getLearningSessionHeading, getQuestionDocuments } from "@/lib/student-learning-session/presentation";
 import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQuestion, StudentLearningSessionData } from "@/lib/student-learning-session/types";
+import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
+import { SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
+import { sectionCOpeningMessage } from "@/lib/student-learning-session/section-c-writing-plan";
 import { HistoricalComparisonChart } from "@/app/components/historical-comparison-chart";
 
 // Le serveur interrompt son analyse avant cette limite; l’élève récupère ainsi
@@ -108,10 +111,27 @@ function correctAnswerCount(count: number, total: number, past = false) {
   return past ? `${count} réponses sur ${total} étaient correctes.` : `${count} réponses sont correctes sur ${total}.`;
 }
 
-function ConversationMessageContent({ content }: { content: string }) {
+function DocumentaryDossierCue({ side }: { side: "left" | "right" }) {
+  return <div className={`documentary-dossier-cue documentary-dossier-cue--${side}`} aria-hidden="true">
+    <span>Dossier<br />documentaire</span>
+    <svg viewBox="0 0 48 64" focusable="false"><path d="M16 4h16v32h12L24 60 4 36h12Z" /></svg>
+  </div>;
+}
+
+function ResponseRevisionContent({ revision }: { revision: ResponseRevision }) {
+  const { sourceText, start, end, passage } = revision;
+  return <section className="response-revision" aria-label="Ton texte avec le passage à revoir">
+    <h4>Ton texte — passage à revoir</h4>
+    <blockquote>{sourceText.slice(0, start)}<u className="response-revision__passage">{sourceText.slice(start, end)}</u>{sourceText.slice(end)}</blockquote>
+    <h4>Pourquoi le revoir?</h4>
+    <p>{passage.explanation}</p>
+  </section>;
+}
+
+function ConversationMessageContent({ content, revision }: { content: string; revision?: ResponseRevision }) {
   return <div className="message-content">{content.split(/\n{2,}/).filter(Boolean).map((part, index) => {
     const [firstLine, ...rest] = part.split("\n");
-    return <p key={`${index}-${firstLine}`}>{rest.length > 0 ? <><strong>{firstLine}</strong><span>{rest.join(" ")}</span></> : firstLine}</p>;
+    return <Fragment key={`${index}-${firstLine}`}><p>{rest.length > 0 ? <><strong>{firstLine}</strong><span>{rest.join(" ")}</span></> : firstLine}</p>{revision && index === 0 ? <ResponseRevisionContent revision={revision} /> : null}</Fragment>;
   })}</div>;
 }
 
@@ -177,6 +197,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const isInteractiveAssociation = question?.type === "interactive_association";
   const isInteractiveCausalChain = question?.type === "interactive_causal_chain";
   const isMultipleChoice = question?.type === "multiple_choice";
+  const isDevelopment = question?.format === "development-150";
   const [timelineCompleted, setTimelineCompleted] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [expandedChoice, setExpandedChoice] = useState<string | null>(null);
@@ -190,7 +211,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     total: data.questions.length,
     percent: Math.round((progressCompletedQuestions / data.questions.length) * 100),
   };
-  const completionReady = Boolean(engineState.summary && finalFeedbackDelivered);
+  const completionReady = !isDevelopment && Boolean(engineState.summary && finalFeedbackDelivered);
   const completionHref = `${data.dashboardHref.replace(/#.*$/, "")}${data.dashboardHref.includes("?") ? "&" : "?"}reveal=bilan#bilan`;
   const heading = getLearningSessionHeading(data);
   const primaryOperation = question?.intellectualOperations.find(({ id }) => id === question.primaryOperationId);
@@ -224,10 +245,161 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const submissionLockRef = useRef(false);
   const pendingSubmissionRef = useRef<{ id: string; questionId: string; questionIndex: number; content: string } | null>(null);
   const restoreResponseFocusRef = useRef(false);
+  const conversationRef = useRef<HTMLElement>(null);
+  const composerSlotRef = useRef<HTMLDivElement>(null);
+  const composerFormRef = useRef<HTMLFormElement>(null);
+  const [followingComposerBounds, setFollowingComposerBounds] = useState<{ left: number; width: number; height: number; bottom: number } | null>(null);
+  const developmentComposerFollowing = isDevelopment && Boolean(response.trim()) && !submitting && engineState.status !== "completed";
+  useEffect(() => {
+    if (!developmentComposerFollowing) {
+      setFollowingComposerBounds(null);
+      return;
+    }
+    const slot = composerSlotRef.current;
+    const form = composerFormRef.current;
+    if (!slot || !form) return;
+    let frame = 0;
+    let followingStarted = false;
+    let previousScrollY = window.scrollY;
+    let downwardIntentAt = Number.NEGATIVE_INFINITY;
+    let touchY = 0;
+    const isEditingTarget = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("textarea,input,[contenteditable=true]"));
+    const canScrollInside = (target: EventTarget | null, direction: 1 | -1 = 1) => {
+      let element = target instanceof Element ? target : null;
+      while (element && element !== document.body && element !== document.documentElement) {
+        if (element instanceof HTMLElement) {
+          const style = getComputedStyle(element);
+          const scrollable = /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
+          const hasRoom = direction > 0 ? element.scrollTop + element.clientHeight < element.scrollHeight - 1 : element.scrollTop > 1;
+          if (scrollable && (hasRoom || /contain|none/.test(style.overscrollBehaviorY))) return true;
+        }
+        element = element.parentElement;
+      }
+      return false;
+    };
+    const noteWheelIntent = (event: WheelEvent) => {
+      if (event.deltaY <= 0 || canScrollInside(event.target)) {
+        downwardIntentAt = Number.NEGATIVE_INFINITY;
+        if (event.deltaY < 0 && !canScrollInside(event.target, -1)) reconnectIfHomeVisible();
+        return;
+      }
+      downwardIntentAt = performance.now();
+      startFollowing();
+    };
+    const noteScrollbarIntent = (event: PointerEvent) => {
+      if (event.button === 0 && event.clientX >= document.documentElement.clientWidth && !isEditingTarget(event.target)) downwardIntentAt = performance.now();
+    };
+    const noteTouchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
+    const noteTouchIntent = (event: TouchEvent) => {
+      const nextY = event.touches[0]?.clientY ?? touchY;
+      if (Math.abs(nextY - touchY) > 2) {
+        downwardIntentAt = nextY < touchY && !canScrollInside(event.target) ? performance.now() : Number.NEGATIVE_INFINITY;
+        if (downwardIntentAt !== Number.NEGATIVE_INFINITY) startFollowing();
+        else if (nextY > touchY && !canScrollInside(event.target, -1)) reconnectIfHomeVisible();
+      }
+      touchY = nextY;
+    };
+    const noteKeyboardIntent = (event: KeyboardEvent) => {
+      if (!isEditingTarget(event.target) && (["ArrowUp", "PageUp", "Home"].includes(event.key) || (event.key === " " && event.shiftKey))) {
+        downwardIntentAt = Number.NEGATIVE_INFINITY;
+        if (!canScrollInside(event.target, -1)) reconnectIfHomeVisible();
+      }
+      if (["ArrowDown", "PageDown", "End", " "].includes(event.key) && !event.shiftKey && !isEditingTarget(event.target) && !canScrollInside(event.target)) {
+        if (event.key === " " && event.target instanceof Element && event.target.closest("button,a,[role=button]")) return;
+        downwardIntentAt = performance.now();
+        startFollowing();
+      }
+    };
+    const measure = () => {
+      if (!followingStarted) return;
+      const bounds = slot.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const next = {
+        left: bounds.left,
+        width: bounds.width,
+        height: form.getBoundingClientRect().height,
+        bottom: 12 + Math.max(0, window.innerHeight - (viewport ? viewport.height + viewport.offsetTop : window.innerHeight)),
+      };
+      setFollowingComposerBounds((current) => current && Object.keys(next).every((key) => current[key as keyof typeof next] === next[key as keyof typeof next]) ? current : next);
+    };
+    const scheduleMeasure = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        measure();
+      });
+    };
+    const startFollowing = () => {
+      if (followingStarted) return;
+      followingStarted = true;
+      // Mesure immédiate au premier geste vers le bas, sans attendre la fin du défilement.
+      measure();
+    };
+    const reconnectIfHomeVisible = () => {
+      const pageTop = Math.max(0, document.querySelector(".teacher-preview-navigation")?.getBoundingClientRect().bottom ?? 0);
+      if (!followingStarted || slot.getBoundingClientRect().top < pageTop + 12) return;
+      followingStarted = false;
+      downwardIntentAt = Number.NEGATIVE_INFINITY;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      setFollowingComposerBounds(null);
+    };
+    const handlePageScroll = () => {
+      const nextY = window.scrollY;
+      const now = performance.now();
+      // En remontant, le champ reprend sa place dès que son emplacement revient à l’écran.
+      if (nextY < previousScrollY - 1) {
+        downwardIntentAt = Number.NEGATIVE_INFINITY;
+        reconnectIfHomeVisible();
+      }
+      // Un déplacement automatique dû à la saisie ne déclenche jamais le suivi.
+      if (nextY > previousScrollY && now - downwardIntentAt < 1000) startFollowing();
+      previousScrollY = nextY;
+      if (followingStarted) scheduleMeasure();
+    };
+    const observer = new ResizeObserver(scheduleMeasure);
+    observer.observe(slot);
+    observer.observe(form);
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("scroll", handlePageScroll, { passive: true });
+    window.addEventListener("wheel", noteWheelIntent, { passive: true });
+    window.addEventListener("pointerdown", noteScrollbarIntent, { passive: true });
+    window.addEventListener("touchstart", noteTouchStart, { passive: true });
+    window.addEventListener("touchmove", noteTouchIntent, { passive: true });
+    window.addEventListener("keydown", noteKeyboardIntent);
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
+    window.visualViewport?.addEventListener("scroll", scheduleMeasure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("scroll", handlePageScroll);
+      window.removeEventListener("wheel", noteWheelIntent);
+      window.removeEventListener("pointerdown", noteScrollbarIntent);
+      window.removeEventListener("touchstart", noteTouchStart);
+      window.removeEventListener("touchmove", noteTouchIntent);
+      window.removeEventListener("keydown", noteKeyboardIntent);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
+      window.visualViewport?.removeEventListener("scroll", scheduleMeasure);
+    };
+  }, [developmentComposerFollowing]);
+  useEffect(() => {
+    if (!isDevelopment || !submitting) return;
+    const frame = window.requestAnimationFrame(() => conversationRef.current?.scrollIntoView({ behavior: "auto", block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [isDevelopment, submitting]);
   const messagesRegionRef = useRef<HTMLDivElement>(null);
   const newestMessageRef = useRef<HTMLElement>(null);
   const choiceFeedbackRef = useRef<HTMLElement>(null);
   const renderedMessageCountRef = useRef(messages.length);
+  const developmentConversationExpanded = isDevelopment && (activeQuestionState.attemptNumber > 0 || messages.some(({ author }) => author === "student"));
+  useEffect(() => {
+    if (!developmentConversationExpanded) return;
+    const frame = window.requestAnimationFrame(() => {
+      conversationRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [developmentConversationExpanded, question?.id]);
   useEffect(() => {
     if (!choiceFeedback) return;
     const frame = window.requestAnimationFrame(() => {
@@ -290,18 +462,25 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   useEffect(() => {
     if (!submitting && restoreResponseFocusRef.current) {
       restoreResponseFocusRef.current = false;
-      responseInputRef.current?.focus();
+      responseInputRef.current?.focus({ preventScroll: isDevelopment });
     }
-  }, [submitting]);
+  }, [submitting, isDevelopment]);
 
   useEffect(() => {
     const textarea = responseInputRef.current;
     if (!textarea) return;
-    const maximumHeight = 200;
-    textarea.style.height = "auto";
-    textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, 88), maximumHeight)}px`;
-    textarea.style.overflowY = textarea.scrollHeight > maximumHeight ? "auto" : "hidden";
-  }, [response]);
+    const resizeTextarea = () => {
+      const compact = isDevelopment && window.matchMedia("(max-width:720px)").matches;
+      const minimumHeight = compact ? 56 : 88;
+      const maximumHeight = compact ? 112 : 200;
+      textarea.style.height = compact ? "0px" : "auto";
+      textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, minimumHeight), maximumHeight)}px`;
+      textarea.style.overflowY = textarea.scrollHeight > maximumHeight ? "auto" : "hidden";
+    };
+    resizeTextarea();
+    window.addEventListener("resize", resizeTextarea);
+    return () => window.removeEventListener("resize", resizeTextarea);
+  }, [response, isDevelopment]);
 
   if (!question) return null;
 
@@ -486,6 +665,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
           id: `socrato-${current.length}`,
           author: "socrato",
           content: conversationFeedback,
+          revision: createResponseRevision(content, nextState.questionStates[engineState.currentQuestionIndex]?.lastAnalysis),
         }]);
         if (transition.sessionCompleted) setFinalFeedbackDelivered(true);
       }
@@ -541,12 +721,6 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   }
 
   function submitLocalResponse(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void sendLocalResponse();
-  }
-
-  function handleResponseKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
     event.preventDefault();
     void sendLocalResponse();
   }
@@ -650,7 +824,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
         await createConfiguredDataRepository(window.localStorage).saveStudentOutcome(state.summary);
       }
     } catch {
-      setPersistenceMessage("Ton bilan n’a pas pu être enregistré. Réessaie avant de quitter.");
+      setPersistenceMessage(isDevelopment ? "Ta réponse n’a pas pu être enregistrée. Réessaie avant de quitter." : "Ton bilan n’a pas pu être enregistré. Réessaie avant de quitter.");
     }
   }
 
@@ -756,7 +930,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       </header>
       {persistenceMessage && !analysisUnavailable ? <div className="session-data-error" role="alert"><p>{persistenceMessage}</p></div> : null}
 
-      <div className={`session-layout${isInteractiveTimeline || isInteractiveAssociation || isInteractiveCausalChain ? " session-layout--timeline" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}`}>
+      <div style={developmentComposerFollowing && followingComposerBounds ? { paddingBottom: followingComposerBounds.height + 36 } : undefined} className={`session-layout${isInteractiveTimeline || isInteractiveAssociation || isInteractiveCausalChain ? " session-layout--timeline" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
         {isInteractiveCausalChain && question.causalChainInteraction ? (
           <InteractiveCausalChainQuestion key={question.id} question={question} operationLabel={primaryOperation?.label} initialAttempts={activeQuestionState.attemptNumber} initialHintLevel={activeQuestionState.hintLevel} onAttempt={recordObjectiveAttempt} onHint={recordObjectiveHint} onComplete={(satisfactory, attemptNumber) => { setTimelineCompleted(true); void completeObjectiveQuestion(satisfactory, attemptNumber); }} />
         ) : isInteractiveTimeline && question.timelineInteraction ? (
@@ -777,7 +951,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               <div className="question-card-heading-row">
                 <h3 id="question-title">{question.prompt}</h3>
               </div>
-              {question.developmentContext ? (
+              {isDevelopment ? (
                 <div style={{ marginTop: 8 }}>
                   <p>{question.instruction.split("\n")[0]}</p>
                   <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>
@@ -806,12 +980,15 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
             </div>
 
             {isMultipleChoice ? (question.answerOptions?.some(option => option.imageUrl) ? (choiceFeedback ? renderMultipleChoiceResponse() : null) : questionDocuments.length === 0 ? renderMultipleChoiceResponse(true) : choiceFeedback ? renderMultipleChoiceResponse() : null) : (
-            <section className="conversation" aria-label="Conversation avec Socrato">
+            <div className={`conversation-frame${isDevelopment ? " development-conversation-frame" : ""}`}>
+            {isDevelopment && questionDocuments.length > 0 ? <DocumentaryDossierCue side="left" /> : null}
+            <section ref={conversationRef} className={`conversation${developmentConversationExpanded ? " conversation--expanded" : ""}`} aria-label="Conversation avec Socrato">
             <div ref={messagesRegionRef} className="message-list" aria-live="polite" aria-relevant="additions">
               {messages.map((message, index) => (
-                <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}`}>
+                <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
                   <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>
-                  <ConversationMessageContent content={message.content} />
+                  <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content) : message.content} revision={message.revision} />
+                  {isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={`socrato:section-c-plan:${data.id}:${data.activityId}:${question.id}`} /> : null}
                   {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className="socrato-next-question" onClick={continueAfterSocratoFeedback}>Continuer avec la question suivante →</button> : null}
                   {message.author === "socrato" && index === messages.length - 1 && analysisUnavailable ? <div className="analysis-recovery-actions">
                     {response.trim() ? <button type="button" className="socrato-next-question" disabled={submitting} onClick={() => void sendLocalResponse()}>Analyser ma réponse de nouveau</button> : null}
@@ -822,9 +999,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               {submitting ? <p className="analysis-waiting-message" role="status">Socrato analyse ta réponse…</p> : null}
               {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} strengths={engineState.summary.strengths} consolidationTargets={engineState.summary.consolidationTargets} teacherPreview={teacherPreview} /> : null}
             </div>
-            <form className="response-composer" onSubmit={submitLocalResponse}>
+            <div ref={composerSlotRef} className="response-composer-slot" style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
+            <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
               <div className="response-composer-shell">
-                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => setResponse(event.target.value)} onKeyDown={handleResponseKeyDown} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
+                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => setResponse(event.target.value)} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
                 <div className="composer-toolbar">
                 <button type="submit" className="composer-icon-button submit-button" disabled={sendUnavailable} aria-label="Envoyer ma réponse" title="Envoyer ma réponse">
                   <svg className="submit-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
@@ -832,14 +1010,17 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                 </div>
               </div>
             </form>
+            </div>
             </section>
+            {isDevelopment && questionDocuments.length > 0 ? <DocumentaryDossierCue side="right" /> : null}
+            </div>
             )}
           </div>
         </section>
 
         {questionDocuments.length === 0 || usesEmbeddedCauseDocumentBank ? null : <>
         {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading">
-          {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading-copy"><h2 id="documents-title" className="column-title">Documents historiques</h2><span /></div>}
+          {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading-copy"><h2 id="documents-title" className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2><span /></div>}
         </div>}
         <DocumentsPane key={question.id} documents={questionDocuments} initialDocumentId={initialDocumentId} stacked={useStackedDocuments} />
         </>}

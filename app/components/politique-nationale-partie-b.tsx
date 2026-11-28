@@ -13,7 +13,6 @@ import {
   POLITIQUE_NATIONALE_TITLE,
   emptyPolitiqueNationaleDraft,
   expectedPolitiqueNationaleDocumentChoice,
-  scorePolitiqueNationaleRelation,
   restorePolitiqueNationaleDraft,
   type PolitiqueNationaleDocumentChoice,
   type PolitiqueNationaleDraft,
@@ -173,23 +172,10 @@ export function PolitiqueNationalePartieB({ teacherMode = false, storageScope = 
         {draft.submitted ? <p role="status">Rédaction terminée dans cet onglet. Téléchargez vos réponses et remettez le fichier à votre enseignant. Aucune note automatique n’est attribuée.</p> : null}
       </footer>
 
-      <section className="partieb-correction pn-rubric" aria-labelledby="pn-rubric-title">
-        <h2 id="pn-rubric-title">Grille d’évaluation — Section B</h2>
-        <p>Critère : représentation cohérente d’une période de l’histoire du Québec et du Canada.</p>
-        <p>Objet de la description : correct, 2 points; plus ou moins correct, 1 point; incorrect ou absent, 0 point.</p>
-        <div className="pn-table-scroll"><table><caption>Barème de chacune des deux mises en relation</caption>
-          <thead><tr><th scope="col">Élément central</th><th scope="col">Deux précisions correctes</th><th scope="col">Une précision correcte</th><th scope="col">Aucune précision correcte</th></tr></thead>
-          <tbody>{([2, 1, 0] as const).map((central) => <tr key={central}><th scope="row">{["Incorrect ou absent", "Plus ou moins correct", "Correct"][central]}</th>{([2, 1, 0] as const).map((details) => <td key={details}>{scorePolitiqueNationaleRelation(central, details)} point(s)</td>)}</tr>)}</tbody>
-        </table></div>
-        <p><strong>Objet /2 + première mise en relation /3 + deuxième mise en relation /3 = total /8.</strong></p>
-        <p>Une réponse correcte est complète, exacte et claire. Toute formulation équivalente est acceptée. Les deux précisions sont appréciées selon leur exactitude et leur relation avec l’élément central.</p>
-        <a href="https://cdn-contenu.quebec.ca/cdn-contenu/education/evaluation-epreuves-ministerielles/documents-information/HQC_Precisions_outils_evaluation.pdf" target="_blank" rel="noreferrer">Source : modalités ministérielles, p. 10–12 ↗</a>
-      </section>
-
       {teacherMode && correctionAnswers ? <details className="partieb-correction">
         <summary>Corrigé — pistes de réponses</summary>
         <p>Plusieurs formulations sont acceptables. Les réponses ouvertes ne sont pas notées automatiquement. Vérifiez leur précision et les relations entre les faits.</p>
-        {POLITIQUE_NATIONALE_BRANCHES.map((branch) => <section key={branch.central}><h3>{branch.label}</h3><p>Évaluez l’élément central et ses deux précisions ensemble, selon la grille ci-dessus.</p></section>)}
+        {POLITIQUE_NATIONALE_BRANCHES.map((branch) => <section key={branch.central}><h3>{branch.label}</h3><p>Évaluez l’élément central et ses deux précisions ensemble, selon le barème de la section B : objet de la description /2 et chacune des deux mises en relation /3.</p></section>)}
         <dl>{POLITIQUE_NATIONALE_SCHEMA_FIELDS.map((field) => <div key={field.id}><dt>{field.prompt}</dt><dd>{correctionAnswers[field.id]}</dd></div>)}</dl>
         <h3>Discrimination des documents</h3>
         <ul>{POLITIQUE_NATIONALE_DOCUMENTS.map(({ number }) => <li key={number}>

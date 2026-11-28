@@ -9,7 +9,7 @@ test("utilise seulement le message d’attente dans les questions du catalogue",
     "question:manifestations-socioculturelles:short-answer-001",
     "question:manifestations-socioculturelles:short-answer-002",
   ]);
-  assert.equal(SOCRATO_INITIAL_RESPONSE_PROMPT, "J’attends ta réponse.");
+  assert.equal(SOCRATO_INITIAL_RESPONSE_PROMPT, "Je suis prêt à t’aider…");
   for (const question of published.questions) {
     assert.deepEqual(question.initialMessages.map(({ content }) => content), [SOCRATO_INITIAL_RESPONSE_PROMPT]);
   }
