@@ -10,7 +10,7 @@ import "./student-preview-frame.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherActivityCreatorPage({ searchParams }: { searchParams: Promise<{ edit?: string | string[]; consolidationStudent?: string; consolidationGroup?: string; operation?: string; knowledge?: string; mode?: string; understand?: string; groups?: string | string[] }> }) {
+export default async function TeacherActivityCreatorPage({ searchParams }: { searchParams: Promise<{ questionId?: string; edit?: string | string[]; consolidationStudent?: string; consolidationGroup?: string; operation?: string; knowledge?: string; mode?: string; understand?: string; groups?: string | string[] }> }) {
   if (!isLocalActivityCreatorEnabled()) notFound();
   const teacher = await requireTeacherActor();
   const requested = await searchParams;
@@ -27,6 +27,7 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
   const targetStudent = safeTargetIds
     ? await getStoredTeacherStudentDetail(teacher, requested.consolidationGroup!, requested.consolidationStudent!)
     : null;
+  const initialQuestionId = catalog.questions.find((question) => question.id === requested.questionId && question.format === "development-150" && (question.status === "approved" || question.status === "ready-for-review"))?.id ?? null;
   const consolidationQuestions = createCatalogLearningSessionQuestions(catalog.questions.map(({ id }) => id)).questions;
   const preferredQuestionIds = consolidationQuestions.filter((question) =>
     (!requested.operation || question.primaryOperationId === requested.operation)
@@ -45,7 +46,7 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
   } : catalog;
   const initialUnderstandingOperationId = requested.understand === "causes_and_consequences" ? requested.understand : null;
   const requestedGroupIds = (Array.isArray(requested.groups) ? requested.groups : requested.groups ? [requested.groups] : []).filter((id) => storedGroups.some((group) => group.id === id));
-  return <TeacherActivityCreatorView initialTargetGroupIds={initialUnderstandingOperationId ? requestedGroupIds : null} initialUnderstandingOperationId={initialUnderstandingOperationId} classroomMode={requested.mode === "classroom"} consolidationTarget={consolidationTarget} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
+  return <TeacherActivityCreatorView initialQuestionId={initialQuestionId} initialTargetGroupIds={initialUnderstandingOperationId ? requestedGroupIds : null} initialUnderstandingOperationId={initialUnderstandingOperationId} classroomMode={requested.mode === "classroom"} consolidationTarget={consolidationTarget} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
     ...activityCatalog,
     groups: storedGroups.map(({ id, name }) => ({ id, name })),
   }} />;

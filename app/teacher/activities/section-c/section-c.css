@@ -1,0 +1,14 @@
+.section-c-bank .creator-workspace { display:block; height:auto; overflow:visible; }
+.section-c-bank .creator-heading h1 { font-family:inherit; font-size:30px; }
+.section-c-intro { margin:20px 0; color:var(--creator-muted); }
+.section-c-notion { margin:28px 0; }
+.section-c-notion h2 { font-size:22px; margin-bottom:14px; color:var(--creator-gold); }
+.section-c-notion h2 span { font-size:16px; }
+.section-c-notion ul { list-style:none; padding:0; display:grid; gap:14px; }
+.section-c-notion li { padding:20px; border:1px solid var(--creator-line); border-radius:12px; background:var(--creator-panel); }
+.section-c-notion h3 { font-size:18px; font-weight:650; line-height:1.6; margin:0 0 16px; }
+.section-c-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.section-c-actions a { padding:10px 14px; border:1px solid var(--creator-gold); border-radius:8px; color:var(--creator-text); text-decoration:none; }
+.section-c-actions .section-c-choose { background:var(--creator-gold); color:#172333; font-weight:750; }
+.section-c-actions a:focus-visible { outline:3px solid var(--creator-gold); outline-offset:3px; }
+.section-c-bank .creator-sidebar a[aria-current=page] { color:var(--creator-gold); border:1px solid var(--creator-gold); }

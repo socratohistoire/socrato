@@ -19,6 +19,7 @@ import { createLocalPublishedActivity } from "@/lib/local-published-activities";
 import { createTeacherActivityDraft } from "@/lib/teacher-activity-drafts";
 import { createConfiguredDataRepository } from "@/lib/data-repository";
 import { publishActivityToSupabase } from "./actions";
+import { TeacherSectionCLink } from "@/app/teacher/teacher-section-c-link";
 import { CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID } from "@/lib/teacher-activity-creator/intellectual-operation-learning";
 
 const WORK_TYPES: { id: WorkType; label: string }[] = [
@@ -79,13 +80,16 @@ function ConfigCard({ id, icon, title, children }: { id: string; icon: "format" 
 type EditingActivity = { id: string; title: string; workType: WorkType; notionIds: string[]; operationId: string | null; questionIds: string[]; targetedGroupIds: string[]; publishedAt: string };
 type ConsolidationTarget = { studentId: string; groupId: string; displayLabel: string; operationId: string | null; knowledgeId: string | null; preferredQuestionIds: string[] };
 
-export function TeacherActivityCreatorView({ catalog, editingActivity = null, consolidationTarget = null, classroomMode = false, initialUnderstandingOperationId = null, initialTargetGroupIds = null }: { catalog: ActivityCreatorCatalog; editingActivity?: EditingActivity | null; consolidationTarget?: ConsolidationTarget | null; classroomMode?: boolean; initialUnderstandingOperationId?: string | null; initialTargetGroupIds?: string[] | null }) {
+export function TeacherActivityCreatorView({ catalog, editingActivity = null, consolidationTarget = null, classroomMode = false, initialUnderstandingOperationId = null, initialTargetGroupIds = null, initialQuestionId = null }: { initialQuestionId?: string | null; catalog: ActivityCreatorCatalog; editingActivity?: EditingActivity | null; consolidationTarget?: ConsolidationTarget | null; classroomMode?: boolean; initialUnderstandingOperationId?: string | null; initialTargetGroupIds?: string[] | null }) {
+  const initialQuestion = catalog.questions.find(({ id }) => id === initialQuestionId);
   const [config, setConfig] = useState(() => editingActivity
     ? { ...INITIAL_CONFIGURATION(catalog), title: editingActivity.title, questionCount: editingActivity.questionIds.length, selectedGroupIds: editingActivity.targetedGroupIds, workType: editingActivity.workType, notionIds: editingActivity.notionIds, operationId: editingActivity.operationId, questionValidated: true }
+    : initialQuestion
+      ? { ...INITIAL_CONFIGURATION(catalog), title: `Partie C — ${catalog.notions.find(({ id }) => id === initialQuestion.knowledgeHeadingId)?.title ?? "150 mots"}`, questionCount: 1, workType: "development" as const, notionIds: [...initialQuestion.relatedKnowledgeHeadingIds], operationId: null, selectedGroupIds: consolidationTarget ? [consolidationTarget.groupId] : catalog.groups.map(({ id }) => id), questionValidated: true }
     : initialUnderstandingOperationId === "causes_and_consequences"
       ? { ...INITIAL_CONFIGURATION(catalog), title: "Comprendre les causes et les conséquences", questionCount: 1, selectedGroupIds: consolidationTarget ? [consolidationTarget.groupId] : initialTargetGroupIds?.length ? initialTargetGroupIds : catalog.groups.map(({ id }) => id), notionIds: ["acte-union"], operationId: "causes_and_consequences", questionValidated: true }
     : consolidationTarget
-      ? { ...INITIAL_CONFIGURATION(catalog), title: "Consolidation personnalisée", questionCount: 3, selectedGroupIds: [consolidationTarget.groupId], workType: "revision" as const, notionIds: ["acte-union"], operationId: consolidationTarget.operationId, questionValidated: true }
+      ? { ...INITIAL_CONFIGURATION(catalog), title: "Consolidation personnalisée", questionCount: 1, selectedGroupIds: [consolidationTarget.groupId], workType: "revision" as const, notionIds: ["acte-union"], operationId: consolidationTarget.operationId, questionValidated: true }
       : classroomMode
         ? { ...INITIAL_CONFIGURATION(catalog), title: "Activité en classe", questionValidated: true }
         : INITIAL_CONFIGURATION(catalog));
@@ -97,14 +101,14 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
   const [publishingActivity, setPublishingActivity] = useState(false);
   const [previouslyAssignedQuestionIds, setPreviouslyAssignedQuestionIds] = useState<string[]>([]);
   const [selectionSeed, setSelectionSeed] = useState(() => Math.floor(Math.random() * 2_147_483_647));
-  const [manualQuestionSelection, setManualQuestionSelection] = useState(Boolean(editingActivity || consolidationTarget || initialUnderstandingOperationId));
+  const [manualQuestionSelection, setManualQuestionSelection] = useState(Boolean(editingActivity || consolidationTarget || initialUnderstandingOperationId || initialQuestion));
   const [questionOverrides, setQuestionOverrides] = useState<Record<number, string>>(() => {
+    if (initialQuestion && !editingActivity) return { 0: initialQuestion.id };
     if (editingActivity) return Object.fromEntries(editingActivity.questionIds.map((id, index) => [index, id]));
     if (initialUnderstandingOperationId === "causes_and_consequences") return { 0: CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID };
     if (!consolidationTarget) return initialUnderstandingOperationId === "causes_and_consequences" ? { 0: CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID } : {};
-    const preferredIds = new Set(consolidationTarget.preferredQuestionIds);
-    const exactQuestions = catalog.questions.filter((question) => preferredIds.has(question.id));
-    return Object.fromEntries(exactQuestions.slice(0, 3).map(({ id }, index) => [index, id]));
+    // L’enseignant choisit lui-même les questions de l’activité individuelle.
+    return {};
   });
   const [draftReady, setDraftReady] = useState(false);
   const [draftTouched, setDraftTouched] = useState(false);
@@ -137,7 +141,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
   const progression = getProgressionCopy(config);
   const errors = validateActivityConfiguration(config);
   const complete = isActivityConfigurationComplete(config);
-  const readyToPublish = complete && selectionComplete;
+  const readyToPublish = complete && selectionComplete && activityQuestionCount > 0;
   const allGroupsSelected = config.selectedGroupIds.length === catalog.groups.length;
   const selectedNotions = catalog.notions.filter(({ id }) => config.notionIds.includes(id));
   const selectedGroups = catalog.groups.filter(({ id }) => config.selectedGroupIds.includes(id));
@@ -170,7 +174,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
 
   useEffect(() => {
     let active = true;
-    if (editingActivity || consolidationTarget || classroomMode || initialUnderstandingOperationId) {
+    if (editingActivity || consolidationTarget || classroomMode || initialUnderstandingOperationId || initialQuestionId) {
       const frame = requestAnimationFrame(() => { setDraftReady(true); setDraftTouched(true); });
       return () => cancelAnimationFrame(frame);
     }
@@ -188,7 +192,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
       setDraftTouched(true);
     }).catch(() => { if (active) setDemoMessage("Le brouillon n’a pas pu être chargé."); }).finally(() => { if (active) setDraftReady(true); });
     return () => { active = false; };
-  }, [catalog, classroomMode, consolidationTarget, editingActivity, initialUnderstandingOperationId]);
+  }, [catalog, classroomMode, consolidationTarget, editingActivity, initialUnderstandingOperationId, initialQuestionId]);
 
   useEffect(() => {
     if (!draftReady || !draftTouched || consolidationTarget || classroomMode) return;
@@ -204,7 +208,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
       || patch.operationId !== undefined;
     if (changesQuestionPool) {
       setQuestionOverrides({});
-      setManualQuestionSelection(false);
+      setManualQuestionSelection(Boolean(consolidationTarget));
       setSelectionSeed(current => (current + 1) % 2_147_483_647);
       setPreviewVariant(0);
     }
@@ -212,7 +216,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
   }
 
   function selectWorkType(workType: WorkType) {
-    update({ workType, operationId: null });
+    update({ workType, operationId: null, ...(consolidationTarget && workType === "development" ? { questionCount: 1 } : {}) });
   }
 
   function toggleGroup(groupId: string) {
@@ -256,6 +260,15 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
       setConfig((current) => ({ ...current, questionValidated: false }));
       setDraftTouched(true);
       setDemoMessage(`Question retirée. ${nextIds.length} question${nextIds.length > 1 ? "s" : ""} sélectionnée${nextIds.length > 1 ? "s" : ""} sur ${targetQuestionCount}.`);
+      return;
+    }
+    if (consolidationTarget && targetQuestionCount === 1) {
+      setQuestionOverrides(questionSelectionOverrides([questionId]));
+      setManualQuestionSelection(true);
+      setPreviewVariant(0);
+      setConfig((current) => ({ ...current, questionValidated: true }));
+      setDraftTouched(true);
+      setDemoMessage("Question sélectionnée pour cet élève. Vérifiez l’aperçu avant de l’assigner.");
       return;
     }
     if (currentIds.length >= targetQuestionCount) {
@@ -320,6 +333,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
       <nav aria-label="Navigation principale">
         <Link href="/teacher"><Icon name="school"/>Espace enseignant</Link>
         <Link href="/teacher/activities/intellectual-operations"><Icon name="target"/>Comprendre les opérations</Link>
+        <TeacherSectionCLink creator target={consolidationTarget ?? undefined} />
         <Link href="/teacher/activities/industrialisation-partie-b"><Icon name="format"/>Partie B — Industrialisation</Link>
         <Link href="/teacher/activities/politique-nationale-partie-b"><Icon name="format"/>Partie B — Politique nationale</Link>
         <Link href="/teacher/activities/migrations-partie-b"><Icon name="format"/>Partie B — Migrations</Link>
@@ -338,12 +352,12 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
 
       <div className="creator-layout">
         {!draftReady ? <p className="creator-draft-loading" role="status">Chargement du brouillon…</p> : null}
-        {classroomMode ? <section className="classroom-mode-banner" aria-label="Mode classe sans assignation"><strong>Activité animée en classe — non assignée</strong><span>Cette activité sera projetée devant le groupe et n’apparaîtra pas dans le tableau de bord des élèves.</span></section> : consolidationTarget ? <section className="personalized-assignment-banner" aria-label="Activité individuelle"><strong>{initialUnderstandingOperationId ? "Guidage individuel" : "Activité de consolidation"} pour {consolidationTarget.displayLabel}</strong><span>{initialUnderstandingOperationId ? "Vérifiez le guidage avant de l’assigner uniquement à cet élève." : "Vérifiez et modifiez les questions avant de l’assigner uniquement à cet élève."}</span></section> : null}
+        {classroomMode ? <section className="classroom-mode-banner" aria-label="Mode classe sans assignation"><strong>Activité animée en classe — non assignée</strong><span>Cette activité sera projetée devant le groupe et n’apparaîtra pas dans le tableau de bord des élèves.</span></section> : consolidationTarget ? <section className="personalized-assignment-banner" aria-label="Activité individuelle"><strong>{initialUnderstandingOperationId ? "Guidage individuel" : "Activité de consolidation"} pour {consolidationTarget.displayLabel}</strong><span>{initialUnderstandingOperationId ? "Vérifiez le guidage avant de l’assigner uniquement à cet élève." : "Choisissez la question dans la liste, consultez son aperçu, puis assignez-la uniquement à cet élève."}</span></section> : null}
         <div className="creator-config" aria-label="Configuration de l’activité">
           <ConfigCard id="format-title" icon="format" title="Quel format ?">
             <label className="format-section">Titre de l’activité<input value={config.title} placeholder="Inscrivez le titre de l’activité" onChange={(event) => update({ title: event.target.value })} aria-invalid={Boolean(errors.title)} /></label>
             <label className="format-section">Nombre de questions<select value={config.questionCount ?? 1} onChange={(event) => update({ questionCount: Number(event.target.value) })}>{QUESTION_COUNT_OPTIONS.map((count) => <option key={count} value={count}>{count} question{count > 1 ? "s" : ""}</option>)}</select></label>
-            <fieldset className="format-section"><legend>Type de travail</legend><div className="work-types">{WORK_TYPES.map((type) => <button key={type.id} type="button" aria-pressed={config.workType === type.id} onClick={() => selectWorkType(type.id)}>{type.label}</button>)}</div></fieldset>
+            <fieldset className="format-section"><legend>Type de travail</legend><div className="work-types">{WORK_TYPES.map((type) => <button key={type.id} type="button" aria-pressed={config.workType === type.id} onClick={() => selectWorkType(type.id)}>{consolidationTarget && type.id === "development" ? "Partie C — 150 mots" : type.label}</button>)}</div></fieldset>
             {config.workType === "development" && <p className="mode-help">Réponse développée d’environ 150 mots. Cette cible pédagogique est souple et ne bloque pas automatiquement la réponse.</p>}
             {errors.format && <p className="field-error" role="alert">{errors.format}</p>}
           </ConfigCard>
@@ -354,7 +368,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
             {config.notionIds.length > 0 ? <><label className="progressive-field">Opération<select value={config.operationId ?? "random"} onChange={(event) => update({ operationId: event.target.value === "random" ? null : event.target.value })}><option value="random">Aléatoire</option>{catalog.operations.map((operation) => <option key={operation.id} value={operation.id}>{operation.label}</option>)}</select></label>{errors.operation && <p className="field-error" role="alert">{errors.operation}</p>}</> : <p className="progressive-hint">Choisissez d’abord une notion pour préciser l’opération intellectuelle.</p>}
           </ConfigCard>
 
-          {classroomMode ? <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?"><p className="personalized-student-target"><strong>Tout le groupe présent en classe</strong><span>Aucune assignation aux comptes élèves</span></p></ConfigCard> : consolidationTarget ? <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?"><p className="personalized-student-target"><strong>{consolidationTarget.displayLabel}</strong><span>Assignation individuelle</span></p></ConfigCard> : <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?">
+          {classroomMode ? <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?"><p className="personalized-student-target"><strong>Tout le groupe présent en classe</strong><span>Aucune assignation aux comptes élèves</span></p></ConfigCard> : consolidationTarget ? <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?"><p className="personalized-student-target"><strong>{consolidationTarget.displayLabel}</strong><span>Assignation individuelle</span></p><a href="#question-list-title">{activityQuestionCount ? "Changer la question ↓" : "Choisir la question ↓"}</a></ConfigCard> : <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?">
             <fieldset><legend>Groupes fictifs</legend><button type="button" className="all-groups" aria-pressed={allGroupsSelected} onClick={() => update({ selectedGroupIds: allGroupsSelected ? [] : catalog.groups.map(({ id }) => id) })}>✓ Tous les groupes</button><div className="choice-chips">{catalog.groups.map((group) => <button key={group.id} type="button" aria-pressed={config.selectedGroupIds.includes(group.id)} onClick={() => toggleGroup(group.id)}>{config.selectedGroupIds.includes(group.id) ? "✓ " : "+ "}{group.name}</button>)}</div></fieldset>
             {errors.groups && <p className="field-error" role="alert">{errors.groups}</p>}
           </ConfigCard>}
@@ -363,7 +377,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
         <div className="creator-question-workbench">
           <aside className="question-list-card" aria-labelledby="question-list-title">
             <header><div><span>Banque active</span><h2 id="question-list-title">Liste de questions</h2></div><strong>{activityQuestionCount}/{targetQuestionCount}</strong></header>
-            <p className="question-list-help">Les questions colorées composent l’activité. Cliquez pour les retirer ou les ajouter.</p>
+            <p className="question-list-help">{consolidationTarget && targetQuestionCount === 1 ? "Cliquez sur la question à assigner à cet élève. Elle remplace la question sélectionnée." : "Les questions colorées composent l’activité. Cliquez pour les retirer ou les ajouter."}</p>
             <div className="question-list-scroll">
               {questionGroups.map((group) => <section className="question-list-group" key={group.id} aria-labelledby={`question-group-${group.id}`}>
                 <header><h3 id={`question-group-${group.id}`}>{group.label}</h3><span>{group.questions.length}</span></header>
@@ -387,13 +401,13 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
               <button type="button" className="sequence-question-button" disabled={currentActivityQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button>
               <button type="button" className="change-question" disabled={availableReplacementQuestions.length < 2} onClick={changeCurrentQuestion}>Changer</button>
               <button type="button" className="sequence-question-button" disabled={currentActivityQuestionIndex >= activityQuestionCount - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button>
-              {classroomMode ? <Link className="publish-button classroom-launch-button" aria-disabled={!readyToPublish || activityQuestions.length === 0} href={readyToPublish && activityQuestions.length > 0 ? fullPreviewHref : "#"}>Lancer en classe →</Link> : <button type="button" className="publish-button" disabled={!readyToPublish} onClick={() => setShowPublishReview(true)}>Publier →</button>}
+              {classroomMode ? <Link className="publish-button classroom-launch-button" aria-disabled={!readyToPublish || activityQuestions.length === 0} href={readyToPublish && activityQuestions.length > 0 ? fullPreviewHref : "#"}>Lancer en classe →</Link> : consolidationTarget ? <button type="button" className="publish-button" disabled={!readyToPublish} onClick={() => setShowPublishReview(true)}>Vérifier l’attribution →</button> : <button type="button" className="publish-button" disabled={!readyToPublish} onClick={() => setShowPublishReview(true)}>Publier →</button>}
             </footer>
           </section>
         </div>
       </div>
 
-      <div className="creator-announcer" aria-live="polite">{demoMessage || (!complete ? Object.values(errors)[0] : "Configuration prête pour une démonstration locale.")}</div>
+      <div className="creator-announcer" aria-live="polite">{demoMessage || (!complete ? Object.values(errors)[0] : consolidationTarget && !selectionComplete ? `Choisissez ${targetQuestionCount} question${targetQuestionCount > 1 ? "s" : ""} dans la liste avant de continuer.` : "Configuration prête pour une démonstration locale.")}</div>
     </section>
     {!classroomMode && showPublishReview && <div className="publish-review-backdrop" role="presentation" onKeyDown={(event) => { if (event.key === "Escape") setShowPublishReview(false); }} onMouseDown={(event) => { if (event.target === event.currentTarget) setShowPublishReview(false); }}>
       <section className="publish-review" role="dialog" aria-modal="true" aria-labelledby="publish-review-title">
@@ -406,7 +420,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
           <div><dt>Notions</dt><dd>{selectedNotions.map(({ title }) => title).join(", ")}</dd></div>
           <div><dt>Format</dt><dd>{progression.summary}</dd></div>
           <div><dt>Séquence à publier</dt><dd>{activityQuestionCount} question{activityQuestionCount > 1 ? "s" : ""}</dd></div>
-          <div className="automatic-questions"><dt>Composition</dt><dd>Les questions et les opérations laissées en mode aléatoire seront attribuées automatiquement au moment de la publication. Les remplacements faits avec « Changer » seront conservés.</dd></div>
+          <div className="automatic-questions"><dt>{consolidationTarget ? "Questions choisies" : "Composition"}</dt><dd>{consolidationTarget ? <ol>{activityQuestions.map((question) => <li key={question.id}>{question.prompt}</li>)}</ol> : <>Les questions et les opérations laissées en mode aléatoire seront attribuées automatiquement au moment de la publication. Les remplacements faits avec « Changer » seront conservés.</>}</dd></div>
         </dl>
         <footer><button type="button" className="review-back" disabled={publishingActivity} onClick={() => setShowPublishReview(false)}>Retour aux réglages</button><button type="button" className="word-download" aria-label={downloadingWord ? "Création du fichier Word" : "Télécharger le fichier Word"} title={downloadingWord ? "Création du fichier Word…" : "Télécharger le fichier Word"} disabled={downloadingWord || publishingActivity} onClick={downloadWord}><WordIcon/><span className="sr-only">{downloadingWord ? "Création du fichier Word…" : "Télécharger le fichier Word"}</span></button><button type="button" className="confirm-publish" disabled={publishingActivity} onClick={confirmLocalPublication}>{publishingActivity ? "Publication…" : `${publishLabel} →`}</button></footer>
       </section>
