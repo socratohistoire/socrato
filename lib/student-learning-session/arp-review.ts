@@ -1,0 +1,112 @@
+import type { ARPElement, ARPPart } from "../pedagogical-session-engine/types.ts";
+
+export const ARP_ROLES = ["affirmation", "reason", "evidence"] as const;
+export type ARPRole = typeof ARP_ROLES[number];
+export type ARPReview = { sourceText: string; elements: ARPElement[]; correctionQuote?: string };
+export type ARPSegment = { text: string; roles: ARPRole[]; needsReview: boolean };
+export const ARP_LABELS = { affirmation: "A — Affirmation", reason: "R — Raison", evidence: "P — Preuve (fait)" };
+export const ARP_SYMBOLS: Record<ARPPart["status"], string> = { present: "✓", missing: "!", incorrect: "!", partial: "!" };
+export const ARP_STATUS_LABELS: Record<ARPPart["status"], string> = { present: "repéré", missing: "manquant", incorrect: "à corriger", partial: "à compléter" };
+
+// Le texte est découpé sans jamais le réécrire. Les fonctions qui se chevauchent
+// restent visibles sur un seul passage; une citation ambiguë n’est pas surlignée.
+export function arpTextSegments({ sourceText, elements, correctionQuote }: ARPReview): ARPSegment[] {
+  const ranges: Array<{ start: number; end: number; role: ARPRole | null; needsReview: boolean }> = elements.flatMap((element) => ARP_ROLES.flatMap((role) => {
+    const part = element[role];
+    if (!part.quote || part.status === "missing") return [];
+    const start = sourceText.indexOf(part.quote);
+    if (start < 0 || sourceText.indexOf(part.quote, start + 1) !== -1) return [];
+    return [{ start, end: start + part.quote.length, role, needsReview: part.status !== "present" }];
+  }));
+  if (correctionQuote) {
+    const start = sourceText.indexOf(correctionQuote);
+    if (start >= 0 && sourceText.indexOf(correctionQuote, start + 1) === -1) ranges.push({ start, end: start + correctionQuote.length, role: null, needsReview: true });
+  }
+  const boundaries = [...new Set([0, sourceText.length, ...ranges.flatMap(({ start, end }) => [start, end])])].sort((a, b) => a - b);
+  return boundaries.slice(0, -1).map((start, index) => {
+    const end = boundaries[index + 1];
+    const active = ranges.filter((range) => range.start <= start && range.end >= end);
+    return { text: sourceText.slice(start, end), roles: ARP_ROLES.filter((role) => active.some((range) => range.role === role)), needsReview: active.some((range) => range.needsReview) };
+  });
+}
+
+// Une seule composante change; les autres passages restent exactement tels quels.
+export function applyARPRevision(review: ARPReview, elementIndex: number, role: ARPRole, value: string): string {
+  const element = review.elements[elementIndex];
+  const replacement = value.trim();
+  if (!element || !replacement) throw new Error("Écris l’élément à ajouter ou à modifier.");
+  const quote = arpPartDisplayText(review, elementIndex, role);
+  const uniquePosition = (text: string) => {
+    if (!text) return -1;
+    const start = review.sourceText.indexOf(text);
+    return start >= 0 && review.sourceText.indexOf(text, start + 1) === -1 ? start : -1;
+  };
+  if (quote) {
+    const start = uniquePosition(quote);
+    if (start < 0) throw new Error("Ce passage ne peut pas être remplacé avec certitude. Ta correction reste dans la case.");
+    return review.sourceText.slice(0, start) + replacement + review.sourceText.slice(start + quote.length);
+  }
+  let position = -1;
+  const roleIndex = ARP_ROLES.indexOf(role);
+  for (const previous of ARP_ROLES.slice(0, roleIndex).reverse()) {
+    const start = uniquePosition(element[previous].quote);
+    if (start >= 0) { position = start + element[previous].quote.length; break; }
+  }
+  if (position < 0) {
+    for (const next of ARP_ROLES.slice(roleIndex + 1)) {
+      const start = uniquePosition(element[next].quote);
+      if (start >= 0) { position = start; break; }
+    }
+  }
+  if (position < 0) {
+    for (const nextElement of review.elements.slice(elementIndex + 1)) {
+      const start = uniquePosition(nextElement.affirmation.quote);
+      if (start >= 0) { position = start; break; }
+    }
+  }
+  if (position < 0) position = review.sourceText.length;
+  const before = review.sourceText.slice(0, position);
+  const after = review.sourceText.slice(position);
+  return before + (before && !/\s$/.test(before) ? " " : "") + replacement + (after && !/^\s/.test(after) ? " " : "") + after;
+}
+
+export function arpRelationMarkerSuggestion(review: ARPReview, elementIndex: number, role: ARPRole): { label: string; examples: string[] } | null {
+  if (role === "affirmation") return null;
+  const part = review.elements[elementIndex]?.[role];
+  if (!part || (!part.quote && part.status === "present")) return null;
+  // Le repérage peut commencer après le marqueur : regarde aussi le début de la phrase.
+  const start = part.quote ? review.sourceText.indexOf(part.quote) : -1;
+  const prefix = start >= 0 ? review.sourceText.slice(Math.max(0, start - 160), start) : "";
+  const boundary = Math.max(prefix.lastIndexOf("."), prefix.lastIndexOf("!"), prefix.lastIndexOf("?"), prefix.lastIndexOf("\n"));
+  const text = (prefix.slice(boundary + 1) + part.quote).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").toLowerCase();
+  if (role === "reason") {
+    if (/\b(?:parce que|parce qu'|car|puisque|puisqu'|en effet|effectivement|cela s'explique par|ceci s'explique par|c'est pourquoi|en raison de|a cause de|etant donne que|etant donne qu'|donc|ainsi|par consequent|en consequence|ce qui|de sorte que|si bien que|comme)\b/u.test(text)) return null;
+    return { label: "Pour relier ta raison à ton affirmation", examples: ["En effet, …", "Cela s’explique par …", "parce que …"] };
+  }
+  if (/\b(?:par exemple|ainsi|en effet|selon|d'apres|comme le montre|comme l'indique|dans (?:le|les|ce|cet) (?:document|tableau|texte|extrait))\b/u.test(text)
+    || /\b(?:le|ce) (?:document|tableau|texte).{0,45}\b(?:indique|montre|precise|revele)\b/u.test(text)) return null;
+  return { label: "Pour introduire ton fait", examples: ["Par exemple, …", "Selon le document…, …", "Comme le montre le document…, …"] };
+}
+
+// Garde visible le marqueur de l’élève même si le repérage commence juste après.
+export function arpPartDisplayText(review: ARPReview, elementIndex: number, role: ARPRole): string {
+  const quote = review.elements[elementIndex]?.[role].quote ?? "";
+  if (!quote || role === "affirmation") return quote;
+  const start = review.sourceText.indexOf(quote);
+  if (start < 0 || review.sourceText.indexOf(quote, start + 1) !== -1) return quote;
+  const before = review.sourceText.slice(Math.max(0, start - 160), start);
+  const boundary = Math.max(before.lastIndexOf("."), before.lastIndexOf("!"), before.lastIndexOf("?"), before.lastIndexOf("\n"));
+  const prefix = before.slice(boundary + 1).trimStart();
+  if (/^(?:en effet|par exemple|selon|d['’]après|comme le montre|dans le document|le tableau|le document)/iu.test(prefix)) return prefix + quote;
+  return quote;
+}
+
+export function arpChangedTextRange(previous: string | null, current: string): { start: number; end: number } {
+  if (previous === null) return { start: 0, end: current.length };
+  let start = 0;
+  while (start < previous.length && start < current.length && previous[start] === current[start]) start += 1;
+  let previousEnd = previous.length;
+  let end = current.length;
+  while (previousEnd > start && end > start && previous[previousEnd - 1] === current[end - 1]) { previousEnd -= 1; end -= 1; }
+  return { start, end };
+}

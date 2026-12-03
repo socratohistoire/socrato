@@ -137,6 +137,17 @@ export function createPedagogicalFeedback(
     };
   }
 
+  if (question.writingMethod === "ARP" && analysis.arpAnalysis?.length) {
+    const missing = analysis.missingElements.map((item) => replaceDocumentIds(item, question)).filter(Boolean).join("\n");
+    const assessment = analysis.pedagogicalOutcome === "satisfactory"
+      ? "Tes affirmations, tes raisons et tes preuves sont cohérentes. C’est réussi."
+      : questionClosing ? "Ce point reste à consolider et sera repris dans ton bilan." : "Garde les parties justes. Modifie seulement la partie signalée, en t’appuyant sur le dossier documentaire.";
+    return {
+      assessment, missingElement: missing || undefined,
+      studentFacingText: analysis.pedagogicalOutcome === "satisfactory" ? assessment : "",
+      relatedRuleIds: ["PED-FDBK-004", "PED-FDBK-006", "PED-FDBK-009"],
+    };
+  }
   const acknowledgement = ensureBriefOpening(
     replaceDocumentIds(analysis.observedStrengths[0], question),
     analysis.pedagogicalOutcome,

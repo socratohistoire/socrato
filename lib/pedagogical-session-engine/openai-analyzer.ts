@@ -1,3 +1,4 @@
+import { createResponseRevision } from "../student-learning-session/response-revision.ts";
 import type { ResponseAnalyzer } from "./ports.ts";
 import type { PedagogicalQuestionDefinition, StructuredResponseAnalysis, StudentResponse } from "./types.ts";
 import { discardUnknownPedagogicalIds, InvalidAnalysisError, validateStructuredAnalysis } from "./validation.ts";
@@ -27,6 +28,67 @@ class OpenAIRequestError extends Error {
   }
 }
 
+const ARP_PART_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["quote", "status", "comment"],
+  properties: {
+    quote: { type: "string", maxLength: 2000 },
+    status: { type: "string", enum: ["present", "missing", "incorrect", "partial"] },
+    comment: { type: "string", maxLength: 600 },
+  },
+} as const;
+const ARP_INSTRUCTIONS = `ACCOMPAGNEMENT ARP — Prioritaire pour writingMethod=ARP seulement :
+Après toute réponse substantielle, commence par repérer TOUS les éléments de réponse demandés, même ceux absents. Retourne arpAnalysis : un objet par élément, avec son intitulé, affirmation, reason et evidence. Pour les autres questions ou une demande d’aide sans texte évaluable, retourne [].
+A = affirmation qui répond à la consigne; R = raison expliquant pourquoi/comment cette affirmation répond à la question; P = preuve constituée d’un fait précis et pertinent du dossier qui appuie la raison et l’affirmation. Une simple répétition générale de la cause ou de sa raison (par exemple « les gouvernements changent souvent » après « instabilité gouvernementale ») ne constitue pas à elle seule un fait documentaire précis. Cherche un exemple observable dans le dossier, tel qu’un événement, une mesure, une situation décrite avec précision ou une donnée; une date ou un chiffre ne sont pas obligatoires en soi. Le mot « preuve », un numéro de document, une citation littérale ou trois phrases séparées ne sont pas exigés. Une même phrase peut remplir plusieurs fonctions : accepte alors des extraits qui se chevauchent. N’invente pas une absence en exigeant une répétition du même fait.
+Pour chaque partie, quote reproduit exactement un passage de studentResponse, sans le réécrire ni le compléter. status=present si présent et juste, incorrect si faux, partial si incomplet, missing si absent (quote=""). comment est une courte précision adressée à l’élève, sans phrase modèle. Pour chaque composante missing, partial ou incorrect, comment contient au maximum deux courtes phrases (environ 40 mots au total) : une seule précision sur la lacune ou l’erreur, puis une question-piste orientant vers un document numéroté ou un tableau précis. Évite toute répétition entre la précision et la piste; ne reformule pas le même diagnostic deux fois. L’élève lit cette aide et saisit sa correction dans cette case ARP : ne renvoie pas cette piste uniquement dans missingElements. Pour une composante présente et juste, comment peut rester vide. Pour une révision limitée, les acquis réellement démontrés dans priorTurn peuvent être indiqués avec quote="", status=present et comment commençant par « Acquis au tour précédent »; ne les réclame pas de nouveau. Ne cite pas le corrigé comme si c’était le texte de l’élève.
+Vérifie pour chaque élément la justesse de l’affirmation, de la raison et du fait documentaire, puis la cohérence des liens A→R→P dans coherence. Une preuve vraie peut ne pas appuyer la raison : signale alors to_review. Si une affirmation, une raison ou une preuve contient une contradiction historique, ne sélectionne pas seulement une autre phrase juste pour classer cette composante present : cite le passage problématique dans la composante concernée et classe-la incorrect ou partial. Une raison erronée doit donc être signalée dans reason, en plus de coherence et correctionPassages. Le repérage n’est pas une validation automatique. Un élément faux ou un lien central erroné empêche satisfactory.
+Après ce repérage, missingElements nomme toutes les lacunes ou erreurs essentielles. Priorise une seule révision locale : indique l’élément A/R/P ou le lien à revoir, oriente vers un document identifié par son numéro et un passage, une date ou un fait à vérifier, puis invite à modifier seulement la partie concernée. Conserve explicitement les parties justes, sans demander de réécrire tout le texte. correctionPassages repère la plus petite erreur à modifier lorsqu’elle existe. Pas de réponse modèle ni de remplacement fourni. Si tout est juste, confirme la cohérence ARP sans imposer de reformulation. La cible de 150 mots reste indicative. Ne transforme pas la méthode d’accompagnement en barème ministériel officiel.`;
+
+// Retrouve uniquement une citation du texte original, avec tolérance typographique.
+// Une paraphrase ou un passage ambigu reste refusé.
+export function alignARPQuoteToSource(sourceText: string, quote: string): string | undefined {
+  if (!quote) return "";
+  if (sourceText.includes(quote)) return quote;
+  const normalize = (value: string) => {
+    let text = "";
+    const starts: number[] = [];
+    const ends: number[] = [];
+    let offset = 0;
+    for (const character of value) {
+      const normalized = /\s/u.test(character) ? " " : character.replace(/[‘’`]/g, "'").replace(/[‐‑–—]/g, "-").toLocaleLowerCase("fr-CA");
+      for (let index = 0; index < normalized.length; index += 1) {
+        const unit = normalized[index];
+        if (unit === " " && text.endsWith(" ")) ends[ends.length - 1] = offset + character.length;
+        else { text += unit; starts.push(offset); ends.push(offset + character.length); }
+      }
+      offset += character.length;
+    }
+    return { text, starts, ends };
+  };
+  const source = normalize(sourceText);
+  const normalizedQuote = normalize(quote).text.trim();
+  if (!normalizedQuote) return undefined;
+  const start = source.text.indexOf(normalizedQuote);
+  if (start < 0 || source.text.indexOf(normalizedQuote, start + 1) !== -1) return undefined;
+  return sourceText.slice(source.starts[start], source.ends[start + normalizedQuote.length - 1]);
+}
+
+function canonicalizeARPQuotes(candidate: unknown, sourceText: string): unknown {
+  if (!candidate || typeof candidate !== "object" || !Array.isArray((candidate as StructuredResponseAnalysis).arpAnalysis)) return candidate;
+  const analysis = candidate as StructuredResponseAnalysis;
+  return { ...analysis, arpAnalysis: analysis.arpAnalysis!.map((element) => {
+    if (!element || typeof element !== "object") return element;
+    const copy = { ...element };
+    for (const role of ["affirmation", "reason", "evidence"] as const) {
+      const part = element[role];
+      if (!part || typeof part.quote !== "string") continue;
+      // Une composante absente ne possède aucun extrait à surligner.
+      const quote = part.status === "missing" ? "" : alignARPQuoteToSource(sourceText, part.quote);
+      if (quote !== undefined) copy[role] = { ...part, quote };
+    }
+    return copy;
+  }) };
+}
+
 const ANALYSIS_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -34,9 +96,24 @@ const ANALYSIS_SCHEMA = {
     "responseDisposition", "pedagogicalOutcome", "historicalAccuracy", "documentUse",
     "justificationQuality", "primaryOperationPerformance", "demonstratedKnowledgeIds",
     "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements",
-    "nextAction", "confidence",
+    "nextAction", "confidence", "correctionPassages", "arpAnalysis",
   ],
   properties: {
+    arpAnalysis: {
+      type: "array", maxItems: 6,
+      items: {
+        type: "object", additionalProperties: false,
+        required: ["label", "affirmation", "reason", "evidence", "coherence"],
+        properties: {
+          label: { type: "string", maxLength: 200 },
+          affirmation: ARP_PART_SCHEMA, reason: ARP_PART_SCHEMA, evidence: ARP_PART_SCHEMA,
+          coherence: {
+            type: "object", additionalProperties: false, required: ["status", "comment"],
+            properties: { status: { type: "string", enum: ["sound", "to_review", "incomplete"] }, comment: { type: "string", maxLength: 600 } },
+          },
+        },
+      },
+    },
     responseDisposition: { type: "string", description: "classe le sens pédagogique du message, y compris une demande d’aide, de réponse ou une diversion légère", enum: ["substantive", "too_short", "help_request", "answer_request", "playful_diversion", "off_topic", "incomprehensible", "nonsense_or_spam", "inappropriate"] },
     pedagogicalOutcome: { type: "string", description: "non_exploitable uniquement lorsqu’aucune idée historique liée à la question ne peut être évaluée", enum: ["satisfactory", "partially_satisfactory", "insufficient", "non_exploitable"] },
     historicalAccuracy: { type: "string", enum: ["demonstrated", "partial", "not_demonstrated", "not_assessed"] },
@@ -48,6 +125,16 @@ const ANALYSIS_SCHEMA = {
     usedDocumentIds: { type: "array", items: { type: "string" } },
     observedStrengths: { type: "array", items: { type: "string" } },
     missingElements: { type: "array", items: { type: "string" } },
+    correctionPassages: {
+      type: "array", maxItems: 1,
+      items: {
+        type: "object", additionalProperties: false, required: ["quote", "explanation"],
+        properties: {
+          quote: { type: "string", maxLength: 2000 },
+          explanation: { type: "string", maxLength: 1000 },
+        },
+      },
+    },
     nextAction: { type: "string", enum: ["complete_question", "request_revision", "offer_hint", "handle_non_exploitable"] },
     confidence: { type: "string", enum: ["low", "medium", "high"] },
   },
@@ -142,6 +229,7 @@ function pedagogicalContext(response: StudentResponse, question: PedagogicalQues
   return {
     question: {
       id: question.id,
+      writingMethod: question.writingMethod,
       prompt: evaluation?.questionPrompt ?? question.questionPrompt ?? "",
       instruction: evaluation?.instruction ?? question.instruction ?? "",
       intellectualOperation: {
@@ -278,6 +366,7 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
   private readonly endpoint: string;
   private readonly instructions: string;
   private readonly requestTimeoutMs: number;
+  private readonly arpRequestTimeoutMs: number;
   private readonly retryBaseDelayMs: number;
 
   constructor(options: OpenAIPedagogicalAnalyzerOptions) {
@@ -285,14 +374,21 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
     this.model = required(options.model, "SOCRATO_PEDAGOGICAL_AI_MODEL");
     this.fetcher = options.fetch ?? fetch;
     this.endpoint = options.endpoint ?? "https://api.openai.com/v1/responses";
-    this.instructions = options.contractVersion === "v1" ? PEDAGOGICAL_ANALYSIS_CONTRACT_V1 : PEDAGOGICAL_ANALYSIS_CONTRACT_V2;
+    const contract = options.contractVersion === "v1" ? PEDAGOGICAL_ANALYSIS_CONTRACT_V1 : PEDAGOGICAL_ANALYSIS_CONTRACT_V2;
+    this.instructions = `${contract}
+
+${ARP_INSTRUCTIONS}
+
+REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse contient une erreur historique ou une relation à corriger, renseigne correctionPassages avec au plus un objet. quote doit reproduire exactement, caractère pour caractère (accents, ponctuation et espaces compris), le plus petit passage permettant de comprendre la confusion. Choisis un extrait qui apparaît une seule fois dans studentResponse. explanation s’adresse directement à l’élève en une ou deux phrases : précise pourquoi ce passage pose problème et quelle date, quel fait ou quelle relation vérifier dans le dossier, sans fournir une réponse complète. Cette précision ne doit pas poser une autre question : la seule question d’aide reste dans missingElements. Ce repérage est distinct des formules de reconnaissance : ne recopie pas le texte dans observedStrengths ou missingElements. Pour une absence d’élément sans passage erroné, une simple précision facultative, une faute de langue, une réponse entièrement juste ou non exploitable, retourne correctionPassages=[]. Ne cite jamais un message précédent ou un document à la place de studentResponse. N’invente jamais un extrait à souligner.`;
     this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    this.arpRequestTimeoutMs = options.requestTimeoutMs ?? 30_000;
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? 300;
   }
 
   async analyze(response: StudentResponse, question: PedagogicalQuestionDefinition, signal?: AbortSignal): Promise<StructuredResponseAnalysis> {
     const greeting = lightweightGreetingAnalysis(response.content);
     if (greeting) return greeting;
+    const arpDeadline = question.writingMethod === "ARP" ? Date.now() + Math.min(38_000, this.arpRequestTimeoutMs * 2) : undefined;
     let callCount = 0;
     let retryAfterRateLimit = false;
     const requestStructuredOutput = async (instructions: string, schema: object, name: string) => {
@@ -303,12 +399,15 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
         retryAfterRateLimit = false;
       }
       return runQueuedAnalysis(async (waitDurationMs) => {
+        const remainingMs = arpDeadline === undefined ? this.requestTimeoutMs : arpDeadline - Date.now();
+        if (remainingMs <= 0) throw new Error("L’analyse pédagogique a dépassé le délai global.");
+        const requestLimit = question.writingMethod === "ARP" ? this.arpRequestTimeoutMs : this.requestTimeoutMs;
         recordAICall({ model: this.model, callType: "pedagogical_analysis", activityId: response.activityId, questionId: response.questionId, waitDurationMs });
         const controller = new AbortController();
         const abortFromCaller = () => controller.abort(signal?.reason);
         if (signal?.aborted) abortFromCaller();
         else signal?.addEventListener("abort", abortFromCaller, { once: true });
-        const timeoutId = setTimeout(() => controller.abort(), this.requestTimeoutMs);
+        const timeoutId = setTimeout(() => controller.abort(), Math.min(requestLimit, remainingMs));
         try {
           const apiResponse = await this.fetcher(this.endpoint, {
             method: "POST",
@@ -339,13 +438,13 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
 
     const analyzeOnce = async (instructions: string, forceSubstantive = false) => {
       const schema = forceSubstantive ? analysisSchemaForSubstantiveResponse() : ANALYSIS_SCHEMA;
-      const validateCandidate = (candidate: unknown) => validateStructuredAnalysis(candidate, question);
+      const validateCandidate = (candidate: unknown) => validateStructuredAnalysis(canonicalizeARPQuotes(candidate, response.content), question, response.content);
       let validated: StructuredResponseAnalysis;
       try {
         validated = validateCandidate(await requestStructuredOutput(instructions, schema, "socrato_pedagogical_analysis"));
       } catch (error) {
         if (!(error instanceof InvalidAnalysisError) && !(error instanceof SyntaxError)) throw error;
-        const repairInstructions = `${instructions}\n\nTa sortie précédente n’a pas respecté le contrat structuré. Reprends l’analyse du même message et retourne une nouvelle sortie valide. Utilise exclusivement les identifiants fournis dans historicalKnowledgeIds, operationIds et documentIds; n’en invente aucun. Assure la cohérence exacte entre responseDisposition, pedagogicalOutcome et nextAction. Ne change pas l’évaluation historique uniquement pour réparer le format.`;
+        const repairInstructions = `${instructions}\n\nTa sortie précédente n’a pas respecté le contrat structuré (${error.message}). Pour arpAnalysis, chaque quote doit être copié exactement depuis studentResponse, avec ses mots, accents et ponctuation; ne reformule jamais une citation. Une composante missing doit avoir quote="". Reprends l’analyse du même message et retourne une nouvelle sortie valide. Utilise exclusivement les identifiants fournis dans historicalKnowledgeIds, operationIds et documentIds; n’en invente aucun. Assure la cohérence exacte entre responseDisposition, pedagogicalOutcome et nextAction. Ne change pas l’évaluation historique uniquement pour réparer le format.`;
         const repaired = await requestStructuredOutput(repairInstructions, schema, "socrato_pedagogical_analysis_repair");
         try {
           validated = validateCandidate(repaired);
@@ -353,10 +452,15 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
           validated = validateCandidate(discardUnknownPedagogicalIds(repaired, question));
         }
       }
-      return preserveCumulativeStrengths(requirePersonalExplanation(validated, response, question), response);
+      const personal = requirePersonalExplanation(validated, response, question);
+      if (personal.correctionPassages !== undefined) {
+        const revision = createResponseRevision(response.content, personal);
+        personal.correctionPassages = revision ? [revision.passage] : [];
+      }
+      return preserveCumulativeStrengths(personal, response);
     };
 
-    const finalAttemptInstructions = response.attemptNumber >= 3
+    const finalAttemptInstructions = question.writingMethod !== "ARP" && response.attemptNumber >= 3
       ? `${this.instructions}\n\nCeci est le contrôle final cumulatif du troisième essai. Évalue dès maintenant la réponse actuelle avec tous les acquis de priorTurn. Si l’ensemble cumulé répond à la question, choisis satisfactory et complete_question. Sinon, identifie précisément ce qui demeure à consolider. Il s’agit du verdict final : ne demande aucune seconde analyse.`
       : this.instructions;
     let initial: StructuredResponseAnalysis;

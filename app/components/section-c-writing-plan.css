@@ -1,0 +1,70 @@
+.section-c-plan-slot { min-width:0; margin-top:14px; }
+.section-c-plan { --plan-heading-size:14px; --surface:#dce7ed; --page:#fffdf8; --ink:#152f43; --muted:#486072; --line:#8197a7; --gold:#785728; box-sizing:border-box; border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line)); border-radius:12px; padding:12px; background:var(--surface); color:var(--ink); }
+.section-c-plan header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+.section-c-plan h4 { margin:0; font-size:15px; color:var(--gold); }
+.message .section-c-plan header p { margin:0; font-size:12px; line-height:1.3; }
+.section-c-plan table { table-layout:fixed; width:calc(100% + 32px); margin-inline:-16px; border-collapse:separate; border-spacing:16px 0; }
+.section-c-plan th { padding:7px 9px; background:color-mix(in srgb,var(--ink) 9%,var(--surface)); font-size:21px; line-height:1.3; text-align:center; font-weight:800; }
+.section-c-plan th,.section-c-plan td { width:50%; border:1px solid color-mix(in srgb,var(--ink) 28%,var(--surface)); }
+.section-c-plan td { padding:7px 9px; vertical-align:top; }
+.section-c-plan label { display:block; margin-bottom:6px; font-size:var(--plan-heading-size); font-weight:750; text-align:center; }
+.section-c-plan textarea { display:block; width:100%; box-sizing:border-box; min-height:52px; resize:vertical; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:var(--page); color:var(--ink); font:14px/1.35 var(--font-geist-sans),Arial,sans-serif; }
+.section-c-plan textarea:focus { outline:2px solid var(--gold); outline-offset:1px; }
+.section-c-plan textarea::placeholder { color:var(--muted); opacity:1; }
+.section-c-plan--pinned { position:fixed; z-index:35; top:calc(4px + env(safe-area-inset-top)); max-height:none; overflow:visible; padding:8px 10px; box-shadow:0 6px 22px rgb(0 0 0 / .25); }
+.section-c-plan--pinned header { margin-bottom:4px; }
+.section-c-plan--pinned th,.section-c-plan--pinned td { padding:4px 7px; }
+.section-c-plan--pinned textarea { height:44px; min-height:44px; resize:vertical; font-size:13px; }
+.section-c-plan--pinned label { margin-bottom:4px; }
+@media (max-width:720px) {
+  .section-c-plan-slot { margin-top:10px; }
+  .section-c-plan { --plan-heading-size:12px; padding:6px; }
+  .section-c-plan table { width:calc(100% + 12px); margin-inline:-6px; border-spacing:6px 0; }
+  .section-c-plan header { align-items:start; flex-direction:row; gap:8px; margin-bottom:6px; }
+  .section-c-plan h4 { font-size:13px; line-height:1.25; }
+  .message .section-c-plan header p { max-width:95px; font-size:10px; line-height:1.25; text-align:right; }
+  .section-c-plan th { padding:6px 4px; font-size:17px; line-height:1.25; }
+  .section-c-plan td { padding:4px; }
+  .section-c-plan label { margin-bottom:3px; line-height:1.25; }
+  .section-c-plan textarea { height:44px; min-height:44px; padding:5px; font-size:16px; line-height:1.25; }
+  .section-c-plan tbody tr:last-child textarea { height:56px; min-height:56px; }
+  .section-c-plan--pinned { max-height:none; }
+  .section-c-plan--pinned header { margin-bottom:4px; }
+  .section-c-plan--pinned header p { display:none; }
+  .section-c-plan--pinned th,.section-c-plan--pinned td { padding:3px 4px; }
+  .section-c-plan--pinned textarea { height:36px; min-height:36px; }
+  .section-c-plan--pinned tbody tr:last-child textarea { height:44px; min-height:44px; }
+}
+@media print { .section-c-plan--pinned { position:static; width:100% !important; max-height:none; overflow:visible; box-shadow:none; } }
+
+/* Le plan contraste avec la conversation dans chacun des deux thèmes. */
+[data-theme="light"] .section-c-plan {
+  --surface:#23445d;
+  --page:#15354c;
+  --ink:#f7f3eb;
+  --muted:#cedae2;
+  --line:#6e899d;
+  --gold:#f0cb8c;
+}
+
+/* Les lettres ARP doublent la couleur pour garder des repères accessibles. */
+.section-c-plan .arp-affirmation { border-left:4px solid #398ed0; background:color-mix(in srgb,#398ed0 12%,var(--surface)); }
+.section-c-plan .arp-reason { border-left:4px solid #b67edc; background:color-mix(in srgb,#b67edc 12%,var(--surface)); }
+.section-c-plan .arp-evidence { border-left:4px solid #40a981; background:color-mix(in srgb,#40a981 12%,var(--surface)); }
+.section-c-plan td textarea { min-height:42px; height:42px; }
+.section-c-plan td label { margin-bottom:3px; }
+
+/* Le plan se réduit sans effacer les notes et reste accessible sur le dossier. */
+.section-c-plan [hidden] { display:none !important; }
+.section-c-plan textarea,.section-c-plan--pinned textarea { overflow:hidden; resize:none; }
+.section-c-plan-toggle { display:inline-flex; align-items:center; gap:7px; flex:none; border:1px solid var(--line); border-radius:7px; padding:7px 10px; background:var(--page); color:var(--ink); font:600 13px/1.3 var(--font-geist-sans),Arial,sans-serif; cursor:pointer; }
+.section-c-plan-toggle > span { font-size:18px; line-height:1; }
+.section-c-plan-toggle:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.section-c-plan--collapsed header { margin:0; }
+.section-c-plan--pinned.section-c-plan--collapsed { width:auto !important; left:auto !important; right:20px; padding:8px 12px; }
+@media (max-width:720px) {
+  .section-c-plan-toggle { font-size:12px; padding:7px; }
+  .section-c-plan--pinned.section-c-plan--collapsed { right:12px; max-width:calc(100vw - 24px); }
+}
+
+html:has(.section-c-plan--collapsed) #documents-title { scroll-margin-top:88px; }

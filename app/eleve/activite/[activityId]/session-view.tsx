@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { DragEvent as ReactDragEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { DragEvent as ReactDragEvent, FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "../../tableau-de-bord/theme-toggle";
 import { StudentLogoutButton } from "../../logout-button";
 import { saveConsolidationOutcomeToDatabase, saveStudentOutcomeToDatabase, saveStudentProgressToDatabase } from "../progress-actions";
@@ -17,7 +17,11 @@ import { createDemoPedagogicalDefinition, createPedagogicalFeedback, createPedag
 import { getHistoricalPeriodLabel } from "@/lib/student-dashboard/historical-period";
 import { getCurrentLearningQuestion, getInitialQuestionDocument, getLearningSessionHeading, getQuestionDocuments } from "@/lib/student-learning-session/presentation";
 import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQuestion, StudentLearningSessionData } from "@/lib/student-learning-session/types";
+import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
+import { arpTextSegments, arpChangedTextRange, applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
+import { SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
+import { sectionCOpeningMessage } from "@/lib/student-learning-session/section-c-writing-plan";
 import { HistoricalComparisonChart } from "@/app/components/historical-comparison-chart";
 
 // Le serveur interrompt son analyse avant cette limite; l’élève récupère ainsi
@@ -108,10 +112,144 @@ function correctAnswerCount(count: number, total: number, past = false) {
   return past ? `${count} réponses sur ${total} étaient correctes.` : `${count} réponses sont correctes sur ${total}.`;
 }
 
-function ConversationMessageContent({ content }: { content: string }) {
+function AnalysisWaiting({ label }: { label: string }) {
+  return <p className="analysis-waiting-message analysis-waiting-animated" role="status"><span className="analysis-waiting-spinner" aria-hidden="true" /><span>{label}<span className="analysis-waiting-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></p>;
+}
+
+function StudentAnnotatedResponse({ review, pausedParts, onShowCorrections }: { review: ARPReview; pausedParts: string[]; onShowCorrections: () => void }) {
+  const previousTextRef = useRef<string | null>(null);
+  const previousText = previousTextRef.current;
+  const changed = arpChangedTextRange(previousText, review.sourceText);
+  const segments = arpTextSegments(review);
+  let position = 0;
+  useEffect(() => { previousTextRef.current = review.sourceText; }, [review.sourceText]);
+  return <section className="student-annotated-response arp-text-review" aria-label="Ta réponse et son repérage ARP">
+    <header className="student-annotation-header"><strong>Ton texte annoté</strong></header>
+    <div className="arp-legend" aria-label="Légende ARP">{ARP_ROLES.map((role) => <span key={role} className={`arp-key arp-${role}`}>{ARP_LABELS[role]}</span>)}</div>
+    <blockquote className="arp-annotated-text">{segments.map((segment, index) => {
+      const start = position;
+      position += segment.text.length;
+      const animate = start < changed.end && position > changed.start;
+      const echoPaused = review.elements.some((element, elementIndex) => ARP_ROLES.some((role) => {
+        if (!pausedParts.includes(`${elementIndex}:${role}`) || !element[role].quote) return false;
+        const quoteStart = review.sourceText.indexOf(element[role].quote);
+        return quoteStart >= 0 && start < quoteStart + element[role].quote.length && position > quoteStart;
+      }));
+      return segment.roles.length || segment.needsReview ? <mark key={index} className={`arp-highlight ${segment.roles.map((role) => `arp-${role}`).join(" ")}${segment.needsReview ? " arp-highlight--review" : ""}${echoPaused ? " arp-echo-paused" : ""}${animate ? " arp-annotation-new" : ""}`} style={animate ? { animationDelay: `${previousText === null ? Math.min(index * 70, 280) : 0}ms` } : undefined} title={`${segment.roles.map((role) => ARP_LABELS[role]).join(" / ") || "Passage"}${segment.needsReview ? " — à revoir" : ""}`}><span className="arp-inline-label" aria-hidden="true">{segment.roles.map((role) => ARP_LABELS[role][0]).join("/")}{segment.needsReview ? <b className="arp-inline-alert"> !</b> : null}</span>{segment.text}</mark> : <Fragment key={index}>{segment.text}</Fragment>;
+    })}</blockquote>
+    <button type="button" className="arp-text-toggle arp-go-to-cards" onClick={onShowCorrections}>Voir les cases ARP ↓</button>
+  </section>;
+}
+
+function ARPStatusIcon({ success }: { success: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !success) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    }, { threshold: 0.5 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [success]);
+  return <span ref={ref} className={`arp-status-icon arp-status-icon--${success ? "success" : "error"}${success && visible ? " arp-status-icon--celebrate" : ""}`} aria-hidden="true">{success ? <svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4 4 10-10" /></svg> : "!"}</span>;
+}
+
+type ARPRevisionResult = { success: boolean; feedback: string; allSucceeded: boolean };
+
+function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, onRevise }: { review: ARPReview; editable: boolean; busy: boolean; pausedParts: string[]; onStartWriting: (index: number, role: ARPRole) => void; onRevise: (elementIndex: number, role: ARPRole, value: string) => Promise<ARPRevisionResult | null> }) {
+  const [editing, setEditing] = useState<{ index: number; role: ARPRole } | null>(null);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState("");
+  const [phase, setPhase] = useState<"review" | "analyzing" | "feedback">("review");
+  const [feedback, setFeedback] = useState<ARPRevisionResult | null>(null);
+  const [showCards, setShowCards] = useState(true);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const allComplete = review.elements.length > 0 && review.elements.every((element) => element.coherence.status === "sound" && ARP_ROLES.every((role) => element[role].status === "present"));
+  const congratulations = "Bravo ! 🎉 Tu as bien ciblé les affirmations, les raisons et les preuves nécessaires pour répondre à la question.";
+  useEffect(() => {
+    if (phase !== "feedback") return;
+    const frame = window.requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    const reveal = window.setTimeout(() => {
+      setShowCards(true);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ block: "start", behavior: "instant" })));
+    }, 650);
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(reveal); };
+  }, [phase, feedback]);
+  const openEditor = (index: number, role: ARPRole) => {
+    setEditing({ index, role }); setDraft(arpPartDisplayText(review, index, role)); setError("");
+  };
+  const sendRevision = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editing || busy || !draft.trim()) return;
+    setError("");
+    setPhase("analyzing");
+    setShowCards(false);
+    try {
+      const result = await onRevise(editing.index, editing.role, draft);
+      if (result) {
+        setFeedback(result);
+        setEditing(null);
+        setDraft("");
+        setPhase("feedback");
+      } else {
+        setError("Socrato n’a pas pu vérifier cet élément. Ta correction est conservée; réessaie.");
+        setPhase(feedback ? "feedback" : "review");
+        setShowCards(true);
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Ta correction est conservée; réessaie.");
+      setPhase(feedback ? "feedback" : "review");
+      setShowCards(true);
+    }
+  };
+  return <section className="arp-text-review arp-correction-review" aria-label="Accompagnement ARP">
+    {phase === "analyzing" ? <div className="arp-analysis-stage" role="status"><strong>Socrato</strong><AnalysisWaiting label="Je vérifie ta correction" /></div> : null}
+    {phase === "feedback" && feedback ? <div ref={feedbackRef} className={`arp-wide-feedback arp-wide-feedback--${feedback.allSucceeded || feedback.success ? "success" : "review"}`} role="status"><strong>Socrato</strong><p>{feedback.allSucceeded ? congratulations : feedback.success ? `${feedback.feedback} Tu peux maintenant compléter la prochaine case marquée d’un !.` : `Pas encore. ${feedback.feedback}`}</p></div> : null}
+    {phase === "review" && allComplete ? <div className="arp-wide-feedback arp-wide-feedback--success" role="status"><strong>Socrato</strong><p>{congratulations}</p></div> : null}
+    {phase !== "analyzing" && showCards ? <div key={feedback ? `${review.sourceText}-${feedback.success}` : "initial"} className={`arp-checks${feedback ? " arp-checks--reappear" : ""}`}>
+      <p className="arp-status-legend"><span className="arp-legend-success">✓ Repéré et juste</span><span>·</span><span className="arp-legend-error">! Manquant ou à corriger</span></p>
+      {review.elements.map((element, index) => <div key={index} className="arp-element-check">
+        <h5><span className="arp-element-number">{index + 1}</span> {element.label}</h5>
+        <ul>{ARP_ROLES.map((role) => {
+          const part = element[role];
+          const linkIssue = element.coherence.status !== "sound" && role === "reason" && ARP_ROLES.every((key) => element[key].status === "present");
+          const needsWork = part.status !== "present" || linkIssue;
+          const isEditing = editable && editing?.index === index && editing.role === role;
+          const markerSuggestion = arpRelationMarkerSuggestion(review, index, role);
+          return <li key={role} className={`arp-check arp-${role} arp-check--${needsWork ? "needs-work" : "present"}${needsWork && !pausedParts.includes(`${index}:${role}`) ? " arp-check--echo" : ""}`}>
+            <div className="arp-card-status"><ARPStatusIcon key={`${part.quote}-${needsWork}`} success={!needsWork} /><span>{ARP_LABELS[role]} : {linkIssue ? "lien à revoir" : ARP_STATUS_LABELS[part.status]}</span></div>
+            {editable && needsWork ? <button type="button" className="arp-edit-button" disabled={busy} aria-expanded={isEditing} aria-controls={`arp-edit-${index}-${role}`} onClick={() => { if (isEditing) document.getElementById(`arp-edit-${index}-${role}`)?.focus(); else openEditor(index, role); }}>{part.status === "missing" ? "Ajouter ma réponse" : "Modifier ma réponse"}</button> : null}
+            {isEditing ? <form className="arp-card-editor" onSubmit={sendRevision}>
+              <label htmlFor={`arp-edit-${index}-${role}`}>{part.status === "missing" ? "Ajoute" : "Modifie"} seulement {role === "affirmation" ? "ton affirmation" : role === "reason" ? "ta raison" : "ta preuve"}</label>
+              <textarea id={`arp-edit-${index}-${role}`} aria-label={`${element.label} — ${ARP_LABELS[role]} — ma correction`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(event) => { setDraft(event.target.value); onStartWriting(index, role); }} disabled={busy} />
+              {error ? <p role="alert">{error}</p> : null}
+              <div className="arp-editor-actions"><button type="submit" disabled={busy || !draft.trim()}>{busy ? "Vérification…" : "Envoyer cet élément"}</button><button type="button" disabled={busy} onClick={() => setEditing(null)}>Annuler</button></div>
+            </form> : part.quote ? <blockquote className="arp-card-answer"><span>Ta réponse</span>{arpPartDisplayText(review, index, role)}</blockquote> : <p className="arp-card-answer arp-card-answer--empty">{part.status === "present" ? "Élément validé dans ta réponse précédente." : "Aucun élément ajouté pour le moment."}</p>}
+            {needsWork ? <div className="arp-card-guidance"><p>{linkIssue ? element.coherence.comment : part.comment}</p></div> : null}
+            {markerSuggestion ? <aside className="arp-marker-suggestion" aria-label={`Marqueurs de relation pour ${role === "reason" ? "la raison" : "la preuve"}`}><strong>{markerSuggestion.label}</strong><span>Marqueurs possibles — facultatif</span><ul>{markerSuggestion.examples.map((example) => <li key={example}>{example}</li>)}</ul></aside> : null}
+          </li>;
+        })}</ul>
+      </div>)}
+    </div> : null}
+  </section>;
+}
+
+function ResponseRevisionContent({ revision }: { revision: ResponseRevision }) {
+  const { sourceText, start, end, passage } = revision;
+  return <section className="response-revision" aria-label="Ton texte avec le passage à revoir">
+    <h4>Ton texte — passage à revoir</h4>
+    <blockquote>{sourceText.slice(0, start)}<u className="response-revision__passage">{sourceText.slice(start, end)}</u>{sourceText.slice(end)}</blockquote>
+    <h4>Pourquoi le revoir?</h4>
+    <p>{passage.explanation}</p>
+  </section>;
+}
+
+function ConversationMessageContent({ content, revision }: { content: string; revision?: ResponseRevision }) {
   return <div className="message-content">{content.split(/\n{2,}/).filter(Boolean).map((part, index) => {
     const [firstLine, ...rest] = part.split("\n");
-    return <p key={`${index}-${firstLine}`}>{rest.length > 0 ? <><strong>{firstLine}</strong><span>{rest.join(" ")}</span></> : firstLine}</p>;
+    return <Fragment key={`${index}-${firstLine}`}><p>{rest.length > 0 ? <><strong>{firstLine}</strong>{rest.map((line, lineIndex) => <span key={lineIndex} className={content.startsWith("Repérage ARP") ? (/^A — Affirmation/.test(line) ? "arp-feedback arp-affirmation" : /^R — Raison/.test(line) ? "arp-feedback arp-reason" : /^P — Preuve/.test(line) ? "arp-feedback arp-evidence" : "arp-feedback") : undefined}>{line}{!content.startsWith("Repérage ARP") ? " " : null}</span>)}</> : firstLine}</p>{revision && index === (content.startsWith("Repérage ARP") ? content.split(/\n{2,}/).filter(Boolean).length - 1 : 0) ? <ResponseRevisionContent revision={revision} /> : null}</Fragment>;
   })}</div>;
 }
 
@@ -141,7 +279,6 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       });
       if (!result.ok) {
         teacherAnalysisErrorRef.current = result.error;
-        console.error("[classroom-analysis]", result.error);
         throw new Error(result.error);
       }
       analysisFallbackRef.current = result.usedFallback;
@@ -177,6 +314,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const isInteractiveAssociation = question?.type === "interactive_association";
   const isInteractiveCausalChain = question?.type === "interactive_causal_chain";
   const isMultipleChoice = question?.type === "multiple_choice";
+  const isDevelopment = question?.format === "development-150";
   const [timelineCompleted, setTimelineCompleted] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [expandedChoice, setExpandedChoice] = useState<string | null>(null);
@@ -190,11 +328,12 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     total: data.questions.length,
     percent: Math.round((progressCompletedQuestions / data.questions.length) * 100),
   };
-  const completionReady = Boolean(engineState.summary && finalFeedbackDelivered);
+  const completionReady = !isDevelopment && Boolean(engineState.summary && finalFeedbackDelivered);
   const completionHref = `${data.dashboardHref.replace(/#.*$/, "")}${data.dashboardHref.includes("?") ? "&" : "?"}reveal=bilan#bilan`;
   const heading = getLearningSessionHeading(data);
   const primaryOperation = question?.intellectualOperations.find(({ id }) => id === question.primaryOperationId);
   const initialDocumentId = getInitialQuestionDocument(activeData)?.id ?? null;
+  const [arpWriting, setArpWriting] = useState<{ sourceText: string; parts: string[] } | null>(null);
   const [messages, setMessages] = useState<LearningSessionMessage[]>(() => {
     const index = initialEngineState.currentQuestionIndex;
     const initial = forceReferenceCorrection
@@ -224,10 +363,161 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const submissionLockRef = useRef(false);
   const pendingSubmissionRef = useRef<{ id: string; questionId: string; questionIndex: number; content: string } | null>(null);
   const restoreResponseFocusRef = useRef(false);
+  const conversationRef = useRef<HTMLElement>(null);
+  const composerSlotRef = useRef<HTMLDivElement>(null);
+  const composerFormRef = useRef<HTMLFormElement>(null);
+  const [followingComposerBounds, setFollowingComposerBounds] = useState<{ left: number; width: number; height: number; bottom: number } | null>(null);
+  const developmentComposerFollowing = isDevelopment && Boolean(response.trim()) && !submitting && engineState.status !== "completed";
+  useEffect(() => {
+    if (!developmentComposerFollowing) {
+      setFollowingComposerBounds(null);
+      return;
+    }
+    const slot = composerSlotRef.current;
+    const form = composerFormRef.current;
+    if (!slot || !form) return;
+    let frame = 0;
+    let followingStarted = false;
+    let previousScrollY = window.scrollY;
+    let downwardIntentAt = Number.NEGATIVE_INFINITY;
+    let touchY = 0;
+    const isEditingTarget = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("textarea,input,[contenteditable=true]"));
+    const canScrollInside = (target: EventTarget | null, direction: 1 | -1 = 1) => {
+      let element = target instanceof Element ? target : null;
+      while (element && element !== document.body && element !== document.documentElement) {
+        if (element instanceof HTMLElement) {
+          const style = getComputedStyle(element);
+          const scrollable = /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
+          const hasRoom = direction > 0 ? element.scrollTop + element.clientHeight < element.scrollHeight - 1 : element.scrollTop > 1;
+          if (scrollable && (hasRoom || /contain|none/.test(style.overscrollBehaviorY))) return true;
+        }
+        element = element.parentElement;
+      }
+      return false;
+    };
+    const noteWheelIntent = (event: WheelEvent) => {
+      if (event.deltaY <= 0 || canScrollInside(event.target)) {
+        downwardIntentAt = Number.NEGATIVE_INFINITY;
+        if (event.deltaY < 0 && !canScrollInside(event.target, -1)) reconnectIfHomeVisible();
+        return;
+      }
+      downwardIntentAt = performance.now();
+      startFollowing();
+    };
+    const noteScrollbarIntent = (event: PointerEvent) => {
+      if (event.button === 0 && event.clientX >= document.documentElement.clientWidth && !isEditingTarget(event.target)) downwardIntentAt = performance.now();
+    };
+    const noteTouchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
+    const noteTouchIntent = (event: TouchEvent) => {
+      const nextY = event.touches[0]?.clientY ?? touchY;
+      if (Math.abs(nextY - touchY) > 2) {
+        downwardIntentAt = nextY < touchY && !canScrollInside(event.target) ? performance.now() : Number.NEGATIVE_INFINITY;
+        if (downwardIntentAt !== Number.NEGATIVE_INFINITY) startFollowing();
+        else if (nextY > touchY && !canScrollInside(event.target, -1)) reconnectIfHomeVisible();
+      }
+      touchY = nextY;
+    };
+    const noteKeyboardIntent = (event: KeyboardEvent) => {
+      if (!isEditingTarget(event.target) && (["ArrowUp", "PageUp", "Home"].includes(event.key) || (event.key === " " && event.shiftKey))) {
+        downwardIntentAt = Number.NEGATIVE_INFINITY;
+        if (!canScrollInside(event.target, -1)) reconnectIfHomeVisible();
+      }
+      if (["ArrowDown", "PageDown", "End", " "].includes(event.key) && !event.shiftKey && !isEditingTarget(event.target) && !canScrollInside(event.target)) {
+        if (event.key === " " && event.target instanceof Element && event.target.closest("button,a,[role=button]")) return;
+        downwardIntentAt = performance.now();
+        startFollowing();
+      }
+    };
+    const measure = () => {
+      if (!followingStarted) return;
+      const bounds = slot.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const next = {
+        left: bounds.left,
+        width: bounds.width,
+        height: form.getBoundingClientRect().height,
+        bottom: 12 + Math.max(0, window.innerHeight - (viewport ? viewport.height + viewport.offsetTop : window.innerHeight)),
+      };
+      setFollowingComposerBounds((current) => current && Object.keys(next).every((key) => current[key as keyof typeof next] === next[key as keyof typeof next]) ? current : next);
+    };
+    const scheduleMeasure = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        measure();
+      });
+    };
+    const startFollowing = () => {
+      if (followingStarted) return;
+      followingStarted = true;
+      // Mesure immédiate au premier geste vers le bas, sans attendre la fin du défilement.
+      measure();
+    };
+    const reconnectIfHomeVisible = () => {
+      const pageTop = Math.max(0, document.querySelector(".teacher-preview-navigation")?.getBoundingClientRect().bottom ?? 0);
+      if (!followingStarted || slot.getBoundingClientRect().top < pageTop + 12) return;
+      followingStarted = false;
+      downwardIntentAt = Number.NEGATIVE_INFINITY;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      setFollowingComposerBounds(null);
+    };
+    const handlePageScroll = () => {
+      const nextY = window.scrollY;
+      const now = performance.now();
+      // En remontant, le champ reprend sa place dès que son emplacement revient à l’écran.
+      if (nextY < previousScrollY - 1) {
+        downwardIntentAt = Number.NEGATIVE_INFINITY;
+        reconnectIfHomeVisible();
+      }
+      // Un déplacement automatique dû à la saisie ne déclenche jamais le suivi.
+      if (nextY > previousScrollY && now - downwardIntentAt < 1000) startFollowing();
+      previousScrollY = nextY;
+      if (followingStarted) scheduleMeasure();
+    };
+    const observer = new ResizeObserver(scheduleMeasure);
+    observer.observe(slot);
+    observer.observe(form);
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("scroll", handlePageScroll, { passive: true });
+    window.addEventListener("wheel", noteWheelIntent, { passive: true });
+    window.addEventListener("pointerdown", noteScrollbarIntent, { passive: true });
+    window.addEventListener("touchstart", noteTouchStart, { passive: true });
+    window.addEventListener("touchmove", noteTouchIntent, { passive: true });
+    window.addEventListener("keydown", noteKeyboardIntent);
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
+    window.visualViewport?.addEventListener("scroll", scheduleMeasure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("scroll", handlePageScroll);
+      window.removeEventListener("wheel", noteWheelIntent);
+      window.removeEventListener("pointerdown", noteScrollbarIntent);
+      window.removeEventListener("touchstart", noteTouchStart);
+      window.removeEventListener("touchmove", noteTouchIntent);
+      window.removeEventListener("keydown", noteKeyboardIntent);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
+      window.visualViewport?.removeEventListener("scroll", scheduleMeasure);
+    };
+  }, [developmentComposerFollowing]);
+  useEffect(() => {
+    if (!isDevelopment || !submitting) return;
+    const frame = window.requestAnimationFrame(() => conversationRef.current?.scrollIntoView({ behavior: "auto", block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [isDevelopment, submitting]);
   const messagesRegionRef = useRef<HTMLDivElement>(null);
   const newestMessageRef = useRef<HTMLElement>(null);
   const choiceFeedbackRef = useRef<HTMLElement>(null);
   const renderedMessageCountRef = useRef(messages.length);
+  const developmentConversationExpanded = isDevelopment && (activeQuestionState.attemptNumber > 0 || messages.some(({ author }) => author === "student"));
+  useEffect(() => {
+    if (!developmentConversationExpanded) return;
+    const frame = window.requestAnimationFrame(() => {
+      conversationRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [developmentConversationExpanded, question?.id]);
   useEffect(() => {
     if (!choiceFeedback) return;
     const frame = window.requestAnimationFrame(() => {
@@ -273,7 +563,9 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     renderedMessageCountRef.current = messages.length;
     const region = messagesRegionRef.current;
     const newestMessage = newestMessageRef.current;
-    if (region && newestMessage) revealNewestConversationMessage(region, newestMessage);
+    const annotation = region ? [...region.querySelectorAll<HTMLElement>(".student-annotated-response")].at(-1) : undefined;
+    if (isDevelopment && messages.at(-1)?.arpReview && annotation) annotation.scrollIntoView({ block: "start", behavior: "auto" });
+    else if (region && newestMessage) revealNewestConversationMessage(region, newestMessage);
   }, [messages]);
 
   useEffect(() => {
@@ -290,18 +582,25 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   useEffect(() => {
     if (!submitting && restoreResponseFocusRef.current) {
       restoreResponseFocusRef.current = false;
-      responseInputRef.current?.focus();
+      responseInputRef.current?.focus({ preventScroll: isDevelopment });
     }
-  }, [submitting]);
+  }, [submitting, isDevelopment]);
 
   useEffect(() => {
     const textarea = responseInputRef.current;
     if (!textarea) return;
-    const maximumHeight = 200;
-    textarea.style.height = "auto";
-    textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, 88), maximumHeight)}px`;
-    textarea.style.overflowY = textarea.scrollHeight > maximumHeight ? "auto" : "hidden";
-  }, [response]);
+    const resizeTextarea = () => {
+      const compact = isDevelopment && window.matchMedia("(max-width:720px)").matches;
+      const minimumHeight = compact ? 56 : 88;
+      const maximumHeight = compact ? 112 : 200;
+      textarea.style.height = compact ? "0px" : "auto";
+      textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, minimumHeight), maximumHeight)}px`;
+      textarea.style.overflowY = textarea.scrollHeight > maximumHeight ? "auto" : "hidden";
+    };
+    resizeTextarea();
+    window.addEventListener("resize", resizeTextarea);
+    return () => window.removeEventListener("resize", resizeTextarea);
+  }, [response, isDevelopment]);
 
   if (!question) return null;
 
@@ -351,8 +650,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     }
   }
 
-  async function sendLocalResponse() {
-    const content = response.trim();
+  async function sendLocalResponse(override?: { content: string; displayContent: string; target?: { messageId: string; elementIndex: number; role: ARPRole; value: string } }) {
+    const content = (override?.content ?? response).trim();
     if (!content || submitting || submissionLockRef.current || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit)) return;
     if (referenceCorrectionMode) {
       await completeWithReferenceCorrection(content);
@@ -397,9 +696,9 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     setSubmitting(true);
     setAnalysisUnavailable(false);
     setPersistenceMessage("");
-    setMessages((current) => current.some(({ id }) => id === optimisticMessageId)
+    if (!override?.target) setMessages((current) => current.some(({ id }) => id === optimisticMessageId)
       ? current
-      : [...current, { id: optimisticMessageId, author: "student", content }]);
+      : [...current, { id: optimisticMessageId, author: "student", content: override?.displayContent ?? content }]);
     setResponse("");
     try {
       let consolidationPersistenceError = "";
@@ -412,14 +711,13 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       if (transition.feedback?.technicalNotice
         && nextState.questionStates[engineState.currentQuestionIndex]?.attemptNumber === activeQuestionState.attemptNumber) {
         const outageFeedback = teacherApiTest && teacherAnalysisErrorRef.current
-          ? `${teacherAnalysisErrorRef.current} Ta réponse est conservée et cette tentative ne compte pas.`
+          ? `${teacherAnalysisErrorRef.current} Cette tentative ne compte pas.`
           : transition.feedback.studentFacingText;
-        setMessages((current) => [
-          ...current,
-          { id: `socrato-analysis-unavailable-${current.length}`, author: "socrato", content: outageFeedback },
-        ]);
-        setResponse(content);
-        setAnalysisUnavailable(true);
+        if (!override?.target) {
+          setMessages((current) => [...current, { id: `socrato-analysis-unavailable-${current.length}`, author: "socrato", content: outageFeedback }]);
+          setResponse(content);
+          setAnalysisUnavailable(true);
+        }
         return;
       }
       if (transition.sessionCompleted) {
@@ -479,19 +777,43 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       }
       if (transition.feedback) {
         const feedback = transition.feedback;
-        const conversationFeedback = transition.hint
-          ? `${feedback.studentFacingText}\n\nIndice\n${transition.hint.text}`
-          : feedback.studentFacingText;
-        setMessages((current) => current.at(-1)?.author === "socrato" && current.at(-1)?.content === conversationFeedback ? current : [...current, {
-          id: `socrato-${current.length}`,
-          author: "socrato",
-          content: conversationFeedback,
-        }]);
+        const analysis = nextState.questionStates[engineState.currentQuestionIndex]?.lastAnalysis;
+        if (override?.target && analysis?.arpAnalysis?.length) {
+          // Mise à jour de la même discussion : le résultat reste sous la case envoyée.
+          const target = override.target;
+          setMessages((current) => {
+            const previous = current.find((message) => message.id === target.messageId);
+            const sourceMessage = current.findLast((message) => message.author === "student" && message.arpAnnotation);
+            const elements = analysis.arpAnalysis!.map((element, elementIndex) => {
+              const copy = { ...element };
+              for (const role of ARP_ROLES) {
+                const oldQuote = previous?.arpReview?.elements[elementIndex]?.[role].quote;
+                const fallback = elementIndex === target.elementIndex && role === target.role ? target.value.trim() : oldQuote;
+                if (fallback && content.includes(fallback) && ((elementIndex === target.elementIndex && role === target.role) || !copy[role].quote || fallback.includes(copy[role].quote))) copy[role] = { ...copy[role], quote: fallback };
+              }
+              return copy;
+            });
+            const revision = createResponseRevision(content, analysis);
+            const updatedReview = { sourceText: content, elements, correctionQuote: revision?.passage.quote };
+            return current.map((message) => message.id === target.messageId
+              ? { ...message, content: "", revision, arpReview: updatedReview }
+              : message.id === sourceMessage?.id ? { ...message, arpAnnotation: updatedReview } : message);
+          });
+        } else {
+          const conversationFeedback = transition.hint ? `${feedback.studentFacingText}\n\nIndice\n${transition.hint.text}` : feedback.studentFacingText;
+          const revision = createResponseRevision(content, analysis);
+          const review = isDevelopment && analysis?.arpAnalysis?.length ? { sourceText: content, elements: analysis.arpAnalysis, correctionQuote: revision?.passage.quote } : undefined;
+          setMessages((current) => [...current.map((message) => message.id === optimisticMessageId && review ? { ...message, arpAnnotation: review } : message), {
+            id: `socrato-${current.length}`, author: "socrato", content: conversationFeedback,
+            revision, arpReview: review,
+          }]);
+        }
         if (transition.sessionCompleted) setFinalFeedbackDelivered(true);
       }
       setPersistenceMessage(consolidationPersistenceError);
       setAnalysisUnavailable(false);
       pendingSubmissionRef.current = null;
+      return nextState.questionStates[engineState.currentQuestionIndex]?.lastAnalysis;
     } catch (error) {
       setMessages((current) => current.filter(({ id }) => id !== optimisticMessageId));
       setResponse(content);
@@ -545,12 +867,6 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     void sendLocalResponse();
   }
 
-  function handleResponseKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
-    event.preventDefault();
-    void sendLocalResponse();
-  }
-
   function obtainLocalHint() {
     if (engineState.status === "completed") return;
     const transition = requestNextHint(engineDefinition, engineState);
@@ -569,6 +885,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
 
   const responseUnavailable = submitting || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit);
   const sendUnavailable = !response.trim() || responseUnavailable;
+  const latestARPReviewIndex = messages.findLastIndex((message) => Boolean(message.arpReview));
   const questionDocuments = getQuestionDocuments(activeData);
   const usesEmbeddedCauseDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.causeDocuments?.length);
   const usesEmbeddedAssociationDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.items.some(({ documentId }) => documentId));
@@ -650,7 +967,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
         await createConfiguredDataRepository(window.localStorage).saveStudentOutcome(state.summary);
       }
     } catch {
-      setPersistenceMessage("Ton bilan n’a pas pu être enregistré. Réessaie avant de quitter.");
+      setPersistenceMessage(isDevelopment ? "Ta réponse n’a pas pu être enregistrée. Réessaie avant de quitter." : "Ton bilan n’a pas pu être enregistré. Réessaie avant de quitter.");
     }
   }
 
@@ -731,8 +1048,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   }
 
   return (
-    <main className={`learning-session min-h-screen${teacherPreview ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
-      {teacherPreview ? <nav className="teacher-preview-navigation" aria-label="Navigation du test enseignant"><strong>Mode test enseignant · aucune réponse enregistrée</strong><div><button type="button" disabled={engineState.currentQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button><span>{progress.current === progress.total ? `Dernière question · ${progress.current} sur ${progress.total}` : `Question ${progress.current} sur ${progress.total}`}</span><button type="button" disabled={engineState.currentQuestionIndex >= data.questions.length - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button><button type="button" className="teacher-preview-close" onClick={exitTeacherPreview}>Fermer l’aperçu</button></div></nav> : null}
+    <main data-question-id={question.id} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
+      {teacherPreview && !teacherApiTest ? <nav className="teacher-preview-navigation" aria-label="Navigation du test enseignant"><strong>Mode test enseignant · aucune réponse enregistrée</strong><div><button type="button" disabled={engineState.currentQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button><span>{progress.current === progress.total ? `Dernière question · ${progress.current} sur ${progress.total}` : `Question ${progress.current} sur ${progress.total}`}</span><button type="button" disabled={engineState.currentQuestionIndex >= data.questions.length - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button><button type="button" className="teacher-preview-close" onClick={exitTeacherPreview}>Fermer l’aperçu</button></div></nav> : null}
       <header className="session-header">
         <div className="session-header-top">
           <Link href={data.dashboardHref} className="session-brand" aria-label="Retour au tableau de bord Socrato">
@@ -756,7 +1073,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       </header>
       {persistenceMessage && !analysisUnavailable ? <div className="session-data-error" role="alert"><p>{persistenceMessage}</p></div> : null}
 
-      <div className={`session-layout${isInteractiveTimeline || isInteractiveAssociation || isInteractiveCausalChain ? " session-layout--timeline" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}`}>
+      <div style={developmentComposerFollowing && followingComposerBounds ? { paddingBottom: followingComposerBounds.height + 36 } : undefined} className={`session-layout${isInteractiveTimeline || isInteractiveAssociation || isInteractiveCausalChain ? " session-layout--timeline" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
         {isInteractiveCausalChain && question.causalChainInteraction ? (
           <InteractiveCausalChainQuestion key={question.id} question={question} operationLabel={primaryOperation?.label} initialAttempts={activeQuestionState.attemptNumber} initialHintLevel={activeQuestionState.hintLevel} onAttempt={recordObjectiveAttempt} onHint={recordObjectiveHint} onComplete={(satisfactory, attemptNumber) => { setTimelineCompleted(true); void completeObjectiveQuestion(satisfactory, attemptNumber); }} />
         ) : isInteractiveTimeline && question.timelineInteraction ? (
@@ -773,9 +1090,18 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                 <h2 id="question-section-title">Question {question.number}</h2>
                 {primaryOperation ? <span className="operation-chip">{primaryOperation.label}</span> : null}
               </div>
+              {question.developmentContext ? <p>{question.developmentContext}</p> : null}
               <div className="question-card-heading-row">
                 <h3 id="question-title">{question.prompt}</h3>
               </div>
+              {isDevelopment ? (
+                <div style={{ marginTop: 8 }}>
+                  <p>{question.instruction.split("\n")[0]}</p>
+                  <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>
+                    {question.instruction.split("\n").slice(1).map((instruction) => <li key={instruction}>{instruction}</li>)}
+                  </ul>
+                </div>
+              ) : null}
               {isMultipleChoice && question.answerOptions ? (
                 <div className={`multiple-choice-options${question.answerOptions.some(option => option.imageUrl) ? " multiple-choice-options--maps" : ""}`} role="radiogroup" aria-label="Choix de réponse">
                   {question.answerOptions.map((option) => (
@@ -797,12 +1123,33 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
             </div>
 
             {isMultipleChoice ? (question.answerOptions?.some(option => option.imageUrl) ? (choiceFeedback ? renderMultipleChoiceResponse() : null) : questionDocuments.length === 0 ? renderMultipleChoiceResponse(true) : choiceFeedback ? renderMultipleChoiceResponse() : null) : (
-            <section className="conversation" aria-label="Conversation avec Socrato">
+            <div className={`conversation-frame${isDevelopment ? " development-conversation-frame" : ""}`}>
+            
+            <section id="question-conversation" ref={conversationRef} className={`conversation${developmentConversationExpanded ? " conversation--expanded" : ""}`} aria-label="Conversation avec Socrato">
+            {isDevelopment && questionDocuments.length > 0 ? <div className="documentary-dossier-toolbar"><a className="documentary-dossier-link" href="#documents-title"><span aria-hidden="true">▤</span><span><strong>Dossier documentaire</strong><small>{questionDocuments.length} documents sous la conversation</small></span><span>Voir les documents ↓</span></a></div> : null}
             <div ref={messagesRegionRef} className="message-list" aria-live="polite" aria-relevant="additions">
               {messages.map((message, index) => (
-                <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}`}>
+                <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${message.id.startsWith("socrato-analysis-unavailable-") ? " message--analysis-error" : ""}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
                   <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>
-                  <ConversationMessageContent content={message.content} />
+                  {message.author === "student" && message.arpAnnotation ? <StudentAnnotatedResponse review={message.arpAnnotation} pausedParts={arpWriting?.sourceText === message.arpAnnotation.sourceText ? arpWriting.parts : []} onShowCorrections={() => messagesRegionRef.current?.querySelectorAll<HTMLElement>(".arp-correction-review").item(0)?.scrollIntoView({ block: "start", behavior: "smooth" })} /> : null}
+                  {message.arpReview ? <ARPTextReview review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
+                    const sourceText = message.arpReview!.sourceText;
+                    const partKey = `${elementIndex}:${role}`;
+                    setArpWriting((current) => current?.sourceText === sourceText && current.parts.includes(partKey) ? current : { sourceText, parts: [...(current?.sourceText === sourceText ? current.parts : []), partKey] });
+                  }} editable={index === latestARPReviewIndex && engineState.status !== "completed" && !pendingNextState} busy={submitting} onRevise={async (elementIndex, role, value) => {
+                    const updatedText = applyARPRevision(message.arpReview!, elementIndex, role, value);
+                    const analysis = await sendLocalResponse({ content: updatedText, displayContent: value.trim(), target: { messageId: message.id, elementIndex, role, value } });
+                    const element = analysis?.arpAnalysis?.[elementIndex];
+                    if (!element) return null;
+                    const part = element[role];
+                    const linkIssue = role === "reason" && element.coherence.status === "to_review" && ARP_ROLES.every((key) => element[key].status === "present");
+                    const success = part.status === "present" && !linkIssue;
+                    const successMessages = { affirmation: "Ton affirmation répond bien à cet élément de la question.", reason: "Ta raison explique bien ton affirmation.", evidence: "Ce fait appuie bien ton explication." };
+                    const allSucceeded = analysis.pedagogicalOutcome === "satisfactory" && analysis.arpAnalysis!.every((item) => item.coherence.status === "sound" && ARP_ROLES.every((key) => item[key].status === "present"));
+                    return { success, allSucceeded, feedback: success ? successMessages[role] : (linkIssue ? element.coherence.comment : part.comment) };
+                  }} /> : null}
+                  {!message.arpReview && !message.arpAnnotation ? <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content) : message.content} revision={message.revision} /> : null}
+                  {isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={`socrato:section-c-plan:${data.id}:${data.activityId}:${question.id}`} /> : null}
                   {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className="socrato-next-question" onClick={continueAfterSocratoFeedback}>Continuer avec la question suivante →</button> : null}
                   {message.author === "socrato" && index === messages.length - 1 && analysisUnavailable ? <div className="analysis-recovery-actions">
                     {response.trim() ? <button type="button" className="socrato-next-question" disabled={submitting} onClick={() => void sendLocalResponse()}>Analyser ma réponse de nouveau</button> : null}
@@ -810,12 +1157,13 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                   </div> : null}
                 </article>
               ))}
-              {submitting ? <p className="analysis-waiting-message" role="status">Socrato analyse ta réponse…</p> : null}
+              {submitting && latestARPReviewIndex < 0 ? <AnalysisWaiting label="Socrato analyse ta réponse" /> : null}
               {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} strengths={engineState.summary.strengths} consolidationTargets={engineState.summary.consolidationTargets} teacherPreview={teacherPreview} /> : null}
             </div>
-            <form className="response-composer" onSubmit={submitLocalResponse}>
+            <div ref={composerSlotRef} className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
+            <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
               <div className="response-composer-shell">
-                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => setResponse(event.target.value)} onKeyDown={handleResponseKeyDown} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
+                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => setResponse(event.target.value)} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
                 <div className="composer-toolbar">
                 <button type="submit" className="composer-icon-button submit-button" disabled={sendUnavailable} aria-label="Envoyer ma réponse" title="Envoyer ma réponse">
                   <svg className="submit-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
@@ -823,14 +1171,17 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                 </div>
               </div>
             </form>
+            </div>
             </section>
+            
+            </div>
             )}
           </div>
         </section>
 
         {questionDocuments.length === 0 || usesEmbeddedCauseDocumentBank ? null : <>
         {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading">
-          {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading-copy"><h2 id="documents-title" className="column-title">Documents historiques</h2><span /></div>}
+          {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading-copy"><h2 id="documents-title" className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>{isDevelopment ? <a className="documentary-return-link" href="#question-conversation">↑ Revenir à mon texte</a> : <span />}</div>}
         </div>}
         <DocumentsPane key={question.id} documents={questionDocuments} initialDocumentId={initialDocumentId} stacked={useStackedDocuments} />
         </>}
@@ -1027,7 +1378,7 @@ function InteractiveAssociationQuestion({ question, documents, operationLabel, i
     return <button key={item.id} type="button" draggable={!completed} aria-pressed={selectedItemId === item.id} onDragStart={(event) => beginDrag(event, item.id)} onClick={() => setSelectedItemId(item.id)}><span>{item.label}</span></button>;
   }
 
-  return <section className={`association-question${useCompactDateLayout ? " association-question--compact-dates association-question--date-timeline" : ""}${hasMapLayout ? " association-question--map" : ""}${hasDocumentItems ? " association-question--documents" : ""}`} aria-labelledby="association-question-title">
+  return <section className={`association-question${question.id === "question:industrie-forestiere:association-bois-marches" ? " association-question--forestry-markets" : ""}${useCompactDateLayout ? " association-question--compact-dates association-question--date-timeline" : ""}${hasMapLayout ? " association-question--map" : ""}${hasDocumentItems ? " association-question--documents" : ""}`} aria-labelledby="association-question-title">
     <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number}</p>{operationLabel ? <span className="operation-chip">{operationLabel}</span> : null}</div><h2 id="association-question-title">{question.prompt}</h2>{hasDocumentItems && question.instruction && question.instruction !== question.prompt ? <p className="association-question__intro">{question.instruction}</p> : null}</div></header>
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
     <section className={`association-pool${hasImageItems ? " association-pool--images" : ""}${hasDocumentItems ? " association-pool--documents" : ""}${hasCauseLayer ? " migration-movement-pool" : ""}`} aria-labelledby="association-pool-title">{hasCauseLayer ? <header className="migration-step-heading"><span>A</span><h3 id="association-pool-title">Place les mouvements migratoires</h3></header> : <h3 id="association-pool-title">{hasDocumentItems ? "Documents à associer" : "Éléments à associer"}</h3>}<div>{interaction.items.filter(({ id }) => !assignedItemIds.has(id)).map(renderAssociationItem)}</div></section>

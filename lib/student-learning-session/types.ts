@@ -1,3 +1,4 @@
+import type { ResponseRevision } from "./response-revision";
 import type { HistoricalPeriod } from "../student-dashboard/types.ts";
 import type { StudentProgressContract } from "../student-progress/types.ts";
 import type { HistoricalComparisonChart } from "../pedagogical-reference/historical-comparison-charts.ts";
@@ -46,6 +47,9 @@ export type LearningSessionQuestionDocument = {
 };
 
 export type LearningSessionMessage = {
+  arpAnnotation?: import("./arp-review.ts").ARPReview;
+  arpReview?: import("./arp-review.ts").ARPReview;
+  revision?: ResponseRevision;
   id: string;
   author: "socrato" | "student" | "system";
   content: string;
@@ -58,6 +62,7 @@ export type LearningSessionQuestion = {
   number: number;
   prompt: string;
   instruction: string;
+  developmentContext?: string;
   primaryOperationId: string;
   featuredDocumentId?: string;
   intellectualOperations: Array<{ id: string; label: string }>;

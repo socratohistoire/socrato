@@ -285,12 +285,12 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   const second = createLocalActivityPreview(unlimitedRevisionConfig, catalog);
   assert.deepEqual(first, second);
   assert.deepEqual(first.documents.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
-  assert.equal(catalog.questions.length, 134);
+  assert.equal(catalog.questions.length, 138);
   assert.equal(catalog.questions.some(({ id }) => id === "question:acte-union:document-interpretation-005"), false);
   assert.equal(first.operationLabel, "Établir des liens de causalité");
   assert.equal(first.question, catalog.questions[0]?.prompt);
   assert.match(first.question, /réponse britannique.*Rébellions/);
-  assert.equal(first.guidance[0], "J’attends ta réponse.");
+  assert.equal(first.guidance[0], "Je suis prêt à t’aider…");
   assert.equal(first.questionId, catalog.questions[0]?.id);
 });
 
@@ -301,7 +301,7 @@ test("Socrato attend la réponse pour toutes les réponses courtes", async () =>
     .filter(({ question }) => question.format === "short-answer");
   assert.ok(shortAnswerIndexes.length > 0);
   for (const { question, index } of shortAnswerIndexes) {
-    assert.equal(createLocalActivityPreview(unlimitedRevisionConfig, catalog, index).guidance[0], "J’attends ta réponse.");
+    assert.equal(createLocalActivityPreview(unlimitedRevisionConfig, catalog, index).guidance[0], "Je suis prêt à t’aider…");
   }
 });
 
@@ -313,7 +313,7 @@ test("Socrato attend simplement la réponse dès qu’une question ne contient a
     .filter(({ question }) => question.historicalDocumentIds.length === 0);
   assert.ok(questionsWithoutDocuments.length > 0);
   for (const { index } of questionsWithoutDocuments) {
-    assert.equal(createLocalActivityPreview(unlimitedRevisionConfig, catalog, index).guidance[0], "J’attends ta réponse.");
+    assert.equal(createLocalActivityPreview(unlimitedRevisionConfig, catalog, index).guidance[0], "Je suis prêt à t’aider…");
   }
 });
 
@@ -325,7 +325,7 @@ test("Socrato attend la réponse pour toutes les interprétations de documents",
   assert.ok(documentQuestionIndexes.length > 0);
   for (const { index } of documentQuestionIndexes) {
     const guidance = createLocalActivityPreview(unlimitedRevisionConfig, catalog, index).guidance[0];
-    assert.equal(guidance, "J’attends ta réponse.");
+    assert.equal(guidance, "Je suis prêt à t’aider…");
   }
 });
 

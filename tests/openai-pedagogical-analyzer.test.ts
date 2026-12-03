@@ -611,3 +611,57 @@ test("utilise la configuration pédagogique avant l’ancien réglage Sol", asyn
   await analyzer.analyze(response, question);
   assert.equal(requestBody?.model, "gpt-5.6-terra");
 });
+
+test("renvoie un passage exact à souligner et ignore une citation inventée sans refaire un appel IA", async () => {
+  const { OpenAIPedagogicalResponseAnalyzer } = await import("../lib/pedagogical-session-engine/openai-analyzer.ts");
+  const text = "L’Acte d’Union sépare les deux Canadas.";
+  for (const quote of [text, "L’Acte d’Union crée deux pays."]) {
+    let calls = 0;
+    const analyzer = new OpenAIPedagogicalResponseAnalyzer({ apiKey: "test-key", model: "test-model", fetch: async (_input, init) => {
+      calls += 1;
+      const request = JSON.parse(String(init?.body));
+      assert.ok(request.text.format.schema.required.includes("correctionPassages"));
+      assert.match(request.instructions, /caractère pour caractère/);
+      return new Response(JSON.stringify({ output: [{ content: [{ type: "output_text", text: JSON.stringify({ ...validAnalysis, correctionPassages: [{ quote, explanation: "Vérifie si les deux Canadas sont réunis ou séparés." }] }) }] }] }), { status: 200 });
+    } });
+    const result = await analyzer.analyze({ ...response, content: text }, question);
+    assert.equal(result.correctionPassages?.length, quote === text ? 1 : 0);
+    assert.equal(calls, 1);
+  }
+});
+
+test("borne les reprises ARP au délai global plutôt que recommencer un appel complet", async () => {
+  const { OpenAIPedagogicalResponseAnalyzer } = await import("../lib/pedagogical-session-engine/openai-analyzer.ts");
+  let calls = 0;
+  const analyzer = new OpenAIPedagogicalResponseAnalyzer({ apiKey: "test", model: "test", requestTimeoutMs: 8, retryBaseDelayMs: 25, fetch: async () => {
+    calls += 1;
+    return new Response("{}", { status: 429 });
+  } });
+  await assert.rejects(() => analyzer.analyze(response, { ...question, writingMethod: "ARP" }), /délai global/);
+  assert.equal(calls, 1);
+});
+
+test("aligne les citations typographiques sur le texte exact sans accepter de paraphrase", async () => {
+  const { alignARPQuoteToSource } = await import("../lib/pedagogical-session-engine/openai-analyzer.ts");
+  const source = "L’instabilité des gouvernements\n\nencourage l’union.";
+  assert.equal(alignARPQuoteToSource(source, "L'instabilité des gouvernements encourage l'union."), source);
+  assert.equal(alignARPQuoteToSource(source, "Les crises encouragent la fédération."), undefined);
+  assert.equal(alignARPQuoteToSource("L’union. L'union.", "l'union."), undefined);
+});
+
+test("normalise une absence citée sans inventer une preuve ni demander un second appel", async () => {
+  const { OpenAIPedagogicalResponseAnalyzer } = await import("../lib/pedagogical-session-engine/openai-analyzer.ts");
+  const part = { quote: "Je n'ai pas trouvé de fait.", status: "missing", comment: "Quel fait du document peux-tu ajouter?" };
+  const candidate = { ...validAnalysis, arpAnalysis: [{ label: "Une cause", affirmation: { quote: "L'instabilité", status: "present", comment: "" }, reason: { quote: "encourage l'union", status: "present", comment: "" }, evidence: part, coherence: { status: "incomplete", comment: "Une preuve manque." } }] };
+  let calls = 0;
+  const analyzer = new OpenAIPedagogicalResponseAnalyzer({ apiKey: "test", model: "test", fetch: async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ output: [{ content: [{ type: "output_text", text: JSON.stringify(candidate) }] }] }));
+  } });
+  const result = await analyzer.analyze({ ...response, content: "L’instabilité encourage l’union. Je n’ai pas trouvé de fait." }, { ...question, writingMethod: "ARP" });
+  assert.equal(result.arpAnalysis?.[0].affirmation.quote, "L’instabilité");
+  assert.equal(result.arpAnalysis?.[0].reason.quote, "encourage l’union");
+  assert.equal(result.arpAnalysis?.[0].evidence.quote, "");
+  assert.equal(result.arpAnalysis?.[0].evidence.status, "missing");
+  assert.equal(calls, 1);
+});

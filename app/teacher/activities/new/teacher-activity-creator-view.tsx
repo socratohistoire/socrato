@@ -323,6 +323,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
         <Link href="/teacher/activities/industrialisation-partie-b"><Icon name="format"/>Partie B — Industrialisation</Link>
         <Link href="/teacher/activities/politique-nationale-partie-b"><Icon name="format"/>Partie B — Politique nationale</Link>
         <Link href="/teacher/activities/migrations-partie-b"><Icon name="format"/>Partie B — Migrations</Link>
+        <Link href="/teacher/activities/revision-programme-1840-1896"><Icon name="format"/>Révision du programme — 1840-1896</Link>
         <Link href="/teacher/activities/eglise-catholique-partie-b"><Icon name="format"/>Partie B — Église catholique</Link>
         <Link className="creator-create-link" href={classroomMode ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new"} aria-current="page"><span className="creator-create-icon"><Icon name="edit"/></span><span>{classroomMode ? "Mode classe" : "Créer une activité"}</span><span className="creator-create-arrow" aria-hidden="true">→</span></Link>
       </nav>

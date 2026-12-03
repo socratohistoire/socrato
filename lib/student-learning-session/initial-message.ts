@@ -1,1 +1,1 @@
-export const SOCRATO_INITIAL_RESPONSE_PROMPT = "J’attends ta réponse.";
+export const SOCRATO_INITIAL_RESPONSE_PROMPT = "Je suis prêt à t’aider…";

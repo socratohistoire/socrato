@@ -40,7 +40,26 @@ export type StudentResponse = PedagogicalIdentifiers & {
   };
 };
 
+export type ResponseCorrectionPassage = {
+  quote: string;
+  explanation: string;
+};
+
+export type ARPPart = {
+  quote: string;
+  status: "present" | "missing" | "incorrect" | "partial";
+  comment: string;
+};
+export type ARPElement = {
+  label: string;
+  affirmation: ARPPart;
+  reason: ARPPart;
+  evidence: ARPPart;
+  coherence: { status: "sound" | "to_review" | "incomplete"; comment: string };
+};
+
 export type StructuredResponseAnalysis = {
+  arpAnalysis?: ARPElement[];
   responseDisposition: ResponseDisposition;
   pedagogicalOutcome: PedagogicalOutcome;
   historicalAccuracy: AssessmentLevel;
@@ -52,6 +71,7 @@ export type StructuredResponseAnalysis = {
   usedDocumentIds: string[];
   observedStrengths: string[];
   missingElements: string[];
+  correctionPassages?: ResponseCorrectionPassage[];
   nextAction: NextAction;
   confidence: "low" | "medium" | "high";
 };
@@ -98,6 +118,7 @@ export type PedagogicalQuestionDefinition = {
   hintSequence: Record<ExplicitHintLevel, string>;
   /** undefined conserve la règle générale de trois essais; null poursuit le guidage jusqu’à son terme. */
   maxAttempts?: number | null;
+  writingMethod?: "ARP";
   evaluationContext?: {
     questionPrompt: string;
     instruction: string;

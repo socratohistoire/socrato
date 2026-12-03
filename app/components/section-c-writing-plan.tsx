@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { parseSectionCPlan, sectionCPlanColumns, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
+import "./section-c-writing-plan.css";
+
+export function SectionCWritingPlan({ questionId, storageKey }: { questionId: string; storageKey: string }) {
+  const [plan, setPlan] = useState(() => parseSectionCPlan(null));
+  const [collapsed, setCollapsed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [pinned, setPinned] = useState<{ left: number; width: number; height: number; top: number } | null>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const pinnedRef = useRef(false);
+  const naturalHeightRef = useRef(0);
+  const columns = sectionCPlanColumns(questionId);
+
+  useEffect(() => {
+    try { setPlan(parseSectionCPlan(window.sessionStorage.getItem(storageKey))); } catch { /* Le plan reste utilisable sans stockage. */ }
+    setLoaded(true);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!loaded) return;
+    try { window.sessionStorage.setItem(storageKey, JSON.stringify(plan)); } catch { /* Les notes restent dans la page. */ }
+  }, [loaded, plan, storageKey]);
+
+  // Les notes grandissent avec leur contenu : aucun défilement dans les cases.
+  useLayoutEffect(() => {
+    if (collapsed) return;
+    const resize = () => panelRef.current?.querySelectorAll("textarea").forEach((textarea) => {
+      textarea.style.height = "0px";
+      textarea.style.height = `${Math.max(42, textarea.scrollHeight + 2)}px`;
+    });
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [plan, collapsed]);
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    const panel = panelRef.current;
+    const conversation = slot?.closest<HTMLElement>(".conversation");
+    if (!slot || !panel || !conversation) return;
+    let frame = 0;
+    const measure = () => {
+      const bounds = slot.getBoundingClientRect();
+      const top = Math.max(0, document.querySelector(".teacher-preview-navigation")?.getBoundingClientRect().bottom ?? 0) + 4;
+      if (!pinnedRef.current) naturalHeightRef.current = panel.getBoundingClientRect().height;
+      const height = naturalHeightRef.current;
+      // Le plan reste accessible dès que sa place d’origine sort de l’écran.
+      const shouldPin = bounds.top < top;
+      pinnedRef.current = shouldPin;
+      const next = shouldPin ? { left: bounds.left, width: bounds.width, height, top } : null;
+      setPinned((current) => current?.left === next?.left && current?.width === next?.width && current?.height === next?.height && current?.top === next?.top ? current : next);
+    };
+    const schedule = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(measure);
+    };
+    measure();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(slot);
+    observer.observe(panel);
+    observer.observe(conversation);
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [collapsed]);
+
+  const cell = (field: SectionCPlanField, column: number, kind: "affirmation" | "reason" | "evidence") => {
+    const labels = { affirmation: "A — Affirmation", reason: "R — Raison", evidence: "P — Preuve" };
+    const placeholders = { affirmation: "Présente ton idée.", reason: "Explique pourquoi ou comment.", evidence: "Note un fait précis du dossier qui appuie ton explication." };
+    return <td className={`arp-${kind}`}>
+      <label htmlFor={`${questionId}-${field}`}>{labels[kind]}</label>
+      <textarea id={`${questionId}-${field}`} aria-label={`${columns[column]} — ${labels[kind]}`} rows={2} maxLength={2000} value={plan[field]} onChange={(event) => setPlan((current) => ({ ...current, [field]: event.target.value }))} placeholder={placeholders[kind]} />
+    </td>;
+  };
+
+  return <div ref={slotRef} className="section-c-plan-slot" style={pinned ? { minHeight: pinned.height } : undefined}>
+    <section ref={panelRef} className={`section-c-plan${pinned ? " section-c-plan--pinned" : ""}${collapsed ? " section-c-plan--collapsed" : ""}`} style={pinned ? { left: pinned.left, width: pinned.width, top: `calc(${pinned.top ?? 4}px + env(safe-area-inset-top))` } : undefined} aria-label="Plan de rédaction — non évalué">
+      <header><h4>Mon plan ARP</h4><button type="button" className="section-c-plan-toggle" aria-expanded={!collapsed} aria-controls={`${questionId}-plan-fields`} onClick={() => setCollapsed((current) => !current)}><span aria-hidden="true">{collapsed ? "+" : "−"}</span> {collapsed ? "Ouvrir mon plan" : "Réduire le plan"}</button></header>
+      <div id={`${questionId}-plan-fields`} hidden={collapsed}>
+      <table>
+        <thead><tr><th scope="col">{columns[0]}</th><th scope="col">{columns[1]}</th></tr></thead>
+        <tbody>
+          <tr>{cell("firstElement", 0, "affirmation")}{cell("secondElement", 1, "affirmation")}</tr>
+          <tr>{cell("firstExplanation", 0, "reason")}{cell("secondExplanation", 1, "reason")}</tr>
+          <tr>{cell("firstEvidence", 0, "evidence")}{cell("secondEvidence", 1, "evidence")}</tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </div>;
+}

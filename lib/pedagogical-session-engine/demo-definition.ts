@@ -26,6 +26,7 @@ function questionDefinition(question: LearningSessionQuestion, notionId: string)
     documentIds: question.documentRelations.map(({ documentId }) => documentId),
     requiredDocumentIds: question.requiredDocumentIds ?? question.documentRelations.map(({ documentId }) => documentId),
     maxAttempts: question.maxAttempts,
+    writingMethod: question.format === "development-150" ? "ARP" : undefined,
     hintSequence: createHintSequence(question),
   };
 }

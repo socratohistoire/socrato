@@ -105,7 +105,7 @@ export const POLITIQUE_NATIONALE_CPR_MARKET_QUESTION = {
   format: "document-interpretation",
   prompt: "Explique comment le Canadien Pacifique relie la colonisation de l’Ouest au développement du marché intérieur.",
   instruction: "Appuie-toi sur le document pertinent, puis explique comment le chemin de fer favorise à la fois le peuplement de l’Ouest et les échanges entre l’Ouest et l’Est du Canada.",
-  initialGuidance: "J’attends ta réponse…",
+  initialGuidance: "Je suis prêt à t’aider…",
   expectedAnswer: "Le Canadien Pacifique rend l’établissement agricole dans les Prairies plus accessible et permet aux colons d’expédier leur grain vers les marchés de l’Est. En retour, l’augmentation de la population et de sa richesse crée dans l’Ouest des consommateurs pour les produits fabriqués dans les régions industrielles de l’Est. Le chemin de fer relie donc l’Ouest agricole à l’Est manufacturier et agrandit le marché intérieur canadien.",
   historicalDocumentIds: POLITIQUE_NATIONALE_CPR_MARKET_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

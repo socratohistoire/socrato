@@ -447,8 +447,8 @@
   .document-system-card--stacked .stacked-document-list:has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"])>.stacked-document:nth-child(3){grid-column:2;grid-row:1}
 }
 .timeline-question img{-webkit-user-drag:none;user-select:none}
-@media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline){height:100dvh;min-height:700px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;column-gap:20px;overflow:hidden;padding-top:14px;padding-bottom:14px}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .documents-heading{grid-column:2;grid-row:1;margin-top:0;transform:translateY(16px)}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .question-pane{grid-column:1;grid-row:1/3}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .documents-pane{grid-column:2;grid-row:2}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .question-pane,.learning-session .session-layout--with-documents:not(.session-layout--timeline) .documents-pane{height:100%;min-height:0;display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline) .documents-module{height:100%;min-height:0}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline) .documents-module{display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .conversation{min-height:0;height:100%;flex:1;overflow:hidden}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .message-list{min-height:0;max-height:none;flex:1}.learning-session .session-layout--with-documents:not(.session-layout--timeline) .document-system-card{height:100%;min-height:0;flex:1;overflow:hidden}}
-@media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline) .document-system-card--stacked .stacked-document-list{height:100%!important}}
+@media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development){height:100dvh;min-height:700px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;column-gap:20px;overflow:hidden;padding-top:14px;padding-bottom:14px}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-heading{grid-column:2;grid-row:1;margin-top:0;transform:translateY(16px)}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-pane{grid-column:1;grid-row:1/3}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-pane{grid-column:2;grid-row:2}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-pane,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-pane{height:100%;min-height:0;display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-module{height:100%;min-height:0}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-module{display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .conversation{min-height:0;height:100%;flex:1;overflow:hidden}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .message-list{min-height:0;max-height:none;flex:1}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .document-system-card{height:100%;min-height:0;flex:1;overflow:hidden}}
+@media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .document-system-card--stacked .stacked-document-list{height:100%!important}}
 @media (min-width:800px) and (max-height:850px){.session-layout--timeline{min-height:0!important;padding-top:10px;padding-bottom:12px}.timeline-question{gap:8px}.timeline-question__header{padding:8px 14px}.timeline-question__header h2{margin-top:2px;font-size:clamp(18px,1.6vw,23px)}.timeline-question__header span{margin-top:3px;font-size:11px;line-height:1.25}.timeline-question__dates,.timeline-card-pool>div,.classroom-session .timeline-question__dates,.classroom-session .timeline-card-pool>div{gap:6px}.timeline-question__dates::before{top:27px}.timeline-date-slot>strong{font-size:13px}.timeline-date-marker{width:10px;height:10px;margin:3px 0 5px;border-width:2px}.timeline-empty-slot,.timeline-placed-card,.classroom-session .timeline-empty-slot,.classroom-session .timeline-placed-card{height:112px;min-height:112px}.timeline-placed-card>img,.timeline-placed-card>.timeline-entry-image-pair,.classroom-session .timeline-placed-card>img{height:52px;min-height:52px}.timeline-placed-card>div{padding:5px}.timeline-placed-card h3{font-size:10px;line-height:1.15}.timeline-placed-card button{min-height:24px;margin-top:3px;font-size:9px}.timeline-card-pool{padding:7px 9px}.timeline-card-pool>header h2{font-size:14px}.timeline-card-pool>header p,.timeline-card-pool>header span{font-size:9px}.timeline-card-pool>div{margin-top:5px}.timeline-card-pool>div>button,.classroom-session .timeline-card-pool>div>button{min-height:100px}.timeline-card-pool img,.timeline-card-pool button>.timeline-entry-image-pair,.classroom-session .timeline-card-pool img{height:48px;min-height:48px}.timeline-card-pool button>span{padding:4px}.timeline-card-pool button strong{font-size:9px;line-height:1.15}.timeline-card-pool button small{display:-webkit-box;overflow:hidden;margin-top:2px;font-size:7px;line-height:1.15;-webkit-box-orient:vertical;-webkit-line-clamp:2}.timeline-question__footer{gap:8px;padding-top:7px}.timeline-question__footer p{font-size:11px}.timeline-question__actions button{min-height:36px;padding-inline:12px;font-size:11px}}
 
 .timeline-question__header span.operation-chip{display:inline-flex;max-width:100%;margin-top:7px;color:#102c45;font-size:clamp(.9375rem,1vw,1rem);line-height:1.2}
@@ -653,4 +653,765 @@
     font-size:clamp(.52rem,.58vw,.59rem);
     line-height:1.12;
   }
+}
+
+.association-map-board:has(> .association-map-image[src$="industrialisation-reseaux-ferroviaires-carte.png"]) {
+  aspect-ratio: 900 / 570;
+}
+.association-map-zone--trace-rouge { --route-color: #a62e35; }
+.association-map-zone--trace-bleu { --route-color: #245b98; }
+.association-map-zone--trace-vert { --route-color: #1c724c; }
+.association-map-zone:is(.association-map-zone--trace-rouge, .association-map-zone--trace-bleu, .association-map-zone--trace-vert) {
+  border-color: var(--route-color);
+}
+.association-map-zone:is(.association-map-zone--trace-rouge, .association-map-zone--trace-bleu, .association-map-zone--trace-vert) > span {
+  display: block;
+  padding: 2px 5px;
+  background: var(--route-color);
+  font-size: clamp(11px, 1.7vw, 17px);
+  white-space: nowrap;
+}
+.association-map-zone:is(.association-map-zone--trace-rouge, .association-map-zone--trace-bleu, .association-map-zone--trace-vert) > button {
+  font-size: clamp(9px, 1.2vw, 14px);
+  line-height: 1.1;
+}
+
+.document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(4):last-child):has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]) {
+  grid-template-rows: max-content repeat(3, minmax(150px, auto)) !important;
+  overflow-y: auto !important;
+}
+
+.stacked-document:has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]) .document-content-compact {
+  height: auto;
+  grid-template-rows: auto auto;
+}
+
+.stacked-document .document-visual-viewport:has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]),
+.stacked-document:has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]) .historical-document-figure {
+  display: block;
+  height: auto;
+}
+
+.stacked-document .historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"] {
+  height: auto;
+  aspect-ratio: 3000 / 1418;
+  flex: none;
+  max-height: none;
+  margin-top: 6px;
+}
+
+.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"] + .historical-document-caption--expanded {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+@media (min-width: 1120px) and (min-height: 700px) {
+  .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(4):last-child):has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]) {
+    grid-template-rows: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)) !important;
+    overflow: hidden !important;
+  }
+
+  .stacked-document .historical-document-figure:has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    margin-block-start: 6px;
+  }
+
+  .stacked-document .historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"] {
+    width: 100%;
+    max-height: clamp(140px, 22vh, 220px);
+    margin: 0;
+    border: 0;
+  }
+
+  .stacked-document .historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"] + .historical-document-caption--expanded {
+    gap: 2px;
+    margin-top: 3px;
+    padding-block: 0;
+    font-size: 11px;
+  }
+}
+
+.stacked-document:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-visual-viewport {
+  display: block;
+}
+
+.stacked-document .historical-document-figure:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  height: auto;
+}
+
+.stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] {
+  width: auto;
+  height: 100px;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 0;
+}
+
+.stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] + .historical-document-caption--expanded {
+  gap: 2px;
+  margin: 0;
+  border-inline-start: 0;
+  padding: 0;
+  font-size: 11px;
+}
+
+@media (min-width: 1120px) and (min-height: 700px) {
+  .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
+    grid-template-rows: repeat(4, minmax(0, 1fr)) minmax(152px, 1.35fr) !important;
+    gap: 6px;
+  }
+
+  .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) > .stacked-document {
+    padding: 4px 8px;
+  }
+
+  .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-content-compact blockquote {
+    margin-block: 3px 0;
+    padding-block: 0;
+    font-size: 10px;
+    line-height: 1.22;
+    -webkit-line-clamp: 5;
+  }
+}
+
+/* Keep the two full-length portraits visible together for comparison. */
+.document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(2):last-child):has(.historical-document-image[src$="thomas-moore-avant.jpg"]):has(.historical-document-image[src$="thomas-moore-apres.jpg"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+
+.stacked-document:has(.historical-document-image[src*="affaires-indiennes-thomas-moore-"]) {
+  min-height: 0;
+}
+
+.stacked-document:has(.historical-document-image[src*="affaires-indiennes-thomas-moore-"]) .document-content-group-visual {
+  display: flex;
+  flex-direction: column;
+}
+
+.stacked-document:has(.historical-document-image[src*="affaires-indiennes-thomas-moore-"]) .document-visual-viewport {
+  flex: 1;
+  height: auto;
+}
+
+@media (max-width: 1119px) {
+  .stacked-document:has(.historical-document-image[src*="affaires-indiennes-thomas-moore-"]) .document-visual-viewport {
+    min-height: clamp(170px, 36dvh, 340px);
+  }
+}
+
+
+/* Section C: one page scroll, with the documentary dossier below the response. */
+html:has(.session-layout--development) { height: auto; overflow-y: auto; }
+body:has(.session-layout--development) { height: auto; overflow: visible; }
+.learning-session:has(.session-layout--development) { height: auto; overflow: visible; }
+.learning-session .session-layout.session-layout--development {
+  height: auto !important;
+  min-height: 0 !important;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  gap: 18px;
+  overflow: visible;
+  padding-bottom: 36px;
+}
+.learning-session .session-layout--development .question-pane {
+  grid-column: 1;
+  grid-row: 1;
+  height: auto;
+  min-height: clamp(420px, calc(100dvh - 260px), 680px);
+  display: flex;
+}
+.learning-session .session-layout--development .question-module {
+  height: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.learning-session .session-layout--development .question-card { flex: none; }
+.learning-session .session-layout--development .conversation {
+  height: auto;
+  min-height: 230px;
+  flex: 1;
+  overflow: visible;
+}
+.learning-session .session-layout--development .message-list {
+  min-height: 64px;
+  max-height: 260px;
+  flex: 1;
+  overflow-y: auto;
+}
+.learning-session .session-layout--development .response-composer textarea {
+  min-height: 104px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.learning-session .session-layout--development .documents-heading {
+  position: static;
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  padding: 0;
+}
+.learning-session .session-layout--development .documents-pane {
+  grid-column: 1;
+  grid-row: 3;
+  height: auto;
+  display: block;
+}
+.learning-session .session-layout--development .documents-module,
+.learning-session .session-layout--development .document-system-card--stacked {
+  height: auto;
+  max-height: none;
+  display: block;
+  overflow: visible;
+}
+.learning-session .session-layout--development .stacked-document-list {
+  height: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none !important;
+  grid-auto-rows: auto !important;
+  align-items: start;
+  gap: 20px;
+  overflow: visible;
+}
+.learning-session .session-layout--development .stacked-document {
+  min-height: 0;
+  padding: 18px;
+  overflow: visible;
+}
+.learning-session .session-layout--development .document-content-compact,
+.learning-session .session-layout--development .document-content-group {
+  height: auto;
+  overflow: visible;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.learning-session .session-layout--development .document-content-compact h3 small { font-size: 18px; }
+.learning-session .session-layout--development .document-content-compact blockquote {
+  display: block;
+  flex: none;
+  overflow: visible;
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-line-clamp: unset;
+}
+.learning-session .session-layout--development .document-identification {
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.learning-session .session-layout--development .population-table-wrap { overflow-x: auto; }
+.learning-session .session-layout--development .population-table-wrap table { font-size: 15px; line-height: 1.35; }
+.learning-session .session-layout--development .population-table-wrap caption { font-size: 16px; line-height: 1.4; }
+.learning-session .session-layout--development .population-table-wrap th,
+.learning-session .session-layout--development .population-table-wrap td { padding: 7px 9px; }
+.learning-session .session-layout--development .historical-document-figure,
+.learning-session .session-layout--development .document-visual-viewport { height: auto; flex: none; overflow: visible; }
+.learning-session .session-layout--development .historical-document-image { height: auto; max-height: 360px; flex: none; object-fit: contain; }
+.learning-session .session-layout--development .document-actions { margin-top: 14px; }
+.learning-session .session-layout--development .expand-document,
+.learning-session .session-layout--development .document-details summary { min-height: 36px; font-size: 13px; }
+@media (max-width: 900px) {
+  .learning-session .session-layout--development .stacked-document-list { grid-template-columns: minmax(0, 1fr); }
+  .learning-session .session-layout--development .stacked-document { padding: 14px; }
+}
+
+/* Le texte est conservé tel quel; seul le passage ciblé est souligné. */
+.response-revision { display:grid; gap:10px; margin:12px 0 18px; }
+.response-revision h4 { margin:0; color:var(--gold); font-size:13px; }
+.response-revision blockquote { margin:0; padding:12px 14px; border-left:2px solid var(--gold); background:rgba(128,128,128,.08); white-space:pre-wrap; overflow-wrap:anywhere; }
+.response-revision p { margin:0; }
+.response-revision__passage { text-decoration-line:underline; text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-color:var(--gold); }
+
+/* Section C : conversation centrée, puis hauteur d’écran après le premier envoi. */
+.learning-session .session-layout--development .conversation {
+  --conversation-page-top: 0px;
+  box-sizing: border-box;
+  width: 75%;
+  margin-inline: auto;
+  flex: none;
+  scroll-margin-top: calc(var(--conversation-page-top) + 12px);
+}
+.student-preview-surface .session-layout--development .conversation { --conversation-page-top: 64px; }
+.learning-session .session-layout--development .conversation--expanded {
+  height: calc(100dvh - var(--conversation-page-top) - 24px);
+  min-height: calc(100dvh - var(--conversation-page-top) - 24px);
+  overflow: hidden;
+}
+.learning-session .session-layout--development .conversation--expanded .message-list {
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 0;
+}
+.learning-session .session-layout--development .message-list { overscroll-behavior-y: auto; }
+@media (max-width: 1119px) {
+  .student-preview-surface .session-layout--development .conversation { --conversation-page-top: 112px; }
+}
+@media (max-width: 720px) {
+  .learning-session .session-layout--development .conversation { width: 100%; }
+}
+
+/* Le champ reste le même pendant la rédaction; seule sa position change. */
+.response-composer-slot { display: contents; }
+.learning-session .session-layout--development .response-composer-slot { display: block; flex: none; min-width: 0; }
+.learning-session .session-layout--development .response-composer--following {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 8px 32px rgb(0 0 0 / .28);
+}
+@media print {
+  .learning-session .session-layout--development .response-composer--following { position: static; width: 100% !important; box-shadow: none; }
+}
+
+.learning-session .session-layout--development .message--with-writing-plan { width:100%; max-width:100%; box-sizing:border-box; }
+.learning-session .session-layout--development .message-list:has(.section-c-plan-slot):not(:has(.message-student)) { max-height:none; flex:none; }
+
+/* Deux repères discrets dans les marges de la conversation de section C. */
+.conversation-frame { display:contents; }
+.development-conversation-frame { position:relative; display:flow-root; width:100%; min-width:0; flex:1; }
+.documentary-dossier-cue {
+  position:absolute;
+  top:50%;
+  width:calc(12.5% - 20px);
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:16px;
+  padding:10px 0;
+  color:color-mix(in srgb,var(--ink) 82%,var(--gold));
+  text-align:center;
+  text-decoration:none;
+  border-radius:10px;
+}
+.documentary-dossier-cue--left { left:4px; }
+.documentary-dossier-cue--right { right:4px; }
+.documentary-dossier-cue span { font-size:14px; font-weight:750; line-height:1.4; }
+.documentary-dossier-cue svg { width:44px; height:60px; flex:none; fill:var(--gold); opacity:.85; animation:documentary-cue-down 3.6s ease-in-out infinite; }
+@keyframes documentary-cue-down {
+  0%,35%,100% { transform:translateY(0); }
+  60% { transform:translateY(6px); }
+}
+@media (min-width:721px) and (max-width:1000px) {
+  .documentary-dossier-cue { width:calc(12.5% - 8px); }
+  .documentary-dossier-cue span { font-size:12px; }
+  .documentary-dossier-cue svg { width:34px; height:48px; }
+}
+@media (max-width:720px) {
+  .development-conversation-frame { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .development-conversation-frame > .conversation { grid-column:1/-1; grid-row:2; }
+  .documentary-dossier-cue { position:static; width:auto; transform:none; flex-direction:row; justify-content:center; gap:10px; padding:12px 0 2px; }
+  .documentary-dossier-cue--left { grid-column:1; grid-row:1; }
+  .documentary-dossier-cue--right { grid-column:2; grid-row:1; }
+  .documentary-dossier-cue span { font-size:12px; }
+  .documentary-dossier-cue svg { width:24px; height:34px; }
+}
+@media (prefers-reduced-motion:reduce) { .documentary-dossier-cue svg { animation:none; } }
+@media print { .documentary-dossier-cue { display:none; } }
+
+/* Section C sur téléphone : zones plus compactes, saisie toujours lisible. */
+@media (max-width:720px) {
+  .learning-session .session-layout--development .conversation { padding:10px; }
+  .learning-session .session-layout--development .message--with-writing-plan { padding:10px; }
+  .learning-session .session-layout--development .response-composer { padding-top:8px; }
+  .learning-session .session-layout--development .response-composer--following { padding-top:0; }
+  .learning-session .session-layout--development .response-composer-shell { grid-template-columns:minmax(0,1fr) auto; gap:6px; padding:6px; border-radius:14px; }
+  .learning-session .session-layout--development .response-composer textarea { min-height:56px; max-height:112px; padding:6px 4px; line-height:1.35; font-size:16px; }
+  .learning-session .session-layout--development .composer-toolbar { width:auto; }
+}
+
+/* Fit the complete Hull plan inside its document preview. */
+.stacked-document:has(.historical-document-image[src$="industrie-forestiere-eddy-hull-1884.jpg"]) .document-content-group-visual {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.stacked-document:has(.historical-document-image[src$="industrie-forestiere-eddy-hull-1884.jpg"]) .document-visual-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.stacked-document .historical-document-figure:has(.historical-document-image[src$="industrie-forestiere-eddy-hull-1884.jpg"]) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.stacked-document .historical-document-image[src$="industrie-forestiere-eddy-hull-1884.jpg"] {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-height: 100%;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.stacked-document .historical-document-image[src$="industrie-forestiere-eddy-hull-1884.jpg"] + figcaption {
+  flex: none;
+}
+
+/* Keep the Saguenay excerpts and the complete settlement map in view. */
+.document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(3):last-child):has(.historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"]) {
+  grid-template-rows: minmax(0, 1.25fr) minmax(0, 1.15fr) minmax(0, 1.35fr) !important;
+}
+.stacked-document-list:has(.historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"]) .document-content-compact blockquote {
+  display: block;
+  font-size: clamp(.72rem, 1vw, .85rem);
+  line-height: 1.25;
+  margin-top: 3px;
+  padding: 2px 4px;
+  -webkit-line-clamp: unset;
+}
+.stacked-document:has(.historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"]) .document-content-group-visual {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.stacked-document:has(.historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"]) .document-visual-viewport {
+  flex: 1;
+  min-height: 0;
+}
+.stacked-document .historical-document-figure:has(.historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"]) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.stacked-document .historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"] {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-height: 100%;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+.stacked-document .historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"] + figcaption {
+  display: none;
+}
+
+.stacked-document:has(.historical-document-image[src$="carte-peuplement-saguenay-lac-saint-jean-1880.png"]) .document-identification {
+  display: none;
+}
+
+.association-question--forestry-markets .association-targets article {
+  box-sizing: border-box;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
+  padding: 24px;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--gold) 8%, var(--surface)), var(--surface));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 30%, transparent), 0 5px 0 color-mix(in srgb, var(--line) 70%, transparent), 0 10px 22px #0003;
+}
+.association-question--forestry-markets .association-targets article > span {
+  display: block;
+  width: auto;
+  height: auto;
+  background: transparent;
+  border-radius: 0;
+  color: var(--gold);
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.association-question--forestry-markets .association-targets article > p {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.5;
+}
+.association-question--forestry-markets .association-targets article > button {
+  box-sizing: border-box;
+  grid-column: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+}
+.association-question--forestry-markets .association-pool {
+  padding-bottom: 24px;
+}
+.association-question--forestry-markets .association-pool button {
+  min-height: 54px;
+  border: 1px solid #f3d79c;
+  padding: 12px 24px;
+  background: linear-gradient(180deg, #edcf91, var(--gold));
+  box-shadow: inset 0 2px 0 #fff8, 0 5px 0 #84602d, 0 9px 15px #0005;
+  font-size: 18px;
+  cursor: grab;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.association-question--forestry-markets .association-pool button:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 2px 0 #fff8, 0 7px 0 #84602d, 0 12px 18px #0005;
+}
+.association-question--forestry-markets .association-pool button:active,
+.association-question--forestry-markets .association-pool button[aria-pressed="true"] {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 3px #76502540, 0 2px 0 #84602d, 0 4px 8px #0004;
+  cursor: grabbing;
+}
+.association-question--forestry-markets .association-pool button:focus-visible,
+.association-question--forestry-markets .association-targets article > button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .association-question--forestry-markets .association-pool button {
+    transition: none;
+  }
+}
+
+/* Center the complete agricultural illustrations in their previews. */
+.stacked-document:has(.historical-document-image[src*="/agriculture-mo"]) .document-content-group-visual {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.stacked-document:has(.historical-document-image[src*="/agriculture-mo"]) .document-visual-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.stacked-document .historical-document-figure:has(.historical-document-image[src*="/agriculture-mo"]) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.stacked-document .historical-document-image[src*="/agriculture-mo"] {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-height: 100%;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.stacked-document .historical-document-image[src*="/agriculture-mo"] + figcaption {
+  flex: none;
+}
+
+
+/* Only the agricultural-machines question uses unframed document cards. */
+.learning-session[data-question-id="question:exploitations-agricoles:machines-travail-cultivateurs"] .stacked-document {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.message-content .arp-feedback { display:block; margin-top:8px; padding:7px 10px; border-radius:6px; }
+.message-content .arp-affirmation { border-left:4px solid #398ed0; background:rgb(57 142 208 / .14); }
+.message-content .arp-reason { border-left:4px solid #b67edc; background:rgb(182 126 220 / .14); }
+.message-content .arp-evidence { border-left:4px solid #40a981; background:rgb(64 169 129 / .14); }
+
+/* Section C : espace de lecture pleine largeur et accès direct au dossier. */
+.learning-session .session-layout--development .conversation { width:100%; }
+.learning-session .session-layout--development .development-conversation-frame { display:block; }
+.learning-session .session-layout--development .message-socrato { width:100%; max-width:100%; box-sizing:border-box; }
+.documentary-dossier-link { display:flex; align-items:center; justify-content:space-between; gap:16px; flex:none; padding:11px 16px; border:1px solid var(--gold); border-radius:10px; background:color-mix(in srgb,var(--gold) 16%,var(--surface)); color:var(--ink); text-decoration:none; }
+.documentary-dossier-link > span:first-child { font-size:28px; color:var(--gold); }
+.documentary-dossier-link > span:nth-child(2) { flex:1; }
+.documentary-dossier-link strong,.documentary-dossier-link small { display:block; }
+.documentary-dossier-link strong { font-size:16px; }
+.documentary-dossier-link small { margin-top:2px; font-size:13px; }
+.documentary-dossier-link > span:last-child { font-weight:750; color:var(--gold); }
+.documentary-dossier-link:focus-visible,.documentary-return-link:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.documentary-return-link { color:var(--gold); font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+#documents-title { scroll-margin-top:calc(min(38dvh,310px) + 24px); }
+.learning-session .session-layout--development .documents-heading-copy { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.arp-text-review { margin-block:10px 16px; }
+.arp-text-review h4 { margin:0 0 10px; font-size:17px; color:var(--ink); }
+.arp-legend { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.arp-key { padding:5px 10px; border-radius:6px; font-size:13px; font-weight:700; }
+.arp-text-review .arp-affirmation { --arp-color:#398ed0; --arp-tint:rgb(57 142 208 / .18); }
+.arp-text-review .arp-reason { --arp-color:#b67edc; --arp-tint:rgb(182 126 220 / .18); }
+.arp-text-review .arp-evidence { --arp-color:#40a981; --arp-tint:rgb(64 169 129 / .18); }
+.arp-key,.arp-check { background:var(--arp-tint); border:1px solid var(--arp-color); }
+.arp-annotated-text { margin:0; white-space:pre-wrap; font-size:17px; line-height:2.5; color:var(--ink); overflow-wrap:anywhere; }
+.arp-highlight { --arp-color:var(--gold); --arp-tint:color-mix(in srgb,var(--gold) 20%,transparent); padding:3px 4px; border-radius:4px; background:var(--arp-tint); outline:1px solid var(--arp-color); color:inherit; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.arp-highlight.arp-affirmation.arp-reason { background:linear-gradient(135deg,rgb(57 142 208 / .2) 50%,rgb(182 126 220 / .2) 50%); }
+.arp-highlight.arp-affirmation.arp-evidence { background:linear-gradient(135deg,rgb(57 142 208 / .2) 50%,rgb(64 169 129 / .2) 50%); }
+.arp-highlight.arp-reason.arp-evidence { background:linear-gradient(135deg,rgb(182 126 220 / .2) 50%,rgb(64 169 129 / .2) 50%); }
+.arp-highlight.arp-affirmation.arp-reason.arp-evidence { background:linear-gradient(135deg,rgb(57 142 208 / .2) 33%,rgb(182 126 220 / .2) 33% 66%,rgb(64 169 129 / .2) 66%); }
+.arp-highlight--review { text-decoration:underline wavy var(--arp-color); text-underline-offset:4px; }
+.arp-inline-label { font-size:10px; font-weight:850; vertical-align:super; margin-right:3px; }
+.arp-checks { margin-top:16px; }
+.message .arp-status-legend { margin:0 0 10px; font-size:13px; }
+.arp-status-legend > span { margin-inline:8px; }
+.arp-element-check { margin-top:12px; }
+.arp-element-check h5 { margin:0 0 6px; font-size:14px; }
+.arp-element-check ul { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.arp-check { display:flex; align-items:flex-start; gap:8px; border-radius:8px; padding:8px; font-size:13px; }
+.arp-status-icon { display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; flex:none; border:1px solid currentColor; border-radius:50%; font-size:17px; font-weight:850; }
+.arp-check small { display:block; margin-top:5px; line-height:1.5; }
+.message .arp-link-warning { margin:8px 0; font-size:14px; }
+.arp-link-warning > span { display:inline-block; border:1px solid currentColor; border-radius:50%; padding:0 7px; font-weight:800; }
+.message .arp-targeted-correction { padding:10px 12px; margin:14px 0; border:1px solid var(--gold); border-radius:8px; }
+.arp-targeted-correction strong { font-size:14px; }
+@media (max-width:720px) {
+  .documentary-dossier-link { gap:8px; padding:10px; }
+  .documentary-dossier-link > span:last-child { max-width:100px; text-align:right; font-size:13px; }
+  .arp-element-check ul { grid-template-columns:1fr; }
+  .arp-annotated-text { font-size:16px; }
+}
+
+/* Chaque case ARP contient son aide et son envoi de correction. */
+.learning-session .session-layout--development .response-composer-slot--arp-review { display:none; }
+.arp-element-check h5 { display:flex; align-items:center; gap:10px; margin:22px 0 12px; font-size:22px; line-height:1.3; }
+.arp-element-number { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex:none; border-radius:50%; background:var(--gold); color:var(--surface); font-size:19px; font-weight:800; }
+.arp-check { display:flex; flex-direction:column; align-items:stretch; gap:10px; min-width:0; }
+.arp-card-status { display:flex; align-items:flex-start; gap:8px; }
+.arp-edit-button { align-self:flex-start; padding:7px 10px; border:1px solid var(--arp-color); border-radius:6px; color:var(--ink); background:var(--surface); font-size:13px; font-weight:750; cursor:pointer; }
+.message .arp-card-guidance p { margin:0 0 8px; font-size:14px; line-height:1.5; }
+.arp-card-editor { display:grid; gap:8px; }
+.arp-card-editor label { font-size:13px; font-weight:750; }
+.arp-card-editor textarea { box-sizing:border-box; width:100%; min-height:115px; padding:10px; border:1px solid var(--arp-color); border-radius:7px; background:var(--surface); color:var(--ink); font:inherit; line-height:1.5; resize:vertical; }
+.arp-editor-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.arp-editor-actions button { padding:8px 10px; border:1px solid var(--arp-color); border-radius:6px; background:var(--surface); color:var(--ink); font-size:13px; cursor:pointer; }
+.arp-editor-actions button[type=submit] { font-weight:800; background:var(--arp-tint); }
+.arp-card-editor textarea:focus-visible,.arp-edit-button:focus-visible,.arp-editor-actions button:focus-visible { outline:2px solid var(--arp-color); outline-offset:3px; }
+.arp-edit-button:disabled,.arp-editor-actions button:disabled { opacity:.6; cursor:default; }
+@media (max-width:720px) { .arp-element-check h5 { font-size:20px; } .arp-card-editor textarea { font-size:16px; } }
+
+.documentary-dossier-toolbar { display:flex; align-items:center; gap:10px; flex:none; }
+.documentary-dossier-toolbar .documentary-dossier-link { flex:1; min-width:0; }
+.documentary-dossier-toolbar .theme-switch { flex:none; }
+
+/* Discussion sans bulles : toute la largeur reste disponible. */
+.learning-session .session-layout--development .message { width:100%; max-width:100%; box-sizing:border-box; border:0; border-radius:0; padding:12px 0; background:transparent; box-shadow:none; }
+.learning-session .session-layout--development .message-list { padding-inline:0; }
+.learning-session .session-layout--development .message-student strong { text-align:left; }
+/* Les couleurs ARP servent au repérage; vert et rouge indiquent le résultat. */
+.arp-element-check ul { gap:14px; align-items:start; }
+.arp-check { border:3px solid var(--arp-color); border-radius:12px; padding:13px; box-shadow:0 3px 0 color-mix(in srgb,var(--arp-color) 30%,transparent),0 7px 18px rgb(0 0 0 / .06); }
+.arp-card-status { font-size:15px; font-weight:750; align-items:center; }
+.arp-status-icon { width:34px; height:34px; border:3px solid currentColor; font-size:27px; font-weight:900; box-sizing:border-box; }
+.arp-status-icon--success,.arp-legend-success { color:#08783d; }
+.arp-status-icon--error,.arp-legend-error,.arp-inline-alert { color:#bd202b; }
+.arp-status-icon--success { background:#e0f8e8; }
+.arp-status-icon--error { background:#ffebed; }
+.arp-status-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:3.6; stroke-linecap:round; stroke-linejoin:round; }
+.arp-status-icon--celebrate { animation:arp-success-pop .65s cubic-bezier(.2,.8,.3,1.3) both; }
+.arp-status-icon--celebrate path { stroke-dasharray:24; animation:arp-success-draw .45s ease-out both; }
+@keyframes arp-success-pop { 0% { transform:scale(.55); box-shadow:0 0 0 0 rgb(8 120 61 / .3); } 55% { transform:scale(1.2); box-shadow:0 0 0 10px rgb(8 120 61 / .1); } 100% { transform:scale(1); box-shadow:0 0 0 15px rgb(8 120 61 / 0); } }
+@keyframes arp-success-draw { from { stroke-dashoffset:24; } to { stroke-dashoffset:0; } }
+.arp-card-answer { margin:0; padding:10px; border-radius:6px; background:color-mix(in srgb,var(--surface) 80%,transparent); color:var(--ink); font-size:15px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.arp-card-answer > span { display:block; margin-bottom:5px; font-size:12px; font-weight:800; }
+.message .arp-card-answer--empty { margin:0; font-size:14px; font-style:italic; opacity:.8; }
+.arp-card-result { display:flex; align-items:flex-start; gap:9px; margin-top:4px; padding:11px; border:2px solid; border-radius:8px; }
+.arp-card-result--success { border-color:#08783d; background:#e0f8e8; color:#07582e; }
+.arp-card-result--error { border-color:#bd202b; background:#ffebed; color:#8d1820; }
+.message .arp-card-result p { margin:0; font-size:14px; line-height:1.5; color:inherit; }
+.message .arp-card-result strong { margin:0 0 4px; font-size:15px; color:inherit; }
+.arp-inline-alert { font-size:15px; font-weight:900; }
+.arp-legend-success,.arp-legend-error { font-weight:800; }
+@media (prefers-reduced-motion:reduce) { .arp-status-icon--celebrate,.arp-status-icon--celebrate path { animation:none; } }
+
+/* Chaque correction remplace les cases par une réponse, puis les réaffiche. */
+.arp-wide-feedback,.arp-analysis-stage { width:100%; box-sizing:border-box; padding:18px 0 22px; margin:0 0 18px; border-bottom:2px solid var(--line); scroll-margin-top:85px; }
+.message .arp-wide-feedback > strong,.message .arp-analysis-stage > strong { font-size:18px; margin-bottom:10px; color:var(--gold); }
+.message .arp-wide-feedback p,.message .arp-analysis-stage p { margin:0; font-size:18px; line-height:1.65; color:var(--ink); }
+.arp-wide-feedback--success { border-bottom-color:#08783d; }
+.arp-checks--reappear { animation:arp-cards-return .35s ease-out both; }
+@keyframes arp-cards-return { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .arp-checks--reappear { animation:none; } }
+.arp-checks--reappear .arp-status-icon--celebrate,.arp-checks--reappear .arp-status-icon--celebrate path { animation-delay:.25s; }
+
+.message:has(.arp-wide-feedback) > strong,.message:has(.arp-analysis-stage) > strong { display:none; }
+
+.message-list:has(.arp-text-review) .message--analysis-error { display:none; }
+
+.arp-marker-suggestion { margin-top:4px; padding-top:10px; border-top:1px dashed var(--arp-color); }
+.message .arp-marker-suggestion > strong { font-size:13px; line-height:1.4; color:var(--ink); margin:0 0 4px; }
+.arp-marker-suggestion > span { display:block; font-size:12px; margin-bottom:7px; }
+.arp-element-check .arp-marker-suggestion ul { display:flex; flex-wrap:wrap; list-style:none; gap:5px; margin:0; padding:0; }
+.arp-marker-suggestion li { padding:4px 7px; border:1px solid var(--arp-color); border-radius:5px; font-size:12px; line-height:1.4; background:var(--arp-tint); }
+
+/* Une seule version du texte est affichée, à l’emplacement de la réponse envoyée. */
+.student-annotated-response { scroll-margin-top:95px; }
+.student-annotation-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.message .student-annotation-header > strong { color:var(--ink); font-size:15px; margin:0; }
+.arp-text-toggle { padding:8px 12px; border:1px solid var(--gold); border-radius:7px; background:var(--surface); color:var(--ink); font:650 13px/1.4 var(--font-geist-sans),Arial,sans-serif; cursor:pointer; }
+.arp-text-toggle:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.arp-original-text { margin:0; white-space:pre-wrap; font-size:17px; line-height:2.5; color:var(--ink); }
+.arp-go-to-cards { margin-top:16px; }
+.arp-correction-review { scroll-margin-top:90px; }
+.arp-annotation-new { animation:arp-annotation-reveal .65s ease-out both; }
+@keyframes arp-annotation-reveal { from { background-color:transparent; outline-color:transparent; } to { background-color:var(--arp-tint); outline-color:var(--arp-color); } }
+/* Indicateur indéterminé : aucune progression fictive n’est affichée. */
+.message .analysis-waiting-animated { display:flex; align-items:center; gap:12px; font-size:17px; line-height:1.6; }
+.analysis-waiting-spinner { display:inline-block; width:22px; height:22px; box-sizing:border-box; flex:none; border:3px solid color-mix(in srgb,var(--gold) 25%,transparent); border-top-color:var(--gold); border-radius:50%; animation:socrato-wait-spin .9s linear infinite; }
+.analysis-waiting-dots { display:inline-flex; min-width:22px; margin-left:2px; }
+.analysis-waiting-dots i { font-style:normal; font-weight:800; animation:socrato-wait-dot 1.2s ease-in-out infinite; }
+.analysis-waiting-dots i:nth-child(2) { animation-delay:.16s; }
+.analysis-waiting-dots i:nth-child(3) { animation-delay:.32s; }
+@keyframes socrato-wait-spin { to { transform:rotate(360deg); } }
+@keyframes socrato-wait-dot { 0%,65%,100% { opacity:.25; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
+@media (prefers-reduced-motion:reduce) { .arp-annotation-new,.analysis-waiting-spinner,.analysis-waiting-dots i { animation:none; } }
+
+/* Rapprocher le texte annoté et son accompagnement. */
+.learning-session .session-layout--development .message-list { gap:8px; }
+.learning-session .session-layout--development .message:has(.student-annotated-response),
+.learning-session .session-layout--development .message:has(.arp-correction-review) { padding-block:4px; }
+.student-annotated-response.arp-text-review { margin-block:4px 6px; }
+.arp-correction-review.arp-text-review { margin-block:4px 8px; }
+.arp-go-to-cards { margin-top:8px; }
+.arp-wide-feedback,.arp-analysis-stage { padding-block:10px 12px; margin-bottom:10px; }
+
+/* Un écho autour du passage à corriger, sans déplacer le texte. */
+.student-annotated-response .arp-highlight--review {
+  animation:arp-error-echo 2.4s ease-out infinite;
+}
+.student-annotated-response .arp-highlight--review.arp-annotation-new {
+  animation:arp-annotation-reveal .65s ease-out both,arp-error-echo 2.4s ease-out infinite;
+}
+@keyframes arp-error-echo {
+  0%,100% { box-shadow:0 0 0 0 rgb(189 32 43 / 0); }
+  15% { box-shadow:0 0 0 2px rgb(189 32 43 / .42); }
+  65% { box-shadow:0 0 0 9px rgb(189 32 43 / 0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .student-annotated-response .arp-highlight--review,
+  .student-annotated-response .arp-highlight--review.arp-annotation-new {
+    animation:none;
+    box-shadow:0 0 0 2px rgb(189 32 43 / .42);
+  }
+}
+
+/* Le même écho guide vers la case; la première saisie arrête les deux halos. */
+.arp-check--echo { animation:arp-error-echo 2.4s ease-out infinite; }
+.student-annotated-response .arp-highlight--review.arp-echo-paused { animation:none; box-shadow:none; }
+@media (prefers-reduced-motion:reduce) {
+  .arp-check--echo { animation:none; box-shadow:0 0 0 2px rgb(189 32 43 / .42); }
 }

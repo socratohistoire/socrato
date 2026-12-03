@@ -14,6 +14,8 @@ import { createCatalogLearningSessionQuestions } from "@/lib/student-learning-se
 type TestRequest = { notionId: string; questionId: string; content: string; attemptNumber: number; priorTurn?: StudentResponse["priorTurn"] };
 
 const TEST_NOTIONS = {
+  "exploitations-agricoles": "Exploitations agricoles",
+  "industrie-forestiere": "Industrie forestière",
   "acte-union": "Acte d’Union",
   "economie-coloniale": "Économie coloniale",
   "gouvernement-responsable": "Gouvernement responsable",
@@ -31,7 +33,7 @@ export async function analyzeTeacherTestResponse(request: TestRequest) {
     if (process.env.NODE_ENV === "production") await requireTeacherActor();
     else await requireTeacherActor().catch(() => undefined);
     if (process.env.SOCRATO_PEDAGOGICAL_ANALYZER !== "openai") {
-      return { ok: false as const, error: "Sol n’est pas activé dans la configuration actuelle." };
+      return { ok: false as const, error: "Socrato n’est pas activé dans la configuration actuelle." };
     }
     if (!Object.prototype.hasOwnProperty.call(TEST_NOTIONS, request?.notionId)) {
       return { ok: false as const, error: "Cette notion n’est pas encore prise en charge par le mode test enseignant." };
@@ -56,7 +58,7 @@ export async function analyzeTeacherTestResponse(request: TestRequest) {
       priorTurn: request.priorTurn,
     };
     const analyzer = createConfiguredOpenAIPedagogicalAnalyzer();
-    const candidate = process.env.NODE_ENV === "production"
+    const candidate = process.env.NODE_ENV === "production" || definition.writingMethod === "ARP"
       ? { analysis: await analyzer.analyze(response, definition), usedFallback: false }
       : await analyzeWithFallback(response, definition, analyzer, new LocalDeterministicResponseAnalyzer());
     const analysis = validateStructuredAnalysis(discardUnknownPedagogicalIds(candidate.analysis, definition), definition);
@@ -64,6 +66,12 @@ export async function analyzeTeacherTestResponse(request: TestRequest) {
     return { ok: true as const, analysis, feedback, usedFallback: candidate.usedFallback };
   } catch (error) {
     console.error("[pedagogical-analysis]", error instanceof Error ? `${error.name}: ${error.message}` : "Erreur inconnue", error instanceof Error ? error.cause : undefined);
-    return { ok: false as const, error: "Sol n’a pas pu analyser cette réponse. Vérifiez la configuration et les crédits, puis réessayez." };
+    const reason = error instanceof Error ? error.message : "";
+    const errorMessage = /délai/i.test(reason)
+      ? "L’analyse a pris trop de temps. Ta réponse est conservée : tu peux réessayer."
+      : /429/.test(reason)
+        ? "Le service d’analyse est temporairement indisponible. Ta réponse est conservée : réessaie dans un instant."
+        : "Socrato n’a pas reçu un résultat d’analyse utilisable. Ta réponse est conservée : tu peux réessayer.";
+    return { ok: false as const, error: errorMessage };
   }
 }

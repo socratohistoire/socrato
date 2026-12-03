@@ -9,7 +9,7 @@ const ALLOWED_KEYS = new Set([
   "responseDisposition", "pedagogicalOutcome", "historicalAccuracy", "documentUse",
   "justificationQuality", "primaryOperationPerformance", "demonstratedKnowledgeIds",
   "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements",
-  "nextAction", "confidence",
+  "nextAction", "confidence", "correctionPassages", "arpAnalysis",
 ]);
 
 export class InvalidAnalysisError extends Error {
@@ -47,6 +47,7 @@ export function discardUnknownPedagogicalIds(candidate: unknown, question: Pedag
 export function validateStructuredAnalysis(
   candidate: unknown,
   question: PedagogicalQuestionDefinition,
+  sourceText?: string,
 ): StructuredResponseAnalysis {
   if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
     throw new InvalidAnalysisError("L’analyse doit être un objet structuré.");
@@ -68,6 +69,37 @@ export function validateStructuredAnalysis(
   for (const key of ["demonstratedKnowledgeIds", "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements"] as const) {
     if (!isStringArray(record[key])) throw new InvalidAnalysisError(`Le champ ${key} doit être une liste de textes.`);
   }
+  if (record.correctionPassages !== undefined && (!Array.isArray(record.correctionPassages)
+    || record.correctionPassages.length > 1
+    || record.correctionPassages.some((passage) => !passage || typeof passage !== "object"
+      || Object.keys(passage).some((key) => !["quote", "explanation"].includes(key))
+      || typeof passage.quote !== "string" || !passage.quote.trim() || passage.quote.length > 2000
+      || typeof passage.explanation !== "string" || !passage.explanation.trim() || passage.explanation.length > 1000))) {
+    throw new InvalidAnalysisError("Le passage à corriger doit contenir une citation et une précision courtes.");
+  }
+  if (record.arpAnalysis !== undefined) {
+    if (!Array.isArray(record.arpAnalysis) || record.arpAnalysis.length > 6) throw new InvalidAnalysisError("Repérage ARP invalide.");
+    for (const element of record.arpAnalysis) {
+      if (!element || typeof element !== "object" || typeof element.label !== "string" || !element.label.trim()
+        || Object.keys(element).some((key) => !["label", "affirmation", "reason", "evidence", "coherence"].includes(key))) throw new InvalidAnalysisError("Élément ARP invalide.");
+      for (const key of ["affirmation", "reason", "evidence"]) {
+        const part = element[key];
+        if (!part || typeof part !== "object" || Object.keys(part).some((field) => !["quote", "status", "comment"].includes(field))
+          || typeof part.quote !== "string" || part.quote.length > 2000 || typeof part.comment !== "string" || part.comment.length > 600
+          || !["present", "missing", "incorrect", "partial"].includes(part.status)
+          || (part.status === "missing" && part.quote !== "")
+          || (sourceText !== undefined && part.quote && !sourceText.includes(part.quote))) throw new InvalidAnalysisError("Le repérage ARP doit citer le texte réel de l’élève.");
+      }
+      if (!element.coherence || typeof element.coherence !== "object"
+        || Object.keys(element.coherence).some((key) => !["status", "comment"].includes(key))
+        || !["sound", "to_review", "incomplete"].includes(element.coherence.status)
+        || typeof element.coherence.comment !== "string" || element.coherence.comment.length > 600) throw new InvalidAnalysisError("Liens ARP invalides.");
+      if (record.pedagogicalOutcome === "satisfactory" && (element.coherence.status !== "sound"
+        || [element.affirmation, element.reason, element.evidence].some((part) => part.status !== "present"))) throw new InvalidAnalysisError("Une réponse ARP incomplète ou erronée ne peut pas être validée.");
+    }
+  }
+  if (question.writingMethod === "ARP" && record.responseDisposition === "substantive"
+    && (!Array.isArray(record.arpAnalysis) || record.arpAnalysis.length === 0)) throw new InvalidAnalysisError("Le repérage ARP est obligatoire pour un texte à développement.");
   ensureKnownIds(record.demonstratedKnowledgeIds as string[], question.historicalKnowledgeIds, "de connaissance");
   ensureKnownIds(record.observedOperationIds as string[], question.operationIds, "d’opération");
   ensureKnownIds(record.usedDocumentIds as string[], question.documentIds, "de document");

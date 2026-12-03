@@ -42,14 +42,14 @@ const CONSOLIDATION_COACH_TIMEOUT_MS = 25_000;
 const STUDENT_ANALYSIS_ATTEMPTS = 2;
 const STUDENT_ANALYSIS_ATTEMPT_TIMEOUT_MS = 20_000;
 
-async function withStudentAnalysisDeadline<T>(operation: (signal: AbortSignal) => Promise<T>) {
+async function withStudentAnalysisDeadline<T>(operation: (signal: AbortSignal) => Promise<T>, durationMs = STUDENT_ANALYSIS_ATTEMPT_TIMEOUT_MS) {
   const controller = new AbortController();
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timeoutId = setTimeout(() => {
       controller.abort(new Error("student_analysis_deadline"));
       reject(new Error("L’analyse pédagogique a dépassé le délai de cette tentative."));
-    }, STUDENT_ANALYSIS_ATTEMPT_TIMEOUT_MS);
+    }, durationMs);
   });
   try {
     return await Promise.race([operation(controller.signal), timeout]);
@@ -158,19 +158,21 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
     let usedFallback = false;
     if (process.env.SOCRATO_PEDAGOGICAL_ANALYZER === "openai") {
       let lastError: unknown;
-      for (let attempt = 1; attempt <= STUDENT_ANALYSIS_ATTEMPTS; attempt += 1) {
+      const attempts = definition.writingMethod === "ARP" ? 1 : STUDENT_ANALYSIS_ATTEMPTS;
+      for (let attempt = 1; attempt <= attempts; attempt += 1) {
         const startedAt = Date.now();
         try {
-          candidate = await withStudentAnalysisDeadline((signal) => analyzer.analyze(response, definition, signal));
+          candidate = await withStudentAnalysisDeadline((signal) => analyzer.analyze(response, definition, signal), definition.writingMethod === "ARP" ? 39_000 : STUDENT_ANALYSIS_ATTEMPT_TIMEOUT_MS);
           lastError = undefined;
           break;
         } catch (error) {
           lastError = error;
           await recordStudentAnalysisFailure({ activityId: response.activityId, questionId: response.questionId, attemptNumber: attempt, durationMs: Date.now() - startedAt, error });
-          if (attempt < STUDENT_ANALYSIS_ATTEMPTS) await waitBeforeRetry(attempt);
+          if (attempt < attempts) await waitBeforeRetry(attempt);
         }
       }
       if (lastError) {
+        if (definition.writingMethod === "ARP") throw lastError;
         candidate = analyzeDeterministically(response, definition);
         usedFallback = true;
       }

@@ -142,7 +142,7 @@ export const POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION = {
   format: "document-interpretation",
   prompt: "Décris deux objectifs recherchés par le gouvernement en adoptant la Politique nationale en 1879.",
   instruction: "À l’aide des trois documents, décris un objectif économique et un objectif territorial ou démographique. Appuie chacun de tes deux objectifs sur au moins un élément visible.",
-  initialGuidance: "J’attends ta réponse…",
+  initialGuidance: "Je suis prêt à t’aider…",
   expectedAnswer: "Le gouvernement cherche d’abord à protéger et à développer la production canadienne ainsi que l’emploi en limitant la concurrence des produits américains par un tarif douanier. Dans le document 1, le mur de la « National Policy » sépare les manufacturiers américains du mécanicien et de l’agriculteur canadiens qui se partagent les profits. Il cherche aussi à intégrer, peupler et mettre en valeur l’Ouest. Le dernier crampon du Canadien Pacifique, visible dans le document 2, symbolise la liaison ferroviaire entre l’Est et l’Ouest; dans le document 3, la locomotive « Ocean to Ocean » et l’offre de 160 acres illustrent les moyens employés pour attirer des immigrants et développer de nouveaux territoires et marchés.",
   historicalDocumentIds: POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

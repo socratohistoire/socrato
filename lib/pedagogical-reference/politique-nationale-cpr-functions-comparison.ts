@@ -70,7 +70,7 @@ export const POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION = {
   format: "document-interpretation",
   prompt: "Entre 1878 et 1886, compare la fonction économique et la fonction territoriale du Canadien Pacifique.",
   instruction: "À l’aide des deux documents, explique ce que le Canadien Pacifique accomplit sur le plan économique et sur le plan territorial. Indique ensuite une différence entre ces deux fonctions.",
-  initialGuidance: "J’attends ta réponse…",
+  initialGuidance: "Je suis prêt à t’aider…",
   expectedAnswer: "Sur le plan économique, le Canadien Pacifique transporte le grain produit dans l’Ouest vers les marchés de l’Est et permet aux fabricants de l’Est de vendre leurs produits à la population croissante de l’Ouest. Il développe ainsi les échanges et le marché intérieur canadien. Sur le plan territorial, il relie physiquement la Colombie-Britannique et l’Ouest aux autres régions du Dominion, ce qui contribue à former un pays uni d’un océan à l’autre. La fonction économique concerne donc surtout la circulation des marchandises et la création de débouchés, tandis que la fonction territoriale concerne la liaison, l’occupation et l’unification du territoire canadien.",
   historicalDocumentIds: POLITIQUE_NATIONALE_CPR_FUNCTIONS_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

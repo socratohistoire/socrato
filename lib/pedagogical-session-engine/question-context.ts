@@ -1,3 +1,4 @@
+import { AGRICULTURE_HISTORICAL_RECORD, FORESTRY_HISTORICAL_RECORD } from "../pedagogical-reference/records/economic-transformations.ts";
 import { ACTE_UNION_HISTORICAL_RECORD, CATHOLIC_CHURCH_PRESENCE_HISTORICAL_RECORD, COLONIAL_ECONOMY_HISTORICAL_RECORD, INDIAN_AFFAIRS_HISTORICAL_RECORD, MIGRATIONS_HISTORICAL_RECORD, NATIONAL_POLICY_HISTORICAL_RECORD, RESPONSIBLE_GOVERNMENT_HISTORICAL_RECORD, SOCIOCULTURAL_MANIFESTATIONS_HISTORICAL_RECORD, WOMEN_ROLE_HISTORICAL_RECORD } from "../pedagogical-reference/index.ts";
 import type { LearningSessionDocument, LearningSessionQuestion } from "../student-learning-session/types.ts";
 import { BRITISH_NORTH_AMERICA_ACT_HISTORICAL_RECORD } from "../pedagogical-reference/records/acte-amerique-nord-britannique.ts";
@@ -58,6 +59,10 @@ function referenceMonograph(notionId: string) {
         ? WOMEN_ROLE_HISTORICAL_RECORD
       : notionId === "manifestations-socioculturelles"
         ? SOCIOCULTURAL_MANIFESTATIONS_HISTORICAL_RECORD
+      : notionId === "exploitations-agricoles"
+        ? AGRICULTURE_HISTORICAL_RECORD
+      : notionId === "industrie-forestiere"
+        ? FORESTRY_HISTORICAL_RECORD
       : undefined;
   if (!record) throw new Error("Aucune monographie pédagogique n’est configurée pour cette notion.");
   return {
@@ -87,6 +92,7 @@ export function createPedagogicalQuestionDefinition(question: LearningSessionQue
     historicalKnowledgeIds: [...question.historicalKnowledgeIds], documentIds,
     requiredDocumentIds: (question.requiredDocumentIds ?? []).filter((id) => documentIds.includes(id)),
     maxAttempts: question.maxAttempts,
+    writingMethod: question.format === "development-150" ? "ARP" : undefined,
     hintSequence: { 1: question.localHint, 2: question.localHint },
     evaluationContext: {
       questionPrompt: question.prompt, instruction: question.instruction, notionTitle,
