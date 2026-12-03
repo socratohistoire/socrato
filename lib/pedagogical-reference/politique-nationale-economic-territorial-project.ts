@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { POLITIQUE_NATIONALE_CPR_CONTRACT_DOCUMENT, POLITIQUE_NATIONALE_CPR_SETTLEMENT_BROCHURE_DOCUMENT } from "./politique-nationale-causal-links.ts";
 import { POLITIQUE_NATIONALE_BUSINESS_FAILURES_DOCUMENT } from "./politique-nationale-crisis-manifestations.ts";
 import { POLITIQUE_NATIONALE_MANUFACTURER_TARIFF_DOCUMENT } from "./politique-nationale-tariff-comparison.ts";

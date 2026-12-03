@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT } from "./migrations-spatial-causality.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";

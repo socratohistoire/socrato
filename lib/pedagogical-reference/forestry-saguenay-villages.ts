@@ -118,7 +118,7 @@ export const FORESTRY_SAGUENAY_VILLAGES_QUESTION = {
   ],
   distractors: [],
   operationId,
-  sourceIds: sources.map(({ id }) => id),
+  sourceIds: sources.filter(({ verificationStatus }) => verificationStatus === "verified").map(({ id }) => id),
   sourceCatalog: sources,
   rationale: "Le rapport de Papineau relie les emplois forestiers à la migration des familles. Le témoignage de Pilote fournit des indices d’emploi, d’habitation et de services autour des établissements de Chicoutimi. La carte pédagogique fournie complète ces sources écrites en situant les localités, les lots de colonisation et les repères de scieries.",
   review: {

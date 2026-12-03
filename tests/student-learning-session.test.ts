@@ -203,8 +203,8 @@ test("rend la zone de réponse compacte dans un encadré intégré", () => {
   assert.match(cssSource, /\.question-card h3 \{[^}]*font-size:clamp\(15\.4px,1\.05vw,16\.1px\)/);
   assert.match(cssSource, /\.response-composer textarea \{[^}]*height:88px[^}]*min-height:88px[^}]*max-height:200px[^}]*overflow-y:hidden[^}]*overflow-x:hidden[^}]*resize:none[^}]*padding:10px 4px[^}]*font-size:16px[^}]*line-height:1\.45/);
   assert.match(cssSource, /\.response-composer-shell \{[^}]*grid-template-columns:minmax\(0,1fr\) auto[^}]*border-radius:20px/);
-  assert.match(viewSource, /textarea\.style\.height = "auto"/);
-  assert.match(viewSource, /Math\.min\(Math\.max\(textarea\.scrollHeight, 88\), maximumHeight\)/);
+  assert.match(viewSource, /textarea\.style\.height = compact \? "0px" : "auto"/);
+  assert.match(viewSource, /Math\.min\(Math\.max\(textarea\.scrollHeight, minimumHeight\), maximumHeight\)/);
   assert.match(viewSource, /textarea\.style\.overflowY = textarea\.scrollHeight > maximumHeight \? "auto" : "hidden"/);
   assert.match(viewSource, /rows=\{3\}/);
   assert.match(cssSource, /\.response-composer-shell:focus-within \{[^}]*border-color:var\(--gold\)[^}]*box-shadow:/);
@@ -216,7 +216,7 @@ test("la conversation grandit naturellement puis fait défiler uniquement les me
   assert.match(cssSource, /@media \(min-width:1120px\) and \(min-height:700px\)[\s\S]*\.message-list \{ min-height:0; max-height:none; flex:1; \}/);
   assert.match(cssSource, /\.message-list \{[^}]*overflow-y:auto[^}]*overflow-x:hidden/);
   assert.match(cssSource, /\.response-composer \{[^}]*flex:0 0 auto/);
-  assert.match(viewSource, /<section className="conversation"[\s\S]*<div[^>]*className="message-list"[\s\S]*<form className="response-composer"/);
+  assert.match(viewSource, /<section[^>]*className=\{`conversation[\s\S]*<div[^>]*className="message-list"[\s\S]*<form[^\n]*className=\{`response-composer/);
   assert.match(cssSource, /\.question-card \{[^}]*padding:12px 20px/);
   assert.doesNotMatch(cssSource, /\.question-card \{[^}]*min-height/);
   assert.match(cssSource, /@media \(min-width:1120px\) and \(min-height:700px\)[\s\S]*\.conversation \{ min-height:0; height:100%; flex:1/);
@@ -233,10 +233,10 @@ test("égalise les colonnes dans un espace de travail piloté par le viewport", 
   assert.match(cssSource, /\.document-content-group-visual \{ min-height:0; flex:1 1 auto; overflow:hidden; \}/);
   assert.match(cssSource, /\.document-flex-space \{ min-height:0; display:block; flex:1 1 auto; \}/);
   assert.match(cssSource, /\.document-actions,\.document-separator,\.document-navigation \{ flex:0 0 auto; \}/);
-  assert.match(cssSource, /@media \(min-width:900px\)[\s\S]*session-layout--with-documents:not\(\.session-layout--timeline\)\{height:100dvh;min-height:700px/);
-  assert.match(cssSource, /session-layout--with-documents:not\(\.session-layout--timeline\) \.question-module,\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\) \.documents-module\{display:flex;flex-direction:column\}/);
-  assert.match(cssSource, /session-layout--with-documents:not\(\.session-layout--timeline\) \.document-system-card\{height:100%;min-height:0;flex:1;overflow:hidden\}/);
-  assert.match(cssSource, /@media \(min-width:900px\)\{\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\) \.document-system-card--stacked \.stacked-document-list\{height:100%!important\}\}/);
+  assert.match(cssSource, /@media \(min-width:900px\)[\s\S]*session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\)\{height:100dvh;min-height:700px/);
+  assert.match(cssSource, /session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\) \.question-module,\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\) \.documents-module\{display:flex;flex-direction:column\}/);
+  assert.match(cssSource, /session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\) \.document-system-card\{height:100%;min-height:0;flex:1;overflow:hidden\}/);
+  assert.match(cssSource, /@media \(min-width:900px\)\{\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\) \.document-system-card--stacked \.stacked-document-list\{height:100%!important\}\}/);
 });
 
 test("conserve un repli vertical pour les très petits écrans", () => {
@@ -288,7 +288,7 @@ test("affiche uniquement l’opération principale explicitement définie près 
 });
 
 test("place le numéro et l’opération dans la carte de question", () => {
-  assert.match(viewSource, /<div className=\{`session-layout\$\{isInteractiveTimeline \|\| isInteractiveAssociation \|\| isInteractiveCausalChain \? " session-layout--timeline" : ""\}[\s\S]*session-layout--choice-no-documents/);
+  assert.match(viewSource, /<div[^\n]*className=\{`session-layout\$\{isInteractiveTimeline \|\| isInteractiveAssociation \|\| isInteractiveCausalChain \? " session-layout--timeline" : ""\}[\s\S]*session-layout--choice-no-documents/);
   assert.match(viewSource, /<section className="question-pane" aria-labelledby="question-section-title">\s*<div className="question-module">\s*<div className=\{`question-card\$\{isShortAnswerWithoutDocuments[\s\S]*?<div className="question-card-meta">/);
   assert.match(viewSource, /<div className="documents-heading">[\s\S]*?<h2 id="documents-title"[\s\S]*?<DocumentsPane/);
   assert.doesNotMatch(viewSource, /className="session-progress"/);
@@ -312,7 +312,7 @@ test("réserve la mise en page sans défilement aux choix multiples", () => {
 
 test("utilise la typographie documentaire sans empattement sans surtitre", () => {
   assert.doesNotMatch(viewSource, /RESSOURCES DE LA QUESTION/);
-  assert.match(viewSource, />Documents historiques<\/h2>/);
+  assert.match(viewSource, /"Dossier documentaire" : "Documents historiques"\}<\/h2>/);
   assert.match(cssSource, /\.documents-pane \{[^}]*font-family:var\(--font-geist-sans\)/);
   assert.match(cssSource, /\.column-title \{[^}]*font-family:var\(--font-geist-sans\)/);
   assert.doesNotMatch(cssSource, /\.column-title \{[^}]*font-cormorant/);
@@ -335,7 +335,7 @@ test("encadre uniquement la conversation avec la palette adaptée au thème", ()
 
 test("retire les grands cadres extérieurs et partage le style des titres", () => {
   assert.match(viewSource, /className="question-card-meta"/);
-  assert.match(viewSource, /className="column-title">Documents historiques<\/h2>/);
+  assert.match(viewSource, /className="column-title">\{isDevelopment \? "Dossier documentaire" : "Documents historiques"\}<\/h2>/);
   assert.match(cssSource, /\.column-title \{[^}]*font-size:clamp\(1\.25rem,1\.6vw,1\.6rem\)[^}]*font-weight:700[^}]*line-height:1\.15/);
   assert.match(cssSource, /\.question-number \{[^}]*padding:0[^}]*border:0[^}]*border-radius:0[^}]*background:transparent[^}]*box-shadow:none/);
   const moduleRule = cssSource.match(/\.question-module, \.documents-module \{([^}]*)\}/)?.[1] ?? "";
@@ -385,7 +385,7 @@ test("réserve Entrée au saut de ligne et conserve l’envoi par le formulaire"
   assert.doesNotMatch(viewSource, /function handleResponseKeyDown/);
   assert.match(viewSource, /function submitLocalResponse[\s\S]*void sendLocalResponse\(\)/);
   assert.equal(viewSource.match(/submitStudentResponse\(engineDefinition, engineState, content, analyzer\)/g)?.length, 1);
-  assert.match(sharedSender, /const content = response\.trim\(\)/);
+  assert.match(sharedSender, /const content = \(override\?\.content \?\? response\)\.trim\(\)/);
   assert.match(sharedSender, /!content \|\| submitting \|\| submissionLockRef\.current/);
   assert.match(sharedSender, /engineState\.status === "completed"/);
   assert.match(sharedSender, /activeAttemptLimit !== null && activeQuestionState\.attemptNumber >= activeAttemptLimit/);
@@ -411,8 +411,8 @@ test("protège la composition, le double envoi et restaure le focus du champ", (
   assert.match(viewSource, /const submissionLockRef = useRef\(false\)/);
   assert.match(viewSource, /submissionLockRef\.current = true/);
   assert.match(viewSource, /finally \{\s*submissionLockRef\.current = false;\s*setSubmitting\(false\)/);
-  assert.match(viewSource, /responseInputRef\.current\?\.focus\(\)/);
-  assert.match(viewSource, /<textarea ref=\{responseInputRef\}[\s\S]*?onKeyDown=\{handleResponseKeyDown\}/);
+  assert.match(viewSource, /responseInputRef\.current\?\.focus\(\{ preventScroll: isDevelopment \}\)/);
+  assert.doesNotMatch(viewSource, /onKeyDown=\{handleResponseKeyDown\}/);
   assert.match(viewSource, /id="student-response" aria-label="Réponse de l’élève"/);
   assert.doesNotMatch(viewSource, /Entrée pour envoyer · Maj \+ Entrée pour aller à la ligne|student-response-help|response-keyboard-help/);
   assert.doesNotMatch(cssSource, /response-keyboard-help|local-analysis-notice/);
@@ -433,7 +433,7 @@ test("fait défiler uniquement la conversation vers chaque nouveau message", () 
 });
 
 test("conserve le locuteur avec sa bulle sans avertissement visible dans la conversation", () => {
-  assert.match(viewSource, /<article[^>]*className=\{`message message-\$\{message\.author\}`\}>[\s\S]*<strong>\{message\.author === "student" \? "Toi" : "Socrato"/);
+  assert.match(viewSource, /<article[^>]*className=\{`message message-\$\{message\.author\}[^\n]*`\}>[\s\S]*<strong>\{message\.author === "student" \? "Toi" : "Socrato"/);
   assert.doesNotMatch(viewSource, /analysisNotice|local-analysis-notice/);
   assert.doesNotMatch(cssSource, /\.message \{[^}]*overflow:hidden/);
   assert.match(cssSource, /\.message p \{[^}]*overflow-wrap:anywhere/);
@@ -520,8 +520,8 @@ test("adapte l’association interactive aux concepts, aux lettres et au nombre 
 
 test("garde les documents à droite de la conversation sur un petit ordinateur", () => {
   assert.match(viewSource, /questionDocuments\.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank \? " session-layout--with-documents"/);
-  assert.match(cssSource, /@media \(min-width:900px\)\{\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\)/);
-  assert.match(cssSource, /\.session-layout--with-documents:not\(\.session-layout--timeline\) \.documents-pane\{grid-column:2;grid-row:2\}/);
+  assert.match(cssSource, /@media \(min-width:900px\)\{\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\)/);
+  assert.match(cssSource, /\.session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\) \.documents-pane\{grid-column:2;grid-row:2\}/);
 });
 
 test("propose la chronologie interactive du gouvernement responsable de 1841 à 1864", () => {
@@ -773,7 +773,7 @@ test("affiche les choix A à D et remplace la réponse libre pour une question �
   assert.match(cssSource, /\.multiple-choice-options button \{/);
   assert.match(viewSource, /isMultipleChoice && questionDocuments\.length === 0 \? null : <div className="documents-heading-copy">/);
   assert.match(viewSource, /<strong>Socrato<\/strong><p>\{SOCRATO_INITIAL_RESPONSE_PROMPT\}<\/p>/);
-  assert.match(viewSource, /questionDocuments\.length === 0 \? renderMultipleChoiceResponse\(true\)/);
+  assert.match(viewSource, /isMultipleChoice \? \(question\.answerOptions\?\.some\(option => option\.imageUrl\)/);
   assert.match(viewSource, /\{questionDocuments\.length === 0 \|\| usesEmbeddedCauseDocumentBank \? null : <>/);
   assert.match(cssSource, /\.multiple-choice-socrato-panel \{/);
   assert.match(viewSource, /session-layout--choice-no-documents/);

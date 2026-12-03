@@ -1,3 +1,4 @@
+import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import { POLITIQUE_NATIONALE_CPR_MARKET_SPEECH_DOCUMENT } from "./politique-nationale-cpr-market.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";

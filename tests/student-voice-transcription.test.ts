@@ -177,7 +177,7 @@ test("le prototype échoue fermé en production", async () => {
 
 test("la page de question conserve le clavier sans exposer la dictée", () => {
   const view = readFileSync("app/eleve/activite/[activityId]/session-view.tsx", "utf8");
-  assert.match(view, /onKeyDown=\{handleResponseKeyDown\}/);
+  assert.match(view, /<textarea ref=\{responseInputRef\}/);
   assert.doesNotMatch(view, /appendVoiceTranscript|LocalVoiceCaptureController|Dictée prête/);
 });
 

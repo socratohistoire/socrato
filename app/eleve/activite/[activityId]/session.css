@@ -95,7 +95,7 @@
 .multiple-choice-actions .hint-button { position:relative; inset:auto; float:none; margin:0; }
 .multiple-choice-check { min-height:44px; display:block; margin:0; border:1px solid #294f70; border-radius:8px; padding:0 18px; background:#17344b; color:#fff5df; font-weight:800; }
 .multiple-choice-check:disabled { opacity:.48; }
-.multiple-choice-response { display:flex; align-items:center; gap:14px; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:color-mix(in srgb,var(--surface) 88%,transparent); }
+.multiple-choice-response { display:flex; flex-direction:column; align-items:stretch; gap:14px; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:color-mix(in srgb,var(--surface) 88%,transparent); }
 .multiple-choice-response > button { min-height:42px; border:1px solid var(--gold); border-radius:8px; padding:0 16px; background:color-mix(in srgb,var(--gold) 18%,var(--surface)); color:var(--ink); font-weight:800; }
 .multiple-choice-response > button:disabled { opacity:.48; }
 .multiple-choice-response p { font-size:14px; line-height:1.4; }
@@ -807,6 +807,107 @@
   }
 }
 
+.historical-document-image[src$="industrialisation-greve-canal-lachine-1878.jpg"],
+.document-thumbnail-image[src$="industrialisation-greve-canal-lachine-1878.jpg"],
+.stacked-document:has(.historical-document-image[src$="industrialisation-greve-canal-lachine-1878.jpg"]) {
+  border: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 800px) {
+  .timeline-question[data-slot-count="3"] .timeline-question__dates,
+  .timeline-question[data-slot-count="3"] .timeline-card-pool > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.timeline-question[data-slot-count="3"] {
+  --phase-card-title-size: 20px;
+}
+
+.timeline-question[data-slot-count="3"] .timeline-empty-slot,
+.timeline-question[data-slot-count="3"] .timeline-placed-card,
+.timeline-question[data-slot-count="3"] .timeline-card-pool > div > button {
+  height: auto;
+  min-height: 112px;
+  max-height: none;
+}
+
+.timeline-question[data-slot-count="3"] .timeline-placed-card,
+.timeline-question[data-slot-count="3"] .timeline-card-pool > div > button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.timeline-question[data-slot-count="3"] .timeline-placed-card__content,
+.timeline-question[data-slot-count="3"] .timeline-card-pool button > span {
+  flex: none;
+  padding: 12px 40px 12px 14px;
+}
+
+.timeline-question[data-slot-count="3"] .timeline-placed-card__content h3,
+.timeline-question[data-slot-count="3"] .timeline-card-pool button strong {
+  display: block;
+  overflow: visible;
+  font-size: var(--phase-card-title-size);
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-line-clamp: unset;
+  overflow-wrap: anywhere;
+}
+
+.document-system-card--stacked:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) {
+  height: auto;
+  max-height: none;
+}
+
+.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) {
+  height: auto;
+  grid-template-rows: repeat(4, max-content) !important;
+  gap: 7px;
+}
+
+.stacked-document-list:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) > .stacked-document {
+  min-height: 0;
+  padding-block: 4px;
+}
+
+.stacked-document:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) .document-visual-viewport,
+.stacked-document:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) .historical-document-figure {
+  height: auto;
+}
+
+.stacked-document .historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"]) {
+  width: 100%;
+  height: clamp(140px, 21.5vh, 225px);
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+}
+
+.stacked-document-list:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) .document-content-compact {
+  height: auto;
+}
+
+.stacked-document-list:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) .document-content-group,
+.stacked-document-list:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) blockquote {
+  flex: none;
+}
+
+.stacked-document-list:has(.historical-document-image:is([src$="industrialisation-filature-hudon-1874.jpg"], [src$="Wheelock_Engine_Illustration.png"])) blockquote {
+  margin-block: 1px 0;
+  padding-block: 0;
+}
+
+.stacked-document .historical-document-image[src$="Wheelock_Engine_Illustration.png"] {
+  height: clamp(105px, calc(60vh - 325px), 200px);
+}
+
+.historical-document-image[src$="Wheelock_Engine_Illustration.png"] {
+  border: 0;
+  border-radius: 0;
+}
 
 /* Section C: one page scroll, with the documentary dossier below the response. */
 html:has(.session-layout--development) { height: auto; overflow-y: auto; }
@@ -1414,4 +1515,46 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 .student-annotated-response .arp-highlight--review.arp-echo-paused { animation:none; box-shadow:none; }
 @media (prefers-reduced-motion:reduce) {
   .arp-check--echo { animation:none; box-shadow:0 0 0 2px rgb(189 32 43 / .42); }
+}
+
+.document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(2):last-child):has([data-document-id="FOR-I-001"]) {
+  grid-template-rows: minmax(320px, 1.45fr) minmax(175px, 1fr) !important;
+  overflow-y: auto !important;
+}
+
+.stacked-document .document-visual-viewport:has(> [data-document-id="FOR-I-001"]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.stacked-document .historical-document-figure[data-document-id="FOR-I-001"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.historical-document-figure[data-document-id="FOR-I-001"] > .historical-document-image {
+  border: 0;
+  border-radius: 0;
+}
+
+.stacked-document .historical-document-figure[data-document-id="FOR-I-001"] > .historical-document-image {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.historical-document-figure[data-document-id="FOR-I-001"] > .historical-document-caption {
+  flex: none;
+  gap: 2px;
+  width: min(100%, 72ch);
+  margin: 5px auto 0;
+  border: 0;
+  padding: 0;
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.3;
 }
