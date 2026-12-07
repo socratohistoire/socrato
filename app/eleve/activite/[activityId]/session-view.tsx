@@ -338,7 +338,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     const index = initialEngineState.currentQuestionIndex;
     const initial = forceReferenceCorrection
       ? [{ id: `socrato-reference-correction-${index}`, author: "socrato" as const, content: REFERENCE_CORRECTION_OPENING }]
-      : data.consolidationStrategyLabel
+      : !isDevelopment && data.consolidationStrategyLabel
       ? [{ id: "socrato-consolidation-strategy", author: "socrato" as const, content: consolidationCoachOpening(consolidationCoachLabel(data.questions[index], data.consolidationStrategyLabel), data.questions[index]?.prompt ?? "") }]
       : data.questions[index]?.initialMessages ?? [];
     const runtime = initialEngineState.questionStates[index];
@@ -351,7 +351,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       { id: `socrato-restored-${runtime.questionId}`, author: "socrato", content: feedback.studentFacingText },
     ];
   });
-  const [consolidationCoachStep, setConsolidationCoachStep] = useState<number | null>(data.consolidationStrategyLabel ? 0 : null);
+  const [consolidationCoachStep, setConsolidationCoachStep] = useState<number | null>(!isDevelopment && data.consolidationStrategyLabel ? 0 : null);
   const [response, setResponse] = useState("");
   const [currentHint, setCurrentHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -657,7 +657,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       await completeWithReferenceCorrection(content);
       return;
     }
-    if (consolidationCoachStep !== null && consolidationCoachStep < 3 && data.consolidationStrategyLabel && data.consolidationContext) {
+    if (!isDevelopment && consolidationCoachStep !== null && consolidationCoachStep < 3 && data.consolidationStrategyLabel && data.consolidationContext) {
       const activeCoachLabel = consolidationCoachLabel(question, data.consolidationStrategyLabel);
       const studentMessage = { id: `student-coach-${messages.length}`, author: "student" as const, content };
       setMessages((current) => [...current, studentMessage]);
@@ -978,10 +978,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     setEngineState((current) => ({ ...current, status: "active", currentQuestionIndex: nextIndex }));
     setMessages(referenceCorrectionMode
       ? [{ id: `socrato-reference-correction-${nextIndex}`, author: "socrato", content: REFERENCE_CORRECTION_OPENING }]
-      : data.consolidationStrategyLabel && data.consolidationContext
+      : nextQuestion.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext
       ? [{ id: `socrato-consolidation-strategy-${nextIndex}`, author: "socrato", content: consolidationCoachOpening(consolidationCoachLabel(nextQuestion, data.consolidationStrategyLabel), nextQuestion.prompt) }]
       : nextQuestion.initialMessages);
-    setConsolidationCoachStep(data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
+    setConsolidationCoachStep(nextQuestion?.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
     setResponse("");
     setCurrentHint(null);
     setSelectedAnswer(null);
@@ -997,10 +997,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     setEngineState(pendingNextState);
     if (nextQuestion) setMessages(referenceCorrectionMode
       ? [{ id: `socrato-reference-correction-${pendingNextState.currentQuestionIndex}`, author: "socrato", content: REFERENCE_CORRECTION_OPENING }]
-      : data.consolidationStrategyLabel && data.consolidationContext
+      : nextQuestion.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext
       ? [{ id: `socrato-consolidation-strategy-${pendingNextState.currentQuestionIndex}`, author: "socrato", content: consolidationCoachOpening(consolidationCoachLabel(nextQuestion, data.consolidationStrategyLabel), nextQuestion.prompt) }]
       : nextQuestion.initialMessages);
-    setConsolidationCoachStep(data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
+    setConsolidationCoachStep(nextQuestion?.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
     setResponse("");
     setCurrentHint(null);
     setSelectedAnswer(null);
