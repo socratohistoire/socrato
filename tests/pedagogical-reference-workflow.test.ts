@@ -665,7 +665,7 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   assert.ok(colonialEconomyQuestions.every(({ status }) => status === "ready-for-review"));
   const colonialEconomyInterpretation = colonialEconomyQuestions.find(({ format }) => format === "document-interpretation");
   assert.equal(colonialEconomyInterpretation?.operationId, "changes_and_continuities");
-  assert.deepEqual(colonialEconomyInterpretation?.historicalDocumentIds, ["EC-T-001", "EC-T-002"]);
+  assert.deepEqual(colonialEconomyInterpretation?.historicalDocumentIds, ["EC-T-008", "EC-T-009"]);
   const colonialEconomyMultipleChoice = colonialEconomyQuestions.filter(({ format }) => format === "multiple-choice");
   assert.equal(colonialEconomyMultipleChoice.length, 2);
   assert.deepEqual(colonialEconomyMultipleChoice.map(({ id }) => id), ["question:economie-coloniale:multiple-choice-001", "question:economie-coloniale:multiple-choice-002"]);

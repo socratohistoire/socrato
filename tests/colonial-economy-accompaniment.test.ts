@@ -29,6 +29,21 @@ test("les six questions ouvertes transmettent un seuil propre à leur consigne e
   assert.equal(colonialEconomyAccompaniment("question:acte-union:document-interpretation-001"), undefined);
 });
 
+test("un changement suffit et la protection du blé est présentée sans modifier le QCM", () => {
+  const question = catalog.find(q => q.id.endsWith("document-interpretation-001"))!;
+  assert.match(question.prompt, /Quel changement.*Royaume-Uni.*politique commerciale.*blé canadien.*1843 et 1849/);
+  assert.doesNotMatch([question.prompt, question.instruction, question.expectedAnswer, ...question.commonErrors].join(" "), /continuité/i);
+  const context = definition("document-interpretation-001").evaluationContext!;
+  assert.match(context.successCriteria.join(" "), /Une seule différence suffit/);
+  assert.match(context.approvedDocuments[0].content, /blé canadien.*faibles droits.*colonies.*plus élevés.*pays étrangers/);
+  assert.equal(context.approvedDocuments[1].id, "EC-T-009");
+  assert.match(context.approvedDocuments[1].content, /1er février 1849.*même droit.*un shilling/);
+  assert.match(context.evaluationGuide!.expectedAnswer, /protectionnisme au libre-échange.*cesse de favoriser le blé canadien/);
+  assert.doesNotMatch(context.successCriteria.join(" "), /marché américain|réciprocité/i);
+  assert.ok(catalog.find(q => q.id.endsWith("multiple-choice-002"))!.historicalDocumentIds.includes("EC-T-002"));
+  assert.ok(catalog.find(q => q.id.endsWith("multiple-choice-001"))!.historicalDocumentIds.includes("EC-T-001"));
+});
+
 test("le graphique transmet à l’API chacune des valeurs visibles et son unité", () => {
   const content = definition("document-interpretation-004").evaluationContext!.approvedDocuments.find(d => d.id === "EC-G-001")!.content;
   for (const value of ["2 189 731 £", "2 082 936 £", "4 167 977 £", "4 418 885 £"]) assert.ok(content.includes(value), value);
@@ -54,7 +69,7 @@ test("signature et entrée en vigueur ne sont plus confondues dans la question o
 test("les corrigés distinguent seuil de réussite, exemples et enrichissements", () => {
   assert.match(definition("document-interpretation-004").questionPrompt!, /deux valeurs du graphique/);
   assert.match(definition("document-interpretation-005").questionPrompt!, /un élément de chaque texte/);
-  assert.match(definition("document-interpretation-001").evaluationContext!.successCriteria.join(" "), /ne pas exiger.*marché principal/);
+  assert.match(definition("document-interpretation-001").evaluationContext!.successCriteria.join(" "), /fin de la protection du blé canadien/);
   assert.match(definition("document-interpretation-004").evaluationContext!.successCriteria.join(" "), /deux valeurs/);
   assert.match(definition("document-interpretation-004").evaluationContext!.successCriteria.join(" "), /Toute paire.*recevable/);
   assert.match(definition("document-interpretation-004").evaluationContext!.evaluationGuide!.expectedAnswer, /Ne pas exiger les quatre valeurs/);

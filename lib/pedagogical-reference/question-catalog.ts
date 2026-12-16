@@ -125,7 +125,7 @@ import { ACTE_UNION_AUSTRALIA_DEPORTATION_DOCUMENT, ACTE_UNION_BANQ_512_PRISONER
 import { ACTE_UNION_DURHAM_ADVANCEMENT_ANGLICIZATION_PRESENTATION, ACTE_UNION_DURHAM_ANGLICIZATION_PRESENTATION, ACTE_UNION_DURHAM_CONTINUITIES_PRESENTATION, ACTE_UNION_DURHAM_DOCUMENT, ACTE_UNION_DURHAM_FINANCES_PRESENTATION, ACTE_UNION_DURHAM_RESPONSIBLE_GOVERNMENT_PRESENTATION, ACTE_UNION_DURHAM_UNION_PRESENTATION } from "./historical-document-presentations.ts";
 import { RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT, RESPONSIBLE_GOVERNMENT_DOUBLE_MAJORITY_DEBATE_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_GREY_MINISTRY_LETTER_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_MINISTRY_APPOINTMENTS_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_NON_INTERVENTION_DOCUMENT, RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT, RESPONSIBLE_GOVERNMENT_METCALFE_RESIGNATION_DOCUMENT, RESPONSIBLE_GOVERNMENT_MINISTRY_DEFEAT_1858_DOCUMENT, RESPONSIBLE_GOVERNMENT_SECTIONAL_DIFFICULTIES_1864_DOCUMENT, RESPONSIBLE_GOVERNMENT_TORY_MOBILIZATION_DOCUMENT } from "./responsible-government-primary-documents.ts";
 import { RESPONSIBLE_GOVERNMENT_ELECTORAL_LAW_PRESENTATION } from "./responsible-government-electoral-law.ts";
-import { COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT, COLONIAL_ECONOMY_COBDEN_CORN_LAWS_REPEAL_DOCUMENT, COLONIAL_ECONOMY_CORN_LAWS_REPEAL_CONSEQUENCE_DOCUMENT, COLONIAL_ECONOMY_QUEBEC_BOARD_OF_TRADE_CORN_LAWS_DOCUMENT, COLONIAL_ECONOMY_RECIPROCITY_TRADE_MAP_DOCUMENT, COLONIAL_ECONOMY_RECIPROCITY_TREATY_DOCUMENT, COLONIAL_ECONOMY_SEWARD_RECIPROCITY_TENSIONS_DOCUMENT, COLONIAL_ECONOMY_UNITED_STATES_MARKET_NEGOTIATION_DOCUMENT } from "./colonial-economy-primary-documents.ts";
+import { COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT, COLONIAL_ECONOMY_COBDEN_CORN_LAWS_REPEAL_DOCUMENT, COLONIAL_ECONOMY_CORN_IMPORTATION_ACT_DOCUMENT, COLONIAL_ECONOMY_CORN_LAWS_REPEAL_CONSEQUENCE_DOCUMENT, COLONIAL_ECONOMY_QUEBEC_BOARD_OF_TRADE_CORN_LAWS_DOCUMENT, COLONIAL_ECONOMY_RECIPROCITY_TRADE_MAP_DOCUMENT, COLONIAL_ECONOMY_RECIPROCITY_TREATY_DOCUMENT, COLONIAL_ECONOMY_SEWARD_RECIPROCITY_TENSIONS_DOCUMENT, COLONIAL_ECONOMY_UNITED_STATES_MARKET_NEGOTIATION_DOCUMENT, COLONIAL_ECONOMY_WHEAT_PREFERENCE_DOCUMENT } from "./colonial-economy-primary-documents.ts";
 import { RIEL_EXECUTION_DOCUMENTS, RIEL_POLITICAL_DILEMMA_DOCUMENTS, FEDERAL_PROVINCIAL_RELATIONS_CONSTITUTION_COMPETENCIES_DOCUMENT, FEDERAL_PROVINCIAL_RELATIONS_RED_RIVER_DECLARATION_DOCUMENT, FEDERAL_PROVINCIAL_RELATIONS_RIEL_TRIAL_SPEECH_DOCUMENT } from "./federal-provincial-relations-primary-documents.ts";
 import { INDIAN_AFFAIRS_BAGOT_EDUCATION_DOCUMENT, INDIAN_AFFAIRS_COMPULSORY_SCHOOL_ATTENDANCE_DOCUMENT, INDIAN_AFFAIRS_FEDERAL_TUTELAGE_CITIZENSHIP_DOCUMENT, INDIAN_AFFAIRS_ONONDAGA_CHIEFS_ALLIANCE_PETITION_DOCUMENT, INDIAN_AFFAIRS_INDIAN_ACT_DOCUMENT, INDIAN_AFFAIRS_INDIAN_ACT_STATUS_DOCUMENT, INDIAN_AFFAIRS_RESERVES_LAWS_COMBINED_DOCUMENT, INDIAN_AFFAIRS_RYERSON_INDUSTRIAL_SCHOOLS_DOCUMENT, INDIAN_AFFAIRS_SCHOOL_ENROLMENT_TABLE_DOCUMENT } from "./indian-affairs-primary-documents.ts";
 import { INDIAN_AFFAIRS_CARCROSS_NIGHTLY_PRAYERS_DOCUMENT, INDIAN_AFFAIRS_MANIWAKI_RESERVE_PLAN_DOCUMENT, INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT, INDIAN_AFFAIRS_QUEBEC_RESERVES_STATUS_MAP_DOCUMENT, INDIAN_AFFAIRS_FORT_GEORGE_CLASSROOM_DOCUMENT, INDIAN_AFFAIRS_THOMAS_MOORE_DOCUMENTS } from "./indian-affairs-iconography.ts";
@@ -200,7 +200,7 @@ const rebellionLossesConsequencesDocumentIds = [RESPONSIBLE_GOVERNMENT_CANADIEN_
 const rebellionLossesConsequencesSources = ACTE_UNION_DOCUMENT_SOURCE_CATALOG.filter(({ id }) => rebellionLossesConsequencesDocumentIds.some((documentId) => id === `document-source:${documentId}`));
 const responsibleGovernmentReadyReview = { documented: true, historicallyVerified: true, pedagogicallyVerified: false, biasAndLanguageReviewed: false, approvedBy: null, approvedVersion: null, approvedAt: null } as const;
 const languageArticleSources = [...officialActSource, ...ACTE_UNION_DOCUMENT_SOURCE_CATALOG.filter(({ id }) => id === `document-source:${ACTE_UNION_LANGUAGE_ARTICLE_DOCUMENT.id}`)];
-const colonialEconomyComparisonDocumentIds = [COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT.id, COLONIAL_ECONOMY_RECIPROCITY_TREATY_DOCUMENT.id];
+const colonialEconomyComparisonDocumentIds = [COLONIAL_ECONOMY_WHEAT_PREFERENCE_DOCUMENT.id, COLONIAL_ECONOMY_CORN_IMPORTATION_ACT_DOCUMENT.id];
 const colonialEconomyComparisonSources = ACTE_UNION_DOCUMENT_SOURCE_CATALOG.filter(({ id }) => colonialEconomyComparisonDocumentIds.some((documentId) => id === `document-source:${documentId}`));
 const colonialEconomyCornLawSources = ACTE_UNION_DOCUMENT_SOURCE_CATALOG.filter(({ id }) => id === `document-source:${COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT.id}`);
 const colonialEconomyReciprocitySources = ACTE_UNION_DOCUMENT_SOURCE_CATALOG.filter(({ id }) => id === `document-source:${COLONIAL_ECONOMY_RECIPROCITY_TREATY_DOCUMENT.id}`);
@@ -1420,16 +1420,16 @@ export const COLONIAL_ECONOMY_MARKETS_CHANGE_CONTINUITY_QUESTION = {
   historicalRecordId: COLONIAL_ECONOMY_HISTORICAL_RECORD.id,
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Compare les conditions des échanges commerciaux de la Province du Canada avant 1846 et pendant le traité de réciprocité. Indique un changement et un élément de continuité.",
-  instruction: "Compare le débouché et la règle commerciale présentés dans chaque document, puis relève ce qui demeure dans les produits échangés.",
-  expectedAnswer: "Un changement est le passage d’un accès favorisé au marché britannique par les préférences tarifaires à un accès sans droits de douane au marché américain pour les produits visés par la réciprocité. Une continuité est l’exportation de produits agricoles ou de ressources naturelles, par exemple le blé ou la farine présents dans les deux extraits. Un changement et une continuité expliqués suffisent. Les documents ne permettent pas de classer les marchés par importance ni d’affirmer que les échanges britanniques disparaissent.",
+  prompt: "Quel changement le Royaume-Uni apporte-t-il à sa politique commerciale à l’égard du blé canadien entre 1843 et 1849?",
+  instruction: "Relève un seul changement en comparant les deux périodes.",
+  expectedAnswer: "Le Royaume-Uni passe du protectionnisme au libre-échange. Il cesse de favoriser le blé canadien en imposant le même droit de douane au blé canadien et au blé étranger.",
   historicalDocumentIds: colonialEconomyComparisonDocumentIds,
-  commonErrors: ["Affirmer que la Province du Canada cesse complètement de commercer avec le Royaume-Uni après 1846.", "Présenter le traité comme un libre-échange complet couvrant tous les produits.", "Nommer seulement un changement sans relever une continuité dans les produits agricoles ou naturels échangés."],
+  commonErrors: ["Affirmer que le Royaume-Uni cesse d’acheter du blé canadien.", "Confondre la fin du tarif préférentiel avec la suppression de tous les droits de douane.", "Dire que le tarif canadien augmente alors que c’est le tarif étranger qui diminue.", "Décrire uniquement le traité de réciprocité avec les États-Unis."],
   distractors: [],
   operationId: "changes_and_continuities",
   sourceIds: colonialEconomyComparisonSources.map(({ id }) => id),
   sourceCatalog: colonialEconomyComparisonSources,
-  rationale: "La comparaison des deux textes officiels fait ressortir le passage d’un débouché britannique préférentiel à un accès réciproque au marché américain, tout en montrant la continuité des exportations de produits agricoles et de ressources naturelles.",
+  rationale: "Le maintien du tarif d’un shilling pour le blé canadien permet de distinguer le taux lui-même de l’avantage qu’il procurait par rapport au blé étranger.",
   review: { documented: true, historicallyVerified: true, pedagogicallyVerified: false, biasAndLanguageReviewed: false, approvedBy: null, approvedVersion: null, approvedAt: null },
 } as const satisfies ApprovedQuestion;
 

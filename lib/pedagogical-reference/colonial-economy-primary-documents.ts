@@ -26,6 +26,45 @@ export const COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT = {
   approvedAt: null,
 } as const satisfies HistoricalDocumentRecord;
 
+export const COLONIAL_ECONOMY_WHEAT_PREFERENCE_DOCUMENT = {
+  ...COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT,
+  id: "EC-T-008",
+  title: "Le blé canadien sur le marché britannique",
+  sourceLocator: "Chambre des communes du Royaume-Uni, 26 mai 1843, vol. 69, col. 939-940 (résolution de lord Stanley) et 957-958 (intervention de Charles Wood).",
+  transcription: "On propose de réduire les droits de douane que le Royaume-Uni perçoit sur le blé et la farine de la Province du Canada. Pour le blé canadien, le droit serait fixé à un shilling par quarter [unité de mesure des céréales]. […] Selon cette politique, le Royaume-Uni impose de faibles droits de douane sur les produits de ses colonies et des droits beaucoup plus élevés sur les produits des pays étrangers.",
+  pedagogicalUses: ["Comparer le traitement du blé canadien et du blé étranger sur le marché britannique avant et après la réforme de 1846."],
+  accessibleDescription: "Débat de 1843 sur le tarif proposé pour le blé canadien et sur la différence entre les droits imposés aux produits coloniaux et étrangers au Royaume-Uni.",
+  interpretationCautions: ["Deux passages du débat sont traduits et adaptés. Le premier présente la proposition de lord Stanley. Dans le second, Charles Wood décrit le principe de la politique qu’il critique.", "Le tarif préférentiel sur le blé canadien est réduit, mais il n’est pas nul."],
+} as const satisfies HistoricalDocumentRecord;
+
+const cornImportationActUrl = "https://www.legislation.gov.uk/ukpga/Vict/9-10/22/pdfs/ukpga_18460022_en.pdf";
+
+export const COLONIAL_ECONOMY_CORN_IMPORTATION_ACT_DOCUMENT = {
+  schemaVersion: 1,
+  id: "EC-T-009",
+  title: "La loi britannique sur l’importation des céréales",
+  kind: "law-or-official-text",
+  status: "ready-for-review",
+  periodIds: ["1840-1896"],
+  knowledgeHeadingIds: ["economie-coloniale"],
+  operationIds: ["changes_and_continuities"],
+  historicalDate: "26 juin 1846",
+  creator: "Parlement du Royaume-Uni",
+  holdingInstitution: "The National Archives (Royaume-Uni)",
+  sourceUrl: cornImportationActUrl,
+  sourceLocator: "An Act to amend the Laws relating to the Importation of Corn, 9 et 10 Vict., chap. 22, art. I, p. 261-262.",
+  assetUrl: cornImportationActUrl,
+  rightsStatement: "Loi britannique de 1846 du domaine public. Traduction et adaptation françaises de Socrato.",
+  transcription: "Jusqu’au 1er février 1849, les droits de douane sur les céréales importées au Royaume-Uni seront calculés selon les tarifs indiqués en annexe. À partir de cette date, tout le blé importé sera soumis au même droit, quelle que soit sa provenance. Ce droit sera d’un shilling par quarter [unité de mesure des céréales].",
+  accessibleDescription: "L’article premier de la loi britannique de 1846 fixe les droits sur le blé importé à compter de février 1849.",
+  historicalContext: "Le Royaume-Uni s’oriente vers le libre-échange. La réforme adoptée en 1846 met progressivement fin à la préférence accordée au blé canadien. En 1849, le blé étranger est soumis au même tarif que le blé canadien.",
+  observationGuide: ["Comparer le traitement des blés d’origines différentes à chaque période."],
+  interpretationCautions: ["Passage traduit et adapté de l’article premier. La loi est adoptée en 1846 et le nouveau tarif uniforme entre en vigueur le 1er février 1849.", "Un tarif commun ne signifie pas la suppression de tous les droits de douane."],
+  pedagogicalUses: ["Déterminer un changement dans la politique commerciale britannique à l’égard du blé canadien."],
+  version: "1.0",
+  approvedAt: null,
+} as const satisfies HistoricalDocumentRecord;
+
 export const COLONIAL_ECONOMY_RECIPROCITY_TREATY_DOCUMENT = {
   schemaVersion: 1,
   id: "EC-T-002",
@@ -210,6 +249,8 @@ export const COLONIAL_ECONOMY_QUEBEC_BOARD_OF_TRADE_CORN_LAWS_DOCUMENT = {
 
 export const COLONIAL_ECONOMY_PRIMARY_DOCUMENTS = [
   COLONIAL_ECONOMY_CANADA_CORN_LAW_DOCUMENT,
+  COLONIAL_ECONOMY_WHEAT_PREFERENCE_DOCUMENT,
+  COLONIAL_ECONOMY_CORN_IMPORTATION_ACT_DOCUMENT,
   COLONIAL_ECONOMY_RECIPROCITY_TREATY_DOCUMENT,
   COLONIAL_ECONOMY_RECIPROCITY_TRADE_MAP_DOCUMENT,
   COLONIAL_ECONOMY_CORN_LAWS_REPEAL_CONSEQUENCE_DOCUMENT,

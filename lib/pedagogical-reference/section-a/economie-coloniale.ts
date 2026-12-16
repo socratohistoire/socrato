@@ -2,8 +2,7 @@ import type { GuideBank } from "./types.ts";
 
 export default {
   "question:economie-coloniale:document-interpretation-001": [
-    ["Changement de marché et de conditions", ["EC-T-001", "EC-T-002"], "Avec quel partenaire commerce-t-on à chaque moment?", "Compare le traitement des produits sur les deux marchés."],
-    ["Continuité des produits échangés", ["EC-T-001", "EC-T-002"], "Qu’exporte-t-on dans les deux situations?", "Repère une même catégorie de marchandises malgré le changement de partenaire."],
+    ["Le passage au libre-échange ou la fin de l’avantage du blé canadien", ["EC-T-008", "EC-T-009"], "Qu’est-ce qui change pour le blé canadien par rapport au blé étranger?", "Dans le document 1, qui paie le moins de droits de douane? Qu’en est-il à partir de 1849 dans le document 2?"],
   ],
   "question:economie-coloniale:document-interpretation-002": [
     ["Perte d’un avantage britannique", ["EC-T-003"], "Que change l’abolition pour les exportateurs canadiens?", "Pourquoi obtiennent-ils plus difficilement des conditions favorables en Grande-Bretagne?"],

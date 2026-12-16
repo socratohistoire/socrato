@@ -161,8 +161,8 @@ test("présente un plan cadastral de Maniwaki pour étudier la gestion des rése
   assert.match(document.observationGuide.join(" "), /rangs|lots|superficies/);
 });
 
-test("prépare sept extraits primaires et une carte pour étudier les marchés de l’économie coloniale", () => {
-  assert.deepEqual(COLONIAL_ECONOMY_PRIMARY_DOCUMENTS.map(({ id }) => id), ["EC-T-001", "EC-T-002", "EC-M-001", "EC-T-003", "EC-T-004", "EC-T-005", "EC-T-006", "EC-T-007"]);
+test("prépare neuf extraits primaires et une carte pour étudier les marchés de l’économie coloniale", () => {
+  assert.deepEqual(COLONIAL_ECONOMY_PRIMARY_DOCUMENTS.map(({ id }) => id), ["EC-T-001", "EC-T-008", "EC-T-009", "EC-T-002", "EC-M-001", "EC-T-003", "EC-T-004", "EC-T-005", "EC-T-006", "EC-T-007"]);
   assert.ok(COLONIAL_ECONOMY_PRIMARY_DOCUMENTS.every((document) => document.status === "ready-for-review"));
   assert.ok(COLONIAL_ECONOMY_PRIMARY_DOCUMENTS.every((document) => Object.keys(validateHistoricalDocument(document)).length === 0));
   assert.ok(COLONIAL_ECONOMY_PRIMARY_DOCUMENTS.filter(({ id }) => ["EC-T-001", "EC-T-002", "EC-T-003", "EC-T-004", "EC-T-005"].includes(id)).every(({ transcription }) => transcription.split("[…] ").length === 4));

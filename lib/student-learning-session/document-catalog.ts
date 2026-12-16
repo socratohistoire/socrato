@@ -900,7 +900,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
   ...COLONIAL_ECONOMY_PRIMARY_DOCUMENTS.map((document) => ({
     id: document.id,
     title: document.title,
-    typeLabel: document.kind === "map" ? "Carte pédagogique" : document.id === "EC-T-006" ? "Lettre privée" : document.id === "EC-T-007" ? "Pétition commerciale" : "Extrait d’un texte officiel",
+    typeLabel: document.id === "EC-T-008" ? "Débat parlementaire adapté" : document.id === "EC-T-009" ? "Loi britannique adaptée" : document.kind === "map" ? "Carte pédagogique" : document.id === "EC-T-006" ? "Lettre privée" : document.id === "EC-T-007" ? "Pétition commerciale" : "Extrait d’un texte officiel",
     dateLabel: document.historicalDate,
     authorLabel: document.creator,
     institutionLabel: document.holdingInstitution,
@@ -910,8 +910,10 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
     editorialNote: document.interpretationCautions[0],
     content: document.kind === "map"
       ? { kind: "historical_image" as const, localSrc: document.assetUrl, alt: document.accessibleDescription, description: "" }
-      : { kind: "historical_excerpt" as const, excerpt: document.transcription },
-    historicalKnowledgeIds: ["economie-coloniale", "preferences-imperiales", "traite-reciprocite"],
+      : { kind: "historical_excerpt" as const, excerpt: document.transcription, adapted: document.id === "EC-T-008" || document.id === "EC-T-009" },
+    historicalKnowledgeIds: document.id === "EC-T-008" || document.id === "EC-T-009"
+      ? ["economie-coloniale", "preferences-imperiales", "libre-echange"]
+      : ["economie-coloniale", "preferences-imperiales", "traite-reciprocite"],
     intellectualOperationIds: [...document.operationIds],
   })),
   ...INDUSTRIALIZATION_LABOR_MOVEMENT_DOCUMENTS,
