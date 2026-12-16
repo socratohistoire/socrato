@@ -1,4 +1,5 @@
-import type { ActivityStatus, ActivityType, HistoricalKnowledge, IntellectualOperation, ProgressStatus, StudentActivity } from "./types.ts";
+import { SECONDARY_FOUR_KNOWLEDGE_HEADINGS } from "../pedagogical-reference/secondary-four.ts";
+import type { ActivityStatus, ActivityType, HistoricalPeriod, HistoricalKnowledge, IntellectualOperation, ProgressStatus, StudentActivity } from "./types.ts";
 
 export const DASHBOARD_LABELS = {
   title: "Mon tableau de bord",
@@ -31,4 +32,16 @@ export function getWorkedOperations(items: IntellectualOperation[]): Intellectua
 
 export function getWorkedHistoricalKnowledge(items: HistoricalKnowledge[]): HistoricalKnowledge[] {
   return items.filter(({ status }) => status !== "not_assessed");
+}
+
+export function getNotionsHistoricalPeriod(notionIds: readonly string[]): HistoricalPeriod {
+  const ranges = notionIds.flatMap((id) => {
+    const periodId = SECONDARY_FOUR_KNOWLEDGE_HEADINGS.find((heading) => heading.id === id)?.periodId;
+    const match = periodId?.match(/^(\d{4})-(\d{4}|present)$/);
+    return match ? [{ start: Number(match[1]), end: match[2] === "present" ? Infinity : Number(match[2]) }] : [];
+  });
+  if (!ranges.length) return { displayLabel: "Histoire du Québec et du Canada" };
+  const startYear = Math.min(...ranges.map(({ start }) => start));
+  const endYear = Math.max(...ranges.map(({ end }) => end));
+  return Number.isFinite(endYear) ? { startYear, endYear } : { displayLabel: `${startYear} à nos jours` };
 }

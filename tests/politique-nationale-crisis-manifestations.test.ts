@@ -13,7 +13,7 @@ import { createDemoStudentLearningSession } from "../lib/student-learning-sessio
 
 test("la question demande seulement de relever deux manifestations de la crise de 1873", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION), {});
-  assert.equal(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.prompt, "Relève deux manifestations de la crise économique commencée en 1873.");
+  assert.match(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.prompt, /deux manifestations.*1873.*chaque tableau.*comparaison de données/iu);
   assert.equal(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.operationId, "establish_facts");
   assert.deepEqual(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.historicalDocumentIds, ["PN-S-001", "PN-S-002", "PN-S-003"]);
   assert.deepEqual(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.distractors, ["PN-S-003"]);

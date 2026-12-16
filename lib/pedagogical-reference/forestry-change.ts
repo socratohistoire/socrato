@@ -12,8 +12,8 @@ const sources = [
     creator: "William Notman",
     publisher: "Musée McCord Stewart",
     publicationYear: 1872,
-    url: "https://histoire.recitus.qc.ca/components/com_gdwgestion/download.php?fileid=194",
-    locator: "William Notman, Aboutement de bois équarri, Québec, 1872, Musée McCord Stewart, I-76312.",
+    url: "https://commons.wikimedia.org/wiki/File:Aboutement_de_bois_equarri_Quebec_1872.jpg",
+    locator: "William Notman, Aboutement de bois équarri, Québec, 1872, Musée McCord Stewart, I-76312; reproduction du domaine public diffusée sur Wikimedia Commons.",
     verificationStatus: "verified",
   },
   {
@@ -45,10 +45,10 @@ export const FORESTRY_CHANGE_DOCUMENTS: LearningSessionDocument[] = [
     institutionLabel: sources[0].publisher,
     sourceLabel: sources[0].locator,
     sourceUrls: [sources[0].url],
-    rightsLabel: "Photographie du domaine public, reproduite par le RÉCIT.",
+    rightsLabel: "Photographie de William Notman (1826-1891), 1872, domaine public au Canada et dans les pays appliquant une durée maximale de vie plus 100 ans; reproduction libre identifiée sur Wikimedia Commons, d’après le Musée McCord Stewart, I-76312.",
     content: {
       kind: "historical_image",
-      localSrc: sources[0].url,
+      localSrc: "/historical-documents/bois-equarri-notman-1872.jpg",
       alt: "De longues pièces de bois équarri sont alignées sur la rive du Saint-Laurent à Québec.",
       description: "Le bois équarri est formé de troncs taillés sur quatre faces. Dans les années 1840, le Royaume-Uni est un important débouché pour ce bois. La photographie de 1872 montre que ce commerce existe encore dans la seconde moitié du siècle.",
       visibleCaption: "Le bois équarri est formé de troncs taillés sur quatre faces. Dans les années 1840, le Royaume-Uni est un important débouché pour ce bois. La photographie de 1872 montre que cette activité se poursuit dans la seconde moitié du siècle.",
@@ -86,7 +86,7 @@ export const FORESTRY_CHANGE_QUESTION = {
   prompt: "Décrivez une transformation de l’industrie forestière au Québec entre 1840 et 1896.",
   instruction: "Utilisez les deux documents pour décrire ce qui change au cours de la période.",
   initialGuidance: "Compare les produits du bois qui sont préparés ou vendus au début et plus tard dans la période.",
-  expectedAnswer: "Au début de la période, l’industrie forestière québécoise produit surtout du bois équarri. Dans la seconde moitié du XIXe siècle, elle produit de plus en plus de bois de sciage, comme des planches et des madriers. Accorder un point si l’élève décrit le passage du bois équarri au bois de sciage. La mention du Royaume-Uni et des États-Unis est facultative.",
+  expectedAnswer: "Une seule transformation comparant les deux moments suffit : au début, le bois équarri occupe une place importante; plus tard, le bois de sciage, dont les planches et les madriers, se développe davantage. Le passage du bois équarri au bois de sciage est recevable sans exiger que l’élève précise spontanément leur coexistence, à condition de ne pas affirmer une disparition totale du bois équarri. Accepter aussi une comparaison étayée des débouchés caractéristiques : importance du Royaume-Uni pour le bois équarri, puis développement du marché américain pour le bois scié. Ne pas exiger les deux transformations, les noms de ports, les montants, les dates exactes ou une citation. Les chiffres des cinq provinces ne décrivent pas le Québec seul; la photographie de 1872 ne constitue pas une photographie de 1840.",
   historicalDocumentIds: FORESTRY_CHANGE_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Nommer un seul produit du bois sans décrire la transformation.",

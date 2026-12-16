@@ -247,7 +247,7 @@ test("conserve un repli vertical pour les très petits écrans", () => {
 });
 
 test("retire le bouton d’indice de toutes les questions", () => {
-  assert.match(viewSource, /<h3 id="question-title">\{question\.prompt\}<\/h3>/);
+  assert.match(viewSource, /<h3 id="question-title"><QuestionTextHighlighter text=\{question\.prompt\} storageKey=\{[^>]+\} \/><\/h3>/);
   assert.doesNotMatch(viewSource, />Obtenir un indice</);
   assert.match(viewSource, /<div className="multiple-choice-actions">[\s\S]*Vérifier ma réponse/);
   assert.doesNotMatch(viewSource, /<p>\{question\.instruction\}<\/p>/);
@@ -265,8 +265,8 @@ test("retire le bouton d’indice de toutes les questions", () => {
 test("conserve la question à gauche et compacte la ligne du temps dans le volet documentaire", () => {
   assert.doesNotMatch(viewSource, /session-layout--timeline-development|conversation--timeline-dock|Afficher la conversation/);
   assert.match(viewSource, /const useStackedDocuments = questionDocuments\.length > 0/);
-  assert.match(viewSource, /<DocumentContent document=\{document\} compact onExpand=\{\(\) => expandStackedDocument\(document\.id\)\} \/>/);
-  assert.match(viewSource, /<DocumentContent document=\{selected\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
+  assert.match(viewSource, /<DocumentContent document=\{document\} highlightScope=\{highlightScope\} compact onExpand=\{button => expandStackedDocument\(document\.id, button\)\} \/>/);
+  assert.match(viewSource, /<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
 });
 
 test("place les indices ouverts dans la conversation avec Socrato", () => {
@@ -279,21 +279,21 @@ test("place les indices ouverts dans la conversation avec Socrato", () => {
 
 test("affiche uniquement l’opération principale explicitement définie près de QUESTION 1", () => {
   assert.match(viewSource, /find\(\(\{ id \}\) => id === question\.primaryOperationId\)/);
-  assert.match(viewSource, /<div className="question-card-meta">\s*<h2 id="question-section-title">Question \{question\.number\}<\/h2>\s*\{primaryOperation \? <span className="operation-chip">\{primaryOperation\.label\}<\/span> : null\}/);
-  assert.match(viewSource, /InteractiveAssociationQuestion[^>]*operationLabel=\{primaryOperation\?\.label\}/);
-  assert.match(viewSource, /<p>Question \{question\.number\}<\/p>\{operationLabel \? <span className="operation-chip">\{operationLabel\}<\/span> : null\}<\/div><h2 id="association-question-title"/);
+  assert.match(viewSource, /<h2 id="question-section-title">Question \{question\.number\}<\/h2>\s*<OperationHelp key=\{question\.id\} operationId=\{question\.primaryOperationId\} label=\{primaryOperation\?\.label\}/);
+  assert.match(viewSource, /const interactiveProps: ObjectiveQuestionProps = \{[^}]+operationLabel: primaryOperation\?\.label[\s\S]*?<InteractiveAssociationQuestion key=\{question.id\} \{\.\.\.interactiveProps\}/);
+  assert.equal(viewSource.match(/<OperationHelp operationId=\{question\.primaryOperationId\} label=\{operationLabel\}/g)?.length, 4);
   assert.doesNotMatch(viewSource, /question\.intellectualOperations\.map/);
   assert.match(cssSource, /\.operation-chip \{[^}]*min-height:30px[^}]*padding:4px 12px[^}]*font-size:clamp\(\.9375rem,1vw,1rem\)[^}]*font-weight:700[^}]*line-height:1\.2[^}]*white-space:nowrap/);
   assert.match(cssSource, /@media \(max-width:620px\)[\s\S]*\.operation-chip \{ min-height:28px; padding-inline:10px; font-size:\.875rem; white-space:normal; \}/);
 });
 
 test("place le numéro et l’opération dans la carte de question", () => {
-  assert.match(viewSource, /<div[^\n]*className=\{`session-layout\$\{isInteractiveTimeline \|\| isInteractiveAssociation \|\| isInteractiveCausalChain \? " session-layout--timeline" : ""\}[\s\S]*session-layout--choice-no-documents/);
+  assert.match(viewSource, /<div[^\n]*className=\{`session-layout\$\{isInteractive \? " session-layout--timeline" : ""\}[\s\S]*session-layout--choice-no-documents/);
   assert.match(viewSource, /<section className="question-pane" aria-labelledby="question-section-title">\s*<div className="question-module">\s*<div className=\{`question-card\$\{isShortAnswerWithoutDocuments[\s\S]*?<div className="question-card-meta">/);
   assert.match(viewSource, /<div className="documents-heading">[\s\S]*?<h2 id="documents-title"[\s\S]*?<DocumentsPane/);
   assert.doesNotMatch(viewSource, /className="session-progress"/);
   assert.match(viewSource, /<aside className="documents-pane" aria-labelledby="documents-title">\s*<div className="documents-module">/);
-  assert.match(viewSource, /<div className=\{`question-card\$\{isShortAnswerWithoutDocuments[\s\S]*<div className="question-card-heading-row">[\s\S]*<h3 id="question-title">\{question\.prompt\}<\/h3>/);
+  assert.match(viewSource, /<div className=\{`question-card\$\{isShortAnswerWithoutDocuments[\s\S]*<div className="question-card-heading-row">[\s\S]*<h3 id="question-title"><QuestionTextHighlighter text=\{question\.prompt\} storageKey=\{[^>]+\} \/><\/h3>/);
   assert.match(cssSource, /@media \(min-width:1120px\) and \(min-height:700px\)[\s\S]*\.session-layout \{[^}]*grid-template-rows:auto minmax\(0,1fr\)/);
   assert.match(cssSource, /\.documents-heading \{[^}]*position:sticky[^}]*top:0[^}]*grid-column:2[^}]*grid-row:1/);
   assert.match(cssSource, /\.question-card-meta \{[^}]*display:flex[^}]*border-bottom:1px solid/);
@@ -421,7 +421,7 @@ test("protège la composition, le double envoi et restaure le focus du champ", (
 test("fait défiler uniquement la conversation vers chaque nouveau message", () => {
   assert.match(viewSource, /const messagesRegionRef = useRef<HTMLDivElement>\(null\)/);
   assert.match(viewSource, /const newestMessageRef = useRef<HTMLElement>\(null\)/);
-  assert.match(viewSource, /useEffect\(\(\) => \{[\s\S]*messages\.length <= renderedMessageCountRef\.current[\s\S]*revealNewestConversationMessage\(region, newestMessage\)[\s\S]*\}, \[messages\]\)/);
+  assert.match(viewSource, /useEffect\(\(\) => \{[\s\S]*messages\.length <= renderedMessageCountRef\.current[\s\S]*revealNewestConversationMessage\(region, newestMessage\)[\s\S]*\}, \[isDevelopment, messages\]\)/);
   assert.match(viewSource, /ref=\{messagesRegionRef\} className="message-list"/);
   assert.match(viewSource, /ref=\{index === messages\.length - 1 \? newestMessageRef : undefined\}/);
   const scrollHelper = viewSource.match(/function revealNewestConversationMessage[\s\S]*?\n\}/)?.[0] ?? "";
@@ -598,8 +598,8 @@ test("rend le document 4 dans la navigation, l’agrandissement et les détails"
   assert.match(viewSource, /<dt>Description factuelle<\/dt>/);
   assert.match(viewSource, /document\.content\.localSrc/);
   assert.match(viewSource, /\{consultedIds\.size\} sur \{documents\.length\}/);
-  assert.match(viewSource, /<DocumentContent document=\{selected\} onExpand=\{\(\) => expandStackedDocument\(selected.id\)\} \/>/);
-  assert.match(viewSource, /<DocumentContent document=\{selected\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
+  assert.match(viewSource, /<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} onExpand=\{button => expandStackedDocument\(selected.id, button\)\} \/>/);
+  assert.match(viewSource, /<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
 });
 
 test("affiche une miniature locale uniquement pour les documents réellement illustrés", () => {
@@ -618,16 +618,16 @@ test("affiche une miniature locale uniquement pour les documents réellement ill
 test("affiche la description traduite de Qu’Appelle directement sous l’image", () => {
   assert.match(documentCatalogSource, /visibleCaption: document\.studentVisibleCaption/);
   assert.match(viewSource, /className=\{document\.content\.visibleCaption \? "historical-document-caption historical-document-caption--expanded"[\s\S]*Description traduite[\s\S]*document\.content\.visibleCaption[\s\S]*document\.content\.visibleCaptionNote/);
-  assert.match(cssSource, /\.historical-document-caption--expanded \{[^}]*display:grid[^}]*border-left:3px solid var\(--gold\)/);
+  assert.match(cssSource, /\.historical-document-caption--expanded \{[^}]*display:grid[^}]*border:0/);
 });
 
 test("réserve les guillemets français aux citations non adaptées", () => {
   assert.match(viewSource, /document\.content\.adapted \? document\.content\.excerpt : <>« \{document\.content\.excerpt\} »<\/>/);
-  assert.match(viewSource, /document\.content\.kind === "historical_excerpt"[\s\S]*<cite className="document-identification">\{identification\}<\/cite>/);
-  assert.match(viewSource, /<DocumentContent document=\{selected\} onExpand=\{\(\) => expandStackedDocument\(selected.id\)\} \/>/);
-  assert.match(viewSource, /aria-label="Afficher l’image complète" onClick=\{\(\) => onImageZoomChange\(1\)\}/);
-  assert.match(viewSource, /<DocumentContent document=\{selected\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
-  assert.match(viewSource, /document\.content\.kind === "population_table" \? \([\s\S]*?<table>[\s\S]*?<\/table>[\s\S]*?\) : document\.content\.kind === "historical_image" \?[\s\S]*?: <blockquote>\{document\.content\.adapted/);
+  assert.match(viewSource, /document\.content\.kind === "historical_excerpt"[\s\S]*<cite className="document-identification">\{highlightText\(identification,"identification"\)\}<\/cite>/);
+  assert.match(viewSource, /<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} onExpand=\{button => expandStackedDocument\(selected.id, button\)\} \/>/);
+  assert.match(viewSource, /aria-label="Afficher l’image complète" onClick=\{\(\) => changeImageZoom\(1\)\}/);
+  assert.match(viewSource, /<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
+  assert.match(viewSource, /<WrittenDocument document=\{document\} highlightScope=\{highlightScope\} \/>[\s\S]*?<cite className="document-identification">/);
   const data = createDemoStudentLearningSession(); assert.ok(data);
   const excerpts = getQuestionDocuments(data).filter(({ content }) => content.kind === "historical_excerpt");
   assert.deepEqual(excerpts.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
@@ -638,6 +638,8 @@ test("permet sélection clavier et vue agrandie accessible avec retour du focus"
   assert.match(viewSource, /onClick=\{\(\) => selectDocument\(document\.id\)\}/);
   assert.match(viewSource, /role="dialog" aria-modal="true"/);
   assert.match(viewSource, /event\.key === "Escape"/);
+  assert.match(viewSource, /expandOpener\.current = opener/);
+  assert.match(viewSource, /opener\?\.focus\(\{ preventScroll: true \}\)/);
   assert.match(viewSource, /thumbnailRefs\.current\.get\(selected\?\.id/);
   assert.match(viewSource, /aria-label="Fermer la vue agrandie"/);
   assert.match(viewSource, /<table>[\s\S]*<caption>[\s\S]*scope="col"[\s\S]*scope="row"/);
@@ -698,6 +700,8 @@ test("retire les commandes précédent et suivant tout en préservant la positio
   assert.doesNotMatch(viewSource, /Document précédent|Document suivant|selectRelativeDocument|selectedIndex/);
   assert.match(viewSource, /window\.scrollY/);
   assert.match(viewSource, /window\.scrollTo\(\{ top: scrollPosition, behavior: "auto" \}\)/);
+  assert.match(viewSource, /expandOpener\.current = opener/);
+  assert.match(viewSource, /opener\?\.focus\(\{ preventScroll: true \}\)/);
   assert.match(viewSource, /thumbnailRefs\.current\.get\(selected\?\.id/);
 });
 
@@ -794,8 +798,8 @@ test("rend visible la rétroaction Socrato après une longue question à choix",
 });
 
 test("regroupe actions, navigation et quatre vignettes dans l’encadré documentaire local", () => {
-  assert.match(viewSource, /<div className=\{`document-system-card\$\{stacked[\s\S]*<DocumentContent document=\{selected\} onExpand=[\s\S]*<div className="document-separator"[\s\S]*<div className="document-navigation"[\s\S]*<div className="document-thumbnails"/);
-  assert.match(viewSource, /<div className="document-actions">[\s\S]*className="expand-document"[\s\S]*Agrandir[\s\S]*<details className="document-details">\s*<summary>Détails<\/summary>/);
+  assert.match(viewSource, /<div className=\{`document-system-card\$\{stacked[\s\S]*<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} onExpand=[\s\S]*<div className="document-separator"[\s\S]*<div className="document-navigation"[\s\S]*<div className="document-thumbnails"/);
+  assert.match(viewSource, /<div className="document-actions">[\s\S]*className="expand-document"[\s\S]*Agrandir[\s\S]*<details className="document-details">\s*<summary><span className="document-details-label">Détails<\/span><span className="document-details-close-label">Fermer les détails<\/span><\/summary>/);
   assert.match(cssSource, /\.document-actions \{[^}]*width:100%[^}]*display:flex[^}]*flex-wrap:wrap[^}]*justify-content:flex-start[^}]*align-items:center/);
   assert.match(cssSource, /\.document-system-card \{[^}]*border:1px solid[^}]*border-radius:14px/);
   assert.match(cssSource, /\.document-thumbnails \{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
@@ -807,9 +811,9 @@ test("empile tous les documents associés sans vignettes et adapte leur réparti
   assert.match(viewSource, /const useStackedDocuments = questionDocuments\.length > 0 && !isInteractiveTimeline && !isInteractiveAssociation/);
   assert.match(viewSource, /stacked=\{useStackedDocuments\}/);
   assert.match(viewSource, /stacked \? <div ref=\{stackedListRef\} className="stacked-document-list" style=\{\{ gridTemplateRows: `repeat\(\$\{documents\.length\}, minmax\(0, 1fr\)\)` \}\}>\{documents\.map/);
-  assert.match(viewSource, /closest\("button, details, a"\)[\s\S]*expandStackedDocument\(document\.id\)/);
+  assert.match(viewSource, /closest\("button, details, a, \.question-selectable-text"\)[\s\S]*expandStackedDocument\(document\.id, event.currentTarget.querySelector<HTMLButtonElement>\("\.expand-document"\)\)/);
   assert.match(cssSource, /\.stacked-document \.document-content-compact\{user-select:none;-webkit-user-select:none\}/);
-  assert.match(viewSource, /<DocumentContent document=\{document\} compact onExpand=/);
+  assert.match(viewSource, /<DocumentContent document=\{document\} highlightScope=\{highlightScope\} compact onExpand=/);
   assert.match(cssSource, /\.stacked-document-list\{[^}]*display:grid/);
   assert.match(cssSource, /\.document-content-compact blockquote\{[^}]*-webkit-line-clamp:4/);
   assert.match(viewSource, /compactTextLength <= 300 \? " document-content-compact--short"/);
@@ -832,7 +836,7 @@ test("affiche une identification sobre et place les métadonnées sous Détails"
   assert.match(viewSource, /document\.authorLabel \?\? document\.institutionLabel \?\? document\.sourceLabel/);
   assert.match(viewSource, /document\.dateLabel/);
   assert.match(viewSource, /\[document\.sourceLabel, document\.dateLabel\]\.filter\(Boolean\)\.join\(" · "\)/);
-  assert.match(viewSource, /<details className="document-details">\s*<summary>Détails<\/summary>/);
+  assert.match(viewSource, /<details className="document-details">\s*<summary><span className="document-details-label">Détails<\/span><span className="document-details-close-label">Fermer les détails<\/span><\/summary>/);
   assert.doesNotMatch(viewSource, /<details className="document-details"[^>]*\sopen(?:=|\s|>)/);
   assert.match(viewSource, /<dt>Source complète<\/dt>/);
   assert.doesNotMatch(viewSource, /<dt>Note éditoriale<\/dt>/);
@@ -844,7 +848,7 @@ test("affiche une identification sobre et place les métadonnées sous Détails"
 });
 
 test("place chaque attribution dans le même groupe que son document avant les actions", () => {
-  assert.match(viewSource, /<div className=\{`document-content-group document-content-group-\$\{document\.content\.kind === "historical_image" \? "visual" : "textual"\}`\}>[\s\S]*<h3[\s\S]*document\.content\.kind === "population_table"[\s\S]*document\.content\.kind === "historical_excerpt"[\s\S]*className="document-identification"[\s\S]*<\/div>\s*<div className="document-flex-space"[\s\S]*<div className="document-actions">/);
+  assert.match(viewSource, /<div className=\{`document-content-group document-content-group-\$\{document\.content\.kind === "historical_image" \? "visual" : "textual"\}`\}>[\s\S]*<h3[\s\S]*<WrittenDocument document=\{document\}[\s\S]*document\.content\.kind === "historical_excerpt"[\s\S]*className="document-identification"[\s\S]*<\/div>\s*<div className="document-flex-space"[\s\S]*<div className="document-actions">/);
   assert.match(cssSource, /\.document-content-group \{[^}]*display:flex[^}]*flex-direction:column[^}]*gap:10px/);
   assert.match(cssSource, /\.document-identification \{[^}]*margin:0/);
   assert.doesNotMatch(cssSource, /\.document-identification \{[^}]*margin-top:auto/);
@@ -863,7 +867,7 @@ test("contient les aperçus et permet d’agrandir les images détaillées", () 
 
 test("maintient Agrandir et Détails ensemble puis affiche les détails dessous", () => {
   assert.match(cssSource, /\.document-actions \{[^}]*width:100%[^}]*display:flex[^}]*flex-wrap:wrap[^}]*justify-content:flex-start[^}]*align-items:center[^}]*gap:8px/);
-  assert.match(cssSource, /\.document-details\[open\] \{ display:contents; \}/);
+  assert.match(cssSource, /\.document-details\[open\] \{ display:block; flex:0 0 100%; \}/);
   assert.match(cssSource, /\.document-details\[open\] \.document-metadata,\.document-details\[open\] \.document-links \{[^}]*width:100%[^}]*flex:0 0 100%/);
   assert.match(cssSource, /\.document-details\[open\] \.document-metadata \{ margin-top:8px; \}/);
   assert.match(cssSource, /\.expand-document \{[^}]*min-width:44px[^}]*min-height:44px/);
@@ -885,7 +889,7 @@ test("limite les citations des vignettes sans toucher aux extraits complets", ()
   assert.match(cssSource, /\.document-thumbnail-table,\.document-thumbnail-quote \{[^}]*overflow:hidden/);
   assert.match(cssSource, /\.document-thumbnail-quote \{[^}]*font-size:9px[^}]*-webkit-line-clamp:3/);
   assert.match(cssSource, /\.document-thumbnail-quote::after \{[^}]*linear-gradient/);
-  assert.match(viewSource, /: <blockquote>\{document\.content\.adapted/);
+  assert.match(viewSource, /<blockquote style=\{highlightScope [^\n]*highlightText\(document\.content\.adapted \? document\.content\.excerpt : \x60« \$\{document\.content\.excerpt\} »\x60/);
 });
 
 test("distingue la sélection légère du focus clavier des vignettes", () => {
@@ -923,8 +927,8 @@ test("préserve les thèmes clair et sombre et les contrats accessibles", () => 
 test("guide l’élève sous la chaîne après une tentative imparfaite", () => {
   assert.match(viewSource, /className="causal-chain-socrato-help" role="status" aria-live="polite"/);
   assert.match(viewSource, /Reprends seulement les maillons suivants/);
-  assert.match(viewSource, /answer\.includes\("indemni"\).*answer\.includes\("rebellion"\)/);
-  assert.match(viewSource, /answer\.includes\("instabilit"\).*answer\.includes\("politique"\)/);
+  assert.match(viewSource, /matchesCausalChainAnswer\(/);
+  assert.match(viewSource, /gr-chain-cause[^\n]*deux sections/);
   assert.match(cssSource, /\.causal-chain-socrato-help\{[^}]*border-radius:18px/);
 });
 
@@ -945,4 +949,14 @@ test("relie la loi d’indemnisation à la mobilisation tory avec un troisième 
 test("agrandit la caricature restante lorsque la question comporte deux documents", () => {
   assert.match(cssSource, /\.stacked-document-list:has\(>\.stacked-document:nth-child\(2\):last-child\)[^{]*\.document-visual-viewport:has\(\.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\]\)[^{]*\{height:230px;min-height:230px\}/);
   assert.match(cssSource, /\.stacked-document-list:has\(>\.stacked-document:nth-child\(2\):last-child\) \.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\]\{width:100%;height:200px;min-height:200px;object-fit:contain/);
+});
+
+test("le dossier développé de section C laisse la molette et le toucher faire défiler la page", async () => {
+  const css = readFileSync(new URL("../app/eleve/activite/[activityId]/session.css", import.meta.url), "utf8");
+  const rule = css.match(/\.session-layout--development \.conversation--expanded \.message-list \{[^}]+\}/)?.[0] ?? "";
+  assert.match(rule, /height: auto;/);
+  assert.match(rule, /min-height: 0;/);
+  assert.match(rule, /overflow: visible;/);
+  assert.match(css, /\.session-layout--development \.message-list \{ overscroll-behavior-y: auto;/);
+  assert.match(rule, /max-height: none;/);
 });

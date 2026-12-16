@@ -102,10 +102,10 @@ export const MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Expliquez comment l’industrialisation et le développement des transports influencent les déplacements de population au Québec entre 1840 et 1896. Dans votre réponse, établissez un lien de causalité pour chacun de ces facteurs.",
-  instruction: "Établissez un premier lien entre l’industrialisation et un déplacement de population, puis un second entre le développement des transports et un déplacement de population. Appuyez chaque lien sur un indice tiré d’un document.",
+  prompt: "Explique comment l’industrialisation et le développement des transports influencent les déplacements de population au Québec entre 1840 et 1896. Établis un lien de causalité pour chacun.",
+  instruction: "Appuie le lien entre emploi industriel et déplacement sur un document, puis celui entre transport et déplacement sur l’autre.",
   initialGuidance: "J’attends vos deux liens de causalité…",
-  expectedAnswer: "Premier lien : le développement des filatures dans les centres industriels de la Nouvelle-Angleterre offre du travail rémunéré à plusieurs membres d’une même famille. Ces emplois attirent des familles canadiennes-françaises qui quittent les campagnes du Québec pour les États-Unis. Second lien : le développement du chemin de fer relie Montréal à Portland et à Boston en moins d’une journée. En rendant les centres industriels de la Nouvelle-Angleterre rapidement accessibles, le train facilite l’émigration de Canadiens français. L’élève doit distinguer l’attrait économique des emplois industriels du rôle matériel des transports qui rendent le déplacement plus facile.",
+  expectedAnswer: "Un premier lien relie les emplois salariés des filatures de Nouvelle-Angleterre à l’attraction de familles canadiennes-françaises qui quittent les campagnes du Québec. Un second relie les liaisons ferroviaires de Montréal vers Portland ou Boston à un déplacement plus facile ou rapide vers les centres industriels américains. Un élément de chaque texte suffit : emplois de membres de la famille, destination desservie ou trajet dans la journée. Ne pas exiger hommes, femmes et enfants ensemble, toutes les villes, les deux horaires ni un calcul de durée. Les emplois sont une attraction économique; le train facilite matériellement le déplacement sans être une garantie d’emploi.",
   historicalDocumentIds: MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Nommer l’industrialisation et le chemin de fer sans expliquer comment ils influencent un déplacement de population.",

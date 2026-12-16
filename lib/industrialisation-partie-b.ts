@@ -1,3 +1,4 @@
+import { restoreSectionBCorrectionProgress, type SectionBCorrections } from "./section-b-correction.ts";
 export const INDUSTRIALISATION_ACTIVITY_ID = "industrialisation-partie-b-v1";
 export const INDUSTRIALISATION_TITLE = "La production et le monde ouvrier au Québec, 1840-1896";
 export const INDUSTRIALISATION_INSTRUCTION = "Décrivez les transformations de la production et de la condition ouvrière au Québec entre 1840 et 1896. Complétez le schéma à l’aide de vos connaissances et des documents pertinents. Pour chaque document, choisissez « Utile » ou « À discriminer » selon la période étudiée.";
@@ -92,7 +93,7 @@ export function assessIndustrialisationAnswer(id: SchemaFieldId, answer: string)
   return review("Cette formulation n’est pas reconnue; elle n’est pas nécessairement fausse. Comparez-la à la piste de réponse ou consultez l’enseignant.");
 }
 export type DocumentChoice = "" | "direct" | "exclude";
-export type IndustrialisationDraft = { answers: Record<SchemaFieldId, string>; choices: Record<string, DocumentChoice>; submitted: boolean };
+export type IndustrialisationDraft = { answers: Record<SchemaFieldId, string>; choices: Record<string, DocumentChoice>; corrections?: SectionBCorrections; submitted: boolean };
 export const INDUSTRIALISATION_DOCUMENTS = [
   {
     "number": 1,
@@ -100,6 +101,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "title": "Les machines de la filature Hudon",
     "excerpt": "À la filature Hudon, trois cents métiers à tisser occupent le premier étage, tandis que les deux étages suivants abritent les fuseaux servant à filer le coton. Un bâtiment distinct, à l’arrière de la filature, contient six chaudières alimentant une machine à vapeur d’une puissance de six cents chevaux. Le charbon utilisé pour produire cette vapeur impose l’installation d’une haute cheminée, qui domine les environs de l’établissement.",
     "note": "",
+    "credit": "Encyclopédie du MEM, Atelier d’histoire Mercier–Hochelaga-Maisonneuve et André Cousineau",
     "source": "Texte adapté de « La filature Hudon », Encyclopédie du MEM, 6 décembre 2017, Atelier d’histoire Mercier-Hochelaga-Maisonneuve, avec André Cousineau. Source secondaire : reformulation de la notice historique, non citation d’époque.",
     "links": [
       {
@@ -113,6 +115,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "date": "MONTRÉAL, 1896",
     "title": "Vue de Montréal",
     "note": "Photographie prise depuis la cheminée de la centrale de la Montreal Street Railway, en 1896.",
+    "credit": "Wm. Notman & Son, Musée McCord Stewart",
     "source": "Source primaire : Wm. Notman & Son, Vue de Montréal depuis la cheminée de la centrale de la Montreal Street Railway, 1896. Musée McCord Stewart, Archives photographiques Notman, VIEW-2944. Plaque sèche à la gélatine. Image du domaine public, reproduite via Wikimedia Commons.",
     "image": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Canal_Lachine_Montreal_1896.jpg",
@@ -137,6 +140,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "title": "Le regroupement des entreprises électriques",
     "excerpt": "À compter de 1963, Hydro-Québec prend en charge de grands distributeurs d’électricité privés, ainsi que des réseaux municipaux et coopératifs. Ce regroupement rassemble près de quatre-vingts entreprises au sein de la société d’État. Cette deuxième nationalisation permet de réunir la production, le transport et la distribution de l’électricité afin d’uniformiser les tarifs à l’échelle du Québec.",
     "note": "",
+    "credit": "Hydro-Québec",
     "source": "Texte adapté de Hydro-Québec, Une dimension panquébécoise; reformulation, non citation littérale.",
     "links": [
       {
@@ -150,7 +154,8 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "date": "MONTRÉAL, RAPPORT DE 1889",
     "title": "Le salaire et les amendes d’un jeune apprenti",
     "excerpt": "« J’ai commencé mon apprentissage à douze ans. L’entente prévoyait 1 $ par semaine la première année, 2 $ la deuxième et 3 $ la troisième. Une semaine, j’avais gagné 1,60 $, mais j’ai reçu une amende de 1,75 $ après avoir travaillé dix heures par jour [et sept heures le samedi]. À la fin de la semaine, je devais donc 15 cents à mon employeur. »",
-    "note": "Réponses de Ferdinand Brissette, fabricant de cigares âgé de 17 ans, aux questions des commissaires. Traduction française et regroupement pédagogique de ses réponses; l’ajout entre crochets précise l’horaire du samedi.",
+    "note": "",
+    "credit": "Ferdinand Brissette, témoignage devant la Commission royale d’enquête",
     "source": "Source primaire : témoignage de Ferdinand Brissette devant la Commission royale d’enquête sur les relations entre le capital et le travail, Montréal, rapport publié à Ottawa en 1889, Evidence — Quebec, part I, p. 28 (page 30 du PDF).",
     "links": [
       {
@@ -165,6 +170,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "title": "Le canal de Lachine",
     "excerpt": "Le canal de Lachine offre aux navires un passage qui contourne les rapides du Saint-Laurent et fournit aux industries une force motrice tirée de l’eau. Ses rives accueillent des manufactures aux productions variées et deviennent, dès le milieu du XIXe siècle, un important centre industriel canadien.",
     "note": "",
+    "credit": "Parcs Canada",
     "source": "Texte adapté de Parcs Canada, Canal-de-Lachine; reformulation, non citation littérale.",
     "links": [
       {
@@ -178,6 +184,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "date": "CANADA, 1881-1891",
     "title": "La population urbaine",
     "note": "Chiffres de la synthèse de l’Annuaire de 1892; définitions historiques. Ils concernent le Canada entier, et non le Québec seul.",
+    "credit": "Statistique Canada, Le Canada en statistiques, 1892",
     "source": "Source : Statistique Canada, Le Canada en statistiques, 1892. Mise en tableau pédagogique.",
     "links": [
       {
@@ -208,6 +215,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "title": "Une travailleuse chez Singer",
     "excerpt": "Au cours de la Deuxième Guerre mondiale, l’établissement Singer de Saint-Jean-sur-Richelieu réoriente sa production de machines à coudre vers les munitions et recrute davantage de travailleuses. Lorida Landry Langlois quitte son poste de bureau pour participer à cette production dans l’usine. Elle y vérifie des détonateurs de bombes, puis cesse d’y travailler à son mariage, en 1943.",
     "note": "",
+    "credit": "Musée canadien de la guerre",
     "source": "Texte adapté du Musée canadien de la guerre, Lorida Landry Langlois; reformulation, non citation littérale. Récit historique sur son emploi pendant la Deuxième Guerre mondiale.",
     "links": [
       {
@@ -222,6 +230,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "title": "Une mobilisation de travailleurs",
     "excerpt": "En 1872, des ouvriers dont les journées dépassent souvent dix heures se mobilisent pour limiter le travail quotidien à neuf heures. À Toronto, les responsables d’une grève sont arrêtés, car l’organisation syndicale se heurte alors à la loi.",
     "note": "",
+    "credit": "Patrimoine canadien",
     "source": "Texte adapté de Patrimoine canadien, 150ᵉ anniversaire du Mouvement pour une journée de travail de neuf heures; reformulation, non citation littérale.",
     "links": [
       {
@@ -235,6 +244,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "date": "16 FÉVRIER 1888",
     "title": "L’horaire décrit par Adèle Lavoie",
     "note": "Adèle Lavoie, 19 ans, employée de la manufacture de coton Sainte-Anne. Mise en tableau de son témoignage, avec les heures au format de 24 heures. Ce sont les bornes de la journée, non la durée nette travaillée : les pauses ne sont pas déduites.",
+    "credit": "Adèle Lavoie, témoignage devant la Commission royale d’enquête",
     "source": "Source primaire : Rapport de la Commission royale sur les relations du travail avec le capital au Canada, Ottawa, 1889, partie I, Témoignages — Québec, p. 311-313. Transcription : RÉCIT de l’univers social, d’après Michel Brunet, Histoire du Canada par les textes, tome II, 1963, p. 49-50.",
     "links": [
       {
@@ -269,6 +279,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
     "title": "Une invention d’Arthur Sicard",
     "excerpt": "Arthur Sicard met au point une souffleuse à neige en 1925. Deux ans plus tard, Outremont devient la première municipalité à acheter son appareil de déneigement. En février 1927, les élus montréalais permettent également au service municipal des travaux publics d’essayer une machine fabriquée par l’inventeur.",
     "note": "",
+    "credit": "Mario Robert, Archives de Montréal",
     "source": "Texte adapté des Archives de Montréal, Arthur Sicard, Mario Robert, 2013; reformulation, non citation littérale.",
     "links": [
       {
@@ -279,7 +290,7 @@ export const INDUSTRIALISATION_DOCUMENTS = [
   }
 ] as const;
 export function emptyIndustrialisationDraft(): IndustrialisationDraft {
- return { answers: Object.fromEntries(SCHEMA_FIELDS.map(({id})=>[id,""])) as Record<SchemaFieldId,string>, choices: {}, submitted:false };
+ return { answers: Object.fromEntries(SCHEMA_FIELDS.map(({id})=>[id,""])) as Record<SchemaFieldId,string>, choices: {}, corrections: {}, submitted:false };
 }
 export function restoreIndustrialisationDraft(raw: unknown): IndustrialisationDraft {
  const draft=emptyIndustrialisationDraft();
@@ -291,7 +302,7 @@ export function restoreIndustrialisationDraft(raw: unknown): IndustrialisationDr
  const choice=record(value.choices)[doc.number]; if(choice==="direct"||choice==="exclude") draft.choices[doc.number]=choice;
  if(choice==="context") draft.choices[doc.number]="direct";
  }
- draft.submitted=value.submitted===true && industrialisationMissingCount(draft)===0;
+ Object.assign(draft, restoreSectionBCorrectionProgress(value.corrections, value.submitted, draft.answers, 2000));
  return draft;
 }
 export function industrialisationMissingCount(draft: IndustrialisationDraft) {

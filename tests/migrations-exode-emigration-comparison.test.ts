@@ -24,12 +24,9 @@ test("documente deux migrations de familles vers des milieux industriels avec de
 
 test("demande une similitude et une différence sans révéler la réponse dans la consigne", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION.prompt,
-    "Comparez l’exode rural vers Montréal, entre 1845 et 1875, et l’émigration vers la Nouvelle-Angleterre, des années 1850 aux années 1890, en indiquant une similitude et une différence.",
-  );
+  assert.match(MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION.prompt, /compare.*exode rural.*Montréal.*1845.*1875.*Nouvelle-Angleterre.*1850.*1890.*similitude.*différence/iu);
   assert.equal(MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION.operationId, "differences_and_similarities");
-  assert.match(MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION.expectedAnswer, /difficile[\s\S]*emplois salariés[\s\S]*migration interne[\s\S]*migration internationale/i);
+  assert.match(MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION.expectedAnswer, /emplois salariés.*intérieur du Québec.*franchit la frontière américaine/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION.id));
 });
 

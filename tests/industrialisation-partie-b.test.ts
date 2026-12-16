@@ -39,6 +39,7 @@ test("Partie B has seven response boxes and ten sourced documents without Allopr
   assert.equal(SCHEMA_FIELDS.length, 7);
   assert.deepEqual(INDUSTRIALISATION_DOCUMENTS.map(doc => doc.number), [1,2,3,4,5,6,7,8,9,10]);
   for (const doc of INDUSTRIALISATION_DOCUMENTS) {
+    assert.ok(doc.credit.trim(), "Source visible du document " + doc.number);
     assert.ok(doc.links.length);
     assert.ok(doc.links.every(link => new URL(link.url).protocol === "https:"));
   }

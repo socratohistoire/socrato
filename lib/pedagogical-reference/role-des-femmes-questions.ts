@@ -161,7 +161,7 @@ export const WOMEN_ROLE_QUESTIONS: readonly ApprovedQuestion[] = [
     "format": "short-answer",
     "prompt": "Comment le statut juridique des femmes mariées limite-t-il leur autonomie dans la seconde moitié du XIXᵉ siècle?",
     "instruction": "Explique une limite à leur autonomie en t’appuyant sur une disposition du document.",
-    "expectedAnswer": "La femme mariée dépend de l’autorisation ou de l’assistance de son mari pour accomplir plusieurs actes juridiques. Par exemple, elle ne peut normalement conclure certains contrats ou agir en justice de façon autonome. Accepter toute réponse reliant une disposition précise à cette dépendance juridique. Le devoir d’obéissance est aussi un appui acceptable si le lien avec l’autorité maritale est expliqué. Un exemple bien expliqué suffit. Ne pas exiger l’affirmation erronée qu’elle n’a aucun droit ou ne peut jamais posséder de biens.",
+    "expectedAnswer": "Une disposition du Code reliée à la dépendance juridique de la femme mariée suffit. Par exemple, elle a normalement besoin de l’autorisation ou de l’assistance de son mari pour agir en justice, ou de sa participation ou de son consentement pour certains contrats. Le devoir d’obéissance convient aussi si l’élève explique l’autorité du mari. Accepter une reformulation qui exprime déjà la restriction et son effet, sans les trois exemples, numéro d’article ou explication de toutes les exceptions. Ne pas confondre séparation de biens et séparation des époux, ni incapacité juridique et absence totale de droits ou de biens.",
     "historicalDocumentIds": [
       "RF-D-1"
     ],
@@ -211,7 +211,7 @@ export const WOMEN_ROLE_QUESTIONS: readonly ApprovedQuestion[] = [
     "format": "short-answer",
     "prompt": "Quel changement concernant le droit de vote des femmes survient en 1849 dans la Province du Canada?",
     "instruction": "Précise la situation avant 1849 et le changement introduit par la loi de 1849.",
-    "expectedAnswer": "Avant 1849, certaines femmes propriétaires qui remplissent les conditions électorales peuvent voter. En 1849, la loi électorale de la Province du Canada exclut explicitement toutes les femmes du vote aux élections de l’Assemblée législative : ces propriétaires perdent donc ce droit. Réponse minimale complète : certaines femmes propriétaires pouvaient voter, puis la loi de 1849 leur retire ce droit. Ne pas accepter que toutes les femmes votaient auparavant ni que tous les hommes obtiennent alors le droit de vote.",
+    "expectedAnswer": "Avant 1849, certaines femmes propriétaires qui remplissent les conditions électorales peuvent voter. La loi de 1849 les exclut du vote aux élections de l’Assemblée législative de la Province du Canada : elles perdent donc ce droit. Ces deux états suffisent, sans liste de conditions, numéro d’article ou citation. Accepter une formulation équivalente comme certaines propriétaires pouvaient voter, puis ce droit leur est retiré. Le document prouve l’interdiction; l’état antérieur peut être mobilisé à partir des connaissances. Ne pas accepter que toutes les femmes votaient auparavant, qu’elles gagnent le vote en 1849 ou que tous les hommes deviennent alors électeurs.",
     "historicalDocumentIds": [
       "RF-D-2"
     ],
@@ -260,8 +260,8 @@ export const WOMEN_ROLE_QUESTIONS: readonly ApprovedQuestion[] = [
     "status": "ready-for-review",
     "format": "short-answer",
     "prompt": "Dans quels secteurs les femmes occupent-elles des emplois durant la période 1840–1896? Nomme deux secteurs et associe un emploi à chacun.",
-    "instruction": "Présente deux associations secteur–emploi. Appuie-toi sur les occupations du recensement et sur l’activité des religieuses.",
-    "expectedAnswer": "Deux associations distinctes suffisent : industrie ou manufacture — ouvrière ou employée de manufacture; commerce — commis; éducation — enseignante ou institutrice. Accepter aussi des associations historiquement justes vues en classe, comme service domestique — domestique, confection — couturière, ou santé — infirmière/hospitalière. Ne pas exiger un salaire individuel pour l’enseignement assuré par les religieuses. Une liste de deux métiers sans secteur est incomplète. Deux emplois relevant du même secteur ne constituent pas deux secteurs distincts.",
+    "instruction": "Présente deux associations secteur–emploi. Tu peux utiliser les occupations du recensement ou les activités des religieuses.",
+    "expectedAnswer": "Deux associations de secteurs distincts suffisent : industrie/manufacture–ouvrière, commerce–commis, éducation–enseignante, confection–couturière, service domestique–domestique ou santé–infirmière/hospitalière. Accepter une formulation qui situe clairement le travail dans une école, un magasin ou une usine, sans vocabulaire technique obligatoire. Les deux exemples peuvent venir d’un même document. Une liste de métiers sans secteur ou lieu d’activité reste incomplète; deux métiers d’un seul secteur ne font pas deux secteurs. Ne pas demander toutes les professions, un salaire individuel pour les religieuses ou une explication du travail domestique en plus des deux associations. Le tiret du recensement ne prouve pas l’absence de travail au foyer.",
     "historicalDocumentIds": [
       "RF-D-3",
       "RF-D-4"
@@ -322,7 +322,7 @@ export const WOMEN_ROLE_QUESTIONS: readonly ApprovedQuestion[] = [
     "format": "short-answer",
     "prompt": "Dans quels domaines les communautés religieuses féminines interviennent-elles? Nomme deux domaines et précise un service offert dans chacun.",
     "instruction": "Pour chaque domaine, relève un service concret dans le document portant sur les Sœurs de la Providence.",
-    "expectedAnswer": "Deux associations parmi les suivantes suffisent : éducation — enseignement aux filles ou aux jeunes filles sourdes; santé — soins ou visites aux malades, interventions lors des épidémies; assistance sociale ou charité — hébergement de femmes âgées sans ressources ou d’orphelines, aide aux pauvres. Accepter les formulations équivalentes. Chaque domaine doit être accompagné d’un service pertinent. Ne pas supposer que toutes les communautés assurent tous ces services.",
+    "expectedAnswer": "Deux domaines différents, avec un service pour chacun, suffisent : éducation–enseignement aux filles ou aux filles sourdes; santé–soins ou visites aux malades, interventions lors des épidémies; assistance sociale/charité–hébergement des femmes âgées ou des orphelines, aide aux pauvres. Accepter une phrase comme elles enseignent aux filles et soignent les malades : les domaines et les services y sont identifiables sans répéter les étiquettes éducation et santé. Ne pas exiger le troisième domaine, les dates, le nom de la fondatrice ou des exemples de toutes les communautés. Deux services d’un seul domaine ne remplacent pas les deux domaines demandés.",
     "historicalDocumentIds": [
       "RF-D-4"
     ],
@@ -370,9 +370,9 @@ export const WOMEN_ROLE_QUESTIONS: readonly ApprovedQuestion[] = [
     "historicalRecordId": "historical-record:role-des-femmes",
     "status": "ready-for-review",
     "format": "short-answer",
-    "prompt": "Quels objectifs les organisations féminines anglophones poursuivent-elles à la fin du XIXᵉ siècle?",
+    "prompt": "Quels sont deux objectifs des organisations féminines anglophones à la fin du XIXᵉ siècle?",
     "instruction": "Présente deux objectifs et appuie chacun sur une action d’une organisation présentée dans les documents.",
-    "expectedAnswer": "Deux objectifs appuyés sur une action sont attendus. Exemples : élargir l’accès des femmes à l’éducation, comme les cours universitaires de la Montreal Ladies’ Educational Association; faciliter leur accès au travail, comme les formations et le service de placement du YWCA; améliorer leurs conditions de vie, comme le logement offert par le YWCA. Accepter les équivalences et d’autres objectifs démontrés par les documents. Ne pas exiger le droit de vote : les documents illustrent surtout l’éducation, l’emploi et l’assistance. Ne pas affirmer que ces organisations ont déjà obtenu l’égalité ou le suffrage provincial avant 1896.",
+    "expectedAnswer": "Deux objectifs distincts, chacun appuyé sur une action, suffisent. Par exemple : accès à l’éducation grâce aux cours universitaires de l’association ou aux cours de base du YWCA; accès à l’emploi grâce aux formations professionnelles ou au placement; amélioration des conditions de vie par le logement ou la maternelle gratuite. Deux objectifs peuvent être appuyés par le seul YWCA : ne pas imposer les deux organismes, leurs noms exacts ou toutes les dates. Deux actions pour un seul objectif ne deviennent pas automatiquement deux objectifs. Ne pas exiger le droit de vote ni un bilan de tous les effets; ne pas affirmer une égalité ou un suffrage provincial déjà acquis avant 1896.",
     "historicalDocumentIds": [
       "RF-D-5",
       "RF-D-6"

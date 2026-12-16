@@ -1,3 +1,4 @@
+import { validReview } from "./section-a-state.ts";
 import type { PedagogicalQuestionDefinition, StructuredResponseAnalysis } from "./types.ts";
 
 const DISPOSITIONS = new Set(["substantive", "too_short", "help_request", "answer_request", "playful_diversion", "off_topic", "incomprehensible", "nonsense_or_spam", "inappropriate"]);
@@ -9,7 +10,7 @@ const ALLOWED_KEYS = new Set([
   "responseDisposition", "pedagogicalOutcome", "historicalAccuracy", "documentUse",
   "justificationQuality", "primaryOperationPerformance", "demonstratedKnowledgeIds",
   "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements",
-  "nextAction", "confidence", "correctionPassages", "arpAnalysis",
+  "nextAction", "confidence", "correctionPassages", "arpAnalysis", "sectionA",
 ]);
 
 export class InvalidAnalysisError extends Error {
@@ -76,6 +77,16 @@ export function validateStructuredAnalysis(
       || typeof passage.quote !== "string" || !passage.quote.trim() || passage.quote.length > 2000
       || typeof passage.explanation !== "string" || !passage.explanation.trim() || passage.explanation.length > 1000))) {
     throw new InvalidAnalysisError("Le passage à corriger doit contenir une citation et une précision courtes.");
+  }
+  if (record.sectionA !== undefined) {
+    if (question.writingMethod || !validReview(record.sectionA, question.id)) throw new InvalidAnalysisError("Grille de section A invalide.");
+    const review = record.sectionA;
+    const complete = review.items.every(item => item.status === "accepted");
+    if ((record.pedagogicalOutcome === "satisfactory") !== (complete && !review.clarify)
+      || (review.target === -1) !== complete
+      || (review.target >= 0 && review.items[review.target].status === "accepted")) {
+      throw new InvalidAnalysisError("Verdict incompatible avec les éléments de réponse.");
+    }
   }
   if (record.arpAnalysis !== undefined) {
     if (!Array.isArray(record.arpAnalysis) || record.arpAnalysis.length > 6) throw new InvalidAnalysisError("Repérage ARP invalide.");

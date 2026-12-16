@@ -47,7 +47,7 @@ test("rend les trois cartes dans l’ordre et aucune étape numérotée", () => 
   assert.match(viewSource, /Espace enseignant[\s\S]*Créer une activité/);
   assert.match(cssSource, /\.creator-brand\{display:grid;grid-template-columns:38px minmax\(0,1fr\);grid-template-rows:auto auto/);
   assert.match(cssSource, /\.creator-brand img\{grid-column:1;grid-row:1\/3/);
-  assert.doesNotMatch(viewSource, /<Icon name="groups"\/>Groupes/);
+  assert.match(viewSource, /href="\/teacher#groupes"><Icon name="groups"\/>Groupes et élèves/);
 });
 
 test("offre un mode classe projetable sans assignation aux élèves", () => {
@@ -67,9 +67,10 @@ test("offre un mode classe projetable sans assignation aux élèves", () => {
   assert.match(studentPreviewSource, /<StudentLearningSessionView[^>]*teacherApiTest(?:\s|>)/);
 });
 
-test("exclut les questions interactives des activités individuelles de consolidation", () => {
-  assert.match(routeSource, /consolidationTarget \? \{[\s\S]*format !== "interactive-timeline" && format !== "interactive-association"/);
-  assert.match(routeSource, /\.\.\.activityCatalog/);
+test("propose la banque de révision ordinaire sans le parcours de guidage individuel", () => {
+  assert.match(routeSource, /catalog\.questions\.filter\(\(\{ id \}\) => id !== CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID\)/);
+  assert.doesNotMatch(routeSource, /format !== "interactive-timeline"|format !== "interactive-association"/);
+  assert.match(routeSource, /!consolidationTarget && requested\.understand/);
 });
 
 test("sélectionne tous les groupes et Révision par défaut", async () => {
@@ -134,14 +135,15 @@ test("expose dans l’ordre les 56 rubriques de connaissances du programme minis
   assert.deepEqual(catalog.notions.slice(-3).map(({ title }) => title), ["Dévitalisation de localités", "Relations internationales", "Ère de l’information"]);
 });
 
-test("rend les 15 questions du gouvernement responsable accessibles aux activités enseignantes", async () => {
+test("répartit les 15 questions du gouvernement responsable entre les sections A et C", async () => {
   const catalog = await new LocalActivityCreatorProvider("test").getCatalog();
   const config = { ...baseConfig, notionIds: ["gouvernement-responsable"], questionCount: 15 };
   const eligible = getEligibleActivityQuestions(config, catalog);
   const documentIds = new Set(catalog.documents.map(({ id }) => id));
-  assert.equal(eligible.length, 15);
+  assert.equal(eligible.length, 14);
   assert.equal(eligible.filter(({ status }) => status === "approved").length, 1);
-  assert.equal(eligible.filter(({ status }) => status === "ready-for-review").length, 14);
+  assert.equal(eligible.filter(({ status }) => status === "ready-for-review").length, 13);
+  assert.equal(getEligibleActivityQuestions({ ...config, workType: "development" }, catalog).length, 1);
   assert.ok(eligible.every(({ historicalDocumentIds }) => historicalDocumentIds.every((id) => documentIds.has(id))));
 });
 
@@ -201,7 +203,7 @@ test("présente 150 mots comme cible souple sans validation quantitative", () =>
   assert.doesNotMatch(viewSource, /wordCount|minWords|maxWords|split\([^)]*\)\.length/);
 });
 
-test("rend les questions de 150 mots accessibles en développement et en révision", async () => {
+test("réserve les questions de 150 mots au développement de section C", async () => {
   const catalog = await new LocalActivityCreatorProvider("test").getCatalog();
   const developmentConfig = { ...baseConfig, workType: "development" as const, operationId: "causes_and_consequences" as const };
   const development = createLocalActivityPreview(developmentConfig, catalog, 0);
@@ -211,7 +213,7 @@ test("rend les questions de 150 mots accessibles en développement et en révisi
   const enrichmentQuestions = getEligibleActivityQuestions({ ...baseConfig, workType: "enrichment" }, catalog);
   assert.ok(revisionQuestions.length > 0);
   assert.ok(enrichmentQuestions.length > 0);
-  assert.equal(revisionQuestions.some(({ format }) => format === "development-150"), true);
+  assert.equal(revisionQuestions.some(({ format }) => format === "development-150"), false);
   assert.equal(enrichmentQuestions.some(({ format }) => format === "development-150"), false);
   assert.equal(catalog.questions.filter(({ format }) => format === "development-150").every(({ prompt, instruction }) => /150 mots/.test(`${prompt} ${instruction}`)), true);
   const allDevelopment = Array.from({ length: 5 }, (_, variant) => createLocalActivityPreview({ ...developmentConfig, operationId: null }, catalog, variant));
@@ -240,7 +242,7 @@ test("compose une activité équilibrée et diversifie les opérations", async (
     const multipleChoiceQuestions = questions.filter(({ format }) => getActivityQuestionCategory(format) === "multiple-choice");
     assert.equal(multipleChoiceQuestions.length, Math.round(questionCount * 0.2));
   }
-  assert.equal(getEligibleActivityQuestions(baseConfig, catalog).some(({ format }) => format === "development-150"), true);
+  assert.equal(getEligibleActivityQuestions(baseConfig, catalog).some(({ format }) => format === "development-150"), false);
   assert.match(viewSource, /`\$\{currentQuestionNumber\} sur \$\{activityQuestionCount\}`/);
   assert.doesNotMatch(viewSource, /Question \$\{currentQuestionNumber\} sur \$\{eligibleQuestionCount\}/);
 });
@@ -271,7 +273,7 @@ test("laisse Changer parcourir la banque admissible sans reproposer une question
   const eligible = getEligibleActivityQuestions(fiveQuestionConfig, catalog);
   const previews = Array.from({ length: eligible.length }, (_, variant) => createLocalActivityPreview(fiveQuestionConfig, catalog, variant));
   assert.equal(new Set(previews.map(({ questionId }) => questionId)).size, eligible.length);
-  assert.equal(previews.some(({ format }) => format === "development-150"), true);
+  assert.equal(previews.some(({ format }) => format === "development-150"), false);
   assert.equal(previews.some(({ format }) => format === "interactive-timeline" || format === "interactive-association"), true);
   assert.match(viewSource, /const replacement = orderedCandidates\[0\]/);
   assert.match(viewSource, /id !== currentActivityQuestion\.id && !selectedQuestionIds\.has\(id\)/);
@@ -285,13 +287,27 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   const second = createLocalActivityPreview(unlimitedRevisionConfig, catalog);
   assert.deepEqual(first, second);
   assert.deepEqual(first.documents.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
-  assert.equal(catalog.questions.length, 158);
+  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 25);
   assert.equal(catalog.questions.some(({ id }) => id === "question:acte-union:document-interpretation-005"), false);
   assert.equal(first.operationLabel, "Établir des liens de causalité");
   assert.equal(first.question, catalog.questions.find(({ id }) => id === first.questionId)?.prompt);
   assert.match(first.question, /réponse britannique.*Rébellions/);
   assert.equal(first.guidance[0], "Je suis prêt à t’aider…");
   assert.equal(first.questionId, getEligibleActivityQuestions(unlimitedRevisionConfig, catalog)[0]?.id);
+});
+
+test("retire cinq doublons des nouvelles révisions et conserve les Rébellions et la question sur les dettes", async () => {
+  const provider = new LocalActivityCreatorProvider("test");
+  const catalog = await provider.getCatalog();
+  const active = getEligibleActivityQuestions(baseConfig, catalog).map(q => q.id);
+  const retired = ["multiple-choice-001", "short-answer-001", "multiple-choice-005", "document-interpretation-007", "multiple-choice-008"].map(key => "question:acte-union:" + key);
+  for (const id of retired) assert.ok(!active.includes(id), id);
+  for (const key of ["001", "timeline-001", "short-answer-003", "document-interpretation-011", "multiple-choice-006", "understand-causes-consequences"]) {
+    assert.ok(active.includes("question:acte-union:" + key), key);
+  }
+  const existing = await provider.getCatalog(retired.slice(0, 1));
+  assert.deepEqual(existing.questions.filter(q => retired.includes(q.id)).map(q => q.id), [retired[0]]);
+  assert.equal(getEligibleActivityQuestions({ ...baseConfig, workType: "development" }, catalog).length, 5);
 });
 
 test("Socrato attend la réponse pour toutes les réponses courtes", async () => {
@@ -562,7 +578,7 @@ test("enregistre automatiquement le brouillon et le retire après publication", 
 });
 
 test("prévisualise une consolidation individuelle avant de l’assigner", () => {
-  assert.match(viewSource, /initialUnderstandingOperationId \? "Guidage individuel" : "Activité de consolidation"/);
+  assert.match(viewSource, /initialUnderstandingOperationId \? "Guidage individuel" : "Activité personnalisée"/);
   assert.match(viewSource, /Vérifiez le guidage avant de l’assigner uniquement à cet élève/);
   assert.match(viewSource, /publishActivityToSupabase\(publishedActivity, consolidationTarget \? \{ groupId: consolidationTarget\.groupId, studentId: consolidationTarget\.studentId \} : undefined\)/);
   assert.match(viewSource, /Assigner l’activité à l’élève/);

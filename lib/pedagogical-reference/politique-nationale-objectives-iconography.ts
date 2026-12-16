@@ -1,4 +1,3 @@
-import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -141,10 +140,10 @@ export const POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION = {
   historicalRecordId: "historical-record:politique-nationale",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Décris deux objectifs recherchés par le gouvernement en adoptant la Politique nationale en 1879.",
-  instruction: "À l’aide des trois documents, décris un objectif économique et un objectif territorial ou démographique. Appuie chacun de tes deux objectifs sur au moins un élément visible.",
+  prompt: "Décris deux objectifs de la Politique nationale : un objectif économique et un objectif territorial ou démographique. Appuie chacun sur un indice visible dans les documents.",
+  instruction: "Choisis dans le dossier un indice visible pour l’objectif économique et un autre pour l’objectif territorial ou démographique. Deux images pertinentes suffisent; tu n’as pas à commenter les trois.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Le gouvernement cherche d’abord à protéger et à développer la production canadienne ainsi que l’emploi en limitant la concurrence des produits américains par un tarif douanier. Dans le document 1, le mur de la « National Policy » sépare les manufacturiers américains du mécanicien et de l’agriculteur canadiens qui se partagent les profits. Il cherche aussi à intégrer, peupler et mettre en valeur l’Ouest. Le dernier crampon du Canadien Pacifique, visible dans le document 2, symbolise la liaison ferroviaire entre l’Est et l’Ouest; dans le document 3, la locomotive « Ocean to Ocean » et l’offre de 160 acres illustrent les moyens employés pour attirer des immigrants et développer de nouveaux territoires et marchés.",
+  expectedAnswer: "Un objectif économique et un territorial ou démographique suffisent, chacun avec un indice visible. Pour protéger la production, les ventes ou l’emploi canadiens, l’élève peut interpréter le mur National Policy séparant les manufacturiers américains des producteurs canadiens, ou la caisse Profits. Pour relier ou peupler l’Ouest, il peut interpréter le dernier crampon, la locomotive Ocean to Ocean OU l’offre de 160 acres. Deux indices au total suffisent : ne pas demander les trois images, tous leurs détails ni les objectifs d’intégration territoriale et de peuplement ensemble. Les images promotionnelles montrent des buts et des représentations, pas le succès uniforme de toutes les mesures.",
   historicalDocumentIds: POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Nommer seulement les mesures, comme le tarif et le chemin de fer, sans décrire les objectifs recherchés.",

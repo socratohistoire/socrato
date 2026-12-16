@@ -16,9 +16,9 @@ test("la question relie les quatre composantes du projet économique et territor
   assert.equal(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.operationId, "causal_connections");
   assert.deepEqual(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.historicalDocumentIds, ["PN-S-002", "PN-T-001", "PN-T-003", "PN-T-004"]);
   assert.deepEqual(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.distractors, []);
-  assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /25 millions de dollars/i);
-  assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /projet économique/i);
-  assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /territorial/i);
+  assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /soutien au Canadien Pacifique.*liaison/iu);
+  assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /crise.*protection du marché.*tarif.*fabricants canadiens/iu);
+  assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /colonisation.*transport.*colons.*biens/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.id));
 });
 

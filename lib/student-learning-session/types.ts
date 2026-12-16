@@ -14,6 +14,12 @@ export type LearningSessionDocumentContent =
       headers: [string, string];
       rows: Array<{ label: string; value: string }>;
     }
+  | {
+      kind: "comparison_table";
+      caption: string;
+      headers: [string, string, string];
+      rows: Array<{ label: string; value: string; secondValue: string }>;
+    }
   | { kind: "historical_comparison_chart"; chart: HistoricalComparisonChart }
   | {
       kind: "historical_timeline";

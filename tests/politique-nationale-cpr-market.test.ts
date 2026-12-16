@@ -16,8 +16,8 @@ test("la question relie la colonisation de l’Ouest au développement du march�
   assert.equal(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.operationId, "causal_connections");
   assert.deepEqual(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.historicalDocumentIds, ["PN-T-006", "PN-T-007"]);
   assert.deepEqual(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.distractors, ["PN-T-007"]);
-  assert.match(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.expectedAnswer, /Ouest agricole à l’Est manufacturier/i);
-  assert.match(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.expectedAnswer, /marché intérieur canadien/i);
+  assert.match(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.expectedAnswer, /production agricole.*Ouest.*produits manufacturés de l’Est/iu);
+  assert.match(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.expectedAnswer, /échanges à l’intérieur du Canada/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.id));
 });
 

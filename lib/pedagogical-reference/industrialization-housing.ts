@@ -15,8 +15,8 @@ const photographSource = {
   creator: "Wm. Notman & Son",
   publisher: "Musée McCord Stewart",
   publicationYear: 1895,
-  url: "https://primaire.recitus.qc.ca/sujet/organisation/quebec-1905/content/la-bourgeoisie",
-  locator: "Archives photographiques Notman, Musée McCord Stewart, II-112762, reproduite par le RÉCIT.",
+  url: "https://collections.musee-mccord-stewart.ca/fr/objects/105090/salon-residence-de-mme-alex-mcdougall-montreal-qc-1895",
+  locator: "Archives photographiques Notman, Musée McCord Stewart, II-112762, novembre 1895; reproduction diffusée directement par le musée.",
   verificationStatus: "verified",
 } as const satisfies ReferenceSource;
 
@@ -43,7 +43,7 @@ export const INDUSTRIALIZATION_HOUSING_DOCUMENTS: LearningSessionDocument[] = [
     institutionLabel: "Musée McCord Stewart",
     sourceLabel: photographSource.locator,
     sourceUrls: [photographSource.url],
-    rightsLabel: "Reproduction du RÉCIT sous licence CC BY-NC-ND.",
+    rightsLabel: "Domaine public, selon la notice du Musée McCord Stewart. Reproduction numérique téléchargée directement depuis le musée; copie, modification et redistribution autorisées, y compris à des fins commerciales.",
     content: {
       kind: "historical_image",
       localSrc: "/historical-documents/salon-mcdougall-1895.jpg",
@@ -82,7 +82,7 @@ export const INDUSTRIALIZATION_HOUSING_QUESTION = {
   format: "document-interpretation",
   prompt: "Compare les conditions de logement des familles bourgeoises et des familles ouvrières à Montréal vers 1895–1896.",
   instruction: "Compare un même aspect du logement dans les deux documents.",
-  expectedAnswer: "La résidence bourgeoise photographiée dispose d’un salon réservé à la détente ou aux réceptions, avec du mobilier et des décorations. Dans le secteur ouvrier où les logements sont les plus exigus, près de la moitié des familles vivent dans deux ou trois pièces pour l’ensemble du logement. Accepter toute différence liée au logement et appuyée par un détail exact de chaque document.",
+  expectedAnswer: "Une comparaison claire sur un même aspect, appuyée par un détail de chaque document, suffit. La résidence bourgeoise photographiée possède un salon aménagé pour la détente ou les réceptions, tandis que dans le secteur ouvrier le plus exigu, plusieurs familles disposent de seulement deux ou trois pièces pour tout le logement. On peut opposer l’espace consacré à une fonction au peu de pièces partagées par une famille. Accepter toute autre différence réellement étayée par les deux documents, sans réclamer tous les meubles, les chiffres exacts ou les installations sanitaires. La photographie ne prouve ni le nombre total de pièces ni la présence de toilettes modernes; ne pas généraliser les cas les plus exigus à tous les logements ouvriers.",
   historicalDocumentIds: INDUSTRIALIZATION_HOUSING_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Décrire un seul groupe ou citer un seul document.",

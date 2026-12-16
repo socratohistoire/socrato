@@ -31,10 +31,7 @@ test("les deux extraits distinguent une intervention de colonisation du manque d
 
 test("la question fait décrire une intervention sans exiger de justifier le rejet du distracteur", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.prompt,
-    "Décrivez une intervention mise en œuvre au Québec à la fin du XIXe siècle pour prévenir l’émigration des Canadiens français.",
-  );
+  assert.match(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.prompt, /décris une intervention.*Québec.*XIXe.*freiner.*émigration.*Canadiens français/iu);
   assert.equal(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.operationId, "establish_facts");
   assert.deepEqual(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.historicalDocumentIds, ["MIG-T-001", "MIG-T-002"]);
   assert.deepEqual(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.distractors, ["MIG-T-002"]);

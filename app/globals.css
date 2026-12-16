@@ -24,3 +24,19 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Nom du logo uniquement. Chaque bandeau conserve sa taille et sa couleur. */
+:root .socrato-wordmark,
+:root .brand-lockup .brand-name,
+:root .session-brand-name,
+:root .partieb-site-brand strong,
+:root .pr-brand strong,
+:root .teacher-login-brand,
+:root .teacher-brand-name,
+:root .creator-brand strong,
+:root .operation-learning-brand strong {
+  font-family: var(--font-cormorant), serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}

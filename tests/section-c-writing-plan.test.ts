@@ -13,6 +13,7 @@ test("réserve le nouveau message d’accueil à la section C et conserve les av
 
 test("adapte les deux volets à la question sans remplir les réponses", () => {
   assert.deepEqual(sectionCPlanColumns("question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development"), ["Une cause politique", "Une cause économique"]);
+  assert.deepEqual(sectionCPlanColumns("question:premiere-guerre-mondiale:developpement-consequences"), ["Le retour à la vie civile", "La place du Canada dans le monde"]);
   assert.deepEqual(sectionCPlanColumns("question:inconnue"), ["Premier élément de réponse", "Deuxième élément de réponse"]);
   assert.ok(Object.values(parseSectionCPlan(null)).every((value) => value === ""));
 });

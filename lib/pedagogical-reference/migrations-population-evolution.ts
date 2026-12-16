@@ -1,4 +1,3 @@
-import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -61,10 +60,10 @@ export const MIGRATIONS_POPULATION_EVOLUTION_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Quel mouvement de population contribue à expliquer l’évolution présentée dans le document 1?",
+  prompt: "Quel mouvement de population contribue à l’évolution présentée dans le document 1? Nomme-le et précise le sens du déplacement.",
   instruction: "À l’aide du document 1 et de tes connaissances, nomme le mouvement de population et précise le sens du déplacement.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "L’exode rural contribue à expliquer cette évolution. Des habitants quittent les campagnes pour s’établir dans les villes, ce qui contribue à l’augmentation de la part de la population urbaine et à la diminution de la part de la population rurale au Québec.",
+  expectedAnswer: "L’exode rural : des habitants quittent les campagnes pour s’établir dans les villes du Québec. Cette idée et le sens campagne vers ville suffisent. Accepter une formulation descriptive équivalente même sans l’étiquette exacte exode rural; ne pas exiger de citer les trois pourcentages, une ville précise ou toutes les causes de l’urbanisation. Nommer seulement urbanisation sans déplacement reste incomplet. La baisse de la part rurale ne prouve pas à elle seule une diminution du nombre absolu d’habitants des campagnes.",
   historicalDocumentIds: [MIGRATIONS_URBAN_POPULATION_EVOLUTION_DOCUMENT.id],
   commonErrors: [
     "Nommer l’immigration transatlantique sans relier le déplacement des campagnes vers les villes à l’évolution observée.",

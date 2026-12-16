@@ -24,7 +24,7 @@ test("la question demande d’expliquer une mesure de la Politique nationale", (
   assert.equal(POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION.prompt, "Explique une des mesures de la Politique nationale mise de l’avant par ce document historique.");
   assert.equal(POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION.operationId, "establish_facts");
   assert.deepEqual(POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION.historicalDocumentIds, ["PN-I-001"]);
-  assert.match(POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION.expectedAnswer, /colonisation des terres de l’Ouest/i);
+  assert.match(POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION.expectedAnswer, /attribution de terres.*colons agricoles.*peupler l’Ouest.*indice/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION.id));
 });
 

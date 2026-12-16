@@ -1,3 +1,4 @@
+import { restoreSectionBCorrectionProgress, type SectionBCorrections } from "./section-b-correction.ts";
 export const POLITIQUE_NATIONALE_ACTIVITY_ID = "politique-nationale-partie-b-v3-evaluation";
 export const POLITIQUE_NATIONALE_TITLE = "Le Canada, 1873-1896";
 export const POLITIQUE_NATIONALE_INSTRUCTION = "Décrivez la politique économique et territoriale mise en œuvre par le gouvernement canadien à partir de 1879. Remplissez le schéma à l’aide de vos connaissances et des documents pertinents. Formulez des réponses courtes et précises. Seul le schéma est évalué, sur 8 points.";
@@ -43,7 +44,7 @@ export const POLITIQUE_NATIONALE_ANSWERS: Record<PolitiqueNationaleSchemaFieldId
   industrial: "L’activité manufacturière prend de l’expansion, les établissements industriels se multiplient ou s’étendent, ou la grande industrie textile se développe (document 4). Nommer seulement « textile » ne décrit pas un changement.",
   railway: "Le chemin de fer transcontinental du Canadien Pacifique, représenté en rouge dans le document 5. Accepter Canadien Pacifique ou CPR : cette case demande de nommer le réseau. Un chemin de fer sans identification est incomplet. La carte décrit l’état des réseaux en 1900 et ne constitue pas une preuve de leur date d’achèvement.",
   settlement: "L’offre de lots agricoles aux colons, présentés comme des fermes gratuites dans l’Ouest (document 7), encourage la colonisation des terres de l’Ouest. Les Premières Nations et les Métis y vivent déjà. La gratuité annoncée est soumise à des conditions d’établissement.",
-  trade: "Du grain ou d’autres produits agricoles de l’Ouest sont acheminés vers les marchés de l’Est, ou des produits manufacturés de l’Est sont vendus aux habitants de l’Ouest (document 3). Une direction correcte et le type de marchandises suffisent. Accepter les deux directions. « Transport de marchandises » seul est trop vague.",
+  trade: "Du grain ou d’autres produits agricoles de l’Ouest sont acheminés vers les marchés de l’Est, ou des produits manufacturés de l’Est sont vendus aux habitants de l’Ouest (document 9). Une direction correcte et le type de marchandises suffisent. Accepter les deux directions. « Transport de marchandises » seul est trop vague.",
 };
 export function scorePolitiqueNationaleRelation(central: 0 | 1 | 2, details: 0 | 1 | 2): number {
   if (central === 2) return 1 + details;
@@ -112,7 +113,7 @@ export type PolitiqueNationaleDocumentChoice = "" | "direct" | "exclude";
 export type PolitiqueNationaleDraft = {
   answers: Record<PolitiqueNationaleSchemaFieldId, string>;
   choices: Record<string, PolitiqueNationaleDocumentChoice>;
-  submitted: boolean;
+  corrections?: SectionBCorrections; submitted: boolean;
 };
 
 export const POLITIQUE_NATIONALE_DOCUMENTS = [
@@ -267,7 +268,7 @@ export function emptyPolitiqueNationaleDraft(): PolitiqueNationaleDraft {
   return {
     answers: Object.fromEntries(POLITIQUE_NATIONALE_SCHEMA_FIELDS.map(({ id }) => [id, ""])) as Record<PolitiqueNationaleSchemaFieldId, string>,
     choices: {},
-    submitted: false,
+    corrections: {}, submitted: false,
   };
 }
 
@@ -285,7 +286,7 @@ export function restorePolitiqueNationaleDraft(raw: unknown): PolitiqueNationale
     if (choice === "direct" || choice === "exclude") draft.choices[document.number] = choice;
     if (choice === "context") draft.choices[document.number] = "direct";
   }
-  draft.submitted = value.submitted === true && politiqueNationaleMissingCount(draft) === 0;
+  Object.assign(draft, restoreSectionBCorrectionProgress(value.corrections, value.submitted, draft.answers, 2000));
   return draft;
 }
 

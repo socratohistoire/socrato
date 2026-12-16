@@ -9,9 +9,9 @@ test("Manitoba schools question explains provincial authority and conditional fe
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === q.id));
   assert.deepEqual(q.historicalDocumentIds, ["RFP-T-006", "RFP-T-018"]);
   assert.equal(q.operationId, "causal_connections");
-  assert.match(q.expectedAnswer, /1890/);
-  assert.match(q.expectedAnswer, /grief scolaire, recours fédéral et tension avec l’autonomie provinciale/);
-  assert.match(q.expectedAnswer, /Ne pas exiger le nom de Taché/);
+  assert.match(q.expectedAnswer, /réforme manitobaine.*retire le soutien public/iu);
+  assert.match(q.expectedAnswer, /plainte catholique.*autorités fédérales.*autonomie scolaire provinciale/iu);
+  assert.match(q.expectedAnswer, /grief scolaire.*recours fédéral.*autonomie provinciale.*suffisent/iu);
   assert.match(q.instruction, /chaîne causale/);
   assert.equal(q.review.approvedAt, null);
   assert.ok(FEDERAL_PROVINCIAL_RELATIONS_PRIMARY_DOCUMENTS.some(({ id }) => id === "RFP-T-006"));

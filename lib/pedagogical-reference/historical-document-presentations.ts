@@ -61,8 +61,8 @@ function durhamPresentation(input: PresentationInput): HistoricalDocumentStudent
     sourceLabel: "John George Lambton, comte de Durham, Report on the Affairs of British North America, présenté au Parlement britannique le 11 février 1839.",
     sourceUrls: [DURHAM_SOURCE_URL, DURHAM_SCAN_URL, DURHAM_TRANSCRIPTION_URL],
     rightsLabel: "Rapport original de 1839 dans le domaine public; traduction-reconstruction française par Socrato.",
-    editorialNote: "Traduction-reconstruction pédagogique réalisée par Socrato à partir du texte anglais. Toutes les coupures et tous les raccords entre segments sont signalés par […].",
-    version: "1.0",
+    editorialNote: "Traduction-adaptation en français actuel pour des élèves de 4e secondaire, réalisée par Socrato à partir du texte anglais. Il ne s’agit pas d’une citation mot à mot. Les coupures et les raccords entre passages sont signalés par […].",
+    version: "1.1",
     approvedAt: "2026-07-31T00:00:00.000-04:00",
     ...input,
   };
@@ -72,7 +72,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-diagnostic",
     title: "Le diagnostic de Durham",
-    studentText: "Je m’attendais à trouver un conflit entre un gouvernement et un peuple; j’ai trouvé deux nations en lutte au sein d’un même État. J’y ai vu une lutte non de principes, mais de « races ». […] Selon moi, aucune amélioration durable des lois et des institutions n’était possible tant que cette hostilité séparait les habitants français et anglais du Bas-Canada.",
+    studentText: "Je m’attendais à trouver un conflit entre un gouvernement et un peuple. J’ai plutôt trouvé deux nations qui s’affrontaient dans un même État. Selon moi, il s’agissait d’une lutte entre des « races », plutôt que d’un désaccord sur des principes politiques. […] Je croyais qu’il était impossible d’améliorer durablement les lois et les institutions tant que cette opposition séparait les habitants français et anglais du Bas-Canada.",
     sourceSegmentLocators: ["p. 6"],
     operationIds: ["establish_facts", "causes_and_consequences"],
     accessibleDescription: "Extrait dans lequel Durham présente les tensions du Bas-Canada comme un affrontement entre les populations française et anglaise.",
@@ -85,7 +85,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-anglicisation",
     title: "Le projet d’anglicisation",
-    studentText: "Le premier objectif devrait être de faire du Bas-Canada une province anglaise. […] L’assimilation aux habitudes anglaises a déjà commencé : la langue anglaise gagne du terrain, puisqu’elle est celle des riches et des employeurs. […] L’union des deux provinces donnerait une nette majorité anglaise, qui augmenterait chaque année grâce à l’immigration anglaise. Une fois placés en minorité, les Canadiens français abandonneraient, selon moi, leurs espoirs de conserver leur nationalité.",
+    studentText: "Le premier objectif devrait être de faire du Bas-Canada une province anglaise. […] L’adoption des habitudes anglaises a déjà commencé : l’anglais est de plus en plus utilisé, car c’est la langue des riches et des employeurs. […] L’union des deux provinces donnerait une nette majorité anglaise, qui augmenterait chaque année grâce à l’immigration anglaise. Une fois devenus minoritaires, les Canadiens français abandonneraient, selon moi, l’espoir de conserver leur identité nationale.",
     sourceSegmentLocators: ["p. 95", "p. 98"],
     operationIds: ["establish_facts", "relationships_between_facts", "changes_and_continuities"],
     accessibleDescription: "Extrait reconstruit montrant que Durham compte sur la progression de l’anglais, l’union législative et l’immigration pour placer les Canadiens français en minorité et favoriser leur assimilation.",
@@ -98,7 +98,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-union-legislative",
     title: "Pourquoi Durham propose l’Union",
-    studentText: "Je ne crois pas qu’un remède durable puisse être apporté aux troubles du Bas-Canada sans fusionner son gouvernement avec celui d’une ou de plusieurs colonies voisines. […] Une union législative signifie l’incorporation des provinces sous une seule législature, qui exerce l’autorité législative sur l’ensemble. […] Je crois que la tranquillité ne pourra être rétablie qu’au moyen d’une telle union.",
+    studentText: "Je ne crois pas pouvoir régler durablement les troubles du Bas-Canada sans réunir son gouvernement à celui d’une ou de plusieurs colonies voisines. […] Dans une union législative, un seul Parlement fait les lois pour les provinces réunies. […] Selon moi, cette union est nécessaire pour rétablir le calme.",
     sourceSegmentLocators: ["p. 98", "p. 99"],
     operationIds: ["establish_facts", "causal_connections"],
     accessibleDescription: "Extrait dans lequel Durham relie les troubles du Bas-Canada à sa recommandation d’une union législative sous une seule législature.",
@@ -111,7 +111,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-finances",
     title: "Revenus, dette et travaux publics",
-    studentText: "L’union des deux provinces mettra fin aux différends concernant le partage des revenus. […] L’excédent du Bas-Canada pourra combler le manque de revenus du Haut-Canada et contribuer au paiement des intérêts de sa dette. Les travaux publics financés par cette dette, notamment les canaux, concernent selon moi les deux provinces. L’union permettra également au Haut-Canada d’obtenir un accès à la mer.",
+    studentText: "L’union des deux provinces mettra fin aux désaccords sur le partage des revenus. […] L’argent qui reste au Bas-Canada après ses dépenses pourra compenser les revenus insuffisants du Haut-Canada et aider à payer les intérêts de sa dette. Les travaux publics financés par cette dette, notamment les canaux, servent selon moi aux deux provinces. L’union donnera aussi au Haut-Canada un accès à la mer.",
     sourceSegmentLocators: ["p. 99"],
     operationIds: ["causes_and_consequences", "relationships_between_facts"],
     accessibleDescription: "Extrait dans lequel Durham présente les avantages financiers, commerciaux et territoriaux que l’Union procurerait au Haut-Canada.",
@@ -124,7 +124,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-responsabilite",
     title: "La responsabilité ministérielle",
-    studentText: "Les fonctionnaires du gouvernement, à l’exception du gouverneur et de son secrétaire, devraient être responsables devant la législature unie. Le gouverneur devrait administrer la colonie avec des chefs de département qui possèdent la confiance de cette législature. […] Il ne devrait recevoir l’appui du gouvernement britannique contre la législature que lorsque des intérêts strictement impériaux sont en cause.",
+    studentText: "Les responsables du gouvernement, sauf le gouverneur et son secrétaire, devraient rendre compte de leurs décisions au Parlement commun aux deux provinces. Le gouverneur devrait diriger la colonie avec des ministres qui ont la confiance, c’est-à-dire l’appui, de ce Parlement. […] Le gouvernement britannique ne devrait soutenir le gouverneur contre le Parlement que si les intérêts de l’Empire britannique sont en jeu.",
     sourceSegmentLocators: ["p. 105"],
     operationIds: ["establish_facts", "relationships_between_facts", "causal_connections"],
     accessibleDescription: "Extrait dans lequel Durham décrit un exécutif colonial responsable devant la législature et dépendant de sa confiance.",
@@ -137,7 +137,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-continuites",
     title: "Les continuités après l’Union",
-    studentText: "Les institutions et les lois des deux colonies devraient demeurer en vigueur jusqu’à ce que la législature unie décide de les modifier. Les garanties déjà accordées à l’Église catholique au Bas-Canada devraient également être protégées par la loi créant l’Union.",
+    studentText: "Les institutions et les lois des deux colonies devraient rester en place jusqu’à ce que le Parlement commun décide de les changer. La loi créant l’Union devrait aussi protéger les garanties déjà accordées à l’Église catholique au Bas-Canada.",
     sourceSegmentLocators: ["p. 104"],
     operationIds: ["changes_and_continuities"],
     accessibleDescription: "Extrait dans lequel Durham recommande de maintenir provisoirement les lois et institutions existantes et de protéger les garanties de l’Église catholique.",
@@ -150,7 +150,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
   durhamPresentation({
     id: "historical-presentation:acte-union:durham-anglicisation-avancement",
     title: "L’anglais et l’avancement politique",
-    studentText: "L’explication de cette assimilation est évidente. Les Français de la Louisiane, lorsqu’ils furent constitués en État, furent incorporés à une grande nation dont ils ne formaient qu’une très petite partie. Les regards de tout homme ambitieux se tournèrent naturellement vers le grand centre des affaires fédérales et vers les hautes récompenses de l’ambition fédérale. […] Chaque homme aspirant chercha à fondre son caractère français et à adopter complètement une nationalité américaine. […] Ne parler qu’une langue étrangère à celle des États-Unis constituait donc un désavantage pour un candidat aux fonctions de sénateur ou de représentant; les Français se qualifièrent en apprenant l’anglais ou se soumirent aux avantages supérieurs de leurs concurrents anglais. […] Ce n’est que par les mêmes moyens — par un gouvernement populaire dans lequel une majorité anglaise prédominera en permanence — que le Bas-Canada pourra être gouverné paisiblement.",
+    studentText: "Les Français de la Louisiane ont été intégrés à un grand pays où ils formaient une petite minorité. Ceux qui voulaient faire carrière en politique cherchaient à abandonner leur identité française et à adopter une identité américaine. […] Un candidat au poste de sénateur ou de représentant était désavantagé s’il ne parlait que français. Les Français apprenaient donc l’anglais pour accéder à ces postes, ou laissaient la place à leurs concurrents anglophones. […] Selon moi, seul un gouvernement dans lequel une majorité anglaise domine de façon permanente pourra gouverner paisiblement le Bas-Canada.",
     sourceSegmentLocators: ["p. 98"],
     operationIds: ["causal_connections", "relationships_between_facts"],
     accessibleDescription: "Traduction abrégée d’un passage dans lequel Durham compare le Bas-Canada à la Louisiane et affirme que l’ambition politique, l’apprentissage de l’anglais et la domination permanente d’une majorité anglaise favoriseraient l’assimilation.",
@@ -159,7 +159,7 @@ export const ACTE_UNION_DURHAM_PRESENTATIONS = [
     observationGuide: ["Relever ce qui désavantage les candidats francophones.", "Expliquer pourquoi le désir d’obtenir une fonction politique peut pousser une personne à apprendre l’anglais."],
     interpretationCautions: ["L’exemple de la Louisiane sert d’argument à Durham; il ne prouve pas que l’assimilation du Bas-Canada était inévitable.", "Le passage conserve le point de vue et la voix de Durham; il s’agit d’une traduction française abrégée, dont les coupures sont signalées par […]."],
     pedagogicalUses: ["Expliquer l’assimilation par les incitatifs liés à l’avancement politique.", "Distinguer une interdiction directe d’une pression sociale et politique favorisant l’anglais."],
-    editorialNote: "Traduction française abrégée et fidèle au passage de la p. 98 du rapport Durham. Les coupures sont signalées par […].",
+    editorialNote: "Traduction française abrégée et fidèle au sens du passage de la p. 98, adaptée pour des élèves de 4e secondaire. Il ne s’agit pas d’une citation mot à mot; les coupures sont signalées par […].",
   }),
 ] as const satisfies readonly HistoricalDocumentStudentPresentation[];
 

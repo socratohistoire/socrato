@@ -20,9 +20,9 @@ export default async function IntellectualOperationsPage({ searchParams }: { sea
     <aside className="operation-learning-sidebar" aria-label="Navigation enseignante">
       <Link href="/teacher" className="operation-learning-brand"><Image src="/logos/socrato-logo-blanc-recadre.png" alt="Logo Socrato" width={42} height={42} unoptimized/><strong>SOCRATO</strong><small>Espace enseignant</small></Link>
       <nav aria-label="Navigation principale">
-        <Link href="/teacher">Espace enseignant <span>→</span></Link>
+        <Link href="/teacher">Tableau de bord <span>→</span></Link>
+        <Link href="/teacher#groupes">Groupes et élèves <span>→</span></Link>
         <Link href="/teacher/activities/new">Créer une activité <span>→</span></Link>
-        <Link className="is-current" href="/teacher/activities/intellectual-operations" aria-current="page">Comprendre les opérations <span>→</span></Link>
       </nav>
     </aside>
     <section className="operation-learning-content">

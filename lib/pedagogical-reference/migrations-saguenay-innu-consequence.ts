@@ -102,10 +102,10 @@ export const MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Expliquez une conséquence de l’ouverture à la colonisation du Saguenay–Lac-Saint-Jean, entre 1838 et 1896.",
-  instruction: "Appuyez votre explication sur un changement observable dans les documents et reliez-le à l’ouverture de la région à la colonisation.",
+  prompt: "Explique une conséquence de l’ouverture du Saguenay–Lac-Saint-Jean à la colonisation pour les Innus, entre 1838 et 1896.",
+  instruction: "Appuie une conséquence sur un élément des documents et relie-la à l’ouverture de la région à la colonisation.",
   initialGuidance: "J’attends votre explication…",
-  expectedAnswer: "L’ouverture du Saguenay–Lac-Saint-Jean à la colonisation permet la vente de lots, l’établissement de villages, l’agriculture et l’exploitation forestière sur le Nitassinan, sans que les Innus aient cédé leurs droits territoriaux. Une conséquence possible est la réduction et l’appauvrissement de certains territoires de chasse et de pêche : l’occupation des terres et l’exploitation des ressources diminuent l’accès aux animaux, aux poissons et aux lieux utilisés pour la subsistance. Les Innus contestent donc la vente de leurs terres en 1851. La création de Mashteuiatsh en 1856 contribue aussi à concentrer et à sédentariser une partie de la population sur un espace plus restreint, même si les familles continuent de fréquenter leurs territoires ancestraux.",
+  expectedAnswer: "Une seule conséquence expliquée suffit, appuyée sur un fait pertinent du dossier. Par exemple, l’occupation et l’exploitation des terres réduisent l’accès aux territoires de chasse ou de pêche et menacent la subsistance; les Innus contestent alors les ventes, comme dans le protêt de 1851. Autre réponse possible : la création de Mashteuiatsh en 1856 contribue à concentrer ou sédentariser une partie de la population sur un espace plus restreint. Accepter une conséquence bien reliée à la colonisation, sans exiger à la fois perte d’accès, protestation et sédentarisation, ni toutes les dates ou les noms des cantons. Un élément de l’un des textes suffit, sans imposer de citer les deux. La création de la réserve ne fait pas disparaître toutes les activités ancestrales.",
   historicalDocumentIds: MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Décrire l’arrivée des colons sans expliquer son effet sur le territoire ou sur une activité innue.",

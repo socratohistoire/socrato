@@ -26,12 +26,9 @@ test("documente deux influences distinctes sur les déplacements de population",
 
 test("exige deux liens de causalité entre 1840 et 1896", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.prompt,
-    "Expliquez comment l’industrialisation et le développement des transports influencent les déplacements de population au Québec entre 1840 et 1896. Dans votre réponse, établissez un lien de causalité pour chacun de ces facteurs.",
-  );
+  assert.match(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.prompt, /industrialisation.*transports.*déplacements.*Québec.*1840 et 1896.*lien de causalité pour chacun/iu);
   assert.equal(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.operationId, "causal_connections");
-  assert.match(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.expectedAnswer, /filatures[\s\S]*familles canadiennes-françaises[\s\S]*chemin de fer[\s\S]*émigration/i);
+  assert.match(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.expectedAnswer, /filatures.*familles canadiennes-françaises.*liaisons ferroviaires.*déplacement.*centres industriels américains/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.id));
 });
 

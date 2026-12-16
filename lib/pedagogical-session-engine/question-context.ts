@@ -1,4 +1,26 @@
-import { AGRICULTURE_HISTORICAL_RECORD, FORESTRY_HISTORICAL_RECORD } from "../pedagogical-reference/records/economic-transformations.ts";
+import { introductoryHints, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
+import { domesticPolicyGuide, DOMESTIC_POLICY_ACCEPTANCE_RULES } from "../pedagogical-reference/domestic-policy-evaluation.ts";
+import { firstWorldWarAccompaniment, firstWorldWarHintSequence, FIRST_WORLD_WAR_ACCEPTANCE_RULES } from "../pedagogical-reference/first-world-war-evaluation.ts";
+import { britishEmpireAccompaniment, britishEmpireHintSequence, BRITISH_EMPIRE_ACCEPTANCE_RULES } from "../pedagogical-reference/british-empire-evaluation.ts";
+import { agricultureAccompaniment, agricultureMonographSections, AGRICULTURE_ACCEPTANCE_RULES } from "../pedagogical-reference/agriculture-evaluation.ts";
+import { forestryAccompaniment, forestryMonographSections, FORESTRY_ACCEPTANCE_RULES } from "../pedagogical-reference/forestry-evaluation.ts";
+import { industrializationAccompaniment, industrializationMonographSections, INDUSTRIALIZATION_ACCEPTANCE_RULES } from "../pedagogical-reference/industrialization-evaluation.ts";
+import { socioculturalAccompaniment, SOCIOCULTURAL_ACCEPTANCE_RULES } from "../pedagogical-reference/sociocultural-evaluation.ts";
+import { churchPresenceAccompaniment, CHURCH_PRESENCE_ACCEPTANCE_RULES } from "../pedagogical-reference/church-presence-evaluation.ts";
+import { womenRoleAccompaniment, WOMEN_ROLE_ACCEPTANCE_RULES } from "../pedagogical-reference/women-role-evaluation.ts";
+import { migrationsAccompaniment, MIGRATIONS_ACCEPTANCE_RULES } from "../pedagogical-reference/migrations-evaluation.ts";
+import { nationalPolicyAccompaniment, NATIONAL_POLICY_ACCEPTANCE_RULES } from "../pedagogical-reference/national-policy-evaluation.ts";
+import { federalProvincialAccompaniment, FEDERAL_PROVINCIAL_ACCEPTANCE_RULES } from "../pedagogical-reference/federal-provincial-evaluation.ts";
+import { aanbAccompaniment, AANB_ACCEPTANCE_RULES } from "../pedagogical-reference/aanb-evaluation.ts";
+import { indianAffairsAccompaniment, INDIAN_AFFAIRS_ACCEPTANCE_RULES } from "../pedagogical-reference/indian-affairs-evaluation.ts";
+import { colonialEconomyAccompaniment, COLONIAL_ECONOMY_ACCEPTANCE_RULES } from "../pedagogical-reference/colonial-economy-evaluation.ts";
+import { responsibleGovernmentAccompaniment, RESPONSIBLE_GOVERNMENT_ACCEPTANCE_RULES } from "../pedagogical-reference/responsible-government-evaluation.ts";
+import { acteUnionAccompaniment, ACTE_UNION_ACCEPTANCE_RULES } from "../pedagogical-reference/acte-union-evaluation.ts";
+import { URBAN_AREAS_HISTORICAL_RECORD } from "../pedagogical-reference/records/milieux-urbains.ts";
+import { SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD } from "../pedagogical-reference/records/second-industrialization.ts";
+import { CANADA_1896_1945_HISTORICAL_RECORDS, CANADA_1896_1945_QUESTION_TOPICS } from "../pedagogical-reference/records/canada-1896-1945.ts";
+import { PEDAGOGICAL_QUESTION_CATALOG } from "../pedagogical-reference/question-catalog.ts";
+import { AGRICULTURE_HISTORICAL_RECORD, FORESTRY_HISTORICAL_RECORD, INDUSTRIALIZATION_HISTORICAL_RECORD } from "../pedagogical-reference/records/economic-transformations.ts";
 import { ACTE_UNION_HISTORICAL_RECORD, CATHOLIC_CHURCH_PRESENCE_HISTORICAL_RECORD, COLONIAL_ECONOMY_HISTORICAL_RECORD, INDIAN_AFFAIRS_HISTORICAL_RECORD, MIGRATIONS_HISTORICAL_RECORD, NATIONAL_POLICY_HISTORICAL_RECORD, RESPONSIBLE_GOVERNMENT_HISTORICAL_RECORD, SOCIOCULTURAL_MANIFESTATIONS_HISTORICAL_RECORD, WOMEN_ROLE_HISTORICAL_RECORD } from "../pedagogical-reference/index.ts";
 import type { LearningSessionDocument, LearningSessionQuestion } from "../student-learning-session/types.ts";
 import { BRITISH_NORTH_AMERICA_ACT_HISTORICAL_RECORD } from "../pedagogical-reference/records/acte-amerique-nord-britannique.ts";
@@ -8,23 +30,66 @@ import type { PedagogicalQuestionDefinition } from "./types.ts";
 function documentText(document: LearningSessionDocument) {
   const content = document.content;
   if (content.kind === "historical_excerpt") return content.excerpt;
-  if (content.kind === "historical_image") return content.description;
+  if (document.id === "AANB-D-002" && content.kind === "historical_image") return [content.alt, content.description].filter(Boolean).join("\n");
+  if (document.id === "RFP-I-004" && content.kind === "historical_image") return [content.description, "Observations de l’image : Macdonald porte Riel sur ses épaules, avec un pied sur chacun de deux chevaux qui vont dans des directions différentes. Les chevaux portent les inscriptions English Influence et French Influence, traduites dans l’image par Influence anglaise et Influence française. Macdonald tente de garder son équilibre."].filter(Boolean).join("\n");
+  if (["FOR-I-001", "FOR-I-003", "FOR-VILLAGES-MAP"].includes(document.id) && content.kind === "historical_image") return [content.alt, content.description, content.visibleCaption].filter(Boolean).join("\n");
+  if (["AGR-I-001", "AGR-I-002", "EMPIRE-CARTE-1914"].includes(document.id) && content.kind === "historical_image") return [content.alt, content.description].filter(Boolean).join("\n");
+  if (document.id === "IND-HOUSING-MCDOUGALL" && content.kind === "historical_image") return [content.alt, content.description].filter(Boolean).join("\n");
+  if (document.id === "RFP-I-002" && content.kind === "historical_image") return [content.alt, content.description, content.visibleCaption].filter(Boolean).join("\n");
+  if (document.id.startsWith("PGM-") && content.kind === "historical_image") return [content.alt, content.description, content.visibleCaption].filter(Boolean).join("\n");
+  if (content.kind === "historical_image") return [content.description || content.alt, content.visibleCaption, content.visibleCaptionNote].filter(Boolean).join("\n");
+  if (content.kind === "historical_comparison_chart") return [content.chart.title, `Unité : ${content.chart.unitLabel}`, ...content.chart.items.map(item => `${item.label} : ${item.displayValue}`)].join("\n");
   if (content.kind === "historical_timeline") return content.entries.map(({ date, title, description }) => `${date} — ${title}: ${description}`).join("\n");
   if (content.kind === "population_table") return content.rows.map(({ region, population, representatives }) => `${region}: population ${population}; représentants ${representatives}`).join("\n");
-  if (content.kind === "comparison_table") return [content.caption, ...content.rows.map(({ label, value }) => `${label}: ${value}`)].join("\n");
+  if (content.kind === "comparison_table") return [
+    content.caption, content.headers.join(" — "),
+    ...content.rows.map(row => {
+      const data = "secondValue" in row
+        ? `${content.headers[1]} = ${row.value}, ${content.headers[2]} = ${row.secondValue}`
+        : row.value;
+      return `${row.label}: ${data}`;
+    }),
+  ].join("\n");
+  if (document.id === "AU-D-001") return "Sous l’Acte d’Union : la Couronne britannique nomme le gouverneur. Le gouverneur représente la Couronne et nomme les conseils. Le Conseil exécutif nommé conseille le gouverneur et administre; il n’est pas encore obligé de conserver la confiance de l’Assemblée. Le Conseil législatif nommé étudie et adopte les projets de loi. L’Assemblée législative élue compte 84 députés : Canada-Ouest, 42; Canada-Est, 42. Elle débat et vote les lois et les taxes. Les électeurs des deux sections choisissent leurs députés.";
+  if (content.kind === "political_structure_diagram" && content.period === "gouvernement-responsable") return "Schéma de 1848 : la Couronne agit par le gouvernement britannique, qui recommande la nomination du gouverneur. Le parti majoritaire à l’Assemblée forme le gouvernement; son chef choisit les ministres du Conseil exécutif, que le gouverneur nomme officiellement. Le Conseil exécutif conseille le gouverneur, administre et met les lois en application; il doit conserver la confiance de l’Assemblée élue. Le Conseil législatif nommé et l’Assemblée étudient et adoptent les lois. Les électeurs du Canada-Est et du Canada-Ouest élisent chacun 42 députés. Le gouverneur conserve sa fonction et ses pouvoirs officiels tout en suivant normalement les avis d’un ministère appuyé par les élus.";
   return "Schéma de la structure politique présenté dans l’activité.";
 }
 
 function successCriteria(question: LearningSessionQuestion) {
-  if (question.id === "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-001") {
-    return ["Expliquer que le Dominion s’agrandit et identifier deux ajouts territoriaux exacts entre 1867 et 1873 suffit pour une réponse entièrement satisfaisante.", "Ne pas exiger les quatre provinces fondatrices, les dates exactes des ajouts ni tous les changements du corrigé. Les ajouts correctement nommés constituent l’appui sur les cartes."];
-  }
-  if (question.id === "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-003") {
-    return ["Identifier la construction d’un chemin de fer reliant les colonies suffit pour une réponse entièrement satisfaisante.", "Cette condition commune constitue un appui sur les deux documents. Ne pas exiger de comparer Annand et Fisher ni de préciser le calendrier de construction ou le nom Intercolonial."];
-  }
-  if (question.id === "question:acte-de-l-amerique-du-nord-britannique:union-federation-change") {
-    return ["Accepte comme entièrement satisfaisante la réponse « Il y a maintenant deux paliers de gouvernement » ou une formulation équivalente, sans contradiction historique.", "Cette identification suffit comme changement et comme appui sur les schémas; ne pas exiger une description avant/après, les noms des provinces ou une justification documentaire supplémentaire."];
-  }
+  const policy = domesticPolicyGuide(question.id);
+  if (policy) return [policy.criterion, ...DOMESTIC_POLICY_ACCEPTANCE_RULES];
+  const firstWorldWar = firstWorldWarAccompaniment(question.id);
+  if (firstWorldWar) return [...firstWorldWar.criteria, ...FIRST_WORLD_WAR_ACCEPTANCE_RULES];
+  const britishEmpire = britishEmpireAccompaniment(question.id);
+  if (britishEmpire) return [...britishEmpire.criteria, ...BRITISH_EMPIRE_ACCEPTANCE_RULES];
+  const agriculture = agricultureAccompaniment(question.id);
+  if (agriculture) return [...agriculture.criteria, ...AGRICULTURE_ACCEPTANCE_RULES];
+  const forestry = forestryAccompaniment(question.id);
+  if (forestry) return [...forestry.criteria, ...FORESTRY_ACCEPTANCE_RULES];
+  const industrialization = industrializationAccompaniment(question.id);
+  if (industrialization) return [...industrialization.criteria, ...INDUSTRIALIZATION_ACCEPTANCE_RULES];
+  const sociocultural = socioculturalAccompaniment(question.id);
+  if (sociocultural) return [...sociocultural.criteria, ...SOCIOCULTURAL_ACCEPTANCE_RULES];
+  const churchPresence = churchPresenceAccompaniment(question.id);
+  if (churchPresence) return [...churchPresence.criteria, ...CHURCH_PRESENCE_ACCEPTANCE_RULES];
+  const womenRole = womenRoleAccompaniment(question.id);
+  if (womenRole) return [...womenRole.criteria, ...WOMEN_ROLE_ACCEPTANCE_RULES];
+  const migrations = migrationsAccompaniment(question.id);
+  if (migrations) return [...migrations.criteria, ...MIGRATIONS_ACCEPTANCE_RULES];
+  const nationalPolicy = nationalPolicyAccompaniment(question.id);
+  if (nationalPolicy) return [...nationalPolicy.criteria, ...NATIONAL_POLICY_ACCEPTANCE_RULES];
+  const federalProvincial = federalProvincialAccompaniment(question.id);
+  if (federalProvincial) return [...federalProvincial.criteria, ...FEDERAL_PROVINCIAL_ACCEPTANCE_RULES];
+  const aanb = aanbAccompaniment(question.id);
+  if (aanb) return [...aanb.criteria, ...AANB_ACCEPTANCE_RULES];
+  const indianAffairs = indianAffairsAccompaniment(question.id);
+  if (indianAffairs) return [...indianAffairs.criteria, ...INDIAN_AFFAIRS_ACCEPTANCE_RULES];
+  const colonial = colonialEconomyAccompaniment(question.id);
+  if (colonial) return [...colonial.criteria, ...COLONIAL_ECONOMY_ACCEPTANCE_RULES];
+  const responsible = responsibleGovernmentAccompaniment(question.id);
+  if (responsible) return [...responsible.criteria, ...RESPONSIBLE_GOVERNMENT_ACCEPTANCE_RULES];
+  const acteUnion = acteUnionAccompaniment(question.id);
+  if (acteUnion) return [...acteUnion.criteria, ...ACTE_UNION_ACCEPTANCE_RULES, ...(question.format === "development-150" ? ["La cible d’environ 150 mots est indicative; évaluer la cohérence des affirmations, raisons et preuves sans imposer trois phrases séparées par élément."] : [])];
   const operation = question.intellectualOperations.find(({ id }) => id === question.primaryOperationId)?.label ?? question.primaryOperationId;
   const criteria = [
     "Répond directement à toutes les parties de la question.",
@@ -36,36 +101,51 @@ function successCriteria(question: LearningSessionQuestion) {
   return criteria;
 }
 
-function referenceMonograph(notionId: string) {
-  const record = notionId === "acte-union"
+function referenceMonograph(notionId: string, questionId: string) {
+  // A mixed activity’s notion must not override the question’s canonical reference.
+  const canonicalNotion = PEDAGOGICAL_QUESTION_CATALOG.find(({id}) => id === questionId)?.knowledgeHeadingId;
+  // L’entrée en guerre comparée utilise le passage sur l’autonomie diplomatique en 1939.
+  const guided = sectionAGuide(questionId);
+  const referenceId = !guided ? notionId : questionId === "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939"
+    ? "statut-du-canada-dans-l-empire-britannique" : canonicalNotion ?? notionId;
+  const canadaRecord = CANADA_1896_1945_HISTORICAL_RECORDS.find(({knowledgeHeadingId}) => knowledgeHeadingId === (guided ? referenceId : canonicalNotion ?? notionId));
+  const urbanRecord = (canonicalNotion ?? notionId) === URBAN_AREAS_HISTORICAL_RECORD.knowledgeHeadingId ? URBAN_AREAS_HISTORICAL_RECORD : undefined;
+  const secondIndustrializationRecord = (canonicalNotion ?? notionId) === "deuxieme-phase-d-industrialisation" ? SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD : undefined;
+  const firstIndustrializationRecord = (canonicalNotion ?? notionId) === "premiere-phase-d-industrialisation" ? INDUSTRIALIZATION_HISTORICAL_RECORD : undefined;
+  const forestryRecord = (canonicalNotion ?? notionId) === "industrie-forestiere" ? FORESTRY_HISTORICAL_RECORD : undefined;
+  const agricultureRecord = (canonicalNotion ?? notionId) === "exploitations-agricoles" ? AGRICULTURE_HISTORICAL_RECORD : undefined;
+  const record = agricultureRecord ?? forestryRecord ?? firstIndustrializationRecord ?? urbanRecord ?? secondIndustrializationRecord ?? canadaRecord ?? (referenceId === "acte-union"
     ? ACTE_UNION_HISTORICAL_RECORD
-    : notionId === "economie-coloniale"
+    : referenceId === "economie-coloniale"
       ? COLONIAL_ECONOMY_HISTORICAL_RECORD
-    : notionId === "gouvernement-responsable"
+    : referenceId === "gouvernement-responsable"
       ? RESPONSIBLE_GOVERNMENT_HISTORICAL_RECORD
-      : notionId === "affaires-indiennes"
+      : referenceId === "affaires-indiennes"
         ? INDIAN_AFFAIRS_HISTORICAL_RECORD
-      : notionId === "acte-de-l-amerique-du-nord-britannique"
+      : referenceId === "acte-de-l-amerique-du-nord-britannique"
         ? BRITISH_NORTH_AMERICA_ACT_HISTORICAL_RECORD
-      : notionId === "relations-federales-provinciales"
+      : referenceId === "relations-federales-provinciales"
         ? FEDERAL_PROVINCIAL_RELATIONS_HISTORICAL_RECORD
-      : notionId === "politique-nationale"
+      : referenceId === "politique-nationale"
         ? NATIONAL_POLICY_HISTORICAL_RECORD
-      : notionId === "migrations"
+      : referenceId === "migrations"
         ? MIGRATIONS_HISTORICAL_RECORD
-      : notionId === "presence-de-l-eglise-catholique"
+      : referenceId === "presence-de-l-eglise-catholique"
         ? CATHOLIC_CHURCH_PRESENCE_HISTORICAL_RECORD
-      : notionId === "role-des-femmes"
+      : referenceId === "role-des-femmes"
         ? WOMEN_ROLE_HISTORICAL_RECORD
-      : notionId === "manifestations-socioculturelles"
+      : referenceId === "manifestations-socioculturelles"
         ? SOCIOCULTURAL_MANIFESTATIONS_HISTORICAL_RECORD
-      : notionId === "exploitations-agricoles"
+      : referenceId === "exploitations-agricoles"
         ? AGRICULTURE_HISTORICAL_RECORD
-      : notionId === "industrie-forestiere"
+      : referenceId === "industrie-forestiere"
         ? FORESTRY_HISTORICAL_RECORD
-      : undefined;
+      : undefined);
   if (!record) throw new Error("Aucune monographie pédagogique n’est configurée pour cette notion.");
   return {
+    knowledgeHeadingId: record.knowledgeHeadingId,
+    linkedSectionIds: [...(agricultureMonographSections(questionId) ?? forestryMonographSections(questionId) ?? industrializationMonographSections(questionId) ?? (CANADA_1896_1945_QUESTION_TOPICS[questionId] ?? []).map((topic) => `mono:${record.knowledgeHeadingId}:${topic}`))],
+    sourceCatalog: record.sourceCatalog.flatMap(({id, title, url, locator}) => url ? [{id, title, url, locator}] : []),
     id: record.id, title: record.manual.title, scope: record.scope, scopeBoundary: record.manual.scopeBoundary ?? "",
     sections: record.manual.sections.map(({ id, title, paragraphs }) => ({
       id, title,
@@ -93,13 +173,13 @@ export function createPedagogicalQuestionDefinition(question: LearningSessionQue
     requiredDocumentIds: (question.requiredDocumentIds ?? []).filter((id) => documentIds.includes(id)),
     maxAttempts: question.maxAttempts,
     writingMethod: question.format === "development-150" ? "ARP" : undefined,
-    hintSequence: { 1: question.localHint, 2: question.localHint },
+    hintSequence: domesticPolicyGuide(question.id)?.hints ?? britishEmpireHintSequence(question.id) ?? firstWorldWarHintSequence(question.id) ?? introductoryHints(question.id, documentIds) ?? { 1: question.localHint, 2: question.localHint },
     evaluationContext: {
       questionPrompt: question.prompt, instruction: question.instruction, notionTitle,
       primaryOperationLabel: question.intellectualOperations.find(({ id }) => id === question.primaryOperationId)?.label ?? question.primaryOperationId,
       successCriteria: successCriteria(question),
       evaluationGuide: question.evaluationGuide ?? { expectedAnswer: question.answerExplanation ?? "", commonErrors: [] },
-      referenceMonograph: referenceMonograph(notionId),
+      referenceMonograph: referenceMonograph(notionId, question.id),
       pedagogicalRules: [...PEDAGOGICAL_ANALYSIS_RULES],
       approvedDocuments: documentIds.flatMap((id) => {
         const document = documentsById.get(id);

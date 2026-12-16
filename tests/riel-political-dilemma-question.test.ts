@@ -15,7 +15,7 @@ test("la question sur le dilemme politique de Macdonald réunit la caricature et
   assert.equal(RIEL_POLITICAL_DILEMMA_QUESTION.operationId, "causal_connections");
   assert.deepEqual(RIEL_POLITICAL_DILEMMA_QUESTION.historicalDocumentIds, ["RFP-I-004", "RFP-T-022", "RFP-T-023"]);
   assert.match(RIEL_POLITICAL_DILEMMA_QUESTION.prompt, /deux éléments de la caricature/);
-  assert.match(RIEL_POLITICAL_DILEMMA_QUESTION.expectedAnswer, /English Influence/);
+  assert.match(RIEL_POLITICAL_DILEMMA_QUESTION.expectedAnswer, /Influence anglaise.*Influence française/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.includes(RIEL_POLITICAL_DILEMMA_QUESTION));
 });
 

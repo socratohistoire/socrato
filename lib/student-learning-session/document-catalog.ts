@@ -1,3 +1,27 @@
+import { INCOME_TAX_CAUSE_DOCUMENTS } from "../pedagogical-reference/income-tax-cause.ts";
+import { ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT } from "../pedagogical-reference/historical-document-needs.ts";
+import { FIRST_WORLD_WAR_LEAGUE_CAUSALITY_DOCUMENTS } from "../pedagogical-reference/first-world-war-league-causality.ts";
+import { FIRST_WORLD_WAR_CIVILIAN_RETURN_DOCUMENTS } from "../pedagogical-reference/first-world-war-civilian-return.ts";
+import { FIRST_WORLD_WAR_CIVILIAN_DOCUMENTS } from "../pedagogical-reference/first-world-war-civilian-contributions.ts";
+import { FIRST_WORLD_WAR_WOMEN_FACTORIES_DOCUMENTS } from "../pedagogical-reference/first-world-war-women-factories.ts";
+import { FIRST_WORLD_WAR_MEASURES_DOCUMENTS } from "../pedagogical-reference/first-world-war-measures-act.ts";
+import { FIRST_WORLD_WAR_CONSCRIPTION_CONSEQUENCE_DOCUMENTS } from "../pedagogical-reference/first-world-war-conscription-consequence.ts";
+import { FIRST_WORLD_WAR_CONSCRIPTION_DOCUMENTS } from "../pedagogical-reference/first-world-war-conscription-identification.ts";
+import { FIRST_WORLD_WAR_SOCIAL_DOCUMENTS } from "../pedagogical-reference/first-world-war-social-consequences.ts";
+import { FIRST_WORLD_WAR_CONSEQUENCES_DOCUMENTS } from "../pedagogical-reference/first-world-war-consequences-development.ts";
+import { FIRST_WORLD_WAR_CAUSES_DOCUMENTS } from "../pedagogical-reference/first-world-war-causes.ts";
+import { WAR_ENTRY_COMPARISON_DOCUMENTS } from "../pedagogical-reference/war-entry-comparison-1914-1939.ts";
+import { WESTMINSTER_AUTONOMY_1931_DOCUMENTS } from "../pedagogical-reference/westminster-autonomy-1931.ts";
+import { NAVAL_SERVICE_DISAGREEMENTS_1910_DOCUMENTS } from "../pedagogical-reference/naval-service-disagreements-1910.ts";
+import { LAURIER_BOER_WAR_COMPROMISE_DOCUMENTS } from "../pedagogical-reference/laurier-boer-war-compromise.ts";
+import { IMPERIALISTS_NATIONALISTS_COMPARISON_DOCUMENTS } from "../pedagogical-reference/imperialists-nationalists-comparison.ts";
+import { IMPERIALISM_BRITISH_EMPIRE_DOCUMENTS } from "../pedagogical-reference/imperialism-british-empire.ts";
+import { QUEBEC_TERRITORY_1896_1912_DOCUMENTS } from "../pedagogical-reference/quebec-territory-1896-1912.ts";
+import { INUIT_FEDERAL_RESPONSIBILITY_DOCUMENTS } from "../pedagogical-reference/inuit-federal-responsibility-1939.ts";
+import { RESIDENTIAL_SCHOOLS_ASSIMILATION_DOCUMENTS } from "../pedagogical-reference/residential-schools-assimilation.ts";
+import { REGULATION_17_COMPARISON_DOCUMENTS } from "../pedagogical-reference/regulation-17-comparison.ts";
+import { LAURIER_ELECTION_1896_DOCUMENTS } from "../pedagogical-reference/laurier-election-1896.ts";
+import { FEDERAL_WAR_FINANCING_DOCUMENTS } from "../pedagogical-reference/federal-war-financing.ts";
 import { WOMEN_ROLE_DOCUMENTS } from "../pedagogical-reference/role-des-femmes-questions.ts";
 import { AGRICULTURAL_SEIGNEURIAL_OBLIGATIONS_DOCUMENTS } from "../pedagogical-reference/agricultural-seigneurial-obligations.ts";
 import { AGRICULTURAL_DAIRY_TRANSFORMATION_DOCUMENTS } from "../pedagogical-reference/agricultural-dairy-transformation.ts";
@@ -9,6 +33,23 @@ import { FORESTRY_CHANGE_DOCUMENTS } from "../pedagogical-reference/forestry-cha
 import { FORESTRY_DEVELOPMENT_FACTORS_DOCUMENTS } from "../pedagogical-reference/forestry-development-factors.ts";
 import { INDUSTRIALIZATION_URBANIZATION_HOUSING_DOCUMENTS } from "../pedagogical-reference/industrialization-urbanization-housing.ts";
 import { MIGRATIONS_DEVELOPMENT_DOCUMENTS } from "../pedagogical-reference/migrations-development.ts";
+import { SECOND_INDUSTRIALIZATION_DOCUMENTS } from "../pedagogical-reference/second-industrialization-development.ts";
+import { HYDROELECTRICITY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-hydroelectricity.ts";
+import { INDUSTRIAL_LOCATION_DOCUMENTS } from "../pedagogical-reference/second-industrialization-location.ts";
+import { PULP_PAPER_DOCUMENTS } from "../pedagogical-reference/second-industrialization-pulp-paper.ts";
+import { WAR_INDUSTRY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-war.ts";
+import { ALCOA_SAGUENAY_DOCUMENT } from "../pedagogical-reference/second-industrialization-american-investment.ts";
+import { INDUSTRIAL_ENERGY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-energy.ts";
+import { INDUSTRIAL_GEOGRAPHY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-geography.ts";
+import { MONOPOLY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-monopolies.ts";
+import { FOREIGN_CAPITAL_DOCUMENTS } from "../pedagogical-reference/second-industrialization-foreign-capital.ts";
+import { TEXTILE_PRODUCTION_DOCUMENTS } from "../pedagogical-reference/second-industrialization-textiles.ts";
+import { MARKET_CRISIS_DOCUMENTS } from "../pedagogical-reference/second-industrialization-market-crisis.ts";
+import { HYDRO_1944_DOCUMENTS } from "../pedagogical-reference/second-industrialization-hydro-quebec.ts";
+import { NEWSPRINT_DOCUMENTS } from "../pedagogical-reference/second-industrialization-newsprint.ts";
+import { INDUSTRIAL_POLICY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-government.ts";
+import { ALUMINUM_CAUSALITY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-aluminum.ts";
+import { PHASE_COMPARISON_DOCUMENTS } from "../pedagogical-reference/industrialization-phase-comparison.ts";
 import { INDUSTRIALIZATION_ECONOMIC_DOCUMENTS } from "../pedagogical-reference/industrialization-economic-development.ts";
 import { INDUSTRIALIZATION_LACHINE_CANAL_DOCUMENTS } from "../pedagogical-reference/industrialization-lachine-canal.ts";
 import { INDUSTRIALIZATION_WORKER_ORGANIZING_DOCUMENTS } from "../pedagogical-reference/industrialization-worker-organizing.ts";
@@ -57,6 +98,19 @@ import { MANIFESTATIONS_LAVAL_HIGHER_EDUCATION_DOCUMENT, MANIFESTATIONS_MCGILL_H
 import { MANIFESTATIONS_CANADIEN_ERRANT_DOCUMENT, MANIFESTATIONS_GARNEAU_PATRIOTISM_DOCUMENT } from "../pedagogical-reference/manifestations-socioculturelles-oeuvres-patriotiques.ts";
 import { MANIFESTATIONS_COIN_DU_FEU_WOMEN_PERIODICAL_DOCUMENT, MANIFESTATIONS_LAURE_CONAN_LITERARY_ENTRY_DOCUMENT } from "../pedagogical-reference/manifestations-socioculturelles-femmes-vie-litteraire.ts";
 
+const ACTE_UNION_ADAPTED_EXCERPT_IDS = new Set([
+  "PAT-T-002", "PAT-T-003", "PAT-T-007", "AU-T-001", "AU-T-002", "AU-T-003", "AU-T-006", "AU-T-007", "AU-T-008", "AU-T-009", "AU-T-010", "AU-T-013",
+  "historical-document:acte-union:lafontaine-terrebonne-1840", "historical-document:acte-union:durham-report-1839",
+]);
+function adaptedActeUnionExcerpt(document: LearningSessionDocument): LearningSessionDocument {
+  if (document.content.kind !== "historical_excerpt" || !ACTE_UNION_ADAPTED_EXCERPT_IDS.has(document.id)) return document;
+  return {
+    ...document,
+    editorialNote: `Texte adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot. Les coupures entre passages sont signalées par […]. ${document.editorialNote ?? ""}`.trim(),
+    content: { ...document.content, adapted: true },
+  };
+}
+
 const PUBLIC_DOMAIN_RIGHTS = "Texte original de 1840 dans le domaine public.";
 const RESPONSIBLE_GOVERNMENT_PARLIAMENT_FIRE_IMAGE = RESPONSIBLE_GOVERNMENT_ICONOGRAPHIC_DOCUMENTS.find(({ id }) => id === "GR-I-002")!;
 const RESPONSIBLE_GOVERNMENT_MAN_FIRED_PARLIAMENT_CARTOON = RESPONSIBLE_GOVERNMENT_ICONOGRAPHIC_DOCUMENTS.find(({ id }) => id === "GR-I-006")!;
@@ -80,7 +134,7 @@ export const ACTE_UNION_DURHAM_EXCERPT_DOCUMENTS: LearningSessionDocument[] = AC
   sourceUrls: [...presentation.sourceUrls],
   rightsLabel: ACTE_UNION_DURHAM_DOCUMENT.rightsStatement,
   editorialNote: presentation.editorialNote,
-  content: { kind: "historical_excerpt", excerpt: presentation.studentText },
+  content: { kind: "historical_excerpt", excerpt: presentation.studentText, adapted: true },
   historicalKnowledgeIds: ["contexte-acte-union", "rapport-durham", "acte-union-1840"],
   intellectualOperationIds: [...presentation.operationIds],
 }));
@@ -101,13 +155,50 @@ export const ACTE_UNION_REBELLION_CONSEQUENCE_DOCUMENTS: LearningSessionDocument
   intellectualOperationIds: [...document.operationIds],
 }));
 
-export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = [...WOMEN_ROLE_DOCUMENTS, ...AGRICULTURAL_SEIGNEURIAL_OBLIGATIONS_DOCUMENTS, ...AGRICULTURAL_DAIRY_TRANSFORMATION_DOCUMENTS, ...AGRICULTURAL_MACHINES_WORK_DOCUMENTS, ...FORESTRY_AMERICAN_CITIES_DOCUMENTS, ...FORESTRY_SAGUENAY_VILLAGES_DOCUMENTS, ...FORESTRY_WATERWAYS_DOCUMENTS, ...FORESTRY_CHANGE_DOCUMENTS, ...FORESTRY_DEVELOPMENT_FACTORS_DOCUMENTS,
+export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_WAR_LEAGUE_CAUSALITY_DOCUMENTS, ...FIRST_WORLD_WAR_CIVILIAN_RETURN_DOCUMENTS, ...FIRST_WORLD_WAR_CIVILIAN_DOCUMENTS, ...FIRST_WORLD_WAR_WOMEN_FACTORIES_DOCUMENTS, ...FIRST_WORLD_WAR_MEASURES_DOCUMENTS, ...FIRST_WORLD_WAR_CONSCRIPTION_CONSEQUENCE_DOCUMENTS, ...FIRST_WORLD_WAR_CONSCRIPTION_DOCUMENTS, ...FIRST_WORLD_WAR_SOCIAL_DOCUMENTS, ...FIRST_WORLD_WAR_CONSEQUENCES_DOCUMENTS, ...FIRST_WORLD_WAR_CAUSES_DOCUMENTS, ...WAR_ENTRY_COMPARISON_DOCUMENTS, ...WESTMINSTER_AUTONOMY_1931_DOCUMENTS, ...NAVAL_SERVICE_DISAGREEMENTS_1910_DOCUMENTS, ...LAURIER_BOER_WAR_COMPROMISE_DOCUMENTS, ...IMPERIALISTS_NATIONALISTS_COMPARISON_DOCUMENTS, ...IMPERIALISM_BRITISH_EMPIRE_DOCUMENTS, ...QUEBEC_TERRITORY_1896_1912_DOCUMENTS, ...INUIT_FEDERAL_RESPONSIBILITY_DOCUMENTS, ...RESIDENTIAL_SCHOOLS_ASSIMILATION_DOCUMENTS, ...REGULATION_17_COMPARISON_DOCUMENTS, ...LAURIER_ELECTION_1896_DOCUMENTS, ...FEDERAL_WAR_FINANCING_DOCUMENTS, ...INCOME_TAX_CAUSE_DOCUMENTS, ...WOMEN_ROLE_DOCUMENTS, ...AGRICULTURAL_SEIGNEURIAL_OBLIGATIONS_DOCUMENTS, ...AGRICULTURAL_DAIRY_TRANSFORMATION_DOCUMENTS, ...AGRICULTURAL_MACHINES_WORK_DOCUMENTS, ...FORESTRY_AMERICAN_CITIES_DOCUMENTS, ...FORESTRY_SAGUENAY_VILLAGES_DOCUMENTS, ...FORESTRY_WATERWAYS_DOCUMENTS, ...FORESTRY_CHANGE_DOCUMENTS, ...FORESTRY_DEVELOPMENT_FACTORS_DOCUMENTS,
+  {
+    id: ACTE_UNION_DURHAM_DOCUMENT.id, title: ACTE_UNION_DURHAM_DOCUMENT.title,
+    typeLabel: "Extrait d’un rapport officiel", dateLabel: ACTE_UNION_DURHAM_DOCUMENT.historicalDate,
+    authorLabel: ACTE_UNION_DURHAM_DOCUMENT.creator, institutionLabel: ACTE_UNION_DURHAM_DOCUMENT.holdingInstitution,
+    sourceLabel: `${ACTE_UNION_DURHAM_DOCUMENT.sourceLocator} · passages sur l’anglicisation, l’union législative et la responsabilité du gouvernement, p. 95, 98–99 et 105.`,
+    sourceUrls: [...ACTE_UNION_DURHAM_PRESENTATIONS[0].sourceUrls], rightsLabel: ACTE_UNION_DURHAM_DOCUMENT.rightsStatement,
+    editorialNote: ACTE_UNION_DURHAM_PRESENTATIONS[0].editorialNote,
+    content: { kind: "historical_excerpt", excerpt: [ACTE_UNION_DURHAM_PRESENTATIONS[1].studentText.split(" […] ")[0], ACTE_UNION_DURHAM_PRESENTATIONS[2].studentText, ACTE_UNION_DURHAM_PRESENTATIONS[4].studentText].join(" […] "), adapted: true },
+    historicalKnowledgeIds: ["acte-union", "rapport-durham"], intellectualOperationIds: [...ACTE_UNION_DURHAM_DOCUMENT.operationIds],
+  },
+  {
+    id: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.id, title: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.title,
+    typeLabel: "Extrait d’une résolution", dateLabel: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.historicalDate,
+    authorLabel: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.creator, institutionLabel: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.holdingInstitution,
+    sourceLabel: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.sourceLocator,
+    sourceUrls: [ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.sourceUrl], rightsLabel: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.rightsStatement,
+    editorialNote: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.interpretationCautions[0],
+    content: { kind: "historical_excerpt", excerpt: ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.transcription, adapted: true },
+    historicalKnowledgeIds: ["acte-union", "conseil-special"], intellectualOperationIds: [...ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.operationIds],
+  },
   ...INDUSTRIALIZATION_CAPITALISM_DOCUMENTS,
   ...INDUSTRIALIZATION_HOUSING_DOCUMENTS,
   ...INDUSTRIALIZATION_URBANIZATION_HOUSING_DOCUMENTS,
   ...INDUSTRIALIZATION_WORKER_ORGANIZING_DOCUMENTS,
   ...INDUSTRIALIZATION_LACHINE_CANAL_DOCUMENTS,
   ...INDUSTRIALIZATION_ECONOMIC_DOCUMENTS,
+  ...SECOND_INDUSTRIALIZATION_DOCUMENTS,
+  ...HYDROELECTRICITY_DOCUMENTS,
+  ...INDUSTRIAL_LOCATION_DOCUMENTS,
+  ALCOA_SAGUENAY_DOCUMENT,
+  ...PULP_PAPER_DOCUMENTS,
+  ...WAR_INDUSTRY_DOCUMENTS,
+  ...INDUSTRIAL_ENERGY_DOCUMENTS,
+  ...INDUSTRIAL_GEOGRAPHY_DOCUMENTS,
+  ...MONOPOLY_DOCUMENTS,
+  ...FOREIGN_CAPITAL_DOCUMENTS,
+  ...MARKET_CRISIS_DOCUMENTS,
+  ...TEXTILE_PRODUCTION_DOCUMENTS,
+  ...HYDRO_1944_DOCUMENTS,
+  ...NEWSPRINT_DOCUMENTS,
+  ...INDUSTRIAL_POLICY_DOCUMENTS,
+  ...ALUMINUM_CAUSALITY_DOCUMENTS,
+  ...PHASE_COMPARISON_DOCUMENTS,
   ...MIGRATIONS_DEVELOPMENT_DOCUMENTS,
   {
     id: MIGRATIONS_CLONAKILTY_FAMINE_IMAGE_DOCUMENT.id,
@@ -711,7 +802,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = [...WOMEN_ROLE_DO
   ...BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS.map((document) => ({
     id: document.id,
     title: document.title,
-    typeLabel: document.kind === "political-diagram" ? "Schéma pédagogique" : document.kind === "image" ? document.id === "AANB-I-001" ? "Caricature politique" : "Photographie d’archives" : document.id === "AANB-M-005" ? "Carte historique" : document.id === "AANB-S-002" ? "Tableau chronologique" : document.id === "AANB-S-001" ? "Tableau statistique" : "Discours parlementaire",
+    typeLabel: document.id === "AANB-T-017" ? "Extrait de l’AANB" : document.kind === "political-diagram" ? "Schéma pédagogique" : document.kind === "image" ? document.id === "AANB-I-001" ? "Caricature politique" : "Photographie d’archives" : document.id === "AANB-M-005" ? "Carte historique" : document.id === "AANB-S-002" ? "Tableau chronologique" : document.id === "AANB-S-001" ? "Tableau statistique" : "Discours parlementaire",
     dateLabel: document.historicalDate,
     authorLabel: document.creator,
     institutionLabel: document.holdingInstitution,
@@ -1192,10 +1283,10 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = [...WOMEN_ROLE_DO
     historicalKnowledgeIds: ["contexte-acte-union", "acte-union-1840", "institutions-politiques"],
     intellectualOperationIds: ["establish_facts", "relate_facts"],
   },
-];
+] satisfies LearningSessionDocument[]).map(adaptedActeUnionExcerpt);
 
-export const ACTE_UNION_CAUSAL_PILOT_DOCUMENTS: LearningSessionDocument[] = [
+export const ACTE_UNION_CAUSAL_PILOT_DOCUMENTS: LearningSessionDocument[] = ([
   { id: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.id, title: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.title, typeLabel: "Extrait d’un texte parlementaire", dateLabel: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.historicalDate, authorLabel: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.creator, institutionLabel: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.holdingInstitution, sourceLabel: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.sourceLocator, sourceUrls: [PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.sourceUrl, PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.assetUrl], rightsLabel: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.rightsStatement, editorialNote: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.interpretationCautions[1], content: { kind: "historical_excerpt", excerpt: PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT.transcription }, historicalKnowledgeIds: ["contexte-acte-union", "causes-acte-union"], intellectualOperationIds: ["causal_connections"] },
   { id: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.id, title: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.title, typeLabel: "Extrait d’un texte parlementaire", dateLabel: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.historicalDate, authorLabel: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.creator, institutionLabel: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.holdingInstitution, sourceLabel: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.sourceLocator, sourceUrls: [PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.sourceUrl, PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.assetUrl], rightsLabel: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.rightsStatement, editorialNote: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.interpretationCautions[1], content: { kind: "historical_excerpt", excerpt: PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.transcription }, historicalKnowledgeIds: ["contexte-acte-union", "causes-acte-union"], intellectualOperationIds: ["causal_connections"] },
   { id: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.id, title: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.title, typeLabel: "Extrait d’un discours publié dans un journal", dateLabel: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.historicalDate, authorLabel: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.creator, institutionLabel: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.holdingInstitution, publicationLabel: "La Minerve", sourceLabel: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.sourceLocator, sourceUrls: [PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.sourceUrl, PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.assetUrl], rightsLabel: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.rightsStatement, editorialNote: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.interpretationCautions[1], content: { kind: "historical_excerpt", excerpt: PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.transcription }, historicalKnowledgeIds: ["contexte-acte-union", "causes-acte-union"], intellectualOperationIds: ["causal_connections"] },
-];
+] satisfies LearningSessionDocument[]).map(adaptedActeUnionExcerpt);

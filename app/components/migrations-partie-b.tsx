@@ -1,18 +1,23 @@
 "use client";
 
+import { useSectionBValidation } from "./use-section-b-validation";
+import { SectionBDossierShortcut } from "./section-b-dossier-shortcut";
+import { SectionBDocuments } from "./section-b-documents";
+import { SectionBRelation } from "./section-b-relation";
+import { SectionBAnswerBox } from "./section-b-answer-box";
+import { SectionBHelp } from "./operation-help";
+import { QuestionTextHighlighter } from "./question-text-highlighter";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
 import {
   MIGRATIONS_ACTIVITY_ID,
   MIGRATIONS_DOCUMENTS,
   MIGRATIONS_INSTRUCTION,
   MIGRATIONS_SCHEMA_FIELDS,
-  MIGRATIONS_RELATION_RUBRIC,
   MIGRATIONS_TITLE,
   emptyMigrationsDraft,
-  migrationsMissingCount,
   restoreMigrationsDraft,
   type MigrationsDraft,
   type MigrationsSchemaFieldId,
@@ -20,14 +25,11 @@ import {
 import "./industrialisation-partie-b.css";
 import "./migrations-partie-b.css";
 
-type MigrationsDocument = (typeof MIGRATIONS_DOCUMENTS)[number];
 
 export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluation", children }: { teacherMode?: boolean; storageScope?: string; children?: ReactNode }) {
   const [draft, setDraft] = useState<MigrationsDraft>(emptyMigrationsDraft);
   const [ready, setReady] = useState(false);
-  const [notice, setNotice] = useState("Chargement des réponses…");
-  const [error, setError] = useState("");
-  const [expandedDocument, setExpandedDocument] = useState<MigrationsDocument | null>(null);
+  const [notice, setNotice] = useState("");
   const storageKey = `socrato:${MIGRATIONS_ACTIVITY_ID}:${storageScope}`;
 
   useEffect(() => {
@@ -35,9 +37,9 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
       try {
         const saved = sessionStorage.getItem(storageKey);
         if (saved) setDraft(restoreMigrationsDraft(JSON.parse(saved)));
-        setNotice("Réponses conservées dans cet onglet. Elles ne sont pas transmises à un enseignant.");
+        setNotice("");
       } catch {
-        setNotice("La sauvegarde dans cet onglet est indisponible. Téléchargez vos réponses avant de quitter.");
+        setNotice("La sauvegarde dans cet onglet est indisponible. Garde cette page ouverte pour conserver tes réponses à l’écran.");
       }
       setReady(true);
     });
@@ -50,7 +52,7 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(draft));
       } catch {
-        setNotice("La sauvegarde dans cet onglet est indisponible. Téléchargez vos réponses avant de quitter.");
+        setNotice("La sauvegarde dans cet onglet est indisponible. Garde cette page ouverte pour conserver tes réponses à l’écran.");
       }
     };
     const timer = window.setTimeout(save, 150);
@@ -61,47 +63,18 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
     };
   }, [draft, ready, storageKey]);
 
+  function highlightText(text: string, part: string) {
+    return <QuestionTextHighlighter text={text} storageKey={`${storageKey}:highlights:${part}`} />;
+  }
+  const validation = useSectionBValidation("migrations", storageScope, draft, setDraft, ready);
   function answerBox(id: MigrationsSchemaFieldId) {
-    const field = MIGRATIONS_SCHEMA_FIELDS.find((candidate) => candidate.id === id)!;
-    return <div className="partieb-box">
-      <label htmlFor={`migrations-${id}`}>{field.prompt}</label>
-      <textarea
-        id={`migrations-${id}`}
-        maxLength={2000}
-        rows={3}
-        value={draft.answers[id]}
-        disabled={!ready || draft.submitted}
-        onChange={(event) => setDraft((current) => ({ ...current, answers: { ...current.answers, [id]: event.target.value } }))}
-        placeholder="Votre réponse…"
-      />
-    </div>;
+    const field = MIGRATIONS_SCHEMA_FIELDS.find(candidate => candidate.id === id)!;
+    return <SectionBAnswerBox key={`${id}:${draft.submitted}`} highlightScope={storageKey} inputId={`migrations-${id}`} fieldId={id} prompt={field.prompt}
+      template="migrations" value={draft.answers[id]} allAnswers={draft.answers} ready={ready && !validation.busy} submitted={draft.submitted} correction={draft.corrections?.[id]} maxLength={2000}
+      onChange={value => setDraft(current => ({ ...current, answers: { ...current.answers, [id]: value } }))} />;
   }
 
-  function finish() {
-    const missing = migrationsMissingCount(draft);
-    if (missing) {
-      setError(`Il reste ${missing} case${missing > 1 ? "s" : ""} à compléter. Vous pouvez aussi télécharger vos réponses incomplètes avec le premier bouton.`);
-      return;
-    }
-    setError("");
-    download();
-    setDraft((current) => ({ ...current, submitted: true }));
-  }
 
-  function download() {
-    const text = [
-      MIGRATIONS_TITLE,
-      "",
-      ...MIGRATIONS_SCHEMA_FIELDS.flatMap(({ id, prompt }) => [prompt, draft.answers[id] || "—", ""]),
-      "Correction par l’enseignant : objet /2, première mise en relation /3, deuxième mise en relation /3. Total /8.",
-    ].join("\n");
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "socrato-migrations-mes-reponses.txt";
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
 
   return <main className="partieb-page migrations-evaluation">
     <header className="partieb-site-header">
@@ -125,111 +98,35 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
 
     <div className="partieb-content">
       <header className="partieb-intro">
-        <h2>Consigne</h2>
-        <p>{MIGRATIONS_INSTRUCTION}</p>
-        {teacherMode
-          ? <p className="partieb-mode">Évaluation locale : émigration et immigration · corrigé réservé à l’enseignant · aucune assignation à un groupe.</p>
-          : <p className="partieb-mode">Correction par votre enseignant sur 8 points. Téléchargez vos réponses pour les lui remettre; elles ne sont pas transmises automatiquement.</p>}
-        <p className="migrations-marking-summary">Objet de la description : 2 points · Première mise en relation : 3 points · Deuxième mise en relation : 3 points. Seules les réponses du schéma sont évaluées.</p>
+        <p><strong>{highlightText(MIGRATIONS_INSTRUCTION.split(/(?<=\.)\s/)[0],"prompt")}</strong></p><p>{highlightText(MIGRATIONS_INSTRUCTION.split(/(?<=\.)\s/).slice(1).join(" "),"instruction")}</p>
+        <SectionBHelp />
       </header>
 
       <section className="partieb-schema-section" aria-labelledby="migrations-schema-title">
-        <h2 id="migrations-schema-title">Schéma de réponse</h2>
+        <SectionBDossierShortcut href="#migrations-dossier-title" count={MIGRATIONS_DOCUMENTS.length} /><h2 id="migrations-schema-title">Schéma de réponse</h2>
         <div className="partieb-schema">
-          <svg className="partieb-lines partieb-main-lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M 295 255 L 395 175 M 295 375 L 395 470" /></svg>
-          <div className="partieb-object"><h3>Objet de la description</h3>{answerBox("object")}</div>
+          <div className="partieb-object"><h3>Objet de la description</h3>{answerBox("object")}
+            <footer className="partieb-actions">
+              {notice ? <p role="alert">{notice}</p> : null}
+              {validation.actions}
+            </footer>
+          </div>
           <div className="partieb-groups">
-            <section className="partieb-group" aria-label="Première mise en relation">
-              <svg className="partieb-lines" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden="true"><path d="M 265 155 L 375 76 M 265 180 L 375 210" /></svg>
-              <div className="partieb-central"><h3>Élément central</h3>{answerBox("us_destination")}</div>
-              <div className="partieb-details">{answerBox("us_causes")}{answerBox("colonization")}</div>
-            </section>
-            <section className="partieb-group" aria-label="Deuxième mise en relation">
-              <svg className="partieb-lines" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden="true"><path d="M 265 155 L 375 76 M 265 180 L 375 210" /></svg>
-              <div className="partieb-central"><h3>Élément central</h3>{answerBox("transatlantic")}</div>
-              <div className="partieb-details">{answerBox("famine")}{answerBox("quarantine")}</div>
-            </section>
+            <SectionBRelation number={1} label="Première mise en relation" central={answerBox("us_destination")} details={[answerBox("us_causes"), answerBox("colonization")]} />
+            <SectionBRelation number={2} label="Deuxième mise en relation" central={answerBox("transatlantic")} details={[answerBox("famine"), answerBox("quarantine")]} />
           </div>
         </div>
       </section>
 
       <section className="partieb-dossier" aria-labelledby="migrations-dossier-title">
-        <h2 id="migrations-dossier-title">Dossier documentaire</h2>
-        <div className="partieb-documents">
-          {MIGRATIONS_DOCUMENTS.map((document) => <article key={document.number} className={`partieb-document${"image" in document ? " partieb-document-image" : ""}`}>
-            <header><span>Document {document.number}</span><small>{document.date}</small>{document.title ? <h3>{document.title}</h3> : null}</header>
-            {"excerpt" in document ? <blockquote><button type="button" className="migrations-text-trigger" onClick={() => setExpandedDocument(document)} aria-label={`Agrandir le texte du document ${document.number}`} aria-haspopup="dialog">
-              <span>{document.excerpt}</span>
-              <span className="partieb-note migrations-enlarge-hint">Agrandir le texte</span>
-            </button></blockquote> : null}
-            {teacherMode && "attribution" in document ? <p className="partieb-note">{document.attribution}</p> : null}
-            {"image" in document ? <button type="button" className="migrations-image-trigger" onClick={() => setExpandedDocument(document)} aria-label={`Agrandir l’image du document ${document.number}`} aria-haspopup="dialog">
-              <Image src={document.image.url} alt={document.image.alt} width={document.image.width} height={document.image.height} unoptimized style={{ width: "100%", height: "auto", display: "block" }} />
-              <span className="partieb-note">Agrandir l’image</span>
-            </button> : null}
-            {"table" in document ? <>
-              <MigrationsDocumentTable document={document} />
-              <button type="button" className="migrations-text-trigger migrations-enlarge-hint" onClick={() => setExpandedDocument(document)} aria-label={`Agrandir le tableau du document ${document.number}`} aria-haspopup="dialog">Agrandir le tableau</button>
-            </> : null}
-            {document.note ? <p className="partieb-note">{document.note}</p> : null}
-            <details className="partieb-source"><summary>Source</summary><p>{document.source}</p>{document.links.slice(0, 1).map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">Consulter la source originale ↗</a>)}</details>
-          </article>)}
-        </div>
+        <div className="partieb-dossier-heading"><h2 id="migrations-dossier-title">Dossier documentaire</h2><a href="#migrations-schema-title">↑ Revenir au schéma</a></div>
+        <SectionBDocuments template="migrations" documents={MIGRATIONS_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+          choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
 
-      <footer className="partieb-actions">
-        <p role="status">{notice}</p>
-        <div>
-          <button type="button" onClick={download} disabled={!ready}>Télécharger mes réponses</button>
-          {draft.submitted
-            ? <p>Réponses finalisées et téléchargées. Remettez le fichier à votre enseignant.</p>
-            : <button type="button" className="partieb-primary" disabled={!ready} onClick={finish}>Finaliser et télécharger mes réponses</button>}
-        </div>
-        {error ? <p role="alert">{error}</p> : null}
-      </footer>
+
 
       {teacherMode ? children : null}
     </div>
-    {expandedDocument ? <MigrationsDocumentDialog document={expandedDocument} onClose={() => setExpandedDocument(null)} /> : null}
   </main>;
-}
-
-function MigrationsDocumentTable({ document }: { document: MigrationsDocument }) {
-  if (!("table" in document)) return null;
-  return <table>
-    <caption>{document.title}</caption>
-    <thead><tr>{document.table.headers.map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead>
-    <tbody>{document.table.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody>
-  </table>;
-}
-
-function MigrationsDocumentDialog({ document: expandedDocument, onClose }: { document: MigrationsDocument; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    dialog?.showModal();
-    return () => {
-      dialog?.close();
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
-    };
-  }, []);
-  return <dialog ref={dialogRef} className={`migrations-image-dialog${"image" in expandedDocument ? "" : " migrations-written-dialog"}`} aria-labelledby="migrations-image-dialog-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <header><h2 id="migrations-image-dialog-title">Document {expandedDocument.number}</h2><button type="button" onClick={onClose} aria-label="Fermer la vue agrandie" autoFocus>×</button></header>
-    <div className="migrations-image-dialog-content">
-      {"image" in expandedDocument
-        ? <Image src={expandedDocument.image.url} alt={expandedDocument.image.alt} width={expandedDocument.image.width} height={expandedDocument.image.height} unoptimized />
-        : <article className="migrations-expanded-document">
-          <p className="migrations-expanded-date">{expandedDocument.date}</p>
-          {expandedDocument.title ? <h3>{expandedDocument.title}</h3> : null}
-          {"excerpt" in expandedDocument ? <blockquote>{expandedDocument.excerpt}</blockquote> : null}
-          {"table" in expandedDocument ? <div className="migrations-table-scroll"><MigrationsDocumentTable document={expandedDocument} /></div> : null}
-          {expandedDocument.note ? <p className="migrations-expanded-note">{expandedDocument.note}</p> : null}
-          <p className="migrations-expanded-source">Source : {expandedDocument.source}</p>
-        </article>}
-    </div>
-  </dialog>;
 }

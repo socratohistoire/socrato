@@ -50,3 +50,20 @@ test("transmet ARP à l’analyse et répare un repérage absent", async () => {
   assert.equal(calls, 2);
   assert.equal(result.arpAnalysis?.[0].reason.status, "incorrect");
 });
+
+test("filtre un commentaire mal écrit sans solliciter une deuxième analyse IA", async () => {
+  let calls = 0;
+  const candidate = structuredClone(analysis);
+  candidate.arpAnalysis![0].reason.comment = "Quelle raison politique քաղաքական peux-tu vérifier dans le document 5?";
+  const analyzer = new OpenAIPedagogicalResponseAnalyzer({ apiKey: "test", model: "test", fetch: async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ output: [{ content: [{ type: "output_text", text: JSON.stringify(candidate) }] }] }));
+  } });
+  const result = await analyzer.analyze({ sessionId: "test", activityId: "test", questionId: question.id, notionId: question.notionId, primaryOperationId: question.primaryOperationId, operationIds: question.operationIds, historicalKnowledgeIds: [], documentIds: [], attemptNumber: 1, hintLevel: 0, content: text }, question);
+  assert.equal(calls, 1);
+  assert.doesNotMatch(result.arpAnalysis![0].reason.comment, /քաղաքական/);
+  assert.equal(result.arpAnalysis![0].reason.status, "incorrect");
+  assert.equal(result.arpAnalysis![0].reason.quote, candidate.arpAnalysis![0].reason.quote);
+  assert.equal(result.pedagogicalOutcome, candidate.pedagogicalOutcome);
+  assert.deepEqual(result.demonstratedKnowledgeIds, candidate.demonstratedKnowledgeIds);
+});

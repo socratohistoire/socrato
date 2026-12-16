@@ -1,7 +1,8 @@
+import { acteUnionAccompaniment } from "../lib/pedagogical-reference/acte-union-evaluation.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { getQuestionsForKnowledgeHeading } from "../lib/pedagogical-reference/index.ts";
+import { PEDAGOGICAL_QUESTION_CATALOG, getQuestionsForKnowledgeHeading } from "../lib/pedagogical-reference/index.ts";
 import { createPedagogicalQuestionDefinition } from "../lib/pedagogical-session-engine/question-context.ts";
 import { createCatalogLearningSessionQuestions } from "../lib/student-learning-session/demo-provider.ts";
 
@@ -10,18 +11,18 @@ test("limite les exigences AANB à la question posée pour le territoire et le c
   const ids = ["document-interpretation-001", "document-interpretation-003"].map((suffix) => `question:${notion}:${suffix}`);
   const catalog = createCatalogLearningSessionQuestions(ids);
   const criteria = catalog.questions.map((question) => createPedagogicalQuestionDefinition(question, notion, "AANB", catalog.documents).evaluationContext?.successCriteria.join(" ") ?? "");
-  assert.match(criteria[0], /deux ajouts territoriaux exacts/);
-  assert.match(criteria[0], /Ne pas exiger les quatre provinces fondatrices/);
-  assert.match(criteria[1], /chemin de fer reliant les colonies suffit/);
-  assert.match(criteria[1], /Ne pas exiger de comparer Annand et Fisher/);
+  assert.match(criteria[0], /deux ajouts exacts.*Manitoba.*Territoires du Nord-Ouest/iu);
+  assert.match(criteria[0], /ne pas imposer les quatre provinces initiales/iu);
+  assert.match(criteria[1], /chemin de fer reliant les colonies.*Intercolonial.*suffit/iu);
+  assert.match(criteria[1], /ne pas exiger.*comparaison entre Annand et Fisher/iu);
 });
 
-test("expose les questions de l’Acte d’Union avec leur vrai contexte Sol", () => {
+test("expose les questions de l’Acte d’Union avec leur contexte de correction Socrato", () => {
   const approved = getQuestionsForKnowledgeHeading("acte-union");
   const catalog = createCatalogLearningSessionQuestions(approved.map(({ id }) => id));
   assert.equal(catalog.questions.length, 35);
   for (const [index, question] of catalog.questions.entries()) {
-    assert.equal(question.localHint, approved[index]?.instruction);
+    assert.equal(question.localHint, acteUnionAccompaniment(question.id)?.hint ?? approved[index]?.instruction);
     assert.equal(question.evaluationGuide?.expectedAnswer, approved[index]?.expectedAnswer);
     assert.deepEqual(question.evaluationGuide?.commonErrors, approved[index]?.commonErrors);
     assert.notEqual(question.localHint, "Repère les éléments importants de la question et des documents, puis formule une réponse précise.");
@@ -75,7 +76,9 @@ test("analyse aussi les autres notions documentées avec leur propre monographie
     assert.ok(catalog.questions.length > 0);
     for (const question of catalog.questions) {
       const definition = createPedagogicalQuestionDefinition(question, notionId, notionTitle, catalog.documents);
-      assert.equal(definition.evaluationContext?.referenceMonograph.id, recordId);
+      const canonical = PEDAGOGICAL_QUESTION_CATALOG.find(({id}) => id === question.id)?.knowledgeHeadingId;
+      const newNotions = ["politique-interieure-canadienne", "statut-du-canada-dans-l-empire-britannique", "premiere-guerre-mondiale"];
+      assert.equal(definition.evaluationContext?.referenceMonograph.id, canonical && newNotions.includes(canonical) ? `historical-record:${canonical}` : recordId);
     }
   }
 });
@@ -117,14 +120,11 @@ test("ajoute un second extrait sur l’avancement politique à la question d’a
   const question = approved.find(({ id }) => id === "question:acte-union:document-interpretation-009");
   assert.ok(question);
   assert.deepEqual(question.historicalDocumentIds, ["historical-presentation:acte-union:durham-anglicisation", "historical-presentation:acte-union:durham-anglicisation-avancement"]);
-  assert.match(question.prompt, /deux extraits sur le projet d’anglicisation/);
-  assert.match(question.prompt, /nomme deux moyens proposés par lord Durham/);
-  assert.match(question.prompt, /explique comment chacun contribuerait/);
-  assert.doesNotMatch(question.prompt, /union législative/);
-  assert.match(question.instruction, /progression de l’anglais/);
-  assert.match(question.instruction, /immigration anglaise/);
-  assert.match(question.instruction, /accéder aux fonctions politiques/);
-  assert.match(question.expectedAnswer, /Deux moyens correctement relevés et deux liens de cause à effet suffisent/);
+  assert.match(question.prompt, /assimilation.*deux moyens/);
+  const { questions: [student] } = createCatalogLearningSessionQuestions([question.id]);
+  assert.doesNotMatch([student.prompt, student.instruction, student.localHint].join(" "), /union législative|majorité anglaise|progression de l’anglais|immigration anglaise|fonctions politiques/);
+  assert.deepEqual(student.requiredDocumentIds, []);
+  assert.match(acteUnionAccompaniment(question.id)!.criteria.join(" "), /Deux moyens distincts.*immigration anglaise.*vie politique/);
 });
 
 test("distingue les titres visibles des documents 3 et 4 de la question 28", () => {
@@ -148,7 +148,7 @@ test("ajoute un quatrième document sur l’exécutif à la comparaison Durham�
   const catalog = createCatalogLearningSessionQuestions([question.id]);
   const executiveDocument = catalog.documents.find(({ id }) => id === "AU-T-013");
   assert.equal(executiveDocument?.title, "Le Conseil exécutif demeure sous l’autorité de la Couronne");
-  assert.match(executiveDocument?.content.kind === "historical_excerpt" ? executiveDocument.content.excerpt : "", /Conseil exécutif que Sa Majesté peut nommer/);
+  assert.match(executiveDocument?.content.kind === "historical_excerpt" ? executiveDocument.content.excerpt : "", /Conseil exécutif.*La reine peut nommer ce conseil/);
 
   const question29 = approved.find(({ id }) => id === "question:acte-union:development-003");
   assert.ok(question29);
@@ -156,11 +156,11 @@ test("ajoute un quatrième document sur l’exécutif à la comparaison Durham�
   assert.equal(question29.historicalDocumentIds[3], "AU-T-013");
 });
 
-test("formule le premier indice Durham–Acte d’Union comme une question chaleureuse", () => {
+test("demande les deux volets de la comparaison Durham–Acte d’Union dès le premier envoi", () => {
   const question = getQuestionsForKnowledgeHeading("acte-union")
     .find(({ id }) => id === "question:acte-union:development-003");
   assert.ok(question);
-  assert.equal(question.instruction, "Commençons par la ressemblance : quelle recommandation de Durham reconnais-tu dans l’Acte d’Union?");
+  assert.match(question.instruction, /une similitude et une différence.*150 mots/);
   assert.doesNotMatch(question.instruction, /^1\.|\b2\./);
 });
 
@@ -237,8 +237,8 @@ test("réserve le banc d’essai à l’enseignant et ne touche pas à la progre
   assert.match(action, /"presence-de-l-eglise-catholique": "Présence de l’Église catholique"/);
   assert.match(action, /"manifestations-socioculturelles": "Manifestations socioculturelles"/);
   assert.doesNotMatch(action, /student-progress|saveProgress|transitionStudentProgress/);
-  assert.match(dashboard, /href="\/teacher\/api-test"/);
-  assert.match(dashboard, /Réviser les questions/);
+  assert.doesNotMatch(dashboard, /href="\/teacher\/api-test"/);
+  assert.doesNotMatch(dashboard, /Réviser les questions/);
   assert.match(page, /Révision complète des \$\{catalog\.questions\.length\} questions/);
   assert.match(page, /StudentLearningSessionView/);
   assert.match(page, /teacherPreview/);

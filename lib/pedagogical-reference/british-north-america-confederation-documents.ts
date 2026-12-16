@@ -38,20 +38,20 @@ export const BRITISH_NORTH_AMERICA_CARTIER_CONFEDERATION_DOCUMENT = {
   periodIds: ["1840-1896"],
   knowledgeHeadingIds: ["acte-de-l-amerique-du-nord-britannique"],
   operationIds: ["differences_and_similarities", "causes_and_consequences", "establish_facts"],
-  historicalDate: "7 et 21 février 1865",
+  historicalDate: "7 février 1865",
   creator: "George-Étienne Cartier, procureur général du Canada-Est",
-  holdingInstitution: "Débats parlementaires de la Province du Canada · DocumentsPrimaires.ca",
-  sourceUrl: "https://primarydocuments.ca/confederation-debates-legislative-assembly-february-7-1865/",
-  sourceLocator: "Débats sur la Confédération, Assemblée législative de la Province du Canada, 7 février 1865, p. 55-62, et 21 février 1865, p. 367-368.",
-  assetUrl: "https://primarydocuments.ca/confederation-debates-legislative-assembly-february-21-1865/",
-  rightsStatement: "Débats parlementaires de 1865 appartenant au domaine public; traduction-adaptation française et montage d’extraits préparés par Socrato.",
-  transcription: "La Confédération est devenue nécessaire. Les provinces britanniques, si elles demeurent séparées, ne peuvent assurer efficacement leur défense. Une fois unies, elles pourront se protéger mutuellement et bénéficier de la force de l’Empire britannique. L’union favorisera également le commerce en donnant au Canada un meilleur accès aux ports maritimes. […] Il serait toutefois impossible qu’un seul gouvernement administre tous les intérêts particuliers et locaux des différentes provinces. C’est précisément en raison de la diversité des populations, des religions et des intérêts locaux que le système fédéral doit être adopté. […] Le Parlement central s’occupera du commerce, des communications et des questions générales. Les gouvernements provinciaux conserveront la responsabilité des affaires locales. Les Canadiens français pourront donc administrer leurs institutions, leur religion et leur nationalité sans les remettre entre les mains de la majorité du Canada-Ouest.",
-  accessibleDescription: "Montage d’extraits dans lesquels Cartier associe la Confédération à la défense et au commerce, tout en présentant l’autonomie provinciale comme une protection des particularités locales.",
+  holdingInstitution: "Débats parlementaires de la Province du Canada · University of Victoria, projet Confédération",
+  sourceUrl: "https://hcmc.uvic.ca/confederation/fr/lgPCLA_fr_1865-02-07.html",
+  assetUrl: "https://hcmc.uvic.ca/confederation/fr/lgPCLA_fr_1865-02-07.html",
+  sourceLocator: "Débats parlementaires sur la question de la Confédération des provinces de l’Amérique britannique du Nord, Assemblée législative de la Province du Canada, 7 février 1865, p. 56 et 61, intervention de George-Étienne Cartier. P. 56 : paragraphes commençant par « Je crois qu’il eut été impossible » et « C’est précisément en conséquence ». P. 61 : fin du discours, paragraphe commençant par « Or, si le Canada adopte ces résolutions ». Passages adaptés en français actuel; […] signale les paragraphes intermédiaires omis.",
+  rightsStatement: "Débats parlementaires de 1865 du domaine public. Extrait de la version française, adapté en français actuel pour le secondaire 4; les coupures sont signalées par […]. Il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Je crois qu’un seul gouvernement ne pourrait pas s’occuper correctement des intérêts particuliers et locaux des différentes provinces. Aucun autre projet que le système fédéral n’est possible. Certains pensent que les différences d’origine et de religion empêcheraient la fédération de fonctionner. C’est au contraire cette diversité de populations et d’intérêts locaux qui justifie le système fédéral et lui permettra de bien fonctionner. […] Si les colonies adoptent ces résolutions, la loi du Parlement britannique nous donnerait un gouvernement central établi sur des bases solides. Les gouvernements locaux seraient chargés de protéger les personnes, les propriétés et les droits civils et religieux de toutes les classes de la société.",
+  accessibleDescription: "Extrait abrégé et adapté du discours de Cartier du 7 février 1865, pages 56 et 61. Il relie la diversité des populations au choix fédéral, puis précise le rôle protecteur qu’il attribue aux gouvernements locaux pour les personnes, les propriétés et les droits civils et religieux.",
   historicalContext: "Cartier doit convaincre les députés du Canada-Est que la représentation selon la population au Parlement fédéral ne fera pas disparaître leurs institutions. Il présente la fédération comme un compromis entre l’union des colonies et la maîtrise provinciale des affaires locales.",
-  observationGuide: ["Repérer les avantages communs associés à l’union.", "Identifier pourquoi Cartier rejette un gouvernement unique pour toutes les affaires.", "Nommer les particularités que les gouvernements provinciaux doivent protéger."],
-  interpretationCautions: ["L’extrait réunit des passages de deux interventions; les […] signalent les coupures.", "Cartier défend le projet gouvernemental et minimise les risques dénoncés par ses adversaires.", "La protection annoncée des institutions ne signifie pas que toutes les minorités ou tous les peuples participent également au projet."],
+  observationGuide: ["Repérer la limite d’un gouvernement unique selon Cartier.", "Identifier les différences entre les populations et les intérêts locaux qu’il mentionne.", "Expliquer pourquoi il défend le système fédéral.", "Repérer les droits que les gouvernements locaux seraient chargés de protéger."],
+  interpretationCautions: ["Les passages des pages 56 et 61 proviennent du même discours du 7 février 1865; […] signale les paragraphes intermédiaires omis. Le dernier passage présente les responsabilités prévues pour les gouvernements locaux si le projet est adopté.", "Cartier défend le projet gouvernemental; ses affirmations sur le bon fonctionnement du système et la protection des droits expriment sa position, pas une garantie de leur réalisation pour tous.", "Le terme populations reformule le vocabulaire de race employé dans le texte de 1865. L’extrait ne décrit pas à lui seul le partage détaillé des compétences ni la protection effective de toutes les minorités."],
   pedagogicalUses: ["Déterminer les arguments de Cartier en faveur du fédéralisme.", "Distinguer son insistance sur l’autonomie provinciale de la préférence de Macdonald pour un centre fort."],
-  version: "1.0",
+  version: "1.2",
   approvedAt: null,
 } as const satisfies HistoricalDocumentRecord;
 
@@ -274,9 +274,36 @@ export const BRITISH_NORTH_AMERICA_INTERCOLONIAL_FREIGHT_TABLE_DOCUMENT = {
   approvedAt: null,
 } as const satisfies HistoricalDocumentRecord;
 
+export const BRITISH_NORTH_AMERICA_INTERCOLONIAL_CONSTITUTION_DOCUMENT = {
+  schemaVersion: 1,
+  id: "AANB-T-017",
+  title: "La liaison ferroviaire prévue par l’AANB",
+  kind: "law-or-official-text",
+  status: "ready-for-review",
+  periodIds: ["1840-1896"],
+  knowledgeHeadingIds: ["acte-de-l-amerique-du-nord-britannique"],
+  operationIds: ["causes_and_consequences", "establish_facts"],
+  historicalDate: "29 mars 1867",
+  creator: "Parlement du Royaume-Uni",
+  holdingInstitution: "DocumentsPrimaires.ca · texte constitutionnel historique",
+  sourceUrl: "https://primarydocuments.ca/british-north-america-act-1867/",
+  sourceLocator: "Acte de l’Amérique du Nord britannique, 30 & 31 Vict., c. 3, article 145 dans sa version de 1867, section X « Intercolonial Railway ». L’article sera abrogé en 1893.",
+  assetUrl: "https://primarydocuments.ca/british-north-america-act-1867/",
+  rightsStatement: "Loi de 1867 dans le domaine public. Traduction-adaptation française de l’article 145 par Socrato; la longue phrase originale est divisée pour faciliter la lecture.",
+  transcription: "Les provinces du Canada, de la Nouvelle-Écosse et du Nouveau-Brunswick ont déclaré que la construction du chemin de fer Intercolonial était essentielle pour consolider leur union et obtenir l’accord des deux colonies maritimes. Elles ont donc convenu que le gouvernement du Canada devait en prévoir la construction immédiate. Pour appliquer cet accord, le gouvernement et le Parlement du Canada doivent faire commencer, dans les six mois suivant l’union, un chemin de fer reliant le fleuve Saint-Laurent à Halifax, en Nouvelle-Écosse. Les travaux doivent se poursuivre sans interruption et être achevés aussi rapidement que possible.",
+  accessibleDescription: "L’article 145 de l’AANB inscrit la construction d’un lien ferroviaire entre le Saint-Laurent et Halifax parmi les engagements de l’union.",
+  historicalContext: "L’article original de 1867 énonce un engagement de construction, non un chemin de fer déjà achevé. La liaison continue de l’Intercolonial est terminée en 1876.",
+  observationGuide: ["Repérer le rôle du chemin de fer dans l’accord entre les colonies.", "Identifier les lieux à relier.", "Distinguer le délai de commencement des travaux de leur achèvement."],
+  interpretationCautions: ["Il s’agit d’une traduction-adaptation d’une disposition historique, pas du texte actuellement en vigueur.", "Les six mois concernent le début des travaux, pas leur achèvement.", "L’extrait expose un motif politique et un engagement; il ne mesure pas les effets économiques réels."],
+  pedagogicalUses: ["Expliquer une cause de la construction de l’Intercolonial.", "Distinguer les intentions constitutionnelles des données sur le trafic."],
+  version: "1.0",
+  approvedAt: null,
+} as const satisfies HistoricalDocumentRecord;
+
 export const BRITISH_NORTH_AMERICA_INTERCOLONIAL_CAUSE_CONSEQUENCE_DOCUMENTS = [
   BRITISH_NORTH_AMERICA_INTERCOLONIAL_MAP_DOCUMENT,
   BRITISH_NORTH_AMERICA_INTERCOLONIAL_FREIGHT_TABLE_DOCUMENT,
+  BRITISH_NORTH_AMERICA_INTERCOLONIAL_CONSTITUTION_DOCUMENT,
 ] as const;
 
 export const BRITISH_NORTH_AMERICA_LINCOLN_THREAT_CARTOON_DOCUMENT = {
@@ -558,7 +585,7 @@ export const BRITISH_NORTH_AMERICA_CAUSES_POLITICAL_ECONOMIC_DEVELOPMENT_QUESTIO
     "Pour chacune, explique comment elle favorise l’union des colonies et appuie ton explication avec au moins un fait précis tiré du dossier documentaire.",
   ].join("\n"),
   initialGuidance: "Organise ta réponse en deux éléments : une cause politique, puis une cause économique. Pour chaque cause, nomme-la clairement, explique son lien avec la fédération et appuie-la avec au moins un fait précis.",
-  expectedAnswer: "Corrigé attendu — Premier élément de réponse : une cause politique. L’élève peut notamment expliquer que l’instabilité ministérielle et les conflits entre le Haut-Canada et le Bas-Canada rendent les gouvernements difficiles à maintenir, ce qui conduit à la Grande Coalition et à la recherche d’une nouvelle organisation constitutionnelle. Il peut aussi expliquer que la crainte d’une attaque ou d’une annexion par les États-Unis encourage les colonies à envisager une défense commune, ou que la diversité des populations et des intérêts locaux favorise le choix d’un régime fédéral. Deuxième élément de réponse : une cause économique. L’élève peut notamment expliquer que la fin annoncée du traité de réciprocité menace l’accès au marché américain et encourage le développement du commerce entre les colonies. Il peut aussi expliquer que le projet de chemin de fer Intercolonial doit faciliter les échanges et l’accès aux ports de l’Atlantique. Grille sur 8 points — Cause politique : indiquer la cause, /2; l’appuyer par des faits qui expliquent son lien avec la fédération, /2. Cause économique : indiquer la cause, /2; l’appuyer par des faits qui expliquent son lien avec la fédération, /2. Pour chaque cause, 2 points sont accordés si l’élément est exact, complet et clair, 1 point s’il est pertinent mais incomplet, vague ou légèrement imprécis, et 0 point s’il est incorrect ou absent. Pour l’appui, 2 points sont accordés lorsque des faits exacts expliquent clairement le lien, 1 point lorsque l’explication est partielle ou vague mais demeure pertinente, et 0 point lorsque les faits sont inexacts, absents ou n’expliquent pas la cause. Si la cause est mal identifiée ou absente, des faits exacts et pertinents peuvent néanmoins valoir 1 point pour l’appui. Une formulation équivalente, historiquement juste et documentée est acceptée.",
+  expectedAnswer: "Développer une cause politique et une cause économique, chacune avec une affirmation, une raison expliquant comment elle favorise la fédération et un fait précis du dossier. Causes politiques possibles : instabilité des ministères conduisant à rechercher une solution constitutionnelle; crainte militaire encourageant la défense commune; diversité des populations favorisant la préservation des affaires locales dans une fédération. Causes économiques possibles : fin annoncée de la réciprocité et recherche de débouchés intercoloniaux; projet ferroviaire facilitant les échanges et l’accès aux ports. Un seul choix par catégorie suffit. Pour l’instabilité, le ministère Brown-Dorion formé le 2 août 1858 puis remplacé le 6 août constitue un fait précis; toute autre succession exacte du tableau convient. Pour le commerce, les achats des Maritimes aux États-Unis que Brown propose de remplacer par des produits canadiens constituent un fait précis, avec ou sans le montant de sept millions de dollars. Pour les autres choix, accepter un fait du discours de Cartier, de la photographie des délégués ou du projet de liaison étudié par Fleming, pourvu que le lien soit expliqué. Un même passage peut exprimer plusieurs fonctions ARP; les étiquettes, citations littérales, numéros de documents et mots exacts ne sont pas obligatoires. La seule répétition de la cause n’est pas une preuve. Ne pas exiger tous les documents ni toutes les causes possibles. La cible de 150 mots est indicative. Au cours des corrections locales, conserver chaque composante juste et demander seulement l’élément essentiel manquant ou erroné. Ne pas confondre la fin des avantages du traité avec une interdiction totale du commerce ni une étude ferroviaire de 1864 avec une ligne déjà achevée.",
   historicalDocumentIds: BRITISH_NORTH_AMERICA_CAUSES_DEVELOPMENT_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Nommer une cause sans expliquer comment elle favorise la fédération.",

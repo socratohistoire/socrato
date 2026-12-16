@@ -84,7 +84,7 @@ test("chaque correction accepte les mots de la banque et leurs variantes sans le
 });
 
 test("les réponses vides et les mots incorrects restent distingués pendant la vérification par page", () => {
-  let state = emptyProgrammeRevisionState();
+  const state = emptyProgrammeRevisionState();
   assert.equal(assessProgrammeRevisionPage(PROGRAMME_REVISION_PAGES[0], state.answers).missing, 12);
   state.answers["p01-01"] = "rapport Durham";
   state.answers["p01-02"] = "non assimilation";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { TeacherGroupOverview } from "@/lib/teacher-dashboard";
 import { ScrollRegion } from "./scroll-region";
@@ -29,6 +29,17 @@ export function TeacherGroupsDisclosure({ groups }: { groups: readonly SidebarGr
   const [groupNames, setGroupNames] = useState<Record<string, string>>({});
   const [renameError, setRenameError] = useState("");
   const [renamePending, startRenameTransition] = useTransition();
+
+  useEffect(() => {
+    function openGroupsFromLink() {
+      if (window.location.hash !== "#groupes") return;
+      window.sessionStorage.setItem(GROUPS_MENU_STORAGE_KEY, "1");
+      window.dispatchEvent(new Event(GROUPS_MENU_CHANGE_EVENT));
+    }
+    openGroupsFromLink();
+    window.addEventListener("hashchange", openGroupsFromLink);
+    return () => window.removeEventListener("hashchange", openGroupsFromLink);
+  }, []);
 
   function toggleMenu() {
     window.sessionStorage.setItem(GROUPS_MENU_STORAGE_KEY, isOpen ? "0" : "1");
@@ -61,10 +72,10 @@ export function TeacherGroupsDisclosure({ groups }: { groups: readonly SidebarGr
     });
   }
 
-  return <div className="teacher-groups-menu" data-long-list={groups.length >= 8 || undefined}>
+  return <div id="groupes" className="teacher-groups-menu" data-long-list={groups.length >= 8 || undefined}>
     <button type="button" className="sidebar-nav-tile groups-disclosure" aria-expanded={isOpen} aria-controls={menuId} onClick={toggleMenu}>
       <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="8" cy="9" r="2.5" /><circle cx="16" cy="9" r="2.5" /><circle cx="12" cy="6" r="2.5" /><path d="M3.5 19c.3-3.4 1.9-5.2 4.5-5.2M20.5 19c-.3-3.4-1.9-5.2-4.5-5.2M6.5 19c.4-4.1 2.2-6.2 5.5-6.2s5.1 2.1 5.5 6.2" /></svg></span>
-      <span>Groupes</span><svg className="disclosure-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5" /></svg>
+      <span>Groupes et élèves</span><svg className="disclosure-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5" /></svg>
     </button>
     {isOpen && <div id={menuId} className="teacher-groups-submenu">
       <ScrollRegion className="sidebar-groups-scroll" label="Liste des groupes de l’enseignante" hint="Faire défiler pour voir les autres groupes">

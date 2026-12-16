@@ -103,10 +103,10 @@ export const MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Décrivez une intervention mise en œuvre au Québec à la fin du XIXe siècle pour prévenir l’émigration des Canadiens français.",
-  instruction: "Appuyez-vous sur le document pertinent pour décrire l’intervention mise en œuvre.",
+  prompt: "Décris une intervention mise en œuvre au Québec à la fin du XIXe siècle pour freiner l’émigration des Canadiens français.",
+  instruction: "Appuie ton explication sur le document pertinent.",
   initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
-  expectedAnswer: "Le gouvernement finance l’aménagement du chemin Kenogami afin de soutenir la colonisation vers le Lac-Saint-Jean. Cette intervention facilite l’établissement de familles dans cette région et favorise un déplacement à l’intérieur du Québec plutôt qu’une émigration vers les États-Unis.",
+  expectedAnswer: "Décrire le financement ou l’aménagement d’un chemin de colonisation par le gouvernement, afin de faciliter l’établissement de familles dans une région du Québec plutôt que leur départ aux États-Unis, suffit. Le chemin Kenogami vers le Lac-Saint-Jean fournit l’exemple documentaire : l’élève peut nommer le chemin ou parler de la construction de routes de colonisation, sans montant précis ni orthographe exacte. Ne pas exiger de résumer les deux textes ou d’énumérer toutes les causes d’émigration. Le propos de Buies illustre un déplacement constaté dans son exemple, pas la disparition de toute émigration vers les États-Unis.",
   historicalDocumentIds: MIGRATIONS_COLONIZATION_INTERVENTION_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Décrire seulement l’émigration vers les États-Unis sans nommer l’intervention mise en œuvre au Québec.",

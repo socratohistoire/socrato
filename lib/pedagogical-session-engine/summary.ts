@@ -7,6 +7,7 @@ import type {
   ResultStatus,
   WorkbookReference,
 } from "./types.ts";
+import { getSecondaryFourKnowledgeHeading } from "../pedagogical-reference/secondary-four.ts";
 import { HISTORICAL_KNOWLEDGE_CATALOG } from "../student-dashboard/historical-knowledge-catalog.ts";
 
 function mostCautiousStatus(current: ResultStatus | undefined, candidate: ResultStatus): ResultStatus {
@@ -56,10 +57,10 @@ function demonstratedStrength(result: QuestionResult) {
     title: "Distinguer l’Acte d’Union du gouvernement responsable",
     explanation: "Tu as bien compris que l’existence d’un Conseil exécutif ne suffit pas : ses membres doivent aussi conserver la confiance de l’Assemblée.",
   };
-  if (/impact significatif pour les Canadiens français/iu.test(prompt)) return {
+  if (/impact significatif pour les Canadiens français|statut du français au Parlement de la Province du Canada/iu.test(prompt)) return {
     key: "language-impact",
     title: "Comprendre l’impact linguistique de l’Acte d’Union",
-    explanation: "Tu as clairement expliqué que l’anglais devient la langue officielle des documents parlementaires, tandis que les traductions françaises n’ont pas la même valeur officielle.",
+    explanation: "Tu as bien expliqué le changement de statut du français dans les documents parlementaires.",
   };
   if (/replace les six événements|ordre chronologique/iu.test(prompt)) return {
     key: "time-space",
@@ -175,7 +176,7 @@ function positiveConclusion(result: QuestionResult) {
 function taskSpecificAchievement(result: QuestionResult, key: string) {
   const prompt = result.questionPrompt ?? "";
   if (/instaure-t-il immédiatement le gouvernement responsable/iu.test(prompt)) return "tu as expliqué dès ton premier essai que le gouverneur conserve la nomination du Conseil exécutif et que le gouvernement responsable ne sera obtenu qu’en 1848.";
-  if (/impact significatif pour les Canadiens français/iu.test(prompt)) return "tu as repéré dans le document la perte de reconnaissance institutionnelle du français et tu en as expliqué l’effet concret pour les Canadiens français.";
+  if (/impact significatif pour les Canadiens français|statut du français au Parlement de la Province du Canada/iu.test(prompt)) return "tu as montré que le français perd son statut officiel dans les documents du Parlement.";
   if (/replace les six événements|ordre chronologique/iu.test(prompt)) return "tu as placé correctement les six événements dans l’ordre chronologique dès ta première vérification.";
   if (/quelle conclusion/iu.test(prompt) && /(?:Rébellions|répression|emprisonnement|déportation)/iu.test(prompt)) return "tu as reconnu que la répression des Rébellions a mené à de nombreux emprisonnements et à la déportation de certains condamnés hors de la colonie.";
   if (/quelle conclusion/iu.test(prompt)) return "tu as identifié dès le premier essai la conclusion qui était la mieux appuyée par les documents.";
@@ -205,7 +206,7 @@ function preciseDemonstratedStrengths(state: PedagogicalSessionState, results: Q
     const achievement = taskSpecificAchievement(result, descriptor.key);
     const masteredKnowledgeLabels = (result.historicalKnowledgeAssessments ?? [])
       .filter(({ status }) => status === "mastered")
-      .map(({ id }) => knowledgeLabels.get(id) ?? id)
+      .map(({ id }) => knowledgeLabels.get(id) ?? getSecondaryFourKnowledgeHeading(id)?.officialLabel ?? id)
       .slice(0, 2);
     const knowledgeConnection = masteredKnowledgeLabels.length
       ? `Pour y arriver, tu as bien utilisé ${masteredKnowledgeLabels.length === 1 ? `la connaissance historique suivante : ${masteredKnowledgeLabels[0]}` : `les connaissances historiques suivantes : ${masteredKnowledgeLabels.join(" et ")}`}.`
@@ -253,7 +254,7 @@ function preciseHistoricalKnowledgeStrengths(state: PedagogicalSessionState, res
           : id === "creation-province-canada" ? "Tu connais bien la création de la Province du Canada"
             : id === "gouvernement-responsable" ? "Tu comprends bien le gouvernement responsable"
               : id === "dette-publique" ? "Tu comprends bien la mise en commun des dettes"
-                : `Tu connais bien « ${labels.get(id) ?? id} »`;
+                : `Tu connais bien « ${labels.get(id) ?? getSecondaryFourKnowledgeHeading(id)?.officialLabel ?? id} »`;
       return [`${title}\n${detail}`];
     })).slice(0, 2);
 }

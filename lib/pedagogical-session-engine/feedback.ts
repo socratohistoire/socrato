@@ -1,4 +1,5 @@
 import type { PedagogicalFeedback, PedagogicalQuestionDefinition, StructuredResponseAnalysis } from "./types.ts";
+import { sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import type { HelpRequestKind } from "./help-request.ts";
 
 function joinParts(parts: Array<string | undefined>) {
@@ -58,7 +59,7 @@ function stableVariant<T>(values: readonly T[], seed: string) {
 }
 
 function ensureBriefOpening(acknowledgement: string | undefined, outcome: StructuredResponseAnalysis["pedagogicalOutcome"], seed: string) {
-  if (!acknowledgement || outcome === "non_exploitable") return acknowledgement;
+  if (!acknowledgement || outcome === "non_exploitable" || outcome === "insufficient") return acknowledgement;
   const alreadyHasBriefOpening = /^[^.!?]{1,24}!(?:\s|$)/u.test(acknowledgement)
     || PARTIAL_OPENINGS.some((opening) => acknowledgement.toLocaleLowerCase("fr-CA").startsWith(opening.toLocaleLowerCase("fr-CA")));
   if (alreadyHasBriefOpening) return acknowledgement;
@@ -117,8 +118,11 @@ export function createPedagogicalFeedback(
         relatedRuleIds: ["PED-NONEXP-003", "PED-NONEXP-004", "PED-NONEXP-005"],
       };
     }
+    const writtenSectionA = !question.writingMethod && !!sectionAGuide(question.id);
     if (nonExploitableCount <= 1) {
-      const assessment = "Est-ce que tu pourrais développer davantage ton idée ?";
+      const assessment = writtenSectionA
+        ? "Quelle idée peux-tu proposer pour répondre à la question?"
+        : "Est-ce que tu pourrais développer davantage ton idée ?";
       return {
         assessment,
         studentFacingText: assessment,
@@ -128,7 +132,9 @@ export function createPedagogicalFeedback(
     const assessment = nonExploitableCount === 2
         ? "Appuie-toi sur un document précis et formule une idée historique."
         : "Utilise une structure simple : un fait, puis le lien que tu établis.";
-    const priorityPrompt = nonExploitableCount < 3 ? "Peux-tu reformuler une seule idée liée à la question?" : undefined;
+    const priorityPrompt = nonExploitableCount < 3
+      ? writtenSectionA ? "Quel fait te permet de répondre à la question?" : "Peux-tu reformuler une seule idée liée à la question?"
+      : undefined;
     return {
       assessment, priorityPrompt,
       resourceDirection: question.documentIds[0] ? "Tu peux observer le premier document associé à la question." : undefined,
@@ -148,12 +154,35 @@ export function createPedagogicalFeedback(
       relatedRuleIds: ["PED-FDBK-004", "PED-FDBK-006", "PED-FDBK-009"],
     };
   }
-  const acknowledgement = ensureBriefOpening(
+  // Les acquis détaillés servent au suivi et au bilan. La relance ne recopie pas la réponse.
+  const partial = analysis.pedagogicalOutcome === "partially_satisfactory";
+  const briefOpening = partial && analysis.observedStrengths.length > 0 && !analysis.correctionPassages?.length
+    ? "Bon début!" : undefined;
+  if (analysis.sectionA) {
+    const review = analysis.sectionA;
+    // Les anciennes analyses conservent des citations pour le bilan uniquement.
+    const recognition = partial && analysis.observedStrengths[0]?.startsWith("Tu as bien ")
+      ? analysis.observedStrengths[0] : undefined;
+    const success = analysis.pedagogicalOutcome === "satisfactory";
+    const priorityPrompt = success || questionClosing ? undefined : analysis.missingElements[0];
+    const assessment = success ? "Bravo, tu as bien répondu à la question! 🎉"
+      : questionClosing ? closingAssessment
+      : review.clarify ? "Cette demande de précision ne compte pas comme un essai."
+      : review.refocus ?? recognition ?? (review.items[review.target]?.status === "incorrect"
+        ? "Un détail est à corriger."
+        : review.items[review.target]?.level === 2 ? "" : briefOpening ?? "Reprenons une idée à la fois.");
+    return {
+      assessment, priorityPrompt, missingElement: priorityPrompt,
+      studentFacingText: joinParts([assessment, priorityPrompt]),
+      relatedRuleIds: ["PED-FDBK-004", "PED-FDBK-006"],
+    };
+  }
+  const missingElement = replaceDocumentIds(analysis.missingElements[0], question);
+  const acknowledgement = partial && missingElement ? briefOpening : ensureBriefOpening(
     replaceDocumentIds(analysis.observedStrengths[0], question),
     analysis.pedagogicalOutcome,
     `${question.id}:${analysis.observedStrengths[0] ?? ""}`,
   );
-  const missingElement = replaceDocumentIds(analysis.missingElements[0], question);
   if (questionClosing && analysis.pedagogicalOutcome !== "satisfactory") {
     const assessment = "Tu as fait trois essais sérieux. Ce point reste à consolider et sera pris en compte dans ton bilan pour déterminer la prochaine étape la plus utile.";
     return {
@@ -194,13 +223,17 @@ export function createPedagogicalFeedback(
       relatedRuleIds: ["PED-FDBK-004", "PED-FDBK-011"],
     };
   }
-  const tailoredGuidance = missingElement?.includes("?") ? missingElement : undefined;
-  const priorityPrompt = tailoredGuidance ?? (analysis.pedagogicalOutcome === "partially_satisfactory"
+  // La reconnaissance précède une seule question de relance. Le diagnostic
+  // de l’erreur est déjà rattaché au passage souligné; on ne le répète pas ici.
+  const tailoredGuidance = missingElement?.includes("?")
+    ? partial ? keepOnlyQuestion(missingElement) : missingElement.slice(0, missingElement.indexOf("?") + 1)
+    : undefined;
+  const priorityPrompt = tailoredGuidance ?? (partial
     ? "Quel fait précis permet de justifier le lien que tu proposes?"
     : "Quel élément du document peux-tu d’abord établir comme fait?");
   return {
     acknowledgement, assessment: acknowledgement ?? "Poursuivons ensemble.", missingElement, priorityPrompt,
-    studentFacingText: joinConversationParts([
+    studentFacingText: partial ? joinParts([tailoredGuidance || analysis.primaryOperationPerformance !== "not_demonstrated" ? acknowledgement : missingElement, priorityPrompt]) : joinConversationParts([
       acknowledgement,
       tailoredGuidance ? `Prochaine étape\n${tailoredGuidance}` : missingElement,
       tailoredGuidance ? undefined : `Prochaine étape\n${priorityPrompt}`,

@@ -80,7 +80,7 @@ export const FORESTRY_WATERWAYS_QUESTION = {
   format: "document-interpretation",
   prompt: "Pourquoi les scieries s’installent-elles à proximité des cours d’eau au XIXᵉ siècle? Explique ta réponse à l’aide de deux éléments.",
   instruction: "Explique les deux rôles des cours d’eau présentés dans les documents.",
-  expectedAnswer: "Les cours d’eau permettent d’acheminer les billots par flottage jusqu’aux scieries. Ils fournissent aussi une force motrice qui actionne les scies et les mécanismes des scieries hydrauliques. Accepter une formulation équivalente pour chaque rôle. Ne pas exiger les noms des entreprises, les lieux précis ou la puissance en chevaux. Certaines scieries utilisent la vapeur au XIXe siècle, comme celle décrite par Caron. Le document 1 sert à établir le rôle de transport, tandis que le document 2 établit la force hydraulique.",
+  expectedAnswer: "Deux rôles distincts expliqués suffisent : l’eau permet de faire flotter les billots jusqu’aux scieries, et sa force mécanique actionne les scies ou les moulins des installations hydrauliques. Les faits des deux extraits peuvent être intégrés dans une seule phrase. Ne pas exiger les noms des entreprises, les lieux, le détail des chaînes, la puissance en chevaux ni une citation. Flottage et arrivée des billots désignent le même rôle. La force hydraulique présentée n’est pas la production d’électricité. Certaines scieries utilisent la vapeur, comme celle décrite par Caron, mais cette précision n’est pas à réclamer si l’élève ne généralise pas à toutes les scieries.",
   historicalDocumentIds: FORESTRY_WATERWAYS_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Présenter le flottage et l’arrivée des billots comme deux rôles distincts.",

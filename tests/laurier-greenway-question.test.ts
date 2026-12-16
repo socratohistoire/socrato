@@ -12,8 +12,8 @@ test("Laurier-Greenway interpretation defines the compromise through concessions
   assert.match(q.prompt, /une entente qui sera reconnue comme étant le compromis Laurier-Greenway/);
   assert.match(q.prompt, /un changement et une continuité/);
   assert.match(q.instruction, /un indice de chaque document/);
-  assert.match(q.expectedAnswer, /Comme changement/);
-  assert.match(q.expectedAnswer, /ne sont pas rétablies/);
+  assert.match(q.expectedAnswer, /changement.*concessions.*français sous conditions/iu);
+  assert.match(q.expectedAnswer, /continuité.*non confessionnel demeure.*refuse de rétablir/iu);
   assert.equal(q.sourceCatalog.length, 2);
   assert.equal(q.review.approvedAt, null);
   assert.deepEqual(validateHistoricalDocument(LAURIER_GREENWAY_LAURIER_SPEECH_DOCUMENT), {});

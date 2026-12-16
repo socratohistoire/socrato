@@ -17,7 +17,7 @@ function sentenceCount(text: string) {
 
 test("la comparaison du tarif protecteur est une question notionnelle prête à réviser", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_TARIFF_EFFECTS_COMPARISON_QUESTION), {});
-  assert.equal(POLITIQUE_NATIONALE_TARIFF_EFFECTS_COMPARISON_QUESTION.prompt, "Après l’adoption du tarif protecteur de la Politique nationale en 1879, compare un effet de ce tarif pour un manufacturier du Québec ou de l’Ontario et pour un agriculteur des Prairies.");
+  assert.match(POLITIQUE_NATIONALE_TARIFF_EFFECTS_COMPARISON_QUESTION.prompt, /1879.*compare.*tarif protecteur.*manufacturier.*Québec.*Ontario.*agriculteur des Prairies.*chaque effet.*texte/iu);
   assert.equal(POLITIQUE_NATIONALE_TARIFF_EFFECTS_COMPARISON_QUESTION.operationId, "differences_and_similarities");
   assert.deepEqual(POLITIQUE_NATIONALE_TARIFF_EFFECTS_COMPARISON_QUESTION.historicalDocumentIds, ["PN-T-001", "PN-T-002"]);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_TARIFF_EFFECTS_COMPARISON_QUESTION.id));

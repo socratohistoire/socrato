@@ -18,10 +18,7 @@ test("documente l’évolution de la part de la population urbaine au Québec", 
 
 test("demande le mouvement qui contribue à expliquer l’évolution", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_POPULATION_EVOLUTION_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_POPULATION_EVOLUTION_QUESTION.prompt,
-    "Quel mouvement de population contribue à expliquer l’évolution présentée dans le document 1?",
-  );
+  assert.match(MIGRATIONS_POPULATION_EVOLUTION_QUESTION.prompt, /mouvement de population.*évolution.*document 1.*sens du déplacement/iu);
   assert.equal(MIGRATIONS_POPULATION_EVOLUTION_QUESTION.operationId, "causes_and_consequences");
   assert.match(MIGRATIONS_POPULATION_EVOLUTION_QUESTION.expectedAnswer, /exode rural/i);
   assert.match(MIGRATIONS_POPULATION_EVOLUTION_QUESTION.expectedAnswer, /campagnes[^]*villes/i);

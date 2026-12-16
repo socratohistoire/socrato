@@ -1,3 +1,12 @@
+import { DeuxiemeIndustrialisationPartieB } from "@/app/components/deuxieme-industrialisation-partie-b";
+import { RevendicationsFemmesPartieB } from "@/app/components/revendications-femmes-partie-b";
+import { BoersPartieB } from "@/app/components/boers-partie-b";
+import { PremiereGuerreMondialePartieB } from "@/app/components/premiere-guerre-mondiale-partie-b";
+import { loadAssignedSectionBActivity } from "@/lib/server/section-b-assignments";
+import { IndustrialisationPartieB } from "@/app/components/industrialisation-partie-b";
+import { PolitiqueNationalePartieB } from "@/app/components/politique-nationale-partie-b";
+import { MigrationsPartieB } from "@/app/components/migrations-partie-b";
+import { EgliseCatholiquePartieB } from "@/app/components/eglise-catholique-partie-b";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getStudentAccessRuntime, isLocalStudentDemoEnabled, STUDENT_SESSION_COOKIE } from "@/lib/student-access/local-runtime";
@@ -23,6 +32,20 @@ export default async function StudentLearningSessionPage({
     cookies(),
   ]);
   const token = cookieStore.get(STUDENT_SESSION_COOKIE)?.value;
+  if (activityId.startsWith("activity-section-b-")) {
+    const assignment = await loadAssignedSectionBActivity(token, activityId);
+    if (!assignment) redirect("/eleve");
+    const { template, storageScope } = assignment;
+    if (template.id === "deuxieme-industrialisation") return <DeuxiemeIndustrialisationPartieB storageScope={storageScope} />;
+    if (template.id === "revendications-femmes") return <RevendicationsFemmesPartieB storageScope={storageScope} />;
+    if (template.id === "boers") return <BoersPartieB storageScope={storageScope} />;
+    if (template.id === "premiere-guerre-mondiale") return <PremiereGuerreMondialePartieB storageScope={storageScope} />;
+    if (template.id === "industrialisation") return <IndustrialisationPartieB storageScope={storageScope} />;
+    if (template.id === "politique-nationale") return <PolitiqueNationalePartieB storageScope={storageScope} />;
+    if (template.id === "migrations") return <MigrationsPartieB storageScope={storageScope} />;
+    return <EgliseCatholiquePartieB storageScope={storageScope} />;
+  }
+
 
   let data: StudentLearningSessionData | null;
   try {

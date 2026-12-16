@@ -11,7 +11,7 @@ test("New Brunswick question links four primary speech passages and a nuanced an
   assert.equal(q.operationId, "establish_facts");
   assert.match(NEW_BRUNSWICK_SCHOOLS_DOCUMENT.transcription, /Cette loi de 1871 retire la religion de l’école/);
   assert.doesNotMatch(NEW_BRUNSWICK_SCHOOLS_DOCUMENT.transcription, /Honoré Mercier juge/);
-  assert.match(q.expectedAnswer, /non confessionnelles/);
+  assert.match(q.expectedAnswer, /système public non confessionnel.*retrait du financement public/iu);
   assert.match(q.expectedAnswer, /financement/);
   assert.equal(q.review.approvedAt, null);
   assert.deepEqual(validateHistoricalDocument(NEW_BRUNSWICK_SCHOOLS_DOCUMENT), {});

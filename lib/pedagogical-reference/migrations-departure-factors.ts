@@ -1,4 +1,3 @@
-import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT } from "./migrations-spatial-causality.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -65,10 +64,10 @@ export const MIGRATIONS_DEPARTURE_FACTORS_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Entre 1840 et 1896, expliquez deux facteurs qui contribuent au départ de familles des milieux ruraux du Québec vers les États-Unis.",
-  instruction: "Appuyez les deux facteurs sur le document pertinent.",
+  prompt: "Entre 1840 et 1896, explique deux facteurs qui contribuent au départ de familles des milieux ruraux du Québec vers les États-Unis.",
+  instruction: "Appuie les deux facteurs sur le document pertinent.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Plusieurs réponses sont possibles : l’endettement force certaines familles à vendre leurs terres et leurs biens; les mauvaises récoltes et les difficultés de l’agriculture réduisent leurs ressources; l’éloignement des marchés et le manque de voies de communication empêchent les cultivateurs de vendre avantageusement leurs produits. L’élève doit expliquer deux de ces facteurs.",
+  expectedAnswer: "Deux facteurs distincts parmi endettement, mauvaises récoltes ou difficultés agricoles, et éloignement des marchés ou manque de moyens de transport suffisent. Chacun doit être relié à une difficulté de vivre ou de s’établir à la campagne et au départ des familles. Par exemple, les dettes forcent la vente des biens et les mauvaises récoltes réduisent les ressources. Ne pas exiger les trois facteurs, toutes les conséquences, une citation ou des chiffres. Éloignement des marchés et manque de voies de communication peuvent exprimer le même problème d’accès plutôt que deux facteurs distincts. Le texte sur les communautés canadiennes-françaises aux États-Unis présente des conséquences, pas les causes demandées; il n’est pas nécessaire d’en expliquer le rejet.",
   historicalDocumentIds: [
     MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT.id,
     MIGRATIONS_NEW_ENGLAND_COMMUNITIES_CONSEQUENCE_DOCUMENT.id,

@@ -1,3 +1,20 @@
+import { domesticPolicyGuide } from "../pedagogical-reference/domestic-policy-evaluation.ts";
+import { firstWorldWarAccompaniment, firstWorldWarRequiredDocuments } from "../pedagogical-reference/first-world-war-evaluation.ts";
+import { britishEmpireAccompaniment, britishEmpireRequiredDocuments } from "../pedagogical-reference/british-empire-evaluation.ts";
+import { agricultureAccompaniment, agricultureRequiredDocuments } from "../pedagogical-reference/agriculture-evaluation.ts";
+import { forestryAccompaniment, forestryRequiredDocuments } from "../pedagogical-reference/forestry-evaluation.ts";
+import { industrializationAccompaniment, industrializationRequiredDocuments } from "../pedagogical-reference/industrialization-evaluation.ts";
+import { socioculturalAccompaniment } from "../pedagogical-reference/sociocultural-evaluation.ts";
+import { churchPresenceAccompaniment } from "../pedagogical-reference/church-presence-evaluation.ts";
+import { womenRoleAccompaniment, womenRoleRequiredDocuments } from "../pedagogical-reference/women-role-evaluation.ts";
+import { migrationsAccompaniment, migrationsRequiredDocuments } from "../pedagogical-reference/migrations-evaluation.ts";
+import { nationalPolicyAccompaniment, nationalPolicyRequiredDocuments } from "../pedagogical-reference/national-policy-evaluation.ts";
+import { federalProvincialAccompaniment, federalProvincialRequiredDocuments } from "../pedagogical-reference/federal-provincial-evaluation.ts";
+import { aanbAccompaniment } from "../pedagogical-reference/aanb-evaluation.ts";
+import { indianAffairsAccompaniment } from "../pedagogical-reference/indian-affairs-evaluation.ts";
+import { colonialEconomyAccompaniment } from "../pedagogical-reference/colonial-economy-evaluation.ts";
+import { responsibleGovernmentAccompaniment } from "../pedagogical-reference/responsible-government-evaluation.ts";
+import { acteUnionAccompaniment, acteUnionRequiredDocuments } from "../pedagogical-reference/acte-union-evaluation.ts";
 import { getDashboardUrl } from "../student-dashboard/selection.ts";
 import type { DashboardMode } from "../student-dashboard/types.ts";
 import type { StudentLearningSessionProvider } from "./provider.ts";
@@ -69,6 +86,7 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
       const document = catalog.find(({ id }) => id === documentId);
       return document ? [document] : [];
     });
+    const domesticPolicy = domesticPolicyGuide(question.id);
     const operation = INTELLECTUAL_OPERATIONS.find(({ id: operationId }) => operationId === question.operationId);
     const historicalKnowledgeIds = [...new Set([
       ...question.relatedKnowledgeHeadingIds,
@@ -91,8 +109,8 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
       intellectualOperations: [{ id: question.operationId, label: operation?.officialLabel ?? question.operationId }],
       historicalKnowledgeIds,
       documentRelations: documents.map(({ id: documentId }, documentIndex) => ({ documentId, displayOrder: documentIndex + 1 })),
-      requiredDocumentIds: documents.map(({ id: documentId }) => documentId),
-      localHint: question.developmentContext ? question.initialGuidance ?? question.instruction : question.instruction,
+      requiredDocumentIds: [...(domesticPolicy?.requiredDocumentIds ?? acteUnionRequiredDocuments(question.id) ?? firstWorldWarRequiredDocuments(question.id) ?? britishEmpireRequiredDocuments(question.id) ?? agricultureRequiredDocuments(question.id) ?? forestryRequiredDocuments(question.id) ?? industrializationRequiredDocuments(question.id) ?? womenRoleRequiredDocuments(question.id) ?? migrationsRequiredDocuments(question.id) ?? nationalPolicyRequiredDocuments(question.id) ?? federalProvincialRequiredDocuments(question.id) ?? documents.map(({ id: documentId }) => documentId))],
+      localHint: domesticPolicy?.hints[1] ?? firstWorldWarAccompaniment(question.id)?.hint ?? britishEmpireAccompaniment(question.id)?.hint ?? agricultureAccompaniment(question.id)?.hint ?? forestryAccompaniment(question.id)?.hint ?? industrializationAccompaniment(question.id)?.hint ?? socioculturalAccompaniment(question.id)?.hint ?? churchPresenceAccompaniment(question.id)?.hint ?? womenRoleAccompaniment(question.id)?.hint ?? migrationsAccompaniment(question.id)?.hint ?? nationalPolicyAccompaniment(question.id)?.hint ?? federalProvincialAccompaniment(question.id)?.hint ?? aanbAccompaniment(question.id)?.hint ?? indianAffairsAccompaniment(question.id)?.hint ?? colonialEconomyAccompaniment(question.id)?.hint ?? responsibleGovernmentAccompaniment(question.id)?.hint ?? acteUnionAccompaniment(question.id)?.hint ?? (question.developmentContext ? question.initialGuidance ?? question.instruction : question.instruction),
       initialMessages: [{ id: `published-test-welcome-${index}`, author: "socrato", content: SOCRATO_INITIAL_RESPONSE_PROMPT }],
       maxAttempts: question.id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID ? null : undefined,
       answerOptions: question.answerOptions,

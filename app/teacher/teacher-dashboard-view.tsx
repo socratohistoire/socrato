@@ -188,28 +188,13 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
           </span>
         </Link>
         <nav aria-label="Navigation principale">
-          <Link className="sidebar-nav-tile teacher-home-link" href="/"><span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V8l8-5 8 5v11M9 19v-6h6v6" /></svg></span><span>Page d’accueil</span><span aria-hidden="true">→</span></Link>
+          <Link className="sidebar-nav-tile teacher-home-link" href="/teacher" aria-current="page"><span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V8l8-5 8 5v11M9 19v-6h6v6" /></svg></span><span>Tableau de bord</span><span aria-hidden="true">→</span></Link>
           <TeacherGroupsDisclosure groups={sidebarGroups} />
           <Link className={`sidebar-create-action${highlightCreationAction ? " sidebar-create-action--welcome-attention" : ""}`} href="/teacher/activities/new" aria-label="Créer une activité">
             <svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg>
             <span>Créer une activité</span>
             <span className="sidebar-create-divider" aria-hidden="true" />
             <span className="sidebar-create-arrow" aria-hidden="true">→</span>
-          </Link>
-          <Link className="sidebar-nav-tile" href="/teacher/activities/intellectual-operations" aria-label="Comprendre les opérations intellectuelles">
-            <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="m14 10 6-6"/></svg></span>
-            <span>Comprendre les opérations</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-          <Link className="sidebar-nav-tile sidebar-classroom-action" href="/teacher/activities/new?mode=classroom" aria-label="Préparer une activité en mode classe">
-            <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4M7 10h10M7 13h7" /></svg></span>
-            <span>Mode classe</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-          <Link className="sidebar-nav-tile" href="/teacher/api-test" aria-label="Réviser toutes les questions de l’Acte d’Union">
-            <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3M7.5 15h9" /></svg></span>
-            <span>Réviser les questions</span>
-            <span aria-hidden="true">→</span>
           </Link>
         </nav>
         <div className="teacher-profile">

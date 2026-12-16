@@ -1,7 +1,9 @@
 "use server";
 
 import { requireTeacherActor } from "@/lib/authentication/teacher-session";
-import { getQuestionsForKnowledgeHeading } from "@/lib/pedagogical-reference";
+import { PEDAGOGICAL_QUESTION_CATALOG, getQuestionsForKnowledgeHeading } from "@/lib/pedagogical-reference";
+import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
+import { CAUSES_CONSEQUENCES_LEARNING_QUESTION } from "@/lib/teacher-activity-creator/intellectual-operation-learning";
 import { createPedagogicalFeedback } from "@/lib/pedagogical-session-engine/feedback";
 import { analyzeWithFallback } from "@/lib/pedagogical-session-engine/analyze-with-fallback";
 import { LocalDeterministicResponseAnalyzer } from "@/lib/pedagogical-session-engine/local-analyzer";
@@ -14,6 +16,12 @@ import { createCatalogLearningSessionQuestions } from "@/lib/student-learning-se
 type TestRequest = { notionId: string; questionId: string; content: string; attemptNumber: number; priorTurn?: StudentResponse["priorTurn"] };
 
 const TEST_NOTIONS = {
+  "politique-interieure-canadienne": "Politique intérieure canadienne",
+  "deuxieme-phase-d-industrialisation": "Deuxième phase d’industrialisation",
+  "seconde-guerre-mondiale": "Seconde Guerre mondiale",
+  "premiere-guerre-mondiale": "Première Guerre mondiale",
+  "statut-du-canada-dans-l-empire-britannique": "Statut du Canada dans l’Empire britannique",
+  "premiere-phase-d-industrialisation": "Première phase d’industrialisation",
   "exploitations-agricoles": "Exploitations agricoles",
   "industrie-forestiere": "Industrie forestière",
   "acte-union": "Acte d’Union",
@@ -24,6 +32,7 @@ const TEST_NOTIONS = {
   "relations-federales-provinciales": "Relations fédérales-provinciales",
   "politique-nationale": "Politique nationale",
   "migrations": "Migrations",
+  "role-des-femmes": "Rôle des femmes",
   "presence-de-l-eglise-catholique": "Présence de l’Église catholique",
   "manifestations-socioculturelles": "Manifestations socioculturelles",
 } as const;
@@ -35,7 +44,11 @@ export async function analyzeTeacherTestResponse(request: TestRequest) {
     if (process.env.SOCRATO_PEDAGOGICAL_ANALYZER !== "openai") {
       return { ok: false as const, error: "Socrato n’est pas activé dans la configuration actuelle." };
     }
-    if (!Object.prototype.hasOwnProperty.call(TEST_NOTIONS, request?.notionId)) {
+    const written = sectionAGuide(request?.questionId);
+    const canonical = written ? PEDAGOGICAL_QUESTION_CATALOG.find(q => q.id === request?.questionId)
+      ?? (request?.questionId === CAUSES_CONSEQUENCES_LEARNING_QUESTION.id ? CAUSES_CONSEQUENCES_LEARNING_QUESTION : undefined) : undefined;
+    const selectedNotion = canonical?.knowledgeHeadingId ?? request?.notionId;
+    if (!Object.prototype.hasOwnProperty.call(TEST_NOTIONS, selectedNotion)) {
       return { ok: false as const, error: "Cette notion n’est pas encore prise en charge par le mode test enseignant." };
     }
     if (typeof request?.questionId !== "string" || typeof request?.content !== "string"
@@ -43,9 +56,9 @@ export async function analyzeTeacherTestResponse(request: TestRequest) {
       || !Number.isInteger(request.attemptNumber) || request.attemptNumber < 1 || request.attemptNumber > 3) {
       return { ok: false as const, error: "Choisissez une question et écrivez une réponse à tester." };
     }
-    const notionId = request.notionId as keyof typeof TEST_NOTIONS;
+    const notionId = selectedNotion as keyof typeof TEST_NOTIONS;
     const notionTitle = TEST_NOTIONS[notionId];
-    const ids = getQuestionsForKnowledgeHeading(notionId).map(({ id }) => id);
+    const ids = canonical ? [canonical.id] : getQuestionsForKnowledgeHeading(notionId).map(({ id }) => id);
     const catalog = createCatalogLearningSessionQuestions(ids);
     const question = catalog.questions.find(({ id }) => id === request.questionId);
     if (!question) return { ok: false as const, error: `Cette question n’appartient pas au catalogue « ${notionTitle} ».` };
@@ -58,7 +71,7 @@ export async function analyzeTeacherTestResponse(request: TestRequest) {
       priorTurn: request.priorTurn,
     };
     const analyzer = createConfiguredOpenAIPedagogicalAnalyzer();
-    const candidate = process.env.NODE_ENV === "production" || definition.writingMethod === "ARP"
+    const candidate = process.env.NODE_ENV === "production" || definition.writingMethod === "ARP" || written
       ? { analysis: await analyzer.analyze(response, definition), usedFallback: false }
       : await analyzeWithFallback(response, definition, analyzer, new LocalDeterministicResponseAnalyzer());
     const analysis = validateStructuredAnalysis(discardUnknownPedagogicalIds(candidate.analysis, definition), definition);

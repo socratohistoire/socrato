@@ -1,3 +1,4 @@
+import { getNotionsHistoricalPeriod } from "./presentation.ts";
 import { getSocratoDatabase } from "../server/database.ts";
 import { getActivityDashboardUrl, prioritizeDashboardActivities } from "./selection.ts";
 import type { StudentDashboardProvider } from "./provider.ts";
@@ -310,7 +311,7 @@ function toStudentActivity(row: ActivityRow): StudentActivity {
     activityTitle: activityTitleWithoutStudentIdentity(row.title),
     activityType: row.work_type,
     publicationDate: formatDate(row.published_at),
-    historicalPeriod: notionId === "acte-union" ? { startYear: 1840, endYear: 1896 } : { displayLabel: "Histoire du Québec et du Canada" },
+    historicalPeriod: getNotionsHistoricalPeriod(row.notion_ids),
     notionIds: row.notion_ids,
     historicalKnowledgeIds: historicalKnowledge.map(({ id }) => id),
     durationMinutes: 0,

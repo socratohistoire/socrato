@@ -6,6 +6,7 @@ import {
   Libre_Baskerville,
 } from "next/font/google";
 import "./globals.css";
+import { HistoricalDocumentCopyProtection } from "./components/historical-document-copy-protection";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,7 +46,7 @@ export default function RootLayout({
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} ${libreBaskerville.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col"><HistoricalDocumentCopyProtection />{children}</body>
     </html>
   );
 }

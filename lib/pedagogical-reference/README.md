@@ -2,6 +2,14 @@
 
 Ce dossier est la source canonique du contenu prescrit en Histoire du Québec et du Canada de quatrième secondaire.
 
+## Présentation des documents visuels
+
+Règle commune à toutes les prochaines intégrations : conserver le cadre extérieur du document (titre, contenu et source), mais présenter les photographies, cartes, gravures et autres documents visuels sans cadre doré autour de l’image ou de sa vignette, et sans ligne verticale décorative devant la description. Utiliser les styles communs de la session élève, y compris dans l’agrandissement, plutôt que des bordures propres à chaque document. Conserver une légende lisible, les crédits et les sources; garder le sujet entier et centré dans l’espace disponible. Cette règle concerne les documents visuels, sans supprimer les contours utiles des contrôles interactifs ni le cadre des documents, écrits ou visuels.
+
+## Affichage sur les ordinateurs des élèves
+
+Pour chaque nouvelle question et chaque modification de mise en page, vérifier l’espace réellement disponible après le bandeau sur des portables de 1024 × 600 et 1366 × 768, ainsi que sur un écran plus grand. La consigne, l’activité, les documents et les contrôles essentiels doivent tenir sans défilement de la page ni défilement intérieur d’un document. Adapter en priorité la taille de la carte ou de l’image et les espacements; garder des étiquettes et des contrôles lisibles. Vérifier également la rétroaction après une réponse, qui doit rester dans la page. Ne pas masquer les débordements pour donner l’apparence d’une page complète : le contenu et les commandes doivent demeurer accessibles. Les documents restent empilés, sans onglets Doc 1/Doc 2.
+
 ## Portée de l’inventaire initial
 
 - 4 périodes historiques, dans l’ordre du programme;

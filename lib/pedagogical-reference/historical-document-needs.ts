@@ -16,8 +16,8 @@ export const ACTE_UNION_OFFICIAL_EXCERPT_DOCUMENT = {
   sourceUrl: "https://primarydocuments.ca/acte-dunion-1840-r-u/?lang=fr",
   sourceLocator: "Acte d’Union (R.-U.), 3-4 Victoria, ch. 35, art. I; reproduit dans L.R.C. 1985, annexe II, no 4.",
   assetUrl: "https://primarydocuments.ca/wp-content/uploads/2018/03/Act-of-Union-1840.pdf",
-  rightsStatement: "Texte législatif officiel de 1840 reproduit dans les Lois révisées du Canada; conserver la référence à la version numérique de PrimaryDocuments.ca.",
-  transcription: "[…] il est expédient que les dites Provinces soient réunies et ne forment qu’une seule Province pour les fins de Gouvernement Exécutif et de Législation […] les dites Provinces ne formeront et ne constitueront qu’une seule et même Province, sous le nom de Province du Canada […]",
+  rightsStatement: "Texte législatif officiel de 1840 reproduit dans les Lois révisées du Canada; conserver la référence à la version numérique de PrimaryDocuments.ca. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Le Haut-Canada et le Bas-Canada doivent être réunis pour diriger ensemble les affaires publiques et faire les lois. […] Ces deux provinces ne formeront qu’une seule province, appelée Province du Canada.",
   accessibleDescription: "Extrait de l’article premier de l’Acte d’Union annonçant la réunion du Haut-Canada et du Bas-Canada en une seule colonie appelée Province du Canada, pour les fins du gouvernement exécutif et de la législation.",
   historicalContext: "Adopté par le Parlement britannique en 1840 et appliqué en 1841, l’Acte d’Union fusionne le Haut-Canada et le Bas-Canada afin de créer une seule colonie : la Province du Canada. Cet extrait présente la principale disposition de la loi, soit l’union politique des deux colonies sous un même gouvernement.",
   observationGuide: [
@@ -37,7 +37,7 @@ export const ACTE_UNION_OFFICIAL_EXCERPT_DOCUMENT = {
     "Mettre en relation des faits : relier la disposition législative aux recommandations du rapport Durham.",
     "Déterminer des causes et des conséquences : expliquer une conséquence politique de la création d’un gouvernement commun.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -56,14 +56,14 @@ export const ACTE_UNION_EXECUTIVE_COUNCIL_DOCUMENT = {
   sourceUrl: "https://primarydocuments.ca/acte-dunion-1840-r-u/?lang=fr",
   sourceLocator: "Acte d’Union (R.-U.), 3-4 Victoria, ch. 35, art. XLV; reproduit dans L.R.C. 1985, annexe II, no 4.",
   assetUrl: "https://primarydocuments.ca/wp-content/uploads/2018/03/Act-of-Union-1840.pdf",
-  rightsStatement: "Texte législatif officiel de 1840 dans le domaine public; adaptation pédagogique fidèle de l’article 45.",
-  transcription: "Les pouvoirs auparavant exercés par les gouverneurs du Haut-Canada et du Bas-Canada sont confiés au gouverneur de la Province du Canada. Celui-ci peut les exercer avec l’avis et le consentement du Conseil exécutif que Sa Majesté peut nommer pour administrer les affaires de la province.",
+  rightsStatement: "Texte législatif officiel de 1840 dans le domaine public; adaptation pédagogique fidèle de l’article 45. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Les pouvoirs des anciens gouverneurs du Haut-Canada et du Bas-Canada sont confiés au gouverneur de la Province du Canada. Celui-ci peut les exercer avec l’avis et l’accord du Conseil exécutif. La reine peut nommer ce conseil pour s’occuper des affaires de la province.",
   accessibleDescription: "Adaptation de l’article 45 montrant que le gouverneur conserve les pouvoirs exécutifs et que le Conseil exécutif est nommé sous l’autorité de la Couronne.",
   historicalContext: "Contrairement à la recommandation de Durham, l’Acte d’Union n’exige pas que les membres du Conseil exécutif possèdent ou conservent la confiance de l’Assemblée élue. Le gouvernement responsable sera reconnu dans la pratique en 1848.",
   observationGuide: ["Identifier qui conserve les pouvoirs exécutifs.", "Repérer qui nomme le Conseil exécutif.", "Vérifier si le texte exige la confiance de l’Assemblée élue."],
   interpretationCautions: ["L’absence d’une exigence de confiance dans la loi doit être mise en relation avec la recommandation explicite de Durham.", "Ne pas affirmer que le Conseil exécutif est élu par l’Assemblée.", "Distinguer l’Acte d’Union de la reconnaissance ultérieure du gouvernement responsable en 1848."],
   pedagogicalUses: ["Comparer le régime exécutif de l’Acte d’Union à la recommandation de Durham.", "Établir que le gouvernement responsable n’est pas accordé immédiatement par la loi."],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-08-09T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -82,14 +82,14 @@ export const ACTE_UNION_LANGUAGE_ARTICLE_DOCUMENT = {
   sourceUrl: "https://primarydocuments.ca/acte-dunion-1840-r-u/?lang=fr",
   sourceLocator: "Acte d’Union (R.-U.), 3-4 Victoria, ch. 35, art. XLI; reproduit dans L.R.C. 1985, annexe II, no 4.",
   assetUrl: "https://primarydocuments.ca/wp-content/uploads/2018/03/Act-of-Union-1840.pdf",
-  rightsStatement: "Texte législatif officiel de 1840 dans le domaine public; le texte élève est une adaptation pédagogique assemblée par Socrato à partir de l’article 41.",
-  transcription: "Après l’Union du Haut-Canada et du Bas-Canada, les proclamations, les documents électoraux, les journaux parlementaires, les rapports de comités et les autres travaux écrits du Conseil législatif et de l’Assemblée législative doivent être produits officiellement en anglais.\n\nLa loi permet cependant de préparer des traductions de ces documents. Ces traductions peuvent être consultées, mais elles ne sont pas conservées comme documents parlementaires originaux et ne possèdent pas la même valeur officielle.",
+  rightsStatement: "Texte législatif officiel de 1840 dans le domaine public; le texte élève est une adaptation pédagogique assemblée par Socrato à partir de l’article 41. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Après l’Union du Haut-Canada et du Bas-Canada, les annonces officielles, les documents sur les élections et les comptes rendus des travaux du Conseil législatif et de l’Assemblée législative doivent être rédigés officiellement en anglais.\n\nLa loi permet cependant d’en préparer des traductions. Ces traductions peuvent être consultées, mais elles ne sont pas conservées comme les textes parlementaires originaux et n’ont pas la même valeur officielle.",
   accessibleDescription: "Adaptation pédagogique de l’article 41 distinguant l’anglais exigé pour les documents officiels de la législature des traductions autorisées sans valeur de document original.",
   historicalContext: "L’article 41 vise la langue des documents et travaux officiels du Conseil législatif et de l’Assemblée législative. Il n’interdit pas l’usage général du français dans la Province du Canada. Cette restriction parlementaire est abrogée en 1848.",
   observationGuide: ["Repérer les catégories de documents visées.", "Constater que les traductions demeurent permises.", "Distinguer l’exclusivité de l’anglais dans les originaux officiels d’une interdiction générale du français."],
   interpretationCautions: ["Le texte est une adaptation pédagogique assemblée, non une transcription intégrale.", "Ne pas conclure que le français devient illégal dans toutes les sphères de la société.", "Distinguer la mesure de 1840 de son abrogation en 1848."],
   pedagogicalUses: ["Établir la portée de la disposition linguistique.", "Comparer document officiel et traduction.", "Corriger l’idée d’une interdiction générale du français."],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-08-02T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -134,8 +134,8 @@ export const ACTE_UNION_REBELLION_CONSEQUENCE_DOCUMENT = {
   sourceUrl: "https://api.parliament.uk/historic-hansard/lords/1840/jun/30/government-of-canada",
   sourceLocator: "Chambre des lords du Royaume-Uni, débat « Government of Canada », 30 juin 1840, vol. 55, col. 229.",
   assetUrl: "https://primarydocuments.ca/uk-house-of-lords-government-of-canada-vol-55-cols-227-272-30-june-1840/",
-  rightsStatement: "Débat parlementaire britannique de 1840 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir de la transcription anglaise.",
-  transcription: "Les conflits entre les gouverneurs et les assemblées se terminèrent par l’insurrection. Le Parlement suspendit alors l’Acte constitutionnel de 1791 et établit au Bas-Canada un gouvernement dirigé par le gouverneur et un Conseil spécial.",
+  rightsStatement: "Débat parlementaire britannique de 1840 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir de la transcription anglaise. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Les conflits entre les gouverneurs et les assemblées mènent à une insurrection, c’est-à-dire à un soulèvement armé. Le Parlement britannique suspend alors le régime représentatif de l’Acte constitutionnel de 1791, c’est-à-dire le fonctionnement de l’Assemblée élue. Il met en place, au Bas-Canada, un gouvernement dirigé par le gouverneur et un Conseil spécial.",
   accessibleDescription: "Adaptation française d’un débat parlementaire britannique qui relie les Rébellions à la suspension des institutions représentatives du Bas-Canada et à leur remplacement temporaire par un gouverneur assisté d’un Conseil spécial.",
   historicalContext: "Après les Rébellions de 1837-1838, le Parlement britannique suspend la constitution parlementaire du Bas-Canada. L’Assemblée élue ne siège plus et la colonie est administrée temporairement par le gouverneur et un Conseil spécial nommé. En 1840, ce régime sert de contexte immédiat au débat britannique sur l’union des deux Canadas.",
   observationGuide: [
@@ -153,7 +153,7 @@ export const ACTE_UNION_REBELLION_CONSEQUENCE_DOCUMENT = {
     "Établir la chaîne causale entre les Rébellions, la suspension de l’Assemblée élue, le Conseil spécial et le projet d’Union.",
     "Comparer le régime représentatif antérieur au gouvernement temporaire du Bas-Canada.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -172,14 +172,14 @@ export const ACTE_UNION_BANQ_512_PRISONERS_DOCUMENT = {
   sourceUrl: "https://www2.banq.qc.ca/archives/genealogie_histoire_familiale/ressources/bd/recherche.html?id=PRISON_MTL_1836_38",
   sourceLocator: "Présentation de la base « Les registres d’écrou de la prison de Montréal, 1826-1838 », paragraphe sur les Événements de 1837-1838.",
   assetUrl: "https://www2.banq.qc.ca/archives/genealogie_histoire_familiale/ressources/bd/recherche.html?id=PRISON_MTL_1836_38",
-  rightsStatement: "Court extrait d’un texte institutionnel de BAnQ reproduit avec attribution et lien vers la page source.",
-  transcription: "La période couverte est particulièrement mouvementée. L’emprisonnement de 512 patriotes lors des Événements de 1837-1838 en témoigne.",
+  rightsStatement: "Court extrait d’un texte institutionnel de BAnQ reproduit avec attribution et lien vers la page source. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Pendant les événements de 1837-1838, 512 Patriotes ont été emprisonnés à la prison de Montréal.",
   accessibleDescription: "Court texte de BAnQ indiquant que sa base des registres d’écrou de Montréal permet de repérer 512 Patriotes emprisonnés pendant les événements de 1837-1838.",
   historicalContext: "BAnQ a compilé 7 124 entrées provenant des trois premiers registres d’écrou de la prison de Montréal et a ajouté un champ permettant de repérer les Patriotes. Le nombre de 512 concerne les Patriotes identifiés dans cette base montréalaise, et non nécessairement toutes les personnes emprisonnées dans l’ensemble du Bas-Canada.",
   observationGuide: ["Relever le nombre de Patriotes emprisonnés repérés par BAnQ.", "Identifier l’emprisonnement comme une conséquence humaine et judiciaire des Rébellions."],
   interpretationCautions: ["Il s’agit d’un texte institutionnel contemporain fondé sur des archives, et non d’un témoignage rédigé en 1837-1838.", "Le total de 512 correspond à la base montréalaise de BAnQ et ne doit pas être présenté comme le nombre de tous les prisonniers du Bas-Canada.", "Une inscription au registre ne signifie pas nécessairement qu’une personne a été reconnue coupable."],
   pedagogicalUses: ["Établir un fait quantitatif sur les emprisonnements.", "Déterminer l’emprisonnement comme conséquence des Rébellions.", "Distinguer une base archivistique contemporaine des registres historiques qu’elle décrit."],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-08-02T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -238,8 +238,8 @@ export const PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT = {
   sourceUrl: "https://primarydocuments.ca/lower-canada-house-of-assembly-92-resolutions-14th-parl-4th-sess-21-february-1834/",
   sourceLocator: "92 Résolutions, résolutions 14 et 28, Journaux de la Chambre d’assemblée du Bas-Canada, 14e Parlement, 4e session, 1834, p. 310-338; fac-similé bilingue, pages PDF 2 et 6.",
   assetUrl: "https://primarydocuments.ca/wp-content/uploads/2021/05/92ResolutionsLA.pdf",
-  rightsStatement: "Résolutions parlementaires officielles de 1834 appartenant au domaine public. Conserver la référence aux Journaux de la Chambre d’assemblée du Bas-Canada, les numéros des résolutions et le lien vers le fac-similé bilingue diffusé par PrimaryDocuments.ca.",
-  transcription: "Le système électif devrait être étendu au Conseil législatif. […] Le bonheur ou le malheur du pays dépend d’un pouvoir exécutif sur lequel la population n’exerce aucune influence. L’extension du principe électif constitue donc le seul moyen d’assurer une protection égale à tous les habitants de la province.",
+  rightsStatement: "Résolutions parlementaires officielles de 1834 appartenant au domaine public. Conserver la référence aux Journaux de la Chambre d’assemblée du Bas-Canada, les numéros des résolutions et le lien vers le fac-similé bilingue diffusé par PrimaryDocuments.ca. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Les membres du Conseil législatif devraient être élus. […] La situation du pays dépend d’un pouvoir exécutif sur lequel la population n’a aucune influence. Selon nous, élargir le système d’élection est donc le seul moyen de protéger également tous les habitants de la province.",
   accessibleDescription: "Adaptation en français modernisé de deux passages des 92 Résolutions réclamant l’élection du Conseil législatif et dénonçant un pouvoir exécutif soustrait à l’influence de la population.",
   historicalContext: "En 1834, la Chambre d’assemblée du Bas-Canada adopte 92 résolutions qui rassemblent ses principaux griefs contre l’administration coloniale. Les résolutions 14 et 28 portent sur la composition du Conseil législatif et sur l’absence d’influence de la population sur le pouvoir exécutif.",
   observationGuide: [
@@ -259,7 +259,7 @@ export const PATRIOTES_NINETY_TWO_RESOLUTIONS_DOCUMENT = {
     "Relier une revendication de 1834 au rejet britannique exprimé dans les résolutions Russell de 1837.",
     "Comparer les institutions élues et non élues du régime colonial.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-08-01T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -278,8 +278,8 @@ export const PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT = {
   sourceUrl: "https://primarydocuments.ca/uk-hc-affairs-of-canada-vol-36-6-march-1837/",
   sourceLocator: "Résolutions Russell, résolutions 4, 5 et 8, débat « Affairs of Canada », Chambre des communes du Royaume-Uni, 6 mars 1837, vol. 36, col. 1284-1362.",
   assetUrl: "https://primarydocuments.ca/wp-content/uploads/2021/05/RussellResolutions1837.pdf",
-  rightsStatement: "Résolutions et débat parlementaire officiels de 1837 appartenant au domaine public. Conserver la référence à Lord John Russell, à la Chambre des communes, aux numéros des résolutions et aux versions numériques de Historic Hansard et de PrimaryDocuments.ca.",
-  transcription: "Dans l’état actuel du Bas-Canada, il n’est pas souhaitable de rendre le Conseil législatif électif. […] Il n’est pas souhaitable de soumettre le Conseil exécutif à la responsabilité demandée par la Chambre d’assemblée. […] Le gouverneur pourra prélever sur les revenus de la province les sommes nécessaires au paiement des dépenses du gouvernement civil.",
+  rightsStatement: "Résolutions et débat parlementaire officiels de 1837 appartenant au domaine public. Conserver la référence à Lord John Russell, à la Chambre des communes, aux numéros des résolutions et aux versions numériques de Historic Hansard et de PrimaryDocuments.ca. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Il n’est pas souhaitable que les membres du Conseil législatif soient élus. […] Il n’est pas souhaitable non plus que le Conseil exécutif doive rendre compte de ses décisions devant la Chambre d’assemblée, comme celle-ci le demande. […] Le gouverneur pourra utiliser les revenus de la province pour payer les dépenses du gouvernement civil.",
   accessibleDescription: "Traduction-adaptation de trois résolutions britanniques qui refusent l’élection du Conseil législatif, refusent la responsabilité de l’exécutif devant l’Assemblée et autorisent le gouverneur à utiliser les revenus provinciaux pour payer les dépenses civiles.",
   historicalContext: "En 1837, le Parlement britannique répond à la crise politique du Bas-Canada. Les résolutions présentées par Lord John Russell rejettent deux réformes institutionnelles réclamées par la Chambre d’assemblée et permettent au gouverneur de payer les dépenses du gouvernement à même les revenus coloniaux malgré le refus de subsides de l’Assemblée.",
   observationGuide: [
@@ -299,7 +299,7 @@ export const PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT = {
     "Comparer le pouvoir financier de l’Assemblée à celui que Londres accorde au gouverneur.",
     "Expliquer pourquoi la réponse britannique accroît la méfiance envers le régime colonial.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-08-01T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -435,8 +435,8 @@ export const PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT = {
   sourceUrl: "https://collections.banq.qc.ca/ark:/52327/279253",
   sourceLocator: "La Minerve, Montréal, 25 mai 1837; discours de Louis-Joseph Papineau à l’assemblée de Saint-Laurent du 15 mai 1837, passages sur les résolutions Russell et la résistance.",
   assetUrl: "https://archive.org/details/cihm_21619",
-  rightsStatement: "Journal et discours de 1837 appartenant au domaine public. L’orthographe et la ponctuation ont été modernisées; les coupures entre les passages sont signalées par […].",
-  transcription: "Le Parlement britannique prend parti contre nous. Le ministre ne compte pour rien les justes plaintes du peuple. […] Le gouvernement repousse toutes et chacune des réformes que vous avez demandées et veut enlever à vos représentants le contrôle de votre argent. […] S’ils marchent dans la voie de l’illégalité et de l’injustice, marchons dans celle de la résistance.",
+  rightsStatement: "Journal et discours de 1837 appartenant au domaine public. L’orthographe et la ponctuation ont été modernisées; les coupures entre les passages sont signalées par […]. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Le Parlement britannique prend parti contre nous. Le ministre ne tient pas compte des plaintes justifiées du peuple. […] Le gouvernement rejette toutes les réformes que vous avez demandées. Il veut aussi retirer à vos représentants le contrôle de votre argent. […] S’ils agissent de manière illégale et injuste, répondons par la résistance.",
   accessibleDescription: "Extrait d’un discours de Papineau publié dans La Minerve qui relie le rejet britannique des réformes demandées, la perte du contrôle des revenus publics et l’appel à la résistance.",
   historicalContext: "Après l’arrivée au Bas-Canada des résolutions Russell, les Patriotes organisent des assemblées publiques pour dénoncer la réponse britannique aux 92 Résolutions. À Saint-Laurent, Papineau présente le refus des réformes et l’utilisation des revenus sans le consentement de l’Assemblée comme des injustices auxquelles il faut résister.",
   observationGuide: [
@@ -454,7 +454,7 @@ export const PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT = {
     "Expliquer le passage des revendications parlementaires à la résistance politique.",
     "Construire une chaîne causale nuancée menant aux Rébellions de 1837-1838.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-08-14T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -473,8 +473,8 @@ export const ACTE_UNION_BERMUDA_EXILE_DOCUMENT = {
   sourceUrl: "https://primarydocuments.ca/documents-illustrative-of-the-canadian-constitution/",
   sourceLocator: "« An Ordinance to provide for the Security of the Province of Lower Canada », 28 juin 1838; voir aussi l’Indemnity Act, 1-2 Victoria, ch. 112, 16 août 1838.",
   assetUrl: "https://primarydocuments.ca/wp-content/uploads/2018/01/DocsIllusCanConst1891Mar31.pdf",
-  rightsStatement: "Ordonnance officielle de 1838 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir du texte anglais reproduit dans une compilation historique numérisée.",
-  transcription: "Plusieurs personnes détenues et accusées de haute trahison, dont Wolfred Nelson, devront être transportées aux Bermudes. Elles y demeureront sous les restrictions nécessaires pour empêcher leur retour au Bas-Canada.",
+  rightsStatement: "Ordonnance officielle de 1838 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir du texte anglais reproduit dans une compilation historique numérisée. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Plusieurs personnes emprisonnées, dont Wolfred Nelson, sont accusées de haute trahison, c’est-à-dire d’avoir trahi l’autorité britannique. Elles devront être envoyées aux Bermudes. Elles devront y rester et respecter des règles destinées à empêcher leur retour au Bas-Canada.",
   accessibleDescription: "Adaptation française d’une ordonnance de 1838 qui prévoit le transport aux Bermudes de prisonniers politiques du Bas-Canada, dont Wolfred Nelson, et des mesures pour empêcher leur retour dans la colonie.",
   historicalContext: "Après la Rébellion de 1837, lord Durham cherche une solution au sort des prisonniers politiques du Bas-Canada. Avec le Conseil spécial, il fait adopter une ordonnance qui envoie Wolfred Nelson et sept autres détenus aux Bermudes. Le Parlement britannique reconnaît ensuite que la partie de l’ordonnance exécutée hors du Bas-Canada excédait les pouvoirs des autorités coloniales.",
   observationGuide: [
@@ -492,7 +492,7 @@ export const ACTE_UNION_BERMUDA_EXILE_DOCUMENT = {
     "Situer le déplacement forcé de prisonniers entre le Bas-Canada et les Bermudes.",
     "Relier la répression, l’exil de chefs patriotes et les limites juridiques du régime du Conseil spécial.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -511,8 +511,8 @@ export const ACTE_UNION_AUSTRALIA_DEPORTATION_DOCUMENT = {
   sourceUrl: "https://www.biographi.ca/fr/bio/morin_achille_12E.html?print=1",
   sourceLocator: "Notice « Achille-Gabriel Morin », paragraphes sur la commutation des peines et le départ du HMS Buffalo; registres associés aux prisonniers canadiens dans les NSW State Archives.",
   assetUrl: "https://sara-backup.mhnsw.au/www.records.nsw.gov.au/archives/collections-and-research/guides-and-indexes/stories/french-migration-stories.html",
-  rightsStatement: "Les faits sont reconstruits à partir de notices institutionnelles canadiennes et australiennes; le texte élève est une adaptation originale de Socrato et non la transcription d’un registre.",
-  transcription: "En septembre 1839, 58 prisonniers reconnus coupables après la Rébellion du Bas-Canada voient leur peine de mort commuée en déportation pénale. Le HMS Buffalo les transporte jusqu’en Nouvelle-Galles du Sud, en Australie.",
+  rightsStatement: "Les faits sont reconstruits à partir de notices institutionnelles canadiennes et australiennes; le texte élève est une adaptation originale de Socrato et non la transcription d’un registre. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "En septembre 1839, la peine de mort de 58 prisonniers reconnus coupables après la Rébellion du Bas-Canada est remplacée par une déportation. Ces prisonniers sont envoyés de force dans une colonie lointaine. Le navire HMS Buffalo les transporte en Nouvelle-Galles du Sud, en Australie.",
   accessibleDescription: "Texte adapté expliquant que 58 prisonniers patriotes ont échappé à la pendaison lorsque leur peine a été commuée en déportation pénale vers l’Australie à bord du HMS Buffalo.",
   historicalContext: "Après les procès militaires suivant l’insurrection de 1838, 58 prisonniers du Bas-Canada condamnés à mort reçoivent un pardon conditionnel qui transforme leur peine en déportation pénale. Le HMS Buffalo quitte Québec en septembre 1839; les prisonniers arrivent à Sydney en février 1840 et sont conduits au camp de Longbottom.",
   observationGuide: [
@@ -530,7 +530,7 @@ export const ACTE_UNION_AUSTRALIA_DEPORTATION_DOCUMENT = {
     "Situer le trajet du HMS Buffalo entre Québec et Sydney.",
     "Comparer l’exil aux Bermudes et la déportation pénale en Australie.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -549,8 +549,8 @@ export const ACTE_UNION_RUSSELL_POINT_OF_VIEW_DOCUMENT = {
   sourceUrl: "https://api.parliament.uk/historic-hansard/commons/1839/jun/03/canada",
   sourceLocator: "Chambre des communes du Royaume-Uni, débat « Canada », 3 juin 1839, vol. 47, colonnes 1274-1275.",
   assetUrl: "https://primarydocuments.ca/uk-hc-canada-vol-47-1839-cols-1254-90-3-june-1839/",
-  rightsStatement: "Débat parlementaire britannique de 1839 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir de la transcription anglaise.",
-  transcription: "Selon moi, les difficultés politiques et commerciales des deux Canadas découlent de leur séparation. […] Leur union législative permettrait de donner aux populations du Haut-Canada et du Bas-Canada des institutions libres et représentatives communes, et de favoriser la prospérité des deux provinces. […] La politique du Royaume-Uni devrait aussi donner un caractère britannique à l’ensemble de la nouvelle province et permettre aux lois et aux institutions britanniques de s’y développer, sans opprimer la population française ni lui causer d’injustice.",
+  rightsStatement: "Débat parlementaire britannique de 1839 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir de la transcription anglaise. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Selon moi, les difficultés politiques et commerciales des deux Canadas viennent de leur séparation. […] Les réunir sous un seul Parlement permettrait de leur donner des institutions politiques libres et communes, où la population serait représentée. Cela favoriserait aussi le développement de leur économie. […] Le Royaume-Uni devrait donner un caractère britannique à la nouvelle province et y développer ses lois et ses institutions, sans opprimer la population française ni lui faire subir d’injustice.",
   accessibleDescription: "Adaptation française de passages dans lesquels Lord John Russell présente la séparation des deux Canadas comme une cause de leurs difficultés et défend une union législative dotée d’institutions représentatives communes, mais orientée vers le renforcement du caractère britannique de la nouvelle province.",
   historicalContext: "Après les Rébellions de 1837-1838 et le rapport Durham, le gouvernement britannique cherche une nouvelle organisation politique pour les Canadas. Le 3 juin 1839, Lord John Russell présente à la Chambre des communes une résolution favorable à leur union législative.",
   observationGuide: [
@@ -570,7 +570,7 @@ export const ACTE_UNION_RUSSELL_POINT_OF_VIEW_DOCUMENT = {
     "Comparer les arguments de Russell aux critiques formulées par Louis-Hippolyte La Fontaine.",
     "Établir un lien entre les débats britanniques de 1839 et l’adoption de l’Acte d’Union en 1840.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -589,8 +589,8 @@ export const ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT = {
   sourceUrl: "https://www.canadiana.ca/view/oocihm.9_00944",
   sourceLocator: "Journals of the Special Council of the Province of Lower Canada, vol. 5, partie 1, séance du 13 novembre 1839, résolutions sur la réunion des provinces.",
   assetUrl: "https://www.canadiana.ca/view/oocihm.9_00944",
-  rightsStatement: "Procès-verbal officiel de 1839 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir du texte bilingue numérisé.",
-  transcription: "Dans les circonstances actuelles, afin d’assurer la paix, la tranquillité et un gouvernement constitutionnel efficace, la réunion du Haut-Canada et du Bas-Canada sous une seule législature est devenue, selon ce Conseil, une nécessité indispensable et urgente.",
+  rightsStatement: "Procès-verbal officiel de 1839 dans le domaine public; traduction-adaptation française rédigée par Socrato à partir du texte bilingue numérisé. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "Dans la situation actuelle, nous jugeons urgent et nécessaire de réunir le Haut-Canada et le Bas-Canada sous un seul Parlement. Selon nous, cette union doit assurer la paix et permettre un gouvernement efficace qui respecte la constitution.",
   accessibleDescription: "Adaptation française d’une résolution dans laquelle le Conseil spécial du Bas-Canada affirme que l’union des deux provinces sous une seule législature est urgente et nécessaire.",
   historicalContext: "Après la suspension de la constitution du Bas-Canada, le Conseil spécial remplace temporairement l’Assemblée élue. En novembre 1839, le gouverneur Charles Poulett Thomson lui soumet le projet d’union avec le Haut-Canada; le Conseil adopte des résolutions favorables à cette mesure.",
   observationGuide: [
@@ -608,7 +608,7 @@ export const ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT = {
     "Comparer cet appui institutionnel à l’opposition exprimée par La Fontaine.",
     "Établir un lien entre la suspension de l’Assemblée élue et le processus menant à l’Acte d’Union.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 
@@ -703,8 +703,8 @@ export const ACTE_UNION_LAFONTAINE_DOCUMENT_DRAFT = {
   sourceUrl: "https://www.banq.qc.ca/liste-des-journaux-du-quebec-disponibles-en-ligne/",
   sourceLocator: "Louis-Hippolyte La Fontaine, « Adresse aux électeurs du comté de Terrebonne », 25 août 1840, publiée à la une de L’Aurore des Canadas, Montréal, 28 août 1840.",
   assetUrl: "https://books.openedition.org/pum/13006",
-  rightsStatement: "Texte de 1840 dans le domaine public; exemplaire du journal conservé et numérisé par BAnQ. L’extrait modernisé doit conserver la référence au numéro du 28 août 1840.",
-  transcription: "L’Union est enfin décrétée! Le Canada […] ne doit, à l’avenir, former qu’une seule Province. […] L’histoire dira que la force l’a imposée aux deux peuples du Bas et du Haut-Canada.\n\n[…] Elle est un acte d’injustice et de despotisme, en ce qu’elle nous est imposée sans notre consentement, en ce qu’elle prive le Bas-Canada du nombre légitime de ses représentants, en ce qu’elle nous prive de l’usage de notre langue dans les travaux de la Législature, […] en ce qu’elle nous fait payer, sans notre consentement, une dette que nous n’avons pas contractée.",
+  rightsStatement: "Texte de 1840 dans le domaine public; exemplaire du journal conservé et numérisé par BAnQ. L’extrait modernisé doit conserver la référence au numéro du 28 août 1840. Texte élève adapté en français actuel pour des élèves de 4e secondaire; il ne s’agit pas d’une citation mot à mot.",
+  transcription: "L’Union est maintenant adoptée! Le Haut-Canada et le Bas-Canada ne formeront plus qu’une seule province. […] L’histoire dira que cette union a été imposée par la force aux populations des deux Canadas. […] Elle est injuste, car elle nous est imposée sans notre accord. Elle ne donne pas au Bas-Canada le nombre de représentants auquel il aurait droit. Elle nous prive de l’usage de notre langue dans les travaux du Parlement. […] Elle nous fait aussi payer, sans notre accord, une dette que nous n’avons pas contractée.",
   accessibleDescription: "Extrait d’une adresse politique dans laquelle Louis-Hippolyte La Fontaine dénonce l’Union du Haut-Canada et du Bas-Canada ainsi que ses effets politiques, linguistiques et financiers pour le Bas-Canada.",
   historicalContext: "En 1840, le Parlement britannique adopte l’Acte d’Union, qui réunit le Haut-Canada et le Bas-Canada dans une seule colonie appelée la Province du Canada. La Fontaine présente cette union comme imposée sans le consentement de la population du Bas-Canada et critique la représentation politique, la restriction de l’usage du français dans les institutions parlementaires et le partage de la dette du Haut-Canada.",
   observationGuide: [
@@ -724,7 +724,7 @@ export const ACTE_UNION_LAFONTAINE_DOCUMENT_DRAFT = {
     "Déterminer des causes et des conséquences politiques et linguistiques de l’Union pour le Bas-Canada.",
     "Établir des liens de causalité entre les dispositions de l’Union et l’opposition de La Fontaine.",
   ],
-  version: "1.0",
+  version: "1.1",
   approvedAt: "2026-07-31T00:00:00.000-04:00",
 } as const satisfies HistoricalDocumentRecord;
 

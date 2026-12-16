@@ -48,8 +48,8 @@ test("couvre les quatre précisions historiques choisies avec les opérations at
   assert.match(SCHOOL_CRISIS_COMPARISON_QUESTION.prompt, /Nouveau-Brunswick.*Manitoba.*ressemblance.*différence/);
   assert.deepEqual(SCHOOL_CRISIS_COMPARISON_QUESTION.historicalDocumentIds, ["RFP-T-007", "RFP-T-006"]);
   assert.equal(SCHOOL_CRISIS_COMPARISON_QUESTION.operationId, "differences_and_similarities");
-  assert.match(SCHOOL_CRISIS_COMPARISON_QUESTION.instruction, /perte du financement public.*droits.*recours/);
-  assert.match(SCHOOL_CRISIS_COMPARISON_QUESTION.expectedAnswer, /ne pas exiger.*déduise.*retrait du financement/);
+  assert.match(SCHOOL_CRISIS_COMPARISON_QUESTION.instruction, /ressemblance.*différence.*1870.*mesures manitobaines ultérieures/iu);
+  assert.match(SCHOOL_CRISIS_COMPARISON_QUESTION.expectedAnswer, /Nouveau-Brunswick.*retrait du financement.*Manitoba.*droits scolaires.*recours fédéral sous conditions/iu);
 
 });
 

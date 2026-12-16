@@ -33,11 +33,9 @@ test("publie la question interactive dans un aperçu Socrato", () => {
   assert.deepEqual(session.questions[0]?.documentRelations, []);
 });
 
-test("affiche les erreurs dans une fenêtre à fermer avant la correction", () => {
+test("affiche les erreurs sous l’activité sans fenêtre à fermer", () => {
   const view = readFileSync("app/eleve/activite/[activityId]/session-view.tsx", "utf8");
-  const styles = readFileSync("app/eleve/activite/[activityId]/session.css", "utf8");
-  assert.match(view, /setFeedback\(nextFeedback\);\s*setReviewDialogOpen\(true\);/);
-  assert.doesNotMatch(view, /if \(hasCauseLayer\) setReviewDialogOpen\(true\)/);
-  assert.match(view, /Fermer et corriger mes réponses/);
-  assert.match(styles, /association-question--compact-dates \.timeline-question__footer p\{font-size:clamp\(16px,1\.25vw,18px\)/);
+  assert.match(view, /setFeedback\(nextFeedback\);/);
+  assert.match(view, /<InteractiveFeedback message=\{feedback\}/);
+  assert.doesNotMatch(view, /setReviewDialogOpen|Fermer et corriger mes réponses/);
 });

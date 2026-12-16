@@ -12,12 +12,12 @@ import { createDemoStudentLearningSession } from "../lib/student-learning-sessio
 
 test("la question fait décrire deux objectifs à partir de trois sources iconographiques", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION), {});
-  assert.equal(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.prompt, "Décris deux objectifs recherchés par le gouvernement en adoptant la Politique nationale en 1879.");
+  assert.match(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.prompt, /deux objectifs.*Politique nationale.*économique.*territorial.*indice visible/iu);
   assert.equal(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.operationId, "establish_facts");
   assert.deepEqual(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.historicalDocumentIds, ["PN-I-002", "PN-I-003", "PN-I-004"]);
   assert.deepEqual(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.distractors, []);
-  assert.match(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.expectedAnswer, /protéger et à développer la production canadienne/i);
-  assert.match(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.expectedAnswer, /intégrer, peupler et mettre en valeur l’Ouest/i);
+  assert.match(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.expectedAnswer, /protéger la production.*mur National Policy/iu);
+  assert.match(POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.expectedAnswer, /relier ou peupler l’Ouest/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_OBJECTIVES_ICONOGRAPHIC_QUESTION.id));
 });
 

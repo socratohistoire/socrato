@@ -1,3 +1,4 @@
+import type { SectionAReview } from "./section-a-state.ts";
 export const MAX_PEDAGOGICAL_ATTEMPTS = 3 as const;
 export const MAX_EXPLICIT_HINT_LEVEL = 2 as const;
 
@@ -34,6 +35,8 @@ export type StudentResponse = PedagogicalIdentifiers & {
   hintLevel: HintLevel;
   content: string;
   priorTurn?: {
+    sectionA?: SectionAReview;
+    usedDocumentIds?: string[];
     pedagogicalOutcome: PedagogicalOutcome;
     observedStrengths: string[];
     missingElements: string[];
@@ -59,6 +62,7 @@ export type ARPElement = {
 };
 
 export type StructuredResponseAnalysis = {
+  sectionA?: SectionAReview;
   arpAnalysis?: ARPElement[];
   responseDisposition: ResponseDisposition;
   pedagogicalOutcome: PedagogicalOutcome;
@@ -130,6 +134,9 @@ export type PedagogicalQuestionDefinition = {
       commonErrors: readonly string[];
     };
     referenceMonograph: {
+      knowledgeHeadingId?: string;
+      linkedSectionIds?: string[];
+      sourceCatalog?: Array<{id: string; title: string; url: string; locator: string}>;
       id: string;
       title: string;
       scope: string;

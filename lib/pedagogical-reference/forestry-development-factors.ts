@@ -83,7 +83,7 @@ export const FORESTRY_DEVELOPMENT_FACTORS_QUESTION = {
   format: "short-answer",
   prompt: "Quels sont les deux facteurs qui favorisent l’expansion de l’exploitation forestière au Québec entre 1840 et 1896?",
   instruction: "Appuyez votre réponse sur les deux documents.",
-  expectedAnswer: "L’aménagement des cours d’eau, notamment la construction de glissoires, facilite le transport des billots par flottage. Les besoins du marché américain en bois de construction encouragent les marchands à exploiter des forêts plus éloignées. Accepter une formulation équivalente pour chaque facteur, dans n’importe quel ordre.",
+  expectedAnswer: "Deux facteurs distincts suffisent : les aménagements des cours d’eau, comme la glissoire ou le canal visible sur le plan, facilitent le transport des billots; la demande américaine en bois de construction encourage les marchands à étendre les coupes vers des forêts plus éloignées. Une réponse concise intégrant un indice de chaque document est recevable, dans n’importe quel ordre. Ne pas exiger toutes les rivières, les noms des marchands, une citation ou une longue explication. Flottage et glissoires appartiennent au même facteur de transport. La rareté évoquée dans le texte concerne les États-Unis, pas une pénurie générale de bois au Québec.",
   historicalDocumentIds: FORESTRY_DEVELOPMENT_FACTORS_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Nommer uniquement des lieux sans identifier de facteur.",

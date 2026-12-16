@@ -63,7 +63,7 @@ export const POLITIQUE_NATIONALE_FREE_FARMS_MEASURE_QUESTION = {
   format: "document-interpretation",
   prompt: "Explique une des mesures de la Politique nationale mise de l’avant par ce document historique.",
   instruction: "Identifie la mesure, puis appuie ton explication sur un élément précis de l’affiche.",
-  expectedAnswer: "Le document met de l’avant la colonisation des terres de l’Ouest. Le gouvernement offre des concessions de 160 acres au Manitoba, dans les Territoires du Nord-Ouest et en Colombie-Britannique afin d’attirer des immigrants et de favoriser leur établissement comme agriculteurs. L’offre est présentée comme gratuite dans la publicité, mais l’obtention définitive de la terre exige le respect de conditions de résidence et de mise en valeur.",
+  expectedAnswer: "Expliquer l’attribution de terres pour attirer des colons agricoles et peupler l’Ouest suffit, avec un indice de l’affiche : offre de fermes gratuites, 160 acres, lieux de l’Ouest annoncés ou scènes agricoles. Une mesure, son objectif et un indice visible suffisent. La mention de l’offre de 160 acres intégrée à une explication du peuplement constitue déjà l’appui : ne pas demander de nommer un autre détail ou de préciser que l’élève le voit sur l’affiche. Ne pas exiger le chiffre exact, les trois régions, la carte du monde ou un exposé des conditions de résidence et de mise en valeur. Ces conditions sont à rappeler seulement si l’élève affirme que tout terrain est donné définitivement sans condition. L’Ouest n’est pas un territoire sans habitants.",
   historicalDocumentIds: [POLITIQUE_NATIONALE_FREE_FARMS_GOVERNMENT_POSTER_DOCUMENT.id],
   commonErrors: [
     "Nommer seulement l’immigration sans expliquer l’établissement sur des terres de l’Ouest.",

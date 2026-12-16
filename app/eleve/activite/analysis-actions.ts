@@ -1,5 +1,6 @@
 "use server";
 
+import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
 import { cookies } from "next/headers";
 import { getStudentAccessRuntime, STUDENT_SESSION_COOKIE } from "@/lib/student-access/local-runtime";
 import { DatabaseStudentLearningSessionProvider } from "@/lib/student-learning-session/database-provider";
@@ -113,6 +114,8 @@ function validRequest(value: AnalysisRequest) {
 
 function validPriorTurn(value: AnalysisRequest["priorTurn"]) {
   if (value === undefined) return true;
+  if (value.usedDocumentIds !== undefined && (!Array.isArray(value.usedDocumentIds) || value.usedDocumentIds.length > 12
+    || value.usedDocumentIds.some(id => typeof id !== "string" || id.length > 200))) return false;
   return ["satisfactory", "partially_satisfactory", "insufficient", "non_exploitable"].includes(value.pedagogicalOutcome)
     && [value.observedStrengths, value.missingElements].every((items) => Array.isArray(items) && items.length <= 4
       && items.every((item) => typeof item === "string" && item.length <= 500));
@@ -158,7 +161,7 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
     let usedFallback = false;
     if (process.env.SOCRATO_PEDAGOGICAL_ANALYZER === "openai") {
       let lastError: unknown;
-      const attempts = definition.writingMethod === "ARP" ? 1 : STUDENT_ANALYSIS_ATTEMPTS;
+      const attempts = definition.writingMethod === "ARP" || sectionAGuide(question.id) ? 1 : STUDENT_ANALYSIS_ATTEMPTS;
       for (let attempt = 1; attempt <= attempts; attempt += 1) {
         const startedAt = Date.now();
         try {
@@ -172,7 +175,7 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
         }
       }
       if (lastError) {
-        if (definition.writingMethod === "ARP") throw lastError;
+        if (definition.writingMethod === "ARP" || sectionAGuide(question.id)) throw lastError;
         candidate = analyzeDeterministically(response, definition);
         usedFallback = true;
       }
@@ -182,7 +185,7 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
     const analysis = validateStructuredAnalysis(discardUnknownPedagogicalIds(candidate, definition), definition);
     return { ok: true as const, analysis, usedFallback };
   } catch {
-    return { ok: false as const, error: "Socrato a réessayé automatiquement, mais l’analyse reste indisponible. Ta réponse est conservée : tu peux réessayer ou continuer sans évaluation." };
+    return { ok: false as const, error: "Socrato n’a pas pu analyser ta réponse. Ta réponse est conservée : tu peux réessayer ou continuer sans évaluation." };
   }
 }
 

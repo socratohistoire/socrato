@@ -25,7 +25,7 @@ test("les deux extraits associés proviennent de John A. Macdonald", () => {
 
 test("la question fait expliquer les motifs de Macdonald et discriminer le document sur la Confédération", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION), {});
-  assert.equal(POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION.prompt, "Pourquoi John A. Macdonald propose-t-il la Politique nationale dans les années 1870?");
+  assert.match(POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION.prompt, /Pourquoi.*Macdonald.*Politique nationale.*1870.*deux raisons.*extrait/iu);
   assert.equal(POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION.operationId, "causes_and_consequences");
   assert.deepEqual(POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION.historicalDocumentIds, ["PN-T-005", "AANB-T-001"]);
   assert.deepEqual(POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION.distractors, ["AANB-T-001"]);

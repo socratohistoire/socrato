@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { PROGRAMME_REVISION_NOTIONS, PROGRAMME_REVISION_PAGES, PROGRAMME_REVISION_SOURCE, type ProgrammeRevisionPage, type ProgrammeRevisionParagraph } from "@/lib/programme-revision-1840-1896-content";
 import { PROGRAMME_REVISION_BASE_PATH, PROGRAMME_REVISION_STORAGE_KEY, assessProgrammeRevisionPage, emptyProgrammeRevisionState, placeProgrammeRevisionWord, programmeRevisionFields, programmeRevisionProgress, programmeRevisionResponseText, programmeRevisionWordForAnswer, programmeRevisionWordUsage, restoreProgrammeRevisionState, returnProgrammeRevisionWord, updateProgrammeRevisionAnswer } from "@/lib/programme-revision-1840-1896";
 import "./programme-revision-workbook.css";
@@ -25,7 +25,7 @@ export function ProgrammeRevisionWorkbook({ page }: { page: ProgrammeRevisionPag
   const feedbackRef = useRef<HTMLElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestStateRef = useRef(state);
-  latestStateRef.current = state;
+  useLayoutEffect(() => { latestStateRef.current = state; }, [state]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {

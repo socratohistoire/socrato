@@ -5,9 +5,10 @@ import type { StudentSession, StudentSessionRepository } from "../lib/student-ac
 import { loadAuthorizedStudentDashboard } from "../lib/student-dashboard/access.ts";
 import { createDemoStudentDashboard, DEMO_INTELLECTUAL_OPERATIONS, LocalDemoStudentDashboardProvider } from "../lib/student-dashboard/demo-provider.ts";
 import { ACTE_UNION_HISTORICAL_KNOWLEDGE } from "../lib/student-dashboard/historical-knowledge-catalog.ts";
+import { conciseStrategy, conciseStrengths } from "../lib/student-dashboard/concise-summary.ts";
 import { getHistoricalPeriodLabel } from "../lib/student-dashboard/historical-period.ts";
 import { getKnowledgeScrollState, getNextKnowledgeScrollTop } from "../lib/student-dashboard/knowledge-scroll.ts";
-import { ACTIVITY_STATUS_LABELS, ACTIVITY_TYPE_LABELS, getActivityActionLabel, getWorkedHistoricalKnowledge, getWorkedOperations } from "../lib/student-dashboard/presentation.ts";
+import { ACTIVITY_STATUS_LABELS, ACTIVITY_TYPE_LABELS, getActivityActionLabel, getWorkedHistoricalKnowledge, getWorkedOperations, getNotionsHistoricalPeriod } from "../lib/student-dashboard/presentation.ts";
 import type { StudentDashboardProvider } from "../lib/student-dashboard/provider.ts";
 import { getActivityDashboardUrl, getConsolidationStrategyKey, getLearningSessionUrl, getSelectedActivity, prioritizeDashboardActivities } from "../lib/student-dashboard/selection.ts";
 import type { StudentDashboardData } from "../lib/student-dashboard/types.ts";
@@ -132,7 +133,7 @@ test("propose une consolidation seulement pour une difficulté persistante", () 
   assert.doesNotMatch(viewSource, /title: "Les connaissances travaillées"/);
   assert.match(viewSource, /consolidationStatuses = new Set\(\["needs_work"\]\)/);
   assert.match(viewSource, /hasActionableConsolidation \? getConsolidationSessionUrl/);
-  assert.match(viewSource, /hasActionableConsolidation \? \[\{ kind: "recommend", title: "Activité de consolidation"/);
+  assert.match(viewSource, /consolidationHref && <Link className="consolidation-action"/);
   assert.match(viewSource, /Commencer l’activité de consolidation/);
   assert.match(cssSource, /\.consolidation-action\{/);
 });
@@ -150,7 +151,7 @@ test("conserve une identité précise pour la stratégie qui associe les dates a
 test("ne propose aucune consolidation sans stratégie concrète", () => {
   assert.match(viewSource, /const hasActionableConsolidation = confirmedTargets\.length > 0 && consolidationEntries\.length > 0/);
   assert.match(viewSource, /const consolidationHref = hasActionableConsolidation \?/);
-  assert.match(viewSource, /entry === "Aucune stratégie prioritaire pour le moment\."/);
+  assert.match(viewSource, /strategy && <Strategy entry=\{strategy\}/);
 });
 
 test("révèle progressivement le bilan après le lien de fin de séance", () => {
@@ -225,10 +226,10 @@ test("préserve les modes clair et sombre avec la palette approuvée", () => {
   assert.match(viewSource, /<ThemeToggle/);
 });
 
-test("renforce le contraste du bilan Socrato en thème clair", () => {
-  assert.match(cssSource, /\[data-theme="light"\] \.summary-panel \{[^}]*background:linear-gradient\(145deg,#173b57,#254b66\); color:#fffaf2/);
-  assert.match(cssSource, /\[data-theme="light"\] \.summary-item p \{ color:#f1f4f6; \}/);
-  assert.match(cssSource, /\[data-theme="light"\] \.summary-recommend\{color:#78c7ee\}/);
+test("emploie les couleurs claires du tableau de bord pour le bilan et le nom Socrato", () => {
+  assert.match(cssSource, /\[data-theme="light"\] \.summary-panel \{\s*background: var\(--surface\);\s*color: var\(--ink\)/);
+  assert.match(cssSource, /\[data-theme="light"\] \.student-dashboard \.brand-name \{ color:var\(--ink\)/);
+  assert.match(cssSource, /\.summary-item p, \.summary-item ul, \.results-heading h2, \.result-row h3\) \{ color: var\(--ink\)/);
   assert.match(cssSource, /\.consolidation-action\{border-color:#78c7ee;background:#176b9c;color:#fff/);
 });
 
@@ -237,15 +238,22 @@ test("intègre le conseil de lecture et les éléments oubliés dans les éléme
   assert.match(viewSource, /confirmedTargets\.length \? activity\.summary\.consolidationTargets\.filter/);
   assert.doesNotMatch(viewSource, /confirmedTargets\.map\(\(\{ label \}\) => label\)/);
   assert.match(viewSource, /\^Décomposer la consigne/);
-  assert.match(viewSource, /title: "Ma stratégie pour progresser", entries: consolidationEntries/);
+  assert.match(viewSource, /<h3>Ma stratégie pour progresser<\/h3>/);
   assert.doesNotMatch(viewSource, /<p className="summary-reading-advice"/);
   assert.doesNotMatch(viewSource, /unansweredElementExample/);
 });
 
-test("garde l’activité de consolidation sous forme de synthèse générale", () => {
-  assert.match(viewSource, /const formatStrategy = item\.kind === "consolidate"/);
-  assert.match(viewSource, /if \(!formatStrategy\)[\s\S]*return body \? <div className="summary-entry"><strong>\{title\}<\/strong><p>\{body\}<\/p><\/div> : <p>\{entry\}<\/p>/);
-  assert.match(viewSource, /kind: "recommend", title: "Activité de consolidation", entries: \[nextStep\]/);
+test("le bilan présente au plus deux réussites distinctes, sans reprendre les citations", () => {
+  assert.deepEqual(conciseStrengths(["Comparer\nTu peux garder « exemple ».", "Comparer\nEncore.", "Établir un fait. Autre phrase.", "Autre réussite"]), ["Comparer", "Établir un fait."]);
+  assert.deepEqual(conciseStrengths(["", "   "]), []);
+  assert.match(viewSource, /<details className="summary-more">/);
+});
+
+test("présente seulement la première phrase du conseil avant de déplier les détails", () => {
+  assert.equal(conciseStrategy("Situer\nQuestion\nQ1\nÀ vérifier\nLa date.\nComment progresser\nAssocie chaque date à un fait. Vérifie l’ordre."), "Associe chaque date à un fait.");
+  assert.equal(conciseStrategy("Comparer\nDifficulté observée\nCritère\nComment travailler cette opération\nPour réaliser cette opération, choisis un critère."), "Choisis un critère.");
+  assert.equal(conciseStrategy("Vérifie la date. Relis le texte."), "Vérifie la date.");
+  assert.match(viewSource, /<SummaryEntry entry=\{entry\} \/>/);
 });
 
 test("compacte le bilan et annonce les notions abordées", () => {
@@ -280,16 +288,12 @@ test("place une activité assignée non terminée dans la carte principale avant
 });
 
 test("présente le bilan dans une grille de deux colonnes", () => {
-  assert.match(viewSource, /kind: "recommend", title: "Activité de consolidation"/);
+  assert.match(viewSource, /<Strengths entries=\{activity.summary.strengths\}/);
+  assert.match(viewSource, /<OperationResults items=\{activity.operations\}/);
   assert.doesNotMatch(viewSource, /kind: "workbook"|À revoir dans ton cahier/);
-  assert.match(viewSource, /operations=\{activity\.operations\}/);
-  assert.match(viewSource, /kind: "operations", title: "Mes opérations intellectuelles"/);
-  assert.ok(viewSource.indexOf('kind: "strength"') < viewSource.indexOf('kind: "consolidate"'));
-  assert.ok(viewSource.indexOf('kind: "consolidate"') < viewSource.indexOf('kind: "operations"'));
-  assert.ok(viewSource.indexOf('kind: "operations"') < viewSource.indexOf('kind: "recommend"'));
   assert.match(viewSource, /className="summary-operations summary-item"><span aria-hidden="true"><ReasoningIcon/);
   assert.match(viewSource, /className="summary-column"/);
-  assert.match(viewSource, /kind === "strength" \|\| kind === "operations"/);
+  assert.match(viewSource, /<div className="summary-grid" key=\{activity.id\}>/);
   assert.match(cssSource, /\.summary-column\{min-width:0;display:flex;flex-direction:column;gap:26px\}/);
   assert.match(viewSource, /function SummaryEntry/);
   assert.doesNotMatch(viewSource, /À essayer dès la prochaine question|summary-entry-priority/);
@@ -318,7 +322,7 @@ test("rend la page responsive, zoomable et accessible", () => {
 });
 
 test("conserve une région compacte accessible pour les opérations", () => {
-  assert.match(viewSource, /<OperationResults items=\{operations\}/);
+  assert.match(viewSource, /<OperationResults items=\{activity\.operations\}/);
   assert.match(cssSource, /\.results-panel \{[^}]*height:380px/);
   assert.match(cssSource, /\.results-list \{[^}]*overflow-y:auto/);
 });
@@ -425,7 +429,8 @@ test("affiche l’état vide des opérations lorsque rien n’est travaillé", (
   const unstarted = getSelectedActivity(createDemoStudentDashboard("demo-activity-industrialisation"));
   assert.equal(getWorkedOperations(unstarted.operations).length, 0);
   assert.equal(getWorkedHistoricalKnowledge(unstarted.historicalKnowledge).length, 0);
-  assert.match(viewSource, /Tes résultats apparaîtront ici après le début de l’activité/);
+  assert.match(viewSource, /Les résultats apparaîtront ici après le début de l’activité/);
+  assert.match(viewSource, /Aucune opération évaluée/);
   assert.doesNotMatch(viewSource, /Tes connaissances travaillées apparaîtront ici au fil de l’activité/);
 });
 
@@ -461,4 +466,10 @@ test("conserve l’identité visuelle et la hiérarchie du modèle", () => {
   assert.doesNotMatch(viewSource, /DASHBOARD_LABELS\.knowledge/);
   assert.match(viewSource, /DASHBOARD_LABELS\.activities/);
   assert.match(cssSource, /\.main-activity-card\.activity-teacher_assigned \{[^}]*border-width:3px[^}]*box-shadow:/);
+});
+
+test("résume les notions d’une activité par leurs bornes historiques", () => {
+  assert.deepEqual(getNotionsHistoricalPeriod(["migrations", "industrie-forestiere"]), { startYear: 1840, endYear: 1896 });
+  assert.deepEqual(getNotionsHistoricalPeriod(["acte-union"]), { startYear: 1840, endYear: 1896 });
+  assert.deepEqual(getNotionsHistoricalPeriod([]), { displayLabel: "Histoire du Québec et du Canada" });
 });

@@ -11,7 +11,7 @@ test("Revenue comparison asks for one difference and one similarity", () => {
   assert.deepEqual(q.historicalDocumentIds, ["RFP-S-001", "RFP-T-009"]);
   assert.equal(q.operationId, "differences_and_similarities");
   assert.match(q.prompt, /une différence et une similitude/);
-  assert.match(q.expectedAnswer, /les deux ordres de gouvernement peuvent prélever des taxes/);
+  assert.match(q.expectedAnswer, /les deux peuvent percevoir des taxes directes/iu);
   assert.equal(q.sourceCatalog.length, 2);
   assert.equal(q.review.approvedAt, null);
   for (const document of GOVERNMENT_REVENUE_DOCUMENTS) assert.deepEqual(validateHistoricalDocument(document), {});

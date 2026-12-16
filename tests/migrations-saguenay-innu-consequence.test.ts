@@ -24,12 +24,9 @@ test("documente la revendication territoriale innue et les effets de la colonisa
 
 test("situe précisément la conséquence entre 1838 et 1896", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION.prompt,
-    "Expliquez une conséquence de l’ouverture à la colonisation du Saguenay–Lac-Saint-Jean, entre 1838 et 1896.",
-  );
+  assert.match(MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION.prompt, /conséquence.*Saguenay–Lac-Saint-Jean.*colonisation.*Innus.*1838 et 1896/iu);
   assert.equal(MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION.operationId, "causes_and_consequences");
-  assert.match(MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION.expectedAnswer, /vente de lots[\s\S]*appauvrissement[\s\S]*chasse et de pêche[\s\S]*Mashteuiatsh/i);
+  assert.match(MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION.expectedAnswer, /occupation.*accès aux territoires.*chasse.*pêche.*subsistance/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_SAGUENAY_INNU_CONSEQUENCE_QUESTION.id));
 });
 

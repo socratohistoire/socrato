@@ -9,6 +9,7 @@ import {
   createHistoricalRecordReviewDraft,
   getIntellectualOperation,
   getSecondaryFourKnowledgeHeading,
+  getSecondaryFourPeriod,
   INTELLECTUAL_OPERATIONS,
   INTELLECTUAL_OPERATION_SOURCES,
   type HistoricalRecord,
@@ -141,7 +142,9 @@ export function ReferenceValidationView({ record, initialSection = "lecture" }: 
   const archivedCorrectionHistory = correctionHistory.filter(({ itemId }) => !correctionTargets.has(itemId));
   const operationSources = new Map(INTELLECTUAL_OPERATION_SOURCES.map((source) => [source.id, source]));
   const statusLabel = review.status === "approved" ? "Approuvé localement" : review.status === "changes-requested" ? "Corrections demandées" : "En validation";
-  const knowledgeHeadingLabel = getSecondaryFourKnowledgeHeading(record.knowledgeHeadingId)?.officialLabel ?? record.title;
+  const knowledgeHeading = getSecondaryFourKnowledgeHeading(record.knowledgeHeadingId);
+  const period = knowledgeHeading ? getSecondaryFourPeriod(knowledgeHeading.periodId) : undefined;
+  const knowledgeHeadingLabel = knowledgeHeading?.officialLabel ?? record.title;
   const editorialRevisionLog = record.knowledgeHeadingId === "acte-union" ? EDITORIAL_REVISION_LOG : [];
 
   function validateGroup(ids: readonly string[], label: string) {
@@ -174,7 +177,7 @@ export function ReferenceValidationView({ record, initialSection = "lecture" }: 
 
   return <main id="reference-top" className="reference-admin">
     <header className="reference-admin__header">
-      <div><p>Administration · Référentiel pédagogique</p><h1>{knowledgeHeadingLabel}</h1><span>1840-1896 · La formation du régime fédéral canadien</span></div>
+      <div><p>Administration · Référentiel pédagogique</p><h1>{knowledgeHeadingLabel}</h1><span>{period ? `${period.officialPeriodLabel} · ${period.officialSocialReality}` : record.scope}</span></div>
       <div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
     </header>
 
@@ -201,7 +204,7 @@ export function ReferenceValidationView({ record, initialSection = "lecture" }: 
         <dl>
           <div><dt>État</dt><dd>Brouillon non approuvé</dd></div>
           <div><dt>Version de travail</dt><dd>{review.version || "À préciser"}</dd></div>
-          <div><dt>Corpus</dt><dd>{record.manual.sections.length} chapitres · {manualParagraphs.length} paragraphes · {manualTables.length} tableaux · {record.sourceCatalog.length} sources</dd></div>
+          <div><dt>Corpus</dt><dd>{record.manual.sections.length} chapitres · {manualParagraphs.length} paragraphes · {manualTables.length} {manualTables.length === 1 ? "tableau" : "tableaux"} · {record.sourceCatalog.length} sources</dd></div>
         </dl>
       </header>
       <div className="reading-notices">

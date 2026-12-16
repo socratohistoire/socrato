@@ -6,7 +6,7 @@ test("présente les points forts comme des apprentissages précis plutôt que co
   const strengths = getSharedStrengths({
     savedStrengths: [],
     questionIds: ["question:acte-union:document-interpretation-002"],
-    operationLabels: { causes_and_consequences: "Établir des liens de causalité" },
+    operationLabels: { changes_and_continuities: "Déterminer des changements et des continuités" },
     questionRuntime: [{
       questionId: "question:acte-union:document-interpretation-002", attemptNumber: 1, hintLevel: 0,
       hintRequestCount: 0, nonExploitableCount: 0, status: "completed",
@@ -14,13 +14,13 @@ test("présente les points forts comme des apprentissages précis plutôt que co
         responseDisposition: "substantive", pedagogicalOutcome: "satisfactory", historicalAccuracy: "demonstrated",
         documentUse: "demonstrated", justificationQuality: "demonstrated", primaryOperationPerformance: "demonstrated",
         demonstratedKnowledgeIds: [], observedOperationIds: [], usedDocumentIds: [],
-        observedStrengths: ["Tu expliques précisément que l’Union crée une seule province composée du Canada-Est et du Canada-Ouest."],
+        observedStrengths: ["Tu expliques que les deux anciennes colonies font désormais leurs lois dans un Parlement commun."],
         missingElements: [], nextAction: "complete_question", confidence: "high",
       },
     }],
   });
-  assert.match(strengths[0] ?? "", /^Comprendre la création de la Province du Canada\n/);
-  assert.doesNotMatch(strengths[0] ?? "", /^Établir des liens de causalité/);
+  assert.match(strengths[0] ?? "", /^Comprendre la mise en place d’un Parlement commun\n/);
+  assert.doesNotMatch(strengths[0] ?? "", /^Déterminer des changements et des continuités/);
 });
 
 test("fournit exactement le même bilan précis aux vues élève et enseignant", () => {

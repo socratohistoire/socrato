@@ -1,3 +1,5 @@
+import { partHint } from "../pedagogical-reference/section-a/index.ts";
+import { validReview } from "./section-a-state.ts";
 import { createPedagogicalFeedback } from "./feedback.ts";
 import { explicitHelpRequestKind } from "./help-request.ts";
 import type { PedagogicalClock, ResponseAnalyzer, SummaryProducer, WorkbookReferenceProvider } from "./ports.ts";
@@ -75,11 +77,29 @@ function currentDefinition(definition: PedagogicalSessionDefinition, state: Peda
 }
 
 function nextHintLevel(runtime: QuestionRuntimeState): ExplicitHintLevel | null {
+  const review = runtime.lastAnalysis?.sectionA;
+  if (review && review.target >= 0) {
+    if (review.items[review.target].level === 2) return null;
+    return runtime.hintLevel === 0 ? 1 : 2;
+  }
   if (runtime.hintLevel >= MAX_EXPLICIT_HINT_LEVEL) return null;
   return (runtime.hintLevel + 1) as ExplicitHintLevel;
 }
 
-function hintFor(question: PedagogicalQuestionDefinition, level: ExplicitHintLevel): PedagogicalHint {
+// Les pistes sont propres à chaque élément. Le niveau global sert au bilan.
+function afterHint(analysis: QuestionRuntimeState["lastAnalysis"]) {
+  const review = analysis?.sectionA;
+  if (!analysis || !review || review.target < 0) return analysis;
+  const items = review.items.with(review.target, { ...review.items[review.target], level: 2 });
+  return { ...analysis, sectionA: { ...review, items } };
+}
+
+function hintFor(question: PedagogicalQuestionDefinition, level: ExplicitHintLevel, runtime: QuestionRuntimeState): PedagogicalHint {
+  const review = runtime.lastAnalysis?.sectionA;
+  if (validReview(review, question.id) && review.target >= 0) {
+    const hint = partHint(question.id, question.documentIds, review.target, 2);
+    if (hint) return { level, ...hint, relatedRuleIds: ["PED-HINT-003"] };
+  }
   return {
     level,
     text: question.hintSequence[level],
@@ -95,9 +115,9 @@ export function requestNextHint(
   const { question, runtime } = currentDefinition(definition, state);
   const level = nextHintLevel(runtime);
   if (level === null) return { state, questionCompleted: false, sessionCompleted: false };
-  const updatedRuntime = { ...runtime, hintLevel: level, hintRequestCount: runtime.hintRequestCount + 1 };
+  const updatedRuntime = { ...runtime, lastAnalysis: afterHint(runtime.lastAnalysis), hintLevel: level, hintRequestCount: runtime.hintRequestCount + 1 };
   const questionStates = state.questionStates.with(state.currentQuestionIndex, updatedRuntime);
-  return { state: { ...state, questionStates }, hint: hintFor(question, level), questionCompleted: false, sessionCompleted: false };
+  return { state: { ...state, questionStates }, hint: hintFor(question, level, runtime), questionCompleted: false, sessionCompleted: false };
 }
 
 function advancedMastery(analysis: StructuredResponseAnalysis, question: PedagogicalQuestionDefinition) {
@@ -202,9 +222,14 @@ export async function submitStudentResponse(
   const response: StudentResponse = {
     sessionId: state.sessionId, activityId: state.activityId, questionId: question.id, notionId: question.notionId,
     primaryOperationId: question.primaryOperationId, operationIds: [...question.operationIds], historicalKnowledgeIds: [...question.historicalKnowledgeIds], documentIds: [...question.documentIds],
-    attemptNumber, hintLevel: runtime.hintLevel, content,
+    // Le guidage illimité des Rébellions conserve son compteur local au-delà du dernier niveau de l’API.
+    attemptNumber: attemptLimit === null ? Math.min(attemptNumber, MAX_PEDAGOGICAL_ATTEMPTS) : attemptNumber,
+    hintLevel: runtime.hintLevel, content,
     priorTurn: runtime.lastAnalysis ? {
       pedagogicalOutcome: runtime.lastAnalysis.pedagogicalOutcome,
+      ...(runtime.lastAnalysis.sectionA ? {
+        sectionA: runtime.lastAnalysis.sectionA, usedDocumentIds: runtime.lastAnalysis.usedDocumentIds,
+      } : {}),
       observedStrengths: [...runtime.lastAnalysis.observedStrengths],
       missingElements: [...runtime.lastAnalysis.missingElements],
     } : undefined,
@@ -222,7 +247,14 @@ export async function submitStudentResponse(
     ?? (analysis.responseDisposition === "answer_request" ? "asks_for_answer"
       : analysis.responseDisposition === "help_request" ? "general" : null);
   const requestsHelp = helpRequest !== null;
-  const recordedAttemptNumber = requestsHelp || analysisUnavailable ? runtime.attemptNumber : attemptNumber;
+  // Au dernier essai, laisser finir les autres éléments si la correction ciblée a réussi.
+  const prior = runtime.lastAnalysis?.sectionA;
+  const review = analysis.sectionA;
+  const progressing = attemptNumber === attemptLimit && prior && review && review.target >= 0
+    && review.items[prior.target]?.status === "accepted"
+    && review.items.filter(i => i.status === "accepted").length > prior.items.filter(i => i.status === "accepted").length;
+  const recordedAttemptNumber = requestsHelp || analysisUnavailable || review?.clarify || progressing
+    ? runtime.attemptNumber : attemptNumber;
   const nonExploitableCount = runtime.nonExploitableCount + (!requestsHelp && !analysisUnavailable && analysis.pedagogicalOutcome === "non_exploitable" ? 1 : 0);
   const offeredHintLevel = requestsHelp ? nextHintLevel(runtime) : null;
   const instructionOmissionDetected = attemptNumber === 1
@@ -238,7 +270,9 @@ export async function submitStudentResponse(
     ...runtime,
     attemptNumber: recordedAttemptNumber,
     nonExploitableCount,
-    lastAnalysis: analysis,
+    // Une demande d’aide, une panne ou un message hors sujet ne remplace pas la grille.
+    lastAnalysis: runtime.lastAnalysis?.sectionA && analysis.responseDisposition !== "substantive"
+      ? (offeredHintLevel ? afterHint(runtime.lastAnalysis) : runtime.lastAnalysis) : analysis,
     status: "awaiting_response",
     hintLevel: offeredHintLevel ?? runtime.hintLevel,
     hintRequestCount: runtime.hintRequestCount + (offeredHintLevel ? 1 : 0),
@@ -253,12 +287,15 @@ export async function submitStudentResponse(
     technicalNotice: "L’analyse pédagogique est temporairement indisponible.",
     relatedRuleIds: ["PED-AI-009"],
   } : createPedagogicalFeedback(analysis, question, nonExploitableCount, mustComplete, helpRequest ?? false, state.currentQuestionIndex === definition.questions.length - 1);
+  if (requestsHelp && offeredHintLevel === null && runtime.lastAnalysis?.sectionA) {
+    feedback.studentFacingText = "Tu peux répondre seulement à la dernière piste. Garde les parties déjà réussies.";
+  }
   let nextState = { ...state, questionStates: state.questionStates.with(state.currentQuestionIndex, updatedRuntime) };
   if (mustComplete) nextState = completeQuestion(definition, nextState, question, updatedRuntime, analysis, clock);
   return {
     state: nextState,
     feedback,
-    hint: offeredHintLevel ? hintFor(question, offeredHintLevel) : undefined,
+    hint: offeredHintLevel ? hintFor(question, offeredHintLevel, runtime) : undefined,
     questionCompleted: mustComplete,
     sessionCompleted: nextState.status === "completed",
   };

@@ -29,7 +29,7 @@ export default function StudentAccessPage() {
               className="h-[64px] w-[64px] translate-x-2 object-contain sm:h-[74px] sm:w-[74px] sm:translate-x-3"
             />
             <div className="ml-1 flex h-[64px] flex-col justify-center sm:h-[74px]">
-              <div className="font-[family:var(--font-cormorant)] text-[1.6rem] font-semibold leading-none tracking-[0.02em] sm:text-[1.9rem]">
+              <div className="socrato-wordmark text-[1.6rem] sm:text-[1.9rem]">
                 SOCRATO
               </div>
               <div className="mt-1.5 hidden text-[0.58rem] tracking-[0.11em] text-slate-600 sm:block sm:text-[0.62rem]">

@@ -40,7 +40,7 @@ export default function Home() {
 
             {/* Nom et sous-titre */}
             <div className="ml-1 flex h-[64px] flex-col justify-center sm:h-[74px]">
-              <div className="font-[family:var(--font-cormorant)] text-[1.6rem] font-semibold leading-none tracking-[0.02em] sm:text-[1.9rem]">
+              <div className="socrato-wordmark text-[1.6rem] sm:text-[1.9rem]">
                 SOCRATO
               </div>
 

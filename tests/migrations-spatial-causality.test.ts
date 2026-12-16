@@ -74,18 +74,15 @@ test("permet d’agrandir chaque document de la banque sans conserver les cercle
   const map = readFileSync("public/historical-documents/migrations-atlantique-canada-europe-natural-earth.svg", "utf8");
   assert.match(view, /migration-document-expand/);
   assert.match(view, /expandedCauseDocument/);
-  assert.match(view, /closest\("button, details, a"\)/);
+  assert.match(view, /causeOpener\.current\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(view, /closest\("button, details, a, \.question-selectable-text"\)/);
   assert.doesNotMatch(map, /route-origin--new-england|route-origin--local/);
 });
 
-test("affiche la rétroaction de la carte dans une grande fenêtre à fermer avant la correction", () => {
+test("garde la rétroaction de la carte sous l’activité sans fenêtre surgissante", () => {
   const view = readFileSync("app/eleve/activite/[activityId]/session-view.tsx", "utf8");
-  const styles = readFileSync("app/eleve/activite/[activityId]/session.css", "utf8");
-  assert.match(view, /association-feedback-dialog/);
-  assert.match(view, /Quelques associations sont à revoir/);
-  assert.match(view, /Fermer et corriger mes réponses/);
+  assert.doesNotMatch(view, /association-feedback-dialog|reviewDialogOpen|Fermer et corriger mes réponses/);
+  assert.match(view, /<InteractiveFeedback message=\{feedback\}/);
   assert.match(view, /Les mouvements sont bien placés\. Relis les documents-causes/);
-  assert.match(view, /completed \|\| reviewDialogOpen/);
-  assert.match(styles, /\.association-feedback-dialog-backdrop\{position:fixed/);
-  assert.match(styles, /font-size:clamp\(28px,4vw,40px\)/);
+  assert.match(view, /Corrige tes associations, puis vérifie à nouveau/);
 });

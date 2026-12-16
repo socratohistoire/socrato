@@ -7,7 +7,7 @@ import { validateHistoricalDocument } from "../lib/pedagogical-reference/histori
 
 test("1887: libellé exact et trois extraits primaires accessibles aux élèves", () => {
   const q = CONFERENCE_1887_QUESTION;
-  assert.equal(q.prompt, "Quelles revendications les premiers ministres provinciaux défendent-ils lors de la conférence interprovinciale de 1887?");
+  assert.match(q.prompt, /revendication politique.*revendication financière.*1887/iu);
   assert.equal(q.operationId, "establish_facts");
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({id}) => id === q.id));
   assert.deepEqual(q.historicalDocumentIds, ["RFP-T-011", "RFP-T-012", "RFP-T-013"]);
@@ -19,5 +19,5 @@ test("1887: libellé exact et trois extraits primaires accessibles aux élèves"
     assert.match(student?.rightsLabel ?? "", /Traduction française/);
   }
   assert.match(q.expectedAnswer, /formulation équivalente/);
-  assert.match(q.expectedAnswer, /politique et financière/);
+  assert.match(q.expectedAnswer, /politique.*financière.*autonomie provinciale.*subventions/iu);
 });

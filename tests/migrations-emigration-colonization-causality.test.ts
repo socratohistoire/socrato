@@ -11,10 +11,7 @@ import { createDemoStudentLearningSession } from "../lib/student-learning-sessio
 
 test("formule un lien causal sans renvoyer à des numéros de documents", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION.prompt,
-    "Établissez un lien de causalité entre l’émigration des Canadiens français vers les États-Unis et le financement de chemins de colonisation au Québec à la fin du XIXe siècle.",
-  );
+  assert.match(MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION.prompt, /lien de causalité.*émigration.*États-Unis.*financement.*chemins de colonisation.*Québec.*XIXe/iu);
   assert.doesNotMatch(MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION.prompt, /document/i);
   assert.doesNotMatch(MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION.instruction, /document/i);
   assert.equal(MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION.operationId, "causal_connections");

@@ -19,6 +19,16 @@ const normalized = (value: string) => value.trim().toLocaleLowerCase("fr-CA");
 const asksForMultipleElements = (prompt: string | undefined) => Boolean(prompt && /\b(deux|trois|plusieurs|au moins|d’une part|d'autre part|d’autre part|ainsi que)\b|\b(et|puis)\b/iu.test(prompt));
 const describesInstructionOmission = (value: string) => /\b(deuxième|second(?:e)?|élément manquant|oubli(?:é)?|n['’]a pas été|pas (?:été )?(?:expliqué|nommé|indiqué|traité)|ne répond pas à|partie de la consigne)\b/iu.test(value);
 
+const unionStrengths: Readonly<Record<string, string>> = {
+  "question:acte-union:document-interpretation-002": "Comprendre la mise en place d’un Parlement commun",
+  "question:acte-union:short-answer-007": "Expliquer le changement de statut du français au Parlement",
+  "question:acte-union:document-interpretation-008": "Relier la confiance du Parlement à la réduction des tensions",
+  "question:acte-union:document-interpretation-009": "Expliquer le projet d’assimilation de Durham",
+  "question:acte-union:document-interpretation-015": "Expliquer les avantages économiques attendus par Durham",
+  "question:acte-union:development-001": "Expliquer le passage des Rébellions à l’Union puis au gouvernement responsable",
+  "question:acte-union:development-005": "Distinguer l’objectif de Durham et l’opposition de La Fontaine",
+};
+
 export function getSharedStrengths(input: SharedStrengthsInput) {
   const strengths: string[] = [];
   const questions = new Map(createCatalogLearningSessionQuestions(input.questionIds).questions.map((question) => [question.id, question]));
@@ -29,10 +39,10 @@ export function getSharedStrengths(input: SharedStrengthsInput) {
     if (!observation) continue;
     const question = questions.get(runtime.questionId);
     const operationId = question?.primaryOperationId;
-    const prompt = question?.prompt ?? "";
+    const prompt = runtime.questionPrompt || question?.prompt || "";
     const subtitle = /transformation politique principale/iu.test(prompt)
       ? "Comprendre la création de la Province du Canada"
-      : /mise en commun des dettes/iu.test(prompt)
+      : unionStrengths[runtime.questionId] ?? (/mise en commun des dettes/iu.test(prompt)
         ? "Expliquer l’injustice du partage des dettes"
         : /réponse britannique.+Rébellions/iu.test(prompt)
           ? "Relier le refus britannique aux Rébellions"
@@ -40,7 +50,7 @@ export function getSharedStrengths(input: SharedStrengthsInput) {
             ? "Comparer les points de vue sur l’Union"
             : /recommandation.+appliquée.+ne l’est pas/iu.test(prompt)
               ? "Distinguer les recommandations de Durham"
-              : operationId ? input.operationLabels[operationId] ?? operationId : "Raisonnement historique";
+              : operationId ? input.operationLabels[operationId] ?? operationId : "Raisonnement historique");
     const comment = observation.trim().split(/(?<=\.)\s+/u)[0];
     const entry = `${subtitle}\n${comment}`;
     if (!strengths.includes(entry)) strengths.push(entry);

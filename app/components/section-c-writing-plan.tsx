@@ -7,7 +7,7 @@ import "./section-c-writing-plan.css";
 export function SectionCWritingPlan({ questionId, storageKey }: { questionId: string; storageKey: string }) {
   const [plan, setPlan] = useState(() => parseSectionCPlan(null));
   const [collapsed, setCollapsed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [pinned, setPinned] = useState<{ left: number; width: number; height: number; top: number } | null>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -15,14 +15,20 @@ export function SectionCWritingPlan({ questionId, storageKey }: { questionId: st
   const naturalHeightRef = useRef(0);
   const columns = sectionCPlanColumns(questionId);
 
-  useEffect(() => {
-    try { setPlan(parseSectionCPlan(window.sessionStorage.getItem(storageKey))); } catch { /* Le plan reste utilisable sans stockage. */ }
-    setLoaded(true);
+  useLayoutEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      let saved: string | null = null;
+      try { saved = window.sessionStorage.getItem(storageKey); } catch { /* Stockage indisponible. */ }
+      setPlan(parseSectionCPlan(saved));
+      setCollapsed(window.matchMedia("(max-height: 800px)").matches);
+      setLoadedKey(storageKey);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [storageKey]);
   useEffect(() => {
-    if (!loaded) return;
+    if (loadedKey !== storageKey) return;
     try { window.sessionStorage.setItem(storageKey, JSON.stringify(plan)); } catch { /* Les notes restent dans la page. */ }
-  }, [loaded, plan, storageKey]);
+  }, [loadedKey, plan, storageKey]);
 
   // Les notes grandissent avec leur contenu : aucun défilement dans les cases.
   useLayoutEffect(() => {

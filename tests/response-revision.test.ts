@@ -33,3 +33,12 @@ test("ne souligne pas une demande d’aide et ne reporte pas l’erreur sur la n
   assert.equal(createResponseRevision(source, { ...analysis, responseDisposition: "help_request", pedagogicalOutcome: "non_exploitable" }), undefined);
   assert.equal(createResponseRevision("La perte des avantages commerciaux encourage les échanges entre colonies.", analysis), undefined);
 });
+
+test("ne souligne aucun acquis pour une réponse juste mais à compléter", () => {
+  assert.equal(createResponseRevision(source, { ...analysis, historicalAccuracy: "demonstrated", primaryOperationPerformance: "demonstrated" }), undefined);
+  assert.equal(createResponseRevision(source, { ...analysis, pedagogicalOutcome: "satisfactory" }), undefined);
+});
+
+test("une erreur de lien reste soulignable même si les faits isolés sont exacts", () => {
+  assert.ok(createResponseRevision(source, { ...analysis, historicalAccuracy: "demonstrated", primaryOperationPerformance: "partial" }));
+});

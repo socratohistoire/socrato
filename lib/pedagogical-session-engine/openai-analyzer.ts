@@ -1,3 +1,9 @@
+import { validReview } from "./section-a-state.ts";
+import { alignQuoteToSource as alignARPQuoteToSource } from "./align-quote.ts";
+export { alignARPQuoteToSource };
+import { sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
+import { REVIEW_INSTRUCTIONS, REVIEW_SCHEMA, reviewSectionA } from "./section-a-review.ts";
+import { simplifyIndustrializationReasons } from "../pedagogical-reference/industrialization-evaluation.ts";
 import { createResponseRevision } from "../student-learning-session/response-revision.ts";
 import type { ResponseAnalyzer } from "./ports.ts";
 import type { PedagogicalQuestionDefinition, StructuredResponseAnalysis, StudentResponse } from "./types.ts";
@@ -6,6 +12,7 @@ import { isExplicitHelpRequest } from "./help-request.ts";
 import { PEDAGOGICAL_ANALYSIS_CONTRACT_V2 } from "./pedagogical-contract-v2.ts";
 import { recordAICall } from "./ai-call-tracking.ts";
 import { runQueuedAnalysis } from "./analysis-queue.ts";
+import { sanitizeGeneratedFeedbackLanguage } from "./feedback-language.ts";
 
 type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -43,34 +50,11 @@ Pour chaque partie, quote reproduit exactement un passage de studentResponse, sa
 Vérifie pour chaque élément la justesse de l’affirmation, de la raison et du fait documentaire, puis la cohérence des liens A→R→P dans coherence. Une preuve vraie peut ne pas appuyer la raison : signale alors to_review. Si une affirmation, une raison ou une preuve contient une contradiction historique, ne sélectionne pas seulement une autre phrase juste pour classer cette composante present : cite le passage problématique dans la composante concernée et classe-la incorrect ou partial. Une raison erronée doit donc être signalée dans reason, en plus de coherence et correctionPassages. Le repérage n’est pas une validation automatique. Un élément faux ou un lien central erroné empêche satisfactory.
 Après ce repérage, missingElements nomme toutes les lacunes ou erreurs essentielles. Priorise une seule révision locale : indique l’élément A/R/P ou le lien à revoir, oriente vers un document identifié par son numéro et un passage, une date ou un fait à vérifier, puis invite à modifier seulement la partie concernée. Conserve explicitement les parties justes, sans demander de réécrire tout le texte. correctionPassages repère la plus petite erreur à modifier lorsqu’elle existe. Pas de réponse modèle ni de remplacement fourni. Si tout est juste, confirme la cohérence ARP sans imposer de reformulation. La cible de 150 mots reste indicative. Ne transforme pas la méthode d’accompagnement en barème ministériel officiel.`;
 
-// Retrouve uniquement une citation du texte original, avec tolérance typographique.
-// Une paraphrase ou un passage ambigu reste refusé.
-export function alignARPQuoteToSource(sourceText: string, quote: string): string | undefined {
-  if (!quote) return "";
-  if (sourceText.includes(quote)) return quote;
-  const normalize = (value: string) => {
-    let text = "";
-    const starts: number[] = [];
-    const ends: number[] = [];
-    let offset = 0;
-    for (const character of value) {
-      const normalized = /\s/u.test(character) ? " " : character.replace(/[‘’`]/g, "'").replace(/[‐‑–—]/g, "-").toLocaleLowerCase("fr-CA");
-      for (let index = 0; index < normalized.length; index += 1) {
-        const unit = normalized[index];
-        if (unit === " " && text.endsWith(" ")) ends[ends.length - 1] = offset + character.length;
-        else { text += unit; starts.push(offset); ends.push(offset + character.length); }
-      }
-      offset += character.length;
-    }
-    return { text, starts, ends };
-  };
-  const source = normalize(sourceText);
-  const normalizedQuote = normalize(quote).text.trim();
-  if (!normalizedQuote) return undefined;
-  const start = source.text.indexOf(normalizedQuote);
-  if (start < 0 || source.text.indexOf(normalizedQuote, start + 1) !== -1) return undefined;
-  return sourceText.slice(source.starts[start], source.ends[start + normalizedQuote.length - 1]);
-}
+export const SECTION_A_FEEDBACK_INSTRUCTIONS = `ACCOMPAGNEMENT SECTION A — Pour les questions sans writingMethod=ARP :
+Distingue une affirmation erronée d’une réponse juste mais incomplète. Une absence n’est pas une erreur dans les mots déjà écrits.
+1. Si l’élève écrit un fait faux ou un lien erroné, correctionPassages cite uniquement le plus petit passage erroné compréhensible, sans inclure les autres aspects justes de la réponse. Ne souligne pas toute la réponse lorsqu’un mot, une date ou une courte proposition suffit. observedStrengths reconnaît seulement les acquis réels, sans valider la proposition fausse. Pose dans missingElements une seule question ciblée pour faire vérifier cette erreur dans les documents, sans fournir d’emblée la réponse.
+2. Si les aspects fournis sont justes mais qu’il manque un élément, une explication ou un appui demandé, correctionPassages=[]. observedStrengths précise concrètement ce qui est bon (pas seulement « bonne piste »). missingElements contient une seule question-piste sur le prochain élément manquant, liée à la consigne et à un document disponible. N’invente pas de passage à souligner et ne qualifie pas d’erroné un aspect simplement absent. L’élève complète sa réponse sans recommencer les parties justes.
+3. Si erreur et omission coexistent, cible d’abord l’erreur effectivement écrite; conserve les acquis pour la suite. Une réponse complète et juste est validée sans relance obligatoire. Ne demande aucun élément supplémentaire absent de la consigne. Aucun appel IA supplémentaire n’est nécessaire pour appliquer ces règles.`;
 
 function canonicalizeARPQuotes(candidate: unknown, sourceText: string): unknown {
   if (!candidate || typeof candidate !== "object" || !Array.isArray((candidate as StructuredResponseAnalysis).arpAnalysis)) return candidate;
@@ -236,12 +220,16 @@ function pedagogicalContext(response: StudentResponse, question: PedagogicalQues
         id: question.primaryOperationId,
         label: evaluation?.primaryOperationLabel ?? question.primaryOperationId,
       },
+      monographReference: evaluation ? { id: evaluation.referenceMonograph.id, notionId: evaluation.referenceMonograph.knowledgeHeadingId, title: evaluation.referenceMonograph.title, scopeBoundary: evaluation.referenceMonograph.scopeBoundary, linkedSectionIds: evaluation.referenceMonograph.linkedSectionIds } : undefined,
       targetedHistoricalKnowledge: {
         ids: question.historicalKnowledgeIds,
         expectedAnswer: evaluation?.evaluationGuide?.expectedAnswer ?? "",
         relevantMonographPassages: selectRelevantMonographPassages(question),
       },
       successCriteria: evaluation?.successCriteria ?? [],
+      elements: sectionAGuide(question.id)?.map(([criterion, documents], index) => ({
+        number: index + 1, criterion, documents: documents.filter(id => question.documentIds.includes(id)),
+      })),
       gradingBoundary: {
         required: "Seulement ce qui est explicitement demandé dans prompt et instruction.",
         optional: "Les autres précisions de expectedAnswer, des documents ou de la monographie sont des enrichissements facultatifs.",
@@ -267,17 +255,25 @@ export function selectRelevantMonographPassages(question: PedagogicalQuestionDef
     ...question.historicalKnowledgeIds,
     ...evaluation.approvedDocuments.map(({ title }) => title),
   ].join(" ")).filter((word) => word.length >= 5));
-  return evaluation.referenceMonograph.sections
-    .flatMap((section) => section.paragraphs.map((paragraph) => ({
-      id: paragraph.id,
-      sectionTitle: section.title,
-      text: paragraph.text,
-      score: normalizedWords(paragraph.text).reduce((total, word) => total + (queryWords.has(word) ? 1 : 0), 0),
-    })))
-    .filter(({ score }) => score >= 2)
-    .sort((left, right) => right.score - left.score)
-    .slice(0, 3)
-    .map(({ id, sectionTitle, text }) => ({ id, sectionTitle, text }));
+  const monograph = evaluation.referenceMonograph;
+  const linked = new Set(monograph.linkedSectionIds ?? []);
+  const candidates = monograph.sections.flatMap((section) => section.paragraphs.map((paragraph) => ({
+    id: paragraph.id, sectionId: section.id, sectionTitle: section.title, text: paragraph.text,
+    sourceIds: paragraph.sourceIds,
+    score: normalizedWords(paragraph.text).reduce((total, word) => total + (queryWords.has(word) ? 1 : 0), 0),
+  })));
+  // Keep a passage from each explicitly linked topic, so a comparison retains both positions.
+  const selected = [...linked].flatMap((sectionId) => {
+    const best = candidates.filter((passage) => passage.sectionId === sectionId).sort((a, b) => b.score - a.score)[0];
+    return best ? [best] : [];
+  }).slice(0, 3);
+  const remaining = candidates.filter(({id, score}) => score >= 2 && !selected.some((passage) => passage.id === id))
+    .sort((a, b) => Number(linked.has(b.sectionId)) - Number(linked.has(a.sectionId)) || b.score - a.score);
+  selected.push(...remaining.slice(0, 3 - selected.length));
+  return selected.map(({id, sectionTitle, text, sourceIds}) => ({
+    id, sectionTitle, text, sourceIds,
+    sources: (monograph.sourceCatalog ?? []).filter((source) => sourceIds.includes(source.id)),
+  }));
 }
 
 function normalizedWords(value: string) {
@@ -379,6 +375,10 @@ export class OpenAIPedagogicalResponseAnalyzer implements ResponseAnalyzer {
 
 ${ARP_INSTRUCTIONS}
 
+${SECTION_A_FEEDBACK_INSTRUCTIONS}
+
+LANGUE DES COMMENTAIRES : rédige tous tes commentaires, intitulés et pistes exclusivement en français. Ne mélange pas les langues ou les écritures dans un mot ou une phrase. Conserve toutefois exactement les citations de l’élève et les noms propres tirés des sources, quelle que soit leur langue.
+
 REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse contient une erreur historique ou une relation à corriger, renseigne correctionPassages avec au plus un objet. quote doit reproduire exactement, caractère pour caractère (accents, ponctuation et espaces compris), le plus petit passage permettant de comprendre la confusion. Choisis un extrait qui apparaît une seule fois dans studentResponse. explanation s’adresse directement à l’élève en une ou deux phrases : précise pourquoi ce passage pose problème et quelle date, quel fait ou quelle relation vérifier dans le dossier, sans fournir une réponse complète. Cette précision ne doit pas poser une autre question : la seule question d’aide reste dans missingElements. Ce repérage est distinct des formules de reconnaissance : ne recopie pas le texte dans observedStrengths ou missingElements. Pour une absence d’élément sans passage erroné, une simple précision facultative, une faute de langue, une réponse entièrement juste ou non exploitable, retourne correctionPassages=[]. Ne cite jamais un message précédent ou un document à la place de studentResponse. N’invente jamais un extrait à souligner.`;
     this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     this.arpRequestTimeoutMs = options.requestTimeoutMs ?? 30_000;
@@ -436,6 +436,13 @@ REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse con
       });
     };
 
+    if (question.evaluationContext && !question.writingMethod && sectionAGuide(question.id)) {
+      const review = response.priorTurn?.sectionA;
+      if (review !== undefined && !validReview(review, question.id)) throw new InvalidAnalysisError("Historique incohérent.");
+      const result = await requestStructuredOutput(REVIEW_INSTRUCTIONS, REVIEW_SCHEMA, "socrato_section_a");
+      return reviewSectionA(result, response, question, substantiallyCopiesApprovedDocument(response.content, question));
+    }
+
     const analyzeOnce = async (instructions: string, forceSubstantive = false) => {
       const schema = forceSubstantive ? analysisSchemaForSubstantiveResponse() : ANALYSIS_SCHEMA;
       const validateCandidate = (candidate: unknown) => validateStructuredAnalysis(canonicalizeARPQuotes(candidate, response.content), question, response.content);
@@ -457,7 +464,8 @@ REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse con
         const revision = createResponseRevision(response.content, personal);
         personal.correctionPassages = revision ? [revision.passage] : [];
       }
-      return preserveCumulativeStrengths(personal, response);
+      if (personal.arpAnalysis?.length) personal.arpAnalysis = simplifyIndustrializationReasons(question.id, personal.arpAnalysis);
+      return sanitizeGeneratedFeedbackLanguage(preserveCumulativeStrengths(personal, response), [response.content, JSON.stringify(question)], question.evaluationContext?.approvedDocuments.length ?? question.documentIds.length);
     };
 
     const finalAttemptInstructions = question.writingMethod !== "ARP" && response.attemptNumber >= 3

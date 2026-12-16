@@ -34,14 +34,11 @@ test("documente la famine, l’arrivée massive, l’inspection sanitaire et l�
 
 test("fait construire la chaîne famine, immigration transatlantique et quarantaine", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.prompt,
-    "Expliquez le lien entre la Grande Famine en Irlande, l’immigration transatlantique de 1847 et le rôle joué par Grosse-Île au Québec.",
-  );
+  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.prompt, /Grande Famine.*Irlande.*immigration transatlantique.*1847.*Grosse-Île.*Québec/iu);
   assert.equal(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.operationId, "causal_connections");
-  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.instruction, /une fonction précise[\s\S]*inspection[\s\S]*suffit[\s\S]*facultatives/i);
-  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.expectedAnswer, /Réponse minimale attendue[\s\S]*Grande Famine[\s\S]*traverser l’Atlantique[\s\S]*inspectant les navires et les passagers/i);
-  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.expectedAnswer, /Éléments d’enrichissement facultatifs[\s\S]*terres agricoles[\s\S]*station de quarantaine[\s\S]*hôpital/i);
+  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.instruction, /fonction sanitaire précise.*inspection.*suffit.*facultatives/iu);
+  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.expectedAnswer, /famine.*traverser l’Atlantique.*inspecter les navires ou passagers/iu);
+  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.expectedAnswer, /une seule.*fonctions sanitaires.*suffit.*ne pas exiger.*quarantaine.*soins/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.id));
 });
 

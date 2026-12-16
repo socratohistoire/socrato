@@ -1,3 +1,4 @@
+import { createSectionBCorrections } from "../lib/section-b-correction.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -121,13 +122,27 @@ test("les références du corrigé suivent la nouvelle numérotation et explicit
 test("seuls les six titres demandés sont conservés et les images s’agrandissent dans un dialogue", () => {
   assert.deepEqual(MIGRATIONS_DOCUMENTS.filter(({ title }) => title).map(({ number }) => number), [1, 2, 3, 4, 7, 10]);
   const student = readFileSync(new URL("../app/components/migrations-partie-b.tsx", import.meta.url), "utf8");
-  assert.match(student, /aria-haspopup="dialog"/);
-  assert.match(student, /dialog\?\.showModal\(\)/);
-  assert.match(student, /Fermer la vue agrandie/);
-  assert.match(student, /onCancel=/);
-  assert.doesNotMatch(student, /<a href=\{document\.image\.url\}/);
-  assert.match(student, /<p>\{document\.source\}<\/p>/);
-  assert.doesNotMatch(student, /document\.fullSource/);
+  assert.match(student, /<SectionBDocuments template="migrations"/);
+  const viewer = readFileSync(new URL("../app/components/section-b-documents.tsx", import.meta.url), "utf8");
+  assert.match(viewer, /<DocumentDossier section="B"/);
+  const dossier = readFileSync(new URL("../app/components/document-dossier.tsx", import.meta.url), "utf8");
+  assert.match(dossier, /aria-haspopup="dialog"/);
+  assert.match(dossier, /dialog\?\.showModal\(\)/);
+  assert.match(dossier, /Fermer la vue agrandie/);
+  assert.match(dossier, /onCancel=/);
+  assert.doesNotMatch(viewer, /<a href=\{document\.image\.url\}/);
+  assert.match(viewer, /sectionBReference\(template, doc\.number\)/);
+  assert.doesNotMatch(viewer, /doc\.(fullSource|source)\b/);
+});
+
+test("le classement des migrations se conserve par document sans être obligatoire pour valider", () => {
+  const previous = { answers: { object: "Migrations" } };
+  const draft = restoreMigrationsDraft(previous);
+  assert.deepEqual(draft.choices, {});
+  assert.equal(draft.answers.object, "Migrations");
+  const restored = restoreMigrationsDraft({ ...previous, choices: { 1: "direct", 2: "", 3: "autre", 10: "exclude", 11: "direct" } });
+  assert.deepEqual(restored.choices, { 1: "direct", 10: "exclude" });
+  assert.equal(migrationsMissingCount(restored), migrationsMissingCount(draft));
 });
 
 test("le nouveau brouillon exige seulement les sept réponses et ne récupère pas l’ancien schéma", () => {
@@ -137,7 +152,7 @@ test("le nouveau brouillon exige seulement les sept réponses et ne récupère p
   for (const { id } of MIGRATIONS_SCHEMA_FIELDS) draft.answers[id] = "Une réponse";
   assert.equal(migrationsMissingCount(draft), 0);
   draft.submitted = true;
-  assert.deepEqual(restoreMigrationsDraft(draft), draft);
+  assert.deepEqual(restoreMigrationsDraft(draft), { ...draft, corrections: createSectionBCorrections(draft.answers) });
   draft.answers.famine = " ";
   assert.equal(restoreMigrationsDraft(draft).submitted, false);
   const restored = restoreMigrationsDraft({ answers: { object: 9, exode: "Exode rural", famine: "x".repeat(3000) }, submitted: true });
@@ -148,7 +163,7 @@ test("le nouveau brouillon exige seulement les sept réponses et ne récupère p
   assert.deepEqual(restoreMigrationsDraft(null), emptyMigrationsDraft());
 });
 
-test("le corrigé reste dans la route enseignant authentifiée, sans comparaison automatique côté élève", () => {
+test("la validation accompagne la correction par case et conserve les critères détaillés dans la route enseignant", () => {
   const student = readFileSync(new URL("../app/components/migrations-partie-b.tsx", import.meta.url), "utf8");
   const teacher = readFileSync(new URL("../app/teacher/activities/migrations-partie-b/page.tsx", import.meta.url), "utf8");
   const data = readFileSync(new URL("../lib/migrations-partie-b.ts", import.meta.url), "utf8");
@@ -158,5 +173,7 @@ test("le corrigé reste dans la route enseignant authentifiée, sans comparaison
   assert.match(teacher, /await requireTeacherActor\(\)/);
   assert.match(teacher, /MIGRATIONS_CORRECTION/);
   assert.doesNotMatch(student, /MigrationsRubric|migrations-rubric-title/);
-  assert.match(student, /Finaliser et télécharger mes réponses/);
+  assert.match(student, /useSectionBValidation\("migrations"/);
+  assert.match(student, /<SectionBAnswerBox/);
+  assert.match(student, /template="migrations"/);
 });

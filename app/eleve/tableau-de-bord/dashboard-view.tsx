@@ -17,16 +17,12 @@ import {
   PROGRESS_STATUS_LABELS,
 } from "@/lib/student-dashboard/presentation";
 import type { IntellectualOperation, StudentActivity, StudentDashboardData } from "@/lib/student-dashboard/types";
+import { conciseStrengths, conciseStrategy } from "@/lib/student-dashboard/concise-summary";
 import { ThemeToggle } from "./theme-toggle";
 import { StudentLogoutButton } from "../logout-button";
 
-function SummaryEntry({ entry, formatStrategy = false }: { entry: string; formatStrategy?: boolean }) {
-  if (formatStrategy && entry === "Aucune stratégie prioritaire pour le moment.") return <p>{entry}</p>;
+function SummaryEntry({ entry }: { entry: string }) {
   const [title, ...bodyParts] = entry.split("\n");
-  if (!formatStrategy) {
-    const body = bodyParts.join(" ").trim();
-    return body ? <div className="summary-entry"><strong>{title}</strong><p>{body}</p></div> : <p>{entry}</p>;
-  }
   const difficultyIndex = bodyParts.indexOf("Difficulté observée");
   const operationWorkIndex = bodyParts.indexOf("Comment travailler cette opération");
   if (difficultyIndex >= 0 && operationWorkIndex > difficultyIndex) {
@@ -91,22 +87,39 @@ function SummaryEntry({ entry, formatStrategy = false }: { entry: string; format
   return <div className="summary-entry"><strong>{title}</strong><p>{body}</p></div>;
 }
 
-function SummaryCard({ item, operations, consolidationHref }: {
-  item: { kind: string; title: string; entries: string[] };
-  operations: IntellectualOperation[];
-  consolidationHref: string | null;
-}) {
-  if (item.kind === "operations") return <div className="summary-operations summary-item"><span aria-hidden="true"><ReasoningIcon /></span><div><OperationResults items={operations} /></div></div>;
-  const formatStrategy = item.kind === "consolidate";
-  const content = item.kind === "strength"
-    ? item.entries.length ? <ul>{item.entries.map((entry) => {
-      const [subtitle, ...comment] = entry.split("\n");
-      return <li key={entry}><div className="summary-entry summary-strength-entry"><h4>{subtitle}</h4><p>{comment.join(" ") || subtitle}</p></div></li>;
-    })}</ul> : <p>Aucun point fort confirmé pour cette activité.</p>
-    : item.entries.length > 1
-      ? <ul>{item.entries.map((entry) => <li key={entry}><SummaryEntry entry={entry} formatStrategy={formatStrategy} /></li>)}</ul>
-      : <SummaryEntry entry={item.entries[0] ?? (item.kind === "consolidate" ? "Aucune stratégie prioritaire pour le moment." : "Bilan enregistré.")} formatStrategy={formatStrategy} />;
-  return <article className={`summary-item summary-${item.kind}`}><span aria-hidden="true">{item.kind === "strength" ? "✓" : item.kind === "consolidate" ? "◎" : "✎"}</span><div><h3>{item.title}</h3>{content}{item.kind === "recommend" && consolidationHref ? <Link className="consolidation-action" href={consolidationHref}>Commencer l’activité de consolidation <span aria-hidden="true">→</span></Link> : null}</div></article>;
+function Strengths({ entries }: { entries: string[] }) {
+  const strengths = conciseStrengths(entries);
+  if (!strengths.length) return null;
+  return <article className="summary-item summary-strength">
+    <span aria-hidden="true">✓</span>
+    <div>
+      <h3>Ce que tu as bien réussi</h3>
+      <ul>{strengths.map(title => <li key={title}>{title}</li>)}</ul>
+      {entries.some(entry => !strengths.includes(entry.trim())) && <details className="summary-more">
+        <summary>Voir mes réussites en détail</summary>
+        {[...new Set(entries)].map(entry => {
+          const [title, ...body] = entry.split("\n");
+          return <p key={entry}><strong>{title}</strong>{body.length > 0 && <> {body.join(" ")}</>}</p>;
+        })}
+      </details>}
+    </div>
+  </article>;
+}
+
+function Strategy({ entry, consolidationHref }: { entry: string; consolidationHref: string | null }) {
+  const advice = conciseStrategy(entry);
+  return <article className="summary-item summary-consolidate">
+    <span aria-hidden="true">◎</span>
+    <div>
+      <h3>Ma stratégie pour progresser</h3>
+      <p>{advice}</p>
+      {advice !== entry.trim() && <details className="summary-more">
+        <summary>Voir l’explication</summary>
+        <SummaryEntry entry={entry} />
+      </details>}
+      {consolidationHref && <Link className="consolidation-action" href={consolidationHref}>Commencer l’activité de consolidation <span aria-hidden="true">→</span></Link>}
+    </div>
+  </article>;
 }
 
 function operationFocusedEntry(entry: string, operation?: IntellectualOperation) {
@@ -144,23 +157,32 @@ export function StudentDashboardView({ data }: { data: StudentDashboardData }) {
     return () => { active = false; };
   }, [data, searchParams]);
   if (!dashboardData.activities.length) return <main className="student-dashboard min-h-screen"><DashboardHero /><div className="dashboard-body"><section className="student-empty-dashboard"><Image src="/logos/socrato-logo-v2.png" width={86} height={86} alt="Portrait de Socrato" unoptimized /><h2>Aucune activité pour le moment</h2><p>Ton enseignant n’a pas encore assigné d’activité à ton groupe. Tu pourras revenir ici avec le même code lorsqu’une activité sera disponible.</p></section></div></main>;
+  return <DashboardContent dashboardData={dashboardData} testMode={testMode} reveal={searchParams.get("reveal") === "bilan"} />;
+}
+
+export function DashboardContent({ dashboardData, testMode = false, reveal, preview = false }: {
+  dashboardData: StudentDashboardData;
+  testMode?: boolean;
+  reveal: boolean;
+  preview?: boolean;
+}) {
   const activity = getSelectedActivity(dashboardData);
   return (
     <main className="student-dashboard min-h-screen">
-      <DashboardHero />
+      <DashboardHero preview={preview} />
       <div className="dashboard-body">
         <section id="activite" className="activity-overview" aria-label="Activité sélectionnée">
           <SocratoWelcome activity={activity} />
-          <MainActivityCard activity={activity} data={dashboardData} testMode={testMode} />
+          <MainActivityCard activity={activity} data={dashboardData} testMode={testMode} preview={preview} />
         </section>
-        <SummaryPanel activity={activity} reveal={searchParams.get("reveal") === "bilan"} />
-        <ActivityList activities={dashboardData.activities} selectedActivityId={dashboardData.selectedActivityId} />
+        <SummaryPanel activity={activity} reveal={reveal} preview={preview} />
+        {!preview && <ActivityList activities={dashboardData.activities} selectedActivityId={dashboardData.selectedActivityId} />}
       </div>
     </main>
   );
 }
 
-function DashboardHero() {
+function DashboardHero({ preview = false }: { preview?: boolean }) {
   return (
     <header className="dashboard-hero">
       <div className="dashboard-hero-overlay" />
@@ -170,7 +192,7 @@ function DashboardHero() {
           <span className="brand-copy"><span className="brand-name">SOCRATO</span><span className="brand-signature">ESPACE ÉLÈVE</span></span>
         </Link>
         <div className="hero-title-block"><h1>{DASHBOARD_LABELS.title}</h1></div>
-        <div className="dashboard-header-actions"><ThemeToggle /><StudentLogoutButton /></div>
+        <div className="dashboard-header-actions"><ThemeToggle />{preview ? <a className="student-logout-button" href="#question-section-title">Retour à l’activité</a> : <StudentLogoutButton />}</div>
       </div>
     </header>
   );
@@ -202,7 +224,7 @@ function SocratoWelcome({ activity }: { activity: StudentActivity }) {
   );
 }
 
-function MainActivityCard({ activity, data, testMode }: { activity: StudentActivity; data: StudentDashboardData; testMode: boolean }) {
+function MainActivityCard({ activity, data, testMode, preview }: { activity: StudentActivity; data: StudentDashboardData; testMode: boolean; preview: boolean }) {
   const period = getHistoricalPeriodLabel(activity.historicalPeriod);
   const coveredNotions = activity.notionIds.map((id) => data.notions.find((notion) => notion.id === id)?.title ?? id);
   async function restartActivity() {
@@ -216,7 +238,7 @@ function MainActivityCard({ activity, data, testMode }: { activity: StudentActiv
     <article className={`main-activity-card activity-${activity.origin}`}>
       <div className="activity-card-topline">
         <span className="activity-type">{ACTIVITY_TYPE_LABELS[activity.activityType]}</span>
-        <span className="publication-date"><CalendarIcon /> Publiée le {activity.publicationDate}</span>
+        <span className="publication-date">{preview ? "Aperçu élève" : <><CalendarIcon /> Publiée le {activity.publicationDate}</>}</span>
       </div>
       <div className="activity-card-content">
         <div className="activity-title-region">
@@ -224,12 +246,12 @@ function MainActivityCard({ activity, data, testMode }: { activity: StudentActiv
           {period ? <p className="main-activity-period">{period}</p> : null}
           {activity.durationMinutes > 0 ? <p className="activity-duration">◷ {activity.durationMinutes} minutes</p> : null}
         </div>
-        <div className="activity-notions-region">
+        {activity.origin !== "teacher_assigned" ? <div className="activity-notions-region">
           <h3>Notions abordées dans cette activité</h3>
           {coveredNotions.length > 0 ? (
             <ul className="targeted-knowledge">{coveredNotions.map((title) => <li key={title}>{title}</li>)}</ul>
           ) : <p className="no-targeted-knowledge">Aucune notion n’est associée à cette activité.</p>}
-        </div>
+        </div> : null}
       </div>
       <div className={`activity-card-footer activity-card-footer-${activity.activityStatus}`}>
         <div className="activity-card-side">
@@ -246,7 +268,7 @@ function MainActivityCard({ activity, data, testMode }: { activity: StudentActiv
   );
 }
 
-function SummaryPanel({ activity, reveal }: { activity: StudentActivity; reveal: boolean }) {
+function SummaryPanel({ activity, reveal, preview }: { activity: StudentActivity; reveal: boolean; preview: boolean }) {
   const complete = activity.summary.state !== "pending";
   const savedConsolidationProgress = activity.summary.consolidationProgress;
   const hasPersistentDifficulty = activity.operations.some(({ status }) => status === "needs_work");
@@ -295,35 +317,19 @@ function SummaryPanel({ activity, reveal }: { activity: StudentActivity; reveal:
     ? activity.historicalKnowledge.find(({ id }) => id === "dette-publique")
     : undefined;
   const effectiveTargetKnowledge = strategyKnowledge ?? targetKnowledge;
-  const hasActionableConsolidation = confirmedTargets.length > 0 && consolidationEntries.length > 0;
-  const nextStep = !hasActionableConsolidation
-    ? "Aucune activité supplémentaire n’est nécessaire pour le moment."
-    : targetOperation && effectiveTargetKnowledge
-    ? `Dans une courte activité de consolidation, tu travailleras l’opération « ${targetOperation.label} » à partir de la connaissance historique « ${effectiveTargetKnowledge.label} ».`
-    : targetOperation
-      ? `Dans une courte activité de consolidation, tu travailleras précisément l’opération « ${targetOperation.label} ».`
-      : effectiveTargetKnowledge
-        ? `Dans une courte activité de consolidation, tu reprendras précisément la connaissance historique « ${effectiveTargetKnowledge.label} ».`
-        : "Aucune activité supplémentaire n’est nécessaire pour le moment.";
+  const hasActionableConsolidation = confirmedTargets.length > 0 && consolidationEntries.length > 0 && !preview;
   const consolidationHref = hasActionableConsolidation ? getConsolidationSessionUrl(activity.id, activity.notionIds[0] ?? "acte-union", targetOperation?.id, effectiveTargetKnowledge?.id, priorityStrategy, priorityStrategyAdvice) : null;
-  const hideEmptyStrengthsAfterConsolidation = consolidationProgress?.state === "consolidated" && activity.summary.strengths.length === 0;
-  const items = complete ? [
-    ...hideEmptyStrengthsAfterConsolidation ? [] : [{ kind: "strength", title: "Ce que tu as bien réussi", entries: activity.summary.strengths }],
-    { kind: "consolidate", title: "Ma stratégie pour progresser", entries: consolidationEntries.length ? consolidationEntries : ["Aucune stratégie prioritaire pour le moment."] },
-    { kind: "operations", title: "Mes opérations intellectuelles", entries: [] },
-    ...(hasActionableConsolidation ? [{ kind: "recommend", title: "Activité de consolidation", entries: [nextStep] }] : []),
-  ] : [
-    { kind: "strength", title: "Ce que tu as bien réussi", entries: ["Ces réussites apparaîtront après le traitement confirmé de l’activité."] },
-    { kind: "consolidate", title: "Ma stratégie pour progresser", entries: ["Elle sera proposée à partir du bilan enregistré de la séance."] },
-    { kind: "recommend", title: "Une activité de consolidation, si nécessaire", entries: ["Elle sera proposée uniquement à partir d’un résultat confirmé."] },
-  ];
+  const strategy = consolidationEntries[0];
   return (
     <section id="bilan" className={`summary-panel${reveal ? " summary-panel--reveal" : ""}`} aria-labelledby="summary-title">
-      <div className="summary-heading"><CompassIcon /><div><h2 id="summary-title">{DASHBOARD_LABELS.summary}</h2>{complete ? <p>Voici les résultats enregistrés pour cette activité.</p> : null}</div></div>
+      <div className="summary-heading"><CompassIcon /><div><h2 id="summary-title">{DASHBOARD_LABELS.summary}</h2>{preview && <p>Aperçu · Bilan temporaire</p>}</div></div>
       {consolidationProgress && <article className={`consolidation-progress consolidation-progress--${consolidationProgress.state}`} aria-labelledby="consolidation-progress-title"><div><span>Activité de consolidation</span><h3 id="consolidation-progress-title">{consolidationProgressTitle}</h3><p>{consolidationProgress.observation}</p></div><dl><div><dt>Origine</dt><dd>{consolidationSource}</dd></div><div><dt>Terminée le</dt><dd>{consolidationProgress.completedAt}</dd></div></dl></article>}
-      {complete ? <div className="summary-grid">
-        <div className="summary-column">{items.filter(({ kind }) => kind === "strength" || kind === "operations").map((item) => <SummaryCard key={item.kind} item={item} operations={activity.operations} consolidationHref={consolidationHref} />)}</div>
-        <div className="summary-column">{items.filter(({ kind }) => kind === "consolidate" || kind === "recommend").map((item) => <SummaryCard key={item.kind} item={item} operations={activity.operations} consolidationHref={consolidationHref} />)}</div>
+      {complete ? <div className="summary-grid" key={activity.id}>
+        {(activity.summary.strengths.length > 0 || strategy) && <div className="summary-column">
+          <Strengths entries={activity.summary.strengths} />
+          {strategy && <Strategy entry={strategy} consolidationHref={consolidationHref} />}
+        </div>}
+        <div className="summary-operations summary-item"><span aria-hidden="true"><ReasoningIcon /></span><div><OperationResults items={activity.operations} /></div></div>
       </div> : <div className="summary-pending"><article className="summary-pending-item summary-strength"><span aria-hidden="true">✓</span><h3>Ce que tu as bien réussi</h3></article><article className="summary-pending-item summary-consolidate"><span aria-hidden="true">◎</span><h3>Ma stratégie pour progresser</h3></article><article className="summary-pending-item summary-operations-preview"><span aria-hidden="true"><ReasoningIcon /></span><h3>Mes opérations intellectuelles</h3></article><p>Les résultats apparaîtront ici après le début de l’activité.</p></div>}
     </section>
   );
@@ -335,13 +341,13 @@ function OperationResults({ items }: { items: IntellectualOperation[] }) {
   return (
     <section className="results-panel" aria-labelledby="operations-title">
       <ResultsHeading id="operations-title" title={DASHBOARD_LABELS.operations} />
-      <div className="results-list">{workedItems.length ? workedItems.map((item) => <ResultRow key={item.id} id={item.id} label={item.label} status={item.status} />) : <div className="results-empty">Tes résultats apparaîtront ici après le début de l’activité.</div>}</div>
+      <div className="results-list">{workedItems.length ? workedItems.map((item) => <ResultRow key={item.id} id={item.id} label={item.label} status={item.status} />) : <p className="results-empty">Aucune opération évaluée.</p>}</div>
     </section>
   );
 }
 
 function ResultsHeading({ id, title }: { id: string; title: string }) {
-  return <div className="results-heading"><h2 id={id}>{title}</h2><p>Résultats de cette activité</p></div>;
+  return <div className="results-heading"><h2 id={id}>{title}</h2></div>;
 }
 
 function ResultRow({ id, label, status }: { id: string; label: string; status: IntellectualOperation["status"] }) {

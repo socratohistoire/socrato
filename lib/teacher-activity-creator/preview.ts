@@ -35,7 +35,7 @@ export function getEligibleActivityQuestions(config: ActivityConfiguration, cata
   return catalog.questions.filter(({ status, format, relatedKnowledgeHeadingIds, operationId, historicalDocumentIds }) =>
     (status === "approved" || status === "ready-for-review")
     && relatedKnowledgeHeadingIds.some((id) => selectedNotionIds.has(id))
-    && (config.workType === "development" ? format === "development-150" : config.workType === "revision" || format !== "development-150")
+    && (config.workType === "development" ? format === "development-150" : format !== "development-150")
     && (!config.operationId || operationId === config.operationId)
     && (isCompleteActeUnionRevision || format === "interactive-timeline" || format === "interactive-association" || format === "development-150" || historicalDocumentIds.every((id) => availableDocumentIds.has(id))),
   );
@@ -120,7 +120,11 @@ export function getActivityQuestionSelection(config: ActivityConfiguration, cata
 
   for (let index = 0; selected.length < requestedCount; index += 1) {
     const targetFormat = formatPlan[index];
-    if (!addBestCandidate(targetFormat) && !addBestCandidate("other") && !addBestCandidate()) break;
+    if (addBestCandidate(targetFormat)) continue;
+    // A depleted open-response category can use another open format before a quiz.
+    if (targetFormat !== "multiple-choice"
+      && (addBestCandidate("document-interpretation") || addBestCandidate("short-answer"))) continue;
+    if (!addBestCandidate()) break;
   }
 
   return selected;

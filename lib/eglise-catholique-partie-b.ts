@@ -1,3 +1,4 @@
+import { restoreSectionBCorrectionProgress, type SectionBCorrections } from "./section-b-correction.ts";
 export const EGLISE_CATHOLIQUE_ACTIVITY_ID = "eglise-catholique-partie-b-v1";
 export const EGLISE_CATHOLIQUE_TITLE = "Le Québec, 1840-1896";
 export const EGLISE_CATHOLIQUE_INSTRUCTION = "Décrivez la présence et l’influence d’une institution dans la société québécoise entre 1840 et 1896. Complétez le schéma à l’aide de vos connaissances et des documents pertinents. Pour chaque document, choisissez « Utile » ou « À discriminer » selon son lien avec l’institution étudiée.";
@@ -16,7 +17,7 @@ export const EGLISE_CATHOLIQUE_SCHEMA_FIELDS = [
   {
     id: "anticlericalism",
     prompt: "Expliquez la réaction de certains libéraux à l’influence de cette institution.",
-    answer: "Des libéraux défendent la liberté de pensée et contestent l’intervention du clergé dans la vie politique et intellectuelle : c’est l’anticléricalisme (document 2).",
+    answer: "Des libéraux défendent la liberté de pensée et contestent l’intervention du clergé dans la vie politique et intellectuelle : c’est l’anticléricalisme (document 8).",
   },
   {
     id: "survival_nationalism",
@@ -31,7 +32,7 @@ export const EGLISE_CATHOLIQUE_SCHEMA_FIELDS = [
   {
     id: "education",
     prompt: "Décrivez le rôle de cette institution dans le domaine de l’éducation.",
-    answer: "Le clergé et les communautés religieuses dirigent des écoles et des collèges, enseignent et encadrent la formation religieuse et morale des élèves (document 5).",
+    answer: "Le clergé et les communautés religieuses dirigent des écoles et des collèges, enseignent et encadrent la formation religieuse et morale des élèves (document 10).",
   },
   {
     id: "social_works",
@@ -101,7 +102,7 @@ export type EgliseCatholiqueDocumentChoice = "" | "direct" | "exclude";
 export type EgliseCatholiqueDraft = {
   answers: Record<EgliseCatholiqueSchemaFieldId, string>;
   choices: Record<string, EgliseCatholiqueDocumentChoice>;
-  submitted: boolean;
+  corrections?: SectionBCorrections; submitted: boolean;
 };
 
 export const EGLISE_CATHOLIQUE_DOCUMENTS = [
@@ -261,7 +262,7 @@ export function emptyEgliseCatholiqueDraft(): EgliseCatholiqueDraft {
   return {
     answers: Object.fromEntries(EGLISE_CATHOLIQUE_SCHEMA_FIELDS.map(({ id }) => [id, ""])) as Record<EgliseCatholiqueSchemaFieldId, string>,
     choices: {},
-    submitted: false,
+    corrections: {}, submitted: false,
   };
 }
 
@@ -278,7 +279,7 @@ export function restoreEgliseCatholiqueDraft(raw: unknown): EgliseCatholiqueDraf
     const choice = record(value.choices)[document.number];
     if (choice === "direct" || choice === "exclude") draft.choices[document.number] = choice;
   }
-  draft.submitted = value.submitted === true && egliseCatholiqueMissingCount(draft) === 0;
+  Object.assign(draft, restoreSectionBCorrectionProgress(value.corrections, value.submitted, draft.answers, 2000));
   return draft;
 }
 

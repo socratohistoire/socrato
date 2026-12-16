@@ -5,15 +5,6 @@
   color: var(--ink); font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
-/* La rétroaction de la carte interrompt clairement la tâche avant la correction. */
-.association-feedback-dialog-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:24px;background:rgba(0,9,17,.78);backdrop-filter:blur(3px)}
-.association-feedback-dialog{width:min(760px,calc(100vw - 48px));border:2px solid var(--gold);border-radius:20px;padding:34px 38px;background:var(--surface);color:var(--ink);box-shadow:0 30px 90px #0009;text-align:center}
-.association-feedback-dialog>span{display:inline-block;color:var(--gold);font-size:14px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
-.association-feedback-dialog h3{margin-top:10px;font-size:clamp(28px,4vw,40px);line-height:1.12}
-.association-feedback-dialog p{max-width:640px;margin:18px auto 0;font-size:clamp(18px,2.2vw,23px);line-height:1.55}
-.association-feedback-dialog button{min-height:54px;margin-top:26px;border:1px solid var(--gold);border-radius:11px;padding:12px 22px;background:var(--ink);color:var(--surface);font-size:17px;font-weight:850;cursor:pointer}
-.association-feedback-dialog button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-@media(max-width:620px){.association-feedback-dialog-backdrop{padding:12px}.association-feedback-dialog{width:calc(100vw - 24px);padding:26px 20px}.association-feedback-dialog p{font-size:17px}.association-feedback-dialog button{width:100%}}
 
 @media (min-width:1051px){.classroom-session .timeline-question__dates,.classroom-session .timeline-card-pool>div{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (max-width:620px){.timeline-placed-card>.timeline-entry-image-pair{height:100%;min-height:150px}.timeline-card-pool button>.timeline-entry-image-pair{height:100%;min-height:120px}}
@@ -124,11 +115,10 @@
 .conversation { min-height:0; flex:none; display:flex; flex-direction:column; overflow:visible; margin-top:12px; border:1px solid; border-radius:16px; padding:20px; background:color-mix(in srgb,var(--surface) 88%,transparent); }
 .local-session-summary { align-self:flex-start; max-width:min(82%,620px); margin:0; border-color:color-mix(in srgb,var(--gold) 65%,var(--line)); background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 15%,var(--card)),color-mix(in srgb,var(--card) 94%,var(--surface))); box-shadow:0 8px 22px rgb(0 0 0 / .14),inset 0 1px rgb(255 255 255 / .1); }
 .local-session-summary h3,.local-session-summary p { margin:0 0 7px; font-family:var(--font-geist-sans),Arial,sans-serif; }
-.local-session-summary h3 { display:flex; align-items:center; gap:8px; color:var(--gold-strong); font-size:18px; }.local-session-summary h3 span { font-size:20px; }.local-session-summary p { font-size:15px; line-height:1.45; }.local-session-summary a { width:max-content; min-height:42px; display:inline-flex; align-items:center; margin-top:5px; border-radius:8px; padding:0 16px; background:var(--gold); color:#17283a; font-weight:850; }
+.local-session-summary h3 { display:flex; align-items:center; gap:8px; color:var(--gold-strong); font-size:18px; }.local-session-summary h3 span { font-size:20px; }.local-session-summary p { font-size:15px; line-height:1.45; }
 .local-session-summary .session-completion-count { color:var(--gold-strong); font-weight:800; }
 .session-completion-footer { grid-column:1/-1; width:100%; margin-top:10px; }
 .message-list--completion { max-height:none; padding-block:4px; overflow:visible; }
-.preview-session-bilan{margin-top:14px}.preview-session-bilan>summary{width:max-content;cursor:pointer;color:var(--gold-strong);font-weight:850;text-decoration:underline}.preview-session-bilan>div{display:grid;gap:8px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.preview-session-bilan h4{margin-top:4px}.preview-session-bilan ul{display:grid;gap:6px;margin:0;padding-left:20px}.preview-session-bilan li{white-space:pre-line}
 .session-question-next { grid-column:1/-1; width:100%; display:flex; justify-content:flex-end; margin-top:10px; }
 [data-theme="dark"] .conversation { border-color:#a98750; background:#0c2235; }
 [data-theme="light"] .conversation { border-color:rgba(53,78,98,.25); background:rgba(255,253,248,.72); }
@@ -176,7 +166,7 @@
 .document-content blockquote,.document-modal .document-content blockquote{-webkit-user-select:none;user-select:none}
 .document-visual-viewport { min-width:0; }
 .historical-document-figure { min-width:0; margin:0; }
-.historical-document-image { width:100%; height:auto; display:block; margin-top:14px; border:1px solid color-mix(in srgb,var(--gold) 62%,var(--line)); border-radius:10px; object-fit:contain; }
+.historical-document-image { width:100%; height:auto; display:block; margin-top:14px; border:0; border-radius:0; object-fit:contain; }
 .historical-document-image[src$="riel-trial-1885-public-domain.jpg"] { border:0; border-radius:0; }
 .historical-document-figure figcaption { margin-top:7px; color:var(--ink); font-size:13px; font-weight:750; line-height:1.35; }
 .population-table-wrap { margin-top:15px; }
@@ -189,13 +179,15 @@
 .document-flex-space { display:none; }
 .document-actions { width:100%; display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px; margin-top:12px; }
 .document-details { min-width:0; color:var(--muted); }
-.document-details[open] { display:contents; }
+.document-details[open] { display:block; flex:0 0 100%; }
 .document-details[open] .document-metadata,.document-details[open] .document-links { width:100%; flex:0 0 100%; }
 .document-details summary { position:relative; width:max-content; min-width:44px; min-height:44px; display:flex; align-items:center; gap:5px; border-radius:5px; padding:0 9px; color:var(--ink); font-size:12.5px; font-weight:800; line-height:1; cursor:pointer; list-style:none; }
 .document-details summary::-webkit-details-marker { display:none; }
 .document-details summary::before { content:"+"; width:14px; height:14px; display:grid; place-items:center; border:1px solid var(--gold); border-radius:50%; color:var(--gold); font-size:12px; line-height:1; }
 .document-details summary::after { content:""; position:absolute; inset:7px 0; border:1px solid var(--gold); border-radius:5px; pointer-events:none; }
 .document-details[open] summary::before { content:"−"; }
+.document-details .document-details-close-label,.document-details[open] .document-details-label { display:none; }
+.document-details[open] .document-details-close-label { display:inline; }
 .document-details summary:focus-visible { outline:3px solid color-mix(in srgb,var(--gold) 55%,transparent); outline-offset:3px; }
 .document-metadata { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:5px 10px; margin-top:15px; color:var(--muted); font-size:13px; line-height:1.42; }
 .document-details[open] .document-metadata { margin-top:8px; }
@@ -211,8 +203,8 @@
 [data-theme="light"] .document-separator { background:rgba(53,78,98,.22); }
 .document-thumbnails { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; max-width:100%; margin-top:14px; }
 .document-thumbnails button { min-width:0; min-height:60px; border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-family:inherit; line-height:1.2; overflow-wrap:anywhere; text-align:left; }
-.document-thumbnail-image { width:100%; height:58px; display:block; margin-bottom:4px; border:1px solid color-mix(in srgb,var(--gold) 65%,var(--line)); border-radius:6px; object-fit:cover; object-position:center; }
-.historical-document-caption--expanded { display:grid; gap:5px; margin-top:8px; border-left:3px solid var(--gold); padding:8px 10px; color:var(--ink); font-size:12px; line-height:1.42; text-align:left; }
+.document-thumbnail-image { width:100%; height:58px; display:block; margin-bottom:4px; border:0; border-radius:0; object-fit:cover; object-position:center; }
+.historical-document-caption--expanded { display:grid; gap:5px; margin-top:8px; border:0; padding:8px 0; color:var(--ink); font-size:12px; line-height:1.42; text-align:left; }
 .historical-document-caption--expanded strong { color:var(--gold-strong); font-size:10px; letter-spacing:.06em; text-transform:uppercase; }
 .historical-document-caption--expanded span { display:block; }
 .historical-document-caption--expanded small { display:block; color:var(--muted); font-size:11px; line-height:1.4; }
@@ -239,8 +231,9 @@
 .document-modal .document-visual-viewport:has(.historical-document-figure:not(.is-zoomed)) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
 .document-modal .historical-document-figure:not(.is-zoomed) { min-width:0; min-height:0; align-self:stretch; justify-self:stretch; overflow:hidden; }
 .document-modal .historical-document-figure:not(.is-zoomed) .historical-document-image { width:100%; height:100%!important; max-width:100%; max-height:100%; min-height:0; flex:1 1 0%; object-fit:contain; }
-.document-modal .historical-document-figure.is-zoomed { height:auto; min-height:0; align-self:start; }
-.document-modal .historical-document-figure.is-zoomed .historical-document-image { height:auto; max-height:none; flex:none; }
+.document-modal .historical-document-figure.is-zoomed { min-height:0; align-self:start; justify-self:start; }
+.document-modal .document-visual-viewport--expanded:has(.historical-document-figure.is-zoomed) { display:block; }
+.document-modal .historical-document-figure.is-zoomed .historical-document-image { height:100%; max-height:100%; min-height:0; flex:1 1 0%; object-fit:contain; }
 .document-image-zoom-controls { position:absolute; z-index:2; top:10px; left:50%; display:flex; align-items:center; gap:5px; transform:translateX(-50%); border:1px solid color-mix(in srgb,var(--gold) 70%,var(--line)); border-radius:999px; padding:4px; background:color-mix(in srgb,var(--surface) 94%,transparent); box-shadow:0 5px 20px rgba(0,0,0,.25); }
 .document-image-zoom-controls button { min-width:42px; min-height:42px; display:grid; place-items:center; border:0; border-radius:999px; background:transparent; color:var(--ink); font-size:20px; font-weight:850; cursor:pointer; }
 .document-image-zoom-controls button:hover:not(:disabled),.document-image-zoom-controls button:focus-visible { background:color-mix(in srgb,var(--gold) 18%,transparent); }
@@ -370,8 +363,8 @@
 .document-content-compact .population-table-wrap{min-height:0;margin-top:4px}.document-content-compact .population-table-wrap table{font-size:clamp(.68rem,.72vw,.76rem);line-height:1.18}.document-content-compact .population-table-wrap caption{margin-bottom:3px;font-size:clamp(.68rem,.72vw,.76rem);line-height:1.15}.document-content-compact .population-table-wrap th,.document-content-compact .population-table-wrap td{padding:4px 6px}
 .stacked-document-list{gap:10px}.stacked-document{border:2px solid color-mix(in srgb,var(--gold) 72%,var(--line));background:color-mix(in srgb,var(--surface) 62%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 10%,transparent)}
 .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(1):last-child){grid-template-rows:repeat(1,minmax(0,1fr))!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(2):last-child){grid-template-rows:repeat(2,minmax(0,1fr))!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(3):last-child){grid-template-rows:repeat(3,minmax(0,1fr))!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child){grid-template-rows:repeat(4,minmax(0,1fr))!important}.document-system-card--stacked .stacked-document-list{grid-auto-rows:auto!important;overflow:visible!important;padding-right:0!important}
-@media(min-width:1120px) and (min-height:700px){.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap){grid-template-rows:minmax(0,1.35fr) repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;overflow:hidden!important;padding-right:0!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .stacked-document{min-height:0!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .population-table-wrap table{font-size:clamp(.56rem,.6vw,.64rem);line-height:1.05}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .population-table-wrap caption{margin-bottom:2px;font-size:clamp(.56rem,.6vw,.64rem);line-height:1.05}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .population-table-wrap th,.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .population-table-wrap td{padding:1px 4px}}
-@media(max-width:1119px),(max-height:699px){.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap){grid-template-rows:minmax(340px,auto) repeat(3,minmax(220px,auto))!important;grid-auto-rows:auto!important;overflow-y:auto!important;padding-right:4px!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .stacked-document:has(.population-table-wrap){min-height:340px}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .population-table-wrap th,.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .population-table-wrap td{padding:3px 6px}}
+@media(min-width:1120px) and (min-height:700px){.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap){grid-template-rows:minmax(0,1.35fr) repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;overflow:hidden!important;padding-right:0!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .stacked-document{min-height:0!important}}
+@media(max-width:1119px),(max-height:699px){.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap){grid-template-rows:minmax(340px,auto) repeat(3,minmax(220px,auto))!important;grid-auto-rows:auto!important;overflow-y:auto!important;padding-right:4px!important}.document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.population-table-wrap) .stacked-document:has(.population-table-wrap){min-height:340px}}
 .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(3):last-child):has(.historical-document-image[src$="aanb-ce-bon-mr-lincoln-1865.png"]){grid-template-rows:minmax(0,1.55fr) minmax(0,.94fr) minmax(0,.94fr)!important}
 .stacked-document:has(.historical-document-image[src$="aanb-ce-bon-mr-lincoln-1865.png"]) .document-visual-viewport,.stacked-document:has(.historical-document-image[src$="aanb-ce-bon-mr-lincoln-1865.png"]) .historical-document-figure{height:100%;min-height:0}.stacked-document .historical-document-image[src$="aanb-ce-bon-mr-lincoln-1865.png"]{width:100%;height:100%;min-height:0;margin:0;object-fit:contain;object-position:center}
 .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(3):last-child):has(.historical-document-image[src$="riel-gibet-j-lecomte-1885.png"]){grid-template-rows:minmax(0,1.9fr) minmax(0,.9fr) minmax(0,.9fr)!important}
@@ -451,11 +444,11 @@
 @media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .document-system-card--stacked .stacked-document-list{height:100%!important}}
 @media (min-width:800px) and (max-height:850px){.session-layout--timeline{min-height:0!important;padding-top:10px;padding-bottom:12px}.timeline-question{gap:8px}.timeline-question__header{padding:8px 14px}.timeline-question__header h2{margin-top:2px;font-size:clamp(18px,1.6vw,23px)}.timeline-question__header span{margin-top:3px;font-size:11px;line-height:1.25}.timeline-question__dates,.timeline-card-pool>div,.classroom-session .timeline-question__dates,.classroom-session .timeline-card-pool>div{gap:6px}.timeline-question__dates::before{top:27px}.timeline-date-slot>strong{font-size:13px}.timeline-date-marker{width:10px;height:10px;margin:3px 0 5px;border-width:2px}.timeline-empty-slot,.timeline-placed-card,.classroom-session .timeline-empty-slot,.classroom-session .timeline-placed-card{height:112px;min-height:112px}.timeline-placed-card>img,.timeline-placed-card>.timeline-entry-image-pair,.classroom-session .timeline-placed-card>img{height:52px;min-height:52px}.timeline-placed-card>div{padding:5px}.timeline-placed-card h3{font-size:10px;line-height:1.15}.timeline-placed-card button{min-height:24px;margin-top:3px;font-size:9px}.timeline-card-pool{padding:7px 9px}.timeline-card-pool>header h2{font-size:14px}.timeline-card-pool>header p,.timeline-card-pool>header span{font-size:9px}.timeline-card-pool>div{margin-top:5px}.timeline-card-pool>div>button,.classroom-session .timeline-card-pool>div>button{min-height:100px}.timeline-card-pool img,.timeline-card-pool button>.timeline-entry-image-pair,.classroom-session .timeline-card-pool img{height:48px;min-height:48px}.timeline-card-pool button>span{padding:4px}.timeline-card-pool button strong{font-size:9px;line-height:1.15}.timeline-card-pool button small{display:-webkit-box;overflow:hidden;margin-top:2px;font-size:7px;line-height:1.15;-webkit-box-orient:vertical;-webkit-line-clamp:2}.timeline-question__footer{gap:8px;padding-top:7px}.timeline-question__footer p{font-size:11px}.timeline-question__actions button{min-height:36px;padding-inline:12px;font-size:11px}}
 
-.timeline-question__header span.operation-chip{display:inline-flex;max-width:100%;margin-top:7px;color:#102c45;font-size:clamp(.9375rem,1vw,1rem);line-height:1.2}
-[data-theme="light"] .timeline-question__header span.operation-chip{border-color:#76572d;background:#ead8b5;color:#102c45}
-[data-theme="dark"] .timeline-question__header span.operation-chip{border-color:#d3b176;background:#17344b;color:#fff5df}
-@media(max-width:620px){.timeline-question__header span.operation-chip{min-height:28px;padding-inline:10px;font-size:.875rem;white-space:normal}}
-@media(min-width:800px) and (max-height:850px){.timeline-question__header span.operation-chip{font-size:12px;line-height:1.2}}
+.timeline-question__header button.operation-chip{display:inline-flex;max-width:100%;margin-top:7px;color:#102c45;font-size:clamp(.9375rem,1vw,1rem);line-height:1.2}
+[data-theme="light"] .timeline-question__header button.operation-chip{border-color:#76572d;background:#ead8b5;color:#102c45}
+[data-theme="dark"] .timeline-question__header button.operation-chip{border-color:#d3b176;background:#17344b;color:#fff5df}
+@media(max-width:620px){.timeline-question__header button.operation-chip{min-height:28px;padding-inline:10px;font-size:.875rem;white-space:normal}}
+@media(min-width:800px) and (max-height:850px){.timeline-question__header button.operation-chip{font-size:12px;line-height:1.2}}
 .student-activity-progress { min-height:28px; display:flex; align-items:center; gap:7px; padding:4px 0; color:var(--ink); font-size:11px; }
 .student-activity-progress > span:first-child { font-weight:800; white-space:nowrap; }
 .student-activity-progress__track { width:68px; height:4px; overflow:hidden; border-radius:999px; background:color-mix(in srgb,var(--line) 75%,var(--surface)); }
@@ -464,6 +457,41 @@
 .session-data-error{margin:10px auto 0;max-width:1180px;padding:10px 14px;border:1px solid var(--gold);border-radius:9px;background:color-mix(in srgb,var(--gold) 10%,var(--surface));color:var(--ink);font-size:13px;font-weight:700}
 .socrato-next-question { width:max-content; max-width:100%; min-height:38px; margin-top:8px; border:1px solid var(--gold); border-radius:9px; padding:7px 14px; color:var(--ink); background:color-mix(in srgb,var(--gold) 16%,var(--surface)); font-weight:850; }
 .socrato-next-question:hover { background:color-mix(in srgb,var(--gold) 25%,var(--surface)); }
+.local-session-summary .section-a-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  cursor: pointer;
+  text-decoration: none;
+  list-style: none;
+}
+.local-session-summary .section-a-next::after { content: "→"; }
+.socrato-next-question.section-a-next {
+  margin-top: 12px;
+  min-height: 40px;
+  padding: 8px 18px;
+  color: #15283b;
+  border-color: #bf8936;
+  background: linear-gradient(#ffe2a4, #e9b95f);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #ac7628, 0 0 10px rgb(236 170 54 / 38%);
+}
+@keyframes section-a-next-glow {
+  50% { box-shadow: 0 2px 0 #ac7628, 0 0 0 4px rgb(237 173 61 / 25%), 0 0 17px 3px rgb(242 176 52 / 55%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .section-a-next { animation: section-a-next-glow 2.2s ease-in-out 2; }
+}
+.socrato-next-question.section-a-next:is(:hover, :focus-visible) {
+  background: linear-gradient(#ffedbd, #f8c566);
+  box-shadow: 0 2px 0 #ac7628, 0 0 14px rgb(236 170 54 / 60%);
+}
+.timeline-question__footer > .section-a-next { width: auto; margin-top: 0; cursor: pointer; }
+.section-a-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
 
 @media (max-width:720px) {
   .student-activity-progress { min-height:28px; padding:4px 0; }
@@ -637,11 +665,6 @@
   .stacked-document:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .historical-document-figure{display:flex;width:100%;height:100%;min-height:0;flex-direction:column;overflow:hidden}
   .stacked-document .historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]{width:100%;height:100%;min-height:0;max-height:100%;margin-top:3px;border:0;border-radius:0;object-fit:contain;object-position:center}
   .stacked-document .historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]+figcaption{display:none}
-  .stacked-document-list:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .population-table-wrap{margin-top:5px}
-  .stacked-document-list:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .population-table-wrap table{font-size:clamp(.54rem,.6vw,.64rem);line-height:1.08}
-  .stacked-document-list:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .population-table-wrap caption{margin-bottom:3px;font-size:clamp(.56rem,.62vw,.66rem);line-height:1.15}
-  .stacked-document-list:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .population-table-wrap th,
-  .stacked-document-list:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .population-table-wrap td{padding:2px 4px}
 }
 @media(min-width:900px) and (max-width:1119px){
   .document-system-card--stacked:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]){
@@ -734,11 +757,11 @@
   }
 }
 
-.stacked-document:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-visual-viewport {
+.session-layout:not(.session-layout--development) .stacked-document:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-visual-viewport {
   display: block;
 }
 
-.stacked-document .historical-document-figure:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
+.session-layout:not(.session-layout--development) .stacked-document .historical-document-figure:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
   display: grid;
   grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
   align-items: center;
@@ -746,7 +769,7 @@
   height: auto;
 }
 
-.stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] {
+.session-layout:not(.session-layout--development) .stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] {
   width: auto;
   height: 100px;
   max-width: 100%;
@@ -754,7 +777,7 @@
   border: 0;
 }
 
-.stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] + .historical-document-caption--expanded {
+.session-layout:not(.session-layout--development) .stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] + .historical-document-caption--expanded {
   gap: 2px;
   margin: 0;
   border-inline-start: 0;
@@ -763,16 +786,16 @@
 }
 
 @media (min-width: 1120px) and (min-height: 700px) {
-  .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
+  .session-layout:not(.session-layout--development) .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
     grid-template-rows: repeat(4, minmax(0, 1fr)) minmax(152px, 1.35fr) !important;
     gap: 6px;
   }
 
-  .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) > .stacked-document {
+  .session-layout:not(.session-layout--development) .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) > .stacked-document {
     padding: 4px 8px;
   }
 
-  .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-content-compact blockquote {
+  .session-layout:not(.session-layout--development) .stacked-document-list:has(> .stacked-document:nth-child(5):last-child .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-content-compact blockquote {
     margin-block: 3px 0;
     padding-block: 0;
     font-size: 10px;
@@ -780,6 +803,7 @@
     -webkit-line-clamp: 5;
   }
 }
+
 
 /* Keep the two full-length portraits visible together for comparison. */
 .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(2):last-child):has(.historical-document-image[src$="thomas-moore-avant.jpg"]):has(.historical-document-image[src$="thomas-moore-apres.jpg"]) {
@@ -962,96 +986,52 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   margin: 0;
   padding: 0;
 }
-.learning-session .session-layout--development .documents-pane {
+.learning-session .session-layout--development .development-dossier {
   grid-column: 1;
   grid-row: 3;
-  height: auto;
-  display: block;
+  min-width: 0;
 }
-.learning-session .session-layout--development .documents-module,
-.learning-session .session-layout--development .document-system-card--stacked {
-  height: auto;
-  max-height: none;
-  display: block;
-  overflow: visible;
-}
-.learning-session .session-layout--development .stacked-document-list {
-  height: auto;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: none !important;
-  grid-auto-rows: auto !important;
-  align-items: start;
-  gap: 20px;
-  overflow: visible;
-}
-.learning-session .session-layout--development .stacked-document {
-  min-height: 0;
-  padding: 18px;
-  overflow: visible;
-}
-.learning-session .session-layout--development .document-content-compact,
-.learning-session .session-layout--development .document-content-group {
-  height: auto;
-  overflow: visible;
-  user-select: text;
-  -webkit-user-select: text;
-}
-.learning-session .session-layout--development .document-content-compact h3 small { font-size: 18px; }
-.learning-session .session-layout--development .document-content-compact blockquote {
-  display: block;
-  flex: none;
-  overflow: visible;
-  font-size: 18px;
-  line-height: 1.55;
-  -webkit-line-clamp: unset;
-}
-.learning-session .session-layout--development .document-identification {
-  white-space: normal;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.learning-session .session-layout--development .population-table-wrap { overflow-x: auto; }
-.learning-session .session-layout--development .population-table-wrap table { font-size: 15px; line-height: 1.35; }
-.learning-session .session-layout--development .population-table-wrap caption { font-size: 16px; line-height: 1.4; }
-.learning-session .session-layout--development .population-table-wrap th,
-.learning-session .session-layout--development .population-table-wrap td { padding: 7px 9px; }
-.learning-session .session-layout--development .historical-document-figure,
-.learning-session .session-layout--development .document-visual-viewport { height: auto; flex: none; overflow: visible; }
-.learning-session .session-layout--development .historical-document-image { height: auto; max-height: 360px; flex: none; object-fit: contain; }
-.learning-session .session-layout--development .document-actions { margin-top: 14px; }
-.learning-session .session-layout--development .expand-document,
-.learning-session .session-layout--development .document-details summary { min-height: 36px; font-size: 13px; }
-@media (max-width: 900px) {
-  .learning-session .session-layout--development .stacked-document-list { grid-template-columns: minmax(0, 1fr); }
-  .learning-session .session-layout--development .stacked-document { padding: 14px; }
+.development-dossier .population-table-wrap { overflow-x: auto; }
+.development-dossier .population-table-wrap table { font-size: 15px; line-height: 1.35; }
+.development-dossier .population-table-wrap caption { font-size: 16px; line-height: 1.4; }
+.development-dossier .population-table-wrap :is(th,td) { padding: 7px 9px; }
+.development-dossier dialog .population-table-wrap :is(table,caption) { font-size: inherit; }
+.population-table-wrap table.comparison-pair { table-layout: auto; }
+.population-table-wrap .comparison-pair tr > :not(:first-child) {
+  width: 27%;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Le texte est conservé tel quel; seul le passage ciblé est souligné. */
 .response-revision { display:grid; gap:10px; margin:12px 0 18px; }
 .response-revision h4 { margin:0; color:var(--gold); font-size:13px; }
 .response-revision blockquote { margin:0; padding:12px 14px; border-left:2px solid var(--gold); background:rgba(128,128,128,.08); white-space:pre-wrap; overflow-wrap:anywhere; }
-.response-revision p { margin:0; }
 .response-revision__passage { text-decoration-line:underline; text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-color:var(--gold); }
 
-/* Section C : conversation centrée, puis hauteur d’écran après le premier envoi. */
+/* Section C : après l’envoi, la conversation laisse toutes les cases accessibles dans la page. */
 .learning-session .session-layout--development .conversation {
   --conversation-page-top: 0px;
   box-sizing: border-box;
   width: 75%;
   margin-inline: auto;
+  padding: clamp(16px, 2vw, 24px);
   flex: none;
   scroll-margin-top: calc(var(--conversation-page-top) + 12px);
 }
 .student-preview-surface .session-layout--development .conversation { --conversation-page-top: 64px; }
 .learning-session .session-layout--development .conversation--expanded {
-  height: calc(100dvh - var(--conversation-page-top) - 24px);
-  min-height: calc(100dvh - var(--conversation-page-top) - 24px);
-  overflow: hidden;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
 }
 .learning-session .session-layout--development .conversation--expanded .message-list {
+  height: auto;
   min-height: 0;
   max-height: none;
-  flex: 1 1 0;
+  flex: none;
+  overflow: visible;
 }
 .learning-session .session-layout--development .message-list { overscroll-behavior-y: auto; }
 @media (max-width: 1119px) {
@@ -1127,7 +1107,6 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 
 /* Section C sur téléphone : zones plus compactes, saisie toujours lisible. */
 @media (max-width:720px) {
-  .learning-session .session-layout--development .conversation { padding:10px; }
   .learning-session .session-layout--development .message--with-writing-plan { padding:10px; }
   .learning-session .session-layout--development .response-composer { padding-top:8px; }
   .learning-session .session-layout--development .response-composer--following { padding-top:0; }
@@ -1350,7 +1329,16 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 .documentary-dossier-link:focus-visible,.documentary-return-link:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
 .documentary-return-link { color:var(--gold); font-size:14px; text-decoration:underline; text-underline-offset:4px; }
 #documents-title { scroll-margin-top:calc(min(38dvh,310px) + 24px); }
-.learning-session .session-layout--development .documents-heading-copy { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.learning-session .session-layout--development .documents-heading-copy {
+  display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+}
+.session-layout--development #documents-title {
+  position: relative; margin: 0; padding-bottom: 14px; text-transform: none; font-size: 22px; font-weight: 500;
+}
+.session-layout--development #documents-title::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: var(--line); width: min(calc(100% + 40px), calc(100vw - 64px));
+}
 .arp-text-review { margin-block:10px 16px; }
 .arp-text-review h4 { margin:0 0 10px; font-size:17px; color:var(--ink); }
 .arp-legend { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
@@ -1389,7 +1377,7 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 
 /* Chaque case ARP contient son aide et son envoi de correction. */
 .learning-session .session-layout--development .response-composer-slot--arp-review { display:none; }
-.arp-element-check h5 { display:flex; align-items:center; gap:10px; margin:22px 0 12px; font-size:22px; line-height:1.3; }
+.arp-element-check h5 { display:flex; align-items:center; gap:10px; margin:22px 0 12px; font-size:22px; font-weight:800; line-height:1.3; }
 .arp-element-number { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex:none; border-radius:50%; background:var(--gold); color:var(--surface); font-size:19px; font-weight:800; }
 .arp-check { display:flex; flex-direction:column; align-items:stretch; gap:10px; min-width:0; }
 .arp-card-status { display:flex; align-items:flex-start; gap:8px; }
@@ -1557,4 +1545,1045 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   font-size: .75rem;
   font-weight: 400;
   line-height: 1.3;
+}
+
+/* Readable results shared by all interactive question formats. */
+.timeline-question__footer > .interactive-feedback {
+  display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 0;
+  padding: 18px 20px; border: 2px solid var(--line); border-radius: 16px;
+  background: var(--surface); color: var(--ink);
+}
+.timeline-question__footer > .interactive-feedback strong { display: block; color: var(--gold); font-size: clamp(22px, 2vw, 28px); line-height: 1.25; }
+.timeline-question__footer > .interactive-feedback p { display: block; max-width: none; margin: 8px 0 0; color: var(--ink); font-size: clamp(19px, 1.6vw, 23px); line-height: 1.55; }
+.timeline-question__footer > .interactive-feedback--success { border-color: #25894c; }
+.timeline-question__footer > .interactive-feedback--error,
+.timeline-question__footer > .interactive-feedback--correction { border-color: #d63c44; }
+.interactive-feedback__icon {
+  display: inline-grid; place-items: center; flex: 0 0 54px; width: 54px; height: 54px;
+  border: 3px solid currentColor; border-radius: 50%; font-size: 38px; font-weight: 900; line-height: 1;
+  animation: interactive-result-pop 650ms ease-out both;
+}
+.interactive-feedback__icon--success { color: #15813f; background: #e5f7eb; }
+.interactive-feedback__icon--error { color: #bd202b; background: #ffebed; animation: interactive-result-pop 650ms ease-out both, interactive-result-alert 800ms ease-in-out 650ms 2; }
+.interactive-feedback__icon svg { width: 44px; height: 44px; }
+.interactive-feedback__icon path { stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: interactive-result-check 500ms ease-out 180ms forwards; }
+@keyframes interactive-result-pop { 0% { opacity: 0; transform: scale(.55); } 65% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes interactive-result-check { to { stroke-dashoffset: 0; } }
+@keyframes interactive-result-alert { 50% { box-shadow: 0 0 0 9px #d63c4430; } }
+@media (prefers-reduced-motion: reduce) {
+  .interactive-feedback__icon, .interactive-feedback__icon--error, .interactive-feedback__icon path { animation: none; }
+  .interactive-feedback__icon path { stroke-dashoffset: 0; }
+}
+
+/* Short laptop viewports: save space around content, keep reading sizes intact. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) {
+    min-height: 0;
+    height: 100dvh;
+    padding: 10px 18px;
+    column-gap: 16px;
+  }
+  .learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .conversation { padding: 12px; }
+  .learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .response-composer { padding-top: 8px; }
+  .learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .response-composer textarea { min-height: 72px; max-height: 120px; }
+}
+@media (min-width: 800px) and (max-height: 760px) {
+  .learning-session .session-layout--timeline { padding: 10px 18px 16px; }
+  .association-question, .timeline-question, .causal-chain-question { gap: 12px; }
+  .timeline-question__header { padding: 10px 16px; gap: 12px; }
+  .association-question--forestry-markets .association-pool { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 12px 16px 16px; }
+  .association-question--forestry-markets .association-pool > div { margin-top: 0; }
+  .association-question--forestry-markets .association-pool button { min-height: 46px; padding: 8px 18px; }
+  .association-question--forestry-markets .association-targets article { padding: 16px; gap: 10px; min-height: 0; }
+  .association-question--forestry-markets .association-targets article > span { font-size: 26px; }
+  .association-question--forestry-markets .association-targets article > button { min-height: 46px; padding: 8px 12px; }
+  .timeline-question__footer { gap: 12px; padding-top: 10px; }
+  .timeline-question__footer > .interactive-feedback { padding: 12px 14px; gap: 12px; }
+  .timeline-question__footer > .interactive-feedback p { margin-top: 5px; font-size: 19px; line-height: 1.4; }
+  .timeline-question__footer > .interactive-feedback strong { font-size: 22px; }
+  .interactive-feedback__icon { flex-basis: 46px; width: 46px; height: 46px; }
+  .interactive-feedback__icon svg { width: 38px; height: 38px; }
+}
+
+/* Reserve the actual banner height, including wrapped titles and browser zoom. */
+@media (min-width: 900px) {
+  .learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) {
+    height: calc(100dvh - var(--session-header-height, 120px));
+    min-height: 0;
+  }
+}
+@media (min-width: 720px) and (max-height: 800px) {
+  .learning-session .session-header { padding: 6px 18px; }
+  .learning-session .session-header-top { grid-template-columns: minmax(135px,.7fr) minmax(0,2.4fr) auto; gap: 12px; }
+  .learning-session .session-brand img { width: 30px; height: 30px; }
+  .learning-session .session-brand-name { font-size: 17px; }
+  .learning-session .session-brand-signature { display: none; }
+  .learning-session .session-title-block { grid-column: 2; grid-row: 1; transform: none; }
+  .learning-session .session-title-block h1 { font-size: 16px; line-height: 1.15; margin: 0; }
+  .learning-session .session-title-block > strong { font-size: 12px; margin-top: 2px; }
+  .learning-session .session-title-block > span { font-size: 12px; margin-top: 2px; }
+  .learning-session .session-header-actions { grid-column: 3; grid-row: 1; gap: 6px; }
+  .learning-session .student-logout-button { min-height: 34px; padding-inline: 10px; }
+  .learning-session .theme-switch button { width: 30px; height: 30px; }
+  .learning-session .session-nav-row { margin-top: 3px; gap: 12px; }
+  .learning-session .session-back { min-height: 26px; font-size: 12px; }
+  .learning-session .student-activity-progress { padding-block: 0; }
+  .learning-session .session-layout--timeline { min-height: 0 !important; }
+  .learning-session .session-layout--development { gap: 12px; padding: 10px 18px 24px; }
+  .learning-session .session-layout--development .question-pane { min-height: 0; }
+}
+
+@media (min-width: 800px) and (max-height: 800px) {
+  .learning-session .session-title-block { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 8px; }
+  .learning-session .session-title-block h1 { grid-column: 1 / -1; }
+  .learning-session .session-title-block > span:last-child { grid-column: auto; }
+  .learning-session .session-nav-row { margin-top: 0; }
+  .learning-session .session-layout--choice-no-documents {
+    max-width: 1100px; grid-template-columns: minmax(0,1fr) !important; padding: 10px 18px 16px;
+  }
+  .learning-session .session-layout--choice-no-documents .multiple-choice-options:not(.multiple-choice-options--maps) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .learning-session .session-layout--choice-no-documents .multiple-choice-options button { height: 100%; min-height: 54px; }
+  .learning-session .multiple-choice-socrato-panel { min-height: 0; padding: 12px; }
+  .learning-session .multiple-choice-socrato-welcome article { padding: 8px 10px; }
+  .learning-session .causal-chain-question .timeline-question__header { padding: 10px 14px; }
+  .learning-session .causal-chain-question .timeline-question__header span { margin-top: 4px; }
+  .learning-session .causal-chain-track { gap: 12px 18px; padding-bottom: 0; }
+  .learning-session .causal-chain-link article { min-height: 170px; padding: 12px; }
+  .learning-session .causal-chain-link h3 { margin: 6px 0 10px; font-size: 16px; }
+  .learning-session .causal-chain-link input { min-height: 44px; font-size: 16px; }
+  .learning-session .causal-chain-link:nth-child(3) .causal-chain-arrow { bottom: -20px; font-size: 20px; }
+  .learning-session .session-layout--development .documentary-dossier-toolbar { margin-block: 4px; }
+  .learning-session .session-layout--development .documentary-dossier-link { padding: 8px 10px; }
+  .learning-session .session-layout--development .response-composer textarea { min-height: 80px; }
+}
+
+/* Keep the full historical subject visible, rather than cropping to fill a tile. */
+.learning-session .document-thumbnail-image,
+.learning-session .timeline-card-pool img,
+.learning-session .timeline-placed-card > img,
+.learning-session .timeline-entry-image-pair img,
+.learning-session .association-image-choice img,
+.learning-session .association-assigned-item--image img,
+.learning-session .migration-document-card img,
+.learning-session .document-content .historical-document-image {
+  object-fit: contain;
+  object-position: center;
+}
+.learning-session { overflow-anchor: none; }
+@media (min-width: 800px) and (max-height: 800px) {
+  .learning-session .session-layout--development .conversation:not(.conversation--expanded) .message-list { padding: 6px 0; }
+  .learning-session .session-layout--development .message--with-writing-plan { padding: 4px 0; }
+  .learning-session .session-layout--development .message--with-writing-plan > p { margin: 0 0 8px; }
+  .learning-session .section-c-plan-slot { margin-top: 8px; }
+  .learning-session .section-c-plan--collapsed { padding: 8px 10px; }
+  .learning-session .session-layout--development .documentary-dossier-link small { display: none; }
+  .learning-session .session-layout--development .documentary-dossier-toolbar { margin: 0; }
+  .learning-session .session-layout--development .documentary-dossier-link { min-height: 40px; padding: 6px 10px; }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-pool { padding: 10px 12px; }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-pool > div { margin-top: 8px; gap: 8px; }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-targets:not(.association-targets--maps) { gap: 8px; }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-targets:not(.association-targets--maps):has(> article:nth-child(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-targets:not(.association-targets--maps) article { grid-template-columns: minmax(0,1fr); min-height: 0; padding: 10px 12px; gap: 6px; }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-targets:not(.association-targets--maps) article > button { grid-column: 1; min-height: 44px; }
+  .learning-session .association-question:not(.association-question--map):not(.association-question--date-timeline) .association-targets article p { font-size: 16px; }
+  .learning-session .competency-category { min-height: 220px; }
+  .learning-session .competency-category > header { min-height: 0; padding: 10px 12px; }
+  .learning-session .competency-category__dropzone { padding: 10px; gap: 8px; }
+  .learning-session .stacked-document-list:has(> .stacked-document:nth-child(3)):has(.historical-document-image) {
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(240px, auto) !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* A readable image takes priority over squeezing many documents into tiny rows. */
+.learning-session .document-system-card--stacked .stacked-document-list:has(.historical-document-image) {
+  grid-template-rows: none !important;
+  grid-auto-rows: minmax(260px, auto) !important;
+  overflow-y: auto !important;
+}
+.learning-session .stacked-document:has(.historical-document-image) { min-height: 300px !important; }
+.learning-session .stacked-document .document-visual-viewport:has(.historical-document-image) { min-height: 160px; }
+.learning-session .stacked-document .historical-document-image { min-height: 140px; object-fit: contain; object-position: center; }
+.learning-session .document-thumbnail-image { height: 84px; }
+@media (min-width: 800px) and (max-height: 800px) {
+  .learning-session .timeline-card-pool img,
+  .learning-session .timeline-card-pool button > .timeline-entry-image-pair,
+  .learning-session .timeline-placed-card > img,
+  .learning-session .timeline-placed-card > .timeline-entry-image-pair { height: 82px; min-height: 82px; }
+  .learning-session .timeline-entry-image-pair img { height: 100%; min-height: 0; }
+  .learning-session .timeline-card-pool > div > button { min-height: 144px; }
+  .learning-session .timeline-card-pool button strong,
+  .learning-session .timeline-placed-card h3 { font-size: 13px; line-height: 1.25; }
+  .learning-session .association-question--map:not(:has(.migration-map-board)) {
+    max-width: none; grid-template-columns: minmax(0,2.4fr) minmax(230px,1fr); align-items: start;
+  }
+  .learning-session .association-question--map:not(:has(.migration-map-board)) > .timeline-question__header { grid-column: 1 / -1; }
+  .learning-session .association-question--map:not(:has(.migration-map-board)) > .association-map-board { grid-column: 1; grid-row: 2 / 4; width: 100%; max-width: none; margin: 0; }
+  .learning-session .association-question--map:not(:has(.migration-map-board)) > .association-pool { grid-column: 2; grid-row: 2; width: 100%; box-sizing: border-box; }
+  .learning-session .association-question--map:not(:has(.migration-map-board)) > .timeline-question__footer { grid-column: 2; grid-row: 3; flex-direction: column; align-items: stretch; }
+  .learning-session .association-question--map:not(:has(.migration-map-board)) > .association-targets { display: none; }
+}
+
+/* Supersede older per-document row proportions when an image needs more room. */
+.learning-session .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(n):last-child):has(.historical-document-image[src]) {
+  grid-template-rows: none !important;
+  grid-auto-rows: minmax(260px, auto) !important;
+  overflow-y: auto !important;
+  align-content: start;
+  gap: 10px;
+}
+@media (min-width: 800px) and (max-height: 800px) {
+  .learning-session .timeline-placed-card { height: auto; min-height: 170px; }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-options:not(.multiple-choice-options--maps) { gap: 6px; margin-top: 8px; }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-options button { padding: 7px 10px; min-height: 44px; }
+  .learning-session .session-layout--choice-with-documents .question-card { padding: 10px 14px; }
+  .learning-session .session-layout--choice-with-documents .question-card-meta { margin-bottom: 7px; padding-bottom: 6px; }
+}
+.learning-session .document-system-card--stacked .stacked-document-list:has(> .stacked-document:nth-child(n):last-child):has(.historical-document-image[src]) {
+  grid-auto-rows: minmax(320px, auto) !important;
+}
+.learning-session .document-system-card--stacked .stacked-document-list:has(.historical-document-image) > .stacked-document {
+  min-height: 0 !important;
+  height: 100%;
+  box-sizing: border-box;
+}
+.learning-session .document-system-card--stacked .stacked-document {
+  min-height: 0 !important;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep all interpretation documents visible together, fitted to the actual viewport. */
+@media (min-width: 720px) {
+  .learning-session .session-layout.session-layout--with-documents.session-layout--fit-documents {
+    height: calc(100dvh - var(--session-header-height,120px)); min-height: 0;
+    grid-template-columns: minmax(280px,.85fr) minmax(0,1.15fr);
+    grid-template-rows: auto minmax(0,1fr); gap: 8px 14px; padding: 10px 18px; overflow: hidden;
+  }
+  .learning-session .session-layout--fit-documents .question-pane { grid-column: 1; grid-row: 1 / 3; height: 100%; min-height: 0; display: flex; }
+  .learning-session .session-layout--fit-documents .question-module { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .learning-session .session-layout--fit-documents .conversation-frame { flex: 1; min-height: 0; display: flex; }
+  .learning-session .session-layout--fit-documents .conversation { flex: 1; min-height: 0; overflow: hidden; }
+  .learning-session .session-layout--fit-documents .message-list { flex: 1; min-height: 0; }
+  .learning-session .session-layout--fit-documents .documents-heading { grid-column: 2; grid-row: 1; margin: 0; padding: 0; transform: none; }
+  .learning-session .session-layout--fit-documents .documents-pane { grid-column: 2; grid-row: 2; height: 100%; min-height: 0; display: flex; }
+  .learning-session .session-layout--fit-documents .documents-module { flex: 1; height: 100%; min-height: 0; display: flex; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit { padding: 6px; margin: 0; min-height: 0; overflow: hidden; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list { height: 100%; min-height: 0; gap: 6px; overflow: hidden !important; grid-auto-rows: minmax(0,1fr) !important; scrollbar-gutter: auto; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document { min-width: 0; min-height: 0 !important; height: 100%; padding: 6px 8px; overflow: hidden; grid-column: auto; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-content-compact { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 3px; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-content-group { display: flex; flex-direction: column; flex: 1; height: auto; min-height: 0; gap: 3px; overflow: hidden; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit h3 { flex: none; margin: 0; gap: 2px 4px; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit h3 strong,
+  .learning-session .session-layout--fit-documents .document-system-card--fit h3 > span { font-size: 12px; line-height: 1.15; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit h3 small { font-size: 14px; line-height: 1.15; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit blockquote { display: block; flex: 1 1 0; height: 0; min-height: 0; max-width: none; margin: 0; border: 0; padding: 0; line-height: 1.3; overflow: hidden; -webkit-line-clamp: unset; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-identification { flex: none; font-size: 10px; line-height: 1.2; margin: 0; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-flex-space { display: none; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions { flex: none; margin: 0; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-visual-viewport { display: flex; flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .historical-document-figure { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; margin: 0; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .historical-document-image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: 100%; margin: 0; object-fit: contain; object-position: center; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit figcaption { flex: none; font-size: 11px; line-height: 1.2; margin-top: 3px; }
+}
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit { height: 100% !important; max-height: 100% !important; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list { height: 100% !important; max-height: 100% !important; }
+}
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document { position: relative; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit h3 { padding-right: 62px; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions { position: absolute; top: 4px; right: 6px; bottom: auto; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions .document-details { display: none; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .expand-document { min-height: 20px; padding: 2px 4px; font-size: 9px; }
+}
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions { left: auto; width: max-content; max-width: 64px; justify-content: flex-end; }
+}
+
+/* Section A — la vignette mesure son espace disponible, la vue agrandie reste indépendante. */
+.learning-session .session-layout:not(.session-layout--development) .documents-pane .population-table-wrap {
+  table {
+    table-layout: auto;
+    font-size: var(--table-font-size, clamp(1rem, 1.6vw, 1.5rem));
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    font-size: max(.92em, min(1em, 14px));
+    line-height: 1.15;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+}
+.learning-session .session-layout:not(.session-layout--development) .documents-pane .document-modal .document-content-group-textual:has(.population-table-wrap) {
+  padding-block: 6px;
+  .population-table-wrap { margin-top: 6px; }
+  table { font-size: clamp(1rem, min(3vw, 4dvh), 1.5rem); }
+  :is(th, td) { padding: clamp(2px, 2dvh - 10px, 10px) 8px; }
+  .document-identification { margin-top: 6px; }
+}
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document .population-table-wrap {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0;
+    :is(th, td) { padding: clamp(0px, .35em - 3.5px, 6px) 6px; }
+  }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list:has(> :nth-child(3)) .stacked-document:has(.population-table-wrap) {
+    padding-block: 3px;
+    .document-content-group { gap: 1px; }
+  }
+}
+
+@media (min-width: 720px) and (max-height: 680px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list:has(> :nth-child(3)):has(.population-table-wrap) {
+    gap: 4px;
+    .stacked-document { padding-block: 2px; }
+    .document-content-group { gap: 1px; }
+    .population-table-wrap table { line-height: 1.05; }
+    .population-table-wrap caption { margin-bottom: 1px; }
+  }
+}
+
+/* Réduire le ciel dans la vignette et conserver le cliché entier dans la visionneuse. */
+.stacked-document .historical-document-figure[data-document-id="IND2-IMPLANTATION-CENTRALE"] > .historical-document-image {
+  object-view-box: inset(28% 0 0 0);
+}
+
+/* Keep document card frames; images and their captions remain unframed. */
+.learning-session .historical-document-image,
+.learning-session .document-modal .historical-document-image {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.learning-session .historical-document-caption {
+  border: 0;
+  padding-inline: 0;
+}
+
+/* Place the four dates on a complete map inside the available laptop height. */
+@media (min-width: 720px) {
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .session-layout--timeline {
+    height: calc(100dvh - var(--session-header-height, 120px)) !important;
+    min-height: 0 !important;
+    padding: 8px 18px 12px;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-question--map {
+    display: grid;
+    width: 100%; height: 100%; min-height: 0; max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(245px, 28%);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 8px 12px;
+    align-items: stretch;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .timeline-question__header {
+    grid-column: 1 / -1;
+    padding: 8px 12px;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .timeline-question__header h2 {
+    font-size: clamp(16px, 1.55vw, 21px); line-height: 1.25;
+  }
+  .association-map-fit-stage {
+    grid-column: 1; grid-row: 2 / 4;
+    min-width: 0; min-height: 0;
+    display: grid; place-items: center;
+    container-type: size;
+  }
+  .learning-session .association-map-fit-stage .association-map-board {
+    box-sizing: border-box;
+    width: min(100cqw, calc(100cqh * 1130 / 920));
+    height: auto; aspect-ratio: 1130 / 920;
+    max-width: 100%; margin: 0;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-pool {
+    grid-column: 2; grid-row: 2; width: 100%; box-sizing: border-box;
+    padding: 8px;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-pool button {
+    min-height: 40px; min-width: 40px; padding: 4px 10px; font-size: 24px;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .timeline-question__footer {
+    grid-column: 2; grid-row: 3; min-height: 0; align-self: start;
+    display: flex; flex-direction: column; gap: 8px; padding-top: 0;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .interactive-feedback {
+    padding: 10px; gap: 8px; flex: none;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .interactive-feedback p {
+    font-size: 16px; line-height: 1.3; margin-top: 5px;
+  }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .interactive-feedback strong { font-size: 19px; }
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .timeline-question__footer > button {
+    min-height: 44px; padding: 8px 10px; font-size: 17px;
+  }
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone {
+  min-width: 64px; min-height: 30px;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone > span {
+  display: block; width: max-content; max-width: 140px;
+  padding: 3px 6px; font-size: 15px; line-height: 1.12;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone--map-zone-yukon > span {
+  left: 0; transform: none; max-width: 110px; bottom: calc(100% + 18px);
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone--map-zone-ab-sk > span {
+  bottom: calc(100% + 14px); max-width: 120px;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone--map-zone-nl > span {
+  left: auto; right: 0; transform: none; max-width: 140px;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone button {
+  font-size: 14px;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone .association-map-date {
+  font-size: 22px;
+}
+
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone .association-map-drop {
+  font-size: 22px; line-height: 1;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-date small {
+  display: none;
+}
+@media (min-width: 720px) and (max-height: 600px) {
+  .learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone--map-zone-manitoba > span {
+    top: calc(100% + 3px); bottom: auto;
+  }
+}
+
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-pool > div {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone .association-map-date {
+  font-size: 19px;
+}
+/* Labels never intercept the date drop targets. */
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone > span {
+  pointer-events: none;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-map-zone--map-zone-ab-sk > span {
+  top: calc(100% + 3px); bottom: auto; left: -60px; transform: none;
+}
+.learning-session[data-question-id="question:politique-interieure-canadienne:carte-ordre-provinces-territoire"] .association-pool h3 {
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+/* Trial styling for the First World War classification only. */
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category > header {
+  text-align: center;
+}
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .chronology-classification-anchor strong {
+  display: none;
+}
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .chronology-classification-anchor span {
+  margin: 0;
+  font-size: clamp(20px, 2.1vw, 26px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button,
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category__dropzone > button:not(.competency-category__place) {
+  border: 2px solid #977335;
+  border-radius: 10px;
+  background: #efd59e;
+  color: #192d3d;
+  font-size: 17px;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.25;
+  box-shadow: 0 3px 0 #977335, 0 5px 9px #00000018;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button {
+  cursor: grab;
+}
+@media (hover: hover) {
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button:hover {
+    transform: translateY(-3px);
+    background: #ffe9b9;
+    box-shadow: 0 5px 0 #977335, 0 9px 14px #00000024;
+  }
+}
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button:active {
+  cursor: grabbing;
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #977335;
+}
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button:focus-visible,
+.learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (min-width: 720px) {
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .session-layout--timeline {
+    height: calc(100dvh - var(--session-header-height, 120px)) !important;
+    min-height: 0 !important;
+    padding: 8px 18px 12px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-categorization {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    gap: 8px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .timeline-question__header,
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool,
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .timeline-question__footer {
+    flex: none;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool {
+    padding: 8px 12px 11px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button {
+    min-height: 40px;
+    padding: 6px 10px;
+    text-align: center;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .chronology-classification-scroll {
+    flex: 1;
+    min-height: 150px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-classification-table--chronology {
+    height: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category {
+    min-height: 0;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category > header {
+    padding: 8px 10px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category > header p:empty {
+    display: none;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category__dropzone {
+    padding: 8px;
+    gap: 7px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-category__dropzone > button:not(.competency-category__place) {
+    padding: 5px 8px;
+    min-height: 36px;
+    font-size: 16px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .timeline-question__footer {
+    padding-top: 0;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"]:has(.competency-tension--revealed) .competency-category__place {
+    display: none;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-tension--revealed {
+    padding: 6px 12px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-tension--revealed h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-tension--revealed p {
+    margin-top: 3px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool button {
+    transition: none;
+    transform: none !important;
+  }
+}
+@media (min-width: 720px) and (max-height: 700px) {
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .timeline-question__header {
+    padding: 6px 12px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .timeline-question__header h2 {
+    font-size: 18px;
+    margin-top: 3px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool > p {
+    font-size: 13px;
+    line-height: 1.2;
+    margin-top: 3px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .competency-pool h3 {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .interactive-feedback {
+    padding: 7px 10px;
+    min-height: 0;
+    gap: 8px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .interactive-feedback strong {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .interactive-feedback p {
+    font-size: 15px;
+    line-height: 1.25;
+    margin-top: 3px;
+  }
+  .learning-session[data-question-id="question:transversal:chronology-first-world-war"] .timeline-question__footer > button {
+    font-size: 17px;
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}
+
+/* Shared tactile labels for association, classification and timeline activities.
+   Keep each activity's dimensions and image layouts intact. */
+.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number, .competency-category__dropzone > button:not(.competency-category__place)) {
+  border-color: #977335;
+  background: #efd59e;
+  color: #192d3d;
+  text-align: center;
+  box-shadow: 0 3px 0 #977335, 0 5px 9px #00000018;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled) {
+  cursor: grab;
+}
+.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number)[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled):hover {
+    transform: translateY(-3px);
+    background: #ffe9b9;
+    box-shadow: 0 5px 0 #977335, 0 9px 14px #00000024;
+  }
+}
+.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled):active {
+  cursor: grabbing;
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #977335;
+}
+
+/* Validation has its own colour and signals when all responses are ready. */
+.learning-session :is(.timeline-question__footer > button:where(:not(.section-a-next)), .timeline-question__actions > button:not(.timeline-reveal-answer), .multiple-choice-check) {
+  border: 2px solid #789b95;
+  border-radius: 10px;
+  background: #dce7e4;
+  color: #294840;
+  box-shadow: 0 2px 0 #789b95;
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+.learning-session :is(.timeline-question__footer > button:where(:not(.section-a-next)), .timeline-question__actions > button:not(.timeline-reveal-answer), .multiple-choice-check):not(:disabled) {
+  border-color: #084b42;
+  background: #12665b;
+  color: #ffffff;
+  opacity: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #083d36, 0 4px 10px #12665b24;
+  animation: interactive-validation-ready 1.2s ease-out 3;
+}
+@keyframes interactive-validation-ready {
+  0%, 100% { box-shadow: 0 3px 0 #083d36, 0 0 0 0 #16897700; }
+  40% { box-shadow: 0 3px 0 #083d36, 0 0 0 5px #16897742; }
+}
+@media (hover: hover) {
+  .learning-session :is(.timeline-question__footer > button:where(:not(.section-a-next)), .timeline-question__actions > button:not(.timeline-reveal-answer), .multiple-choice-check):not(:disabled):hover {
+    transform: translateY(-3px);
+    background: #0b574d;
+  }
+}
+.learning-session :is(.timeline-question__footer > button:where(:not(.section-a-next)), .timeline-question__actions > button:not(.timeline-reveal-answer), .multiple-choice-check):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.learning-session :is(.timeline-question__footer > button:where(:not(.section-a-next)), .timeline-question__actions > button:not(.timeline-reveal-answer), .multiple-choice-check):not(:disabled):active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number, .timeline-question__footer > button, .timeline-question__actions > button, .multiple-choice-check) {
+    animation: none !important;
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Use the full height of the narrow 1941 photograph beside its caption. */
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .historical-document-figure[data-document-id="IND2-HQ-BEAUHARNOIS"] {
+    display: grid;
+    grid-template-columns: 28% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    & > img { height: 100%; }
+    & > figcaption { margin: 0; font-size: clamp(12px, 1vw, 16px); line-height: 1.25; font-weight: 500; }
+  }
+}
+
+/* Keep Ferdinand and the historical legend readable beside each other. */
+@media (min-width: 720px) {
+  .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .session-layout--fit-documents .document-system-card--fit .historical-document-figure {
+    display: grid; grid-template-columns: minmax(110px,.8fr) minmax(0,1.2fr); gap: 10px; align-items: center;
+  }
+  .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .session-layout--fit-documents .document-system-card--fit .historical-document-image {
+    width: 100%; height: 100%; min-height: 0; object-fit: contain;
+  }
+  .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .session-layout--fit-documents .document-system-card--fit .historical-document-caption {
+    margin: 0; font-size: 12px; line-height: 1.25; font-weight: 500;
+  }
+}
+.learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .historical-document-caption > strong { display: none; }
+
+/* Section A: give both social-consequences illustrations room beside their legends. */
+@media (min-width: 720px) {
+  .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .document-system-card--fit .historical-document-figure {
+    display: grid; grid-template-columns: minmax(100px,.5fr) minmax(0,1.5fr); gap: 12px; align-items: center;
+  }
+  .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .document-system-card--fit .historical-document-image {
+    width: 100%; height: 100%; min-height: 0; object-fit: contain;
+  }
+  .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .document-system-card--fit .historical-document-caption {
+    margin: 0; font-size: 11.5px; line-height: 1.25; font-weight: 500;
+  }
+}
+.learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .historical-document-caption > strong { display: none; }
+
+.learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .stacked-document-list { --document-image-fit-weight: 125; }
+
+/* The caption describes a Canadian photograph, rather than a translated inscription. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:identifier-conscription-1917"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:identifier-conscription-1917"] .historical-document-caption { font-weight: 500; }
+
+/* The historical front page retains its original headline; the caption clarifies its provisional toll. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec"] .historical-document-caption { font-weight: 500; }
+
+/* An archival photograph uses a descriptive caption, without a translated-inscription label. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:pouvoirs-mesures-guerre-1914"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:pouvoirs-mesures-guerre-1914"] .historical-document-caption { font-weight: 500; }
+
+/* The archival plate uses a French descriptive caption. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:travail-femmes-usines-effort-guerre"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:travail-femmes-usines-effort-guerre"] .historical-document-caption { font-weight: 500; }
+
+/* The Canadian poster is already in French. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:contributions-civiles-effort-guerre"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:contributions-civiles-effort-guerre"] .historical-document-caption { font-weight: 500; }
+
+/* The Canadian workshop photograph has a descriptive French caption. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:difficulte-retour-vie-civile"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:difficulte-retour-vie-civile"] .historical-document-caption { font-weight: 500; }
+
+/* The League assembly photograph uses a descriptive caption. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:causalite-creation-sdn"] .historical-document-caption > strong { display: none; }
+.learning-session[data-question-id="question:premiere-guerre-mondiale:causalite-creation-sdn"] .historical-document-caption { font-weight: 500; }
+
+/* Section A causal questions show the requested elements beneath the prompt. */
+.causal-question-instructions { margin-top: 10px; }
+.causal-question-instructions p { margin: 0; font-size: clamp(12px,1vw,14px); line-height: 1.4; }
+.causal-question-instructions ul { margin: 6px 0 0; padding-inline-start: 18px; list-style: disc; }
+.causal-question-instructions li { margin-top: 3px; font-size: clamp(12px,1vw,14px); line-height: 1.4; }
+
+/* Repères personnels de lecture, distincts de la correction ARP. */
+.stacked-document--highlightable { cursor:default; }
+.stacked-document--highlightable .document-content-compact { user-select:text; -webkit-user-select:text; }
+.stacked-document--highlightable .document-content-group-textual { cursor:text; }
+.stacked-document--highlightable .historical-document-image { cursor:zoom-in; }
+.question-selectable-text { cursor:text; user-select:text; -webkit-user-select:text; }
+.question-student-highlight { background:#ffe38a; color:#102c45; border-radius:3px; padding:0; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.question-selectable-text::selection,.question-selectable-text ::selection { background:#b8d9f2; color:#102c45; }
+.question-card-meta { position:relative; min-height:28px; padding-inline-end:38px; }
+@media (min-width: 520px) {
+  .question-card-meta { flex-wrap: nowrap; }
+  .question-card-meta h2 { flex: none; }
+  .question-card-meta button.operation-chip { min-width: 0; text-wrap: balance; }
+}
+.question-highlight-indicator { position:absolute; inset-inline-end:0; top:0; width:28px; height:28px; display:grid; place-items:center; padding:0; border:1px solid transparent; border-radius:7px; background:transparent; cursor:pointer; transition:transform .14s ease,background .14s ease,border-color .14s ease; }
+.question-highlight-indicator:hover { background:#ffedac; border-color:#d2a626; transform:translateY(-1px); }
+.question-highlight-indicator:active { background:#ffe38a; transform:translateY(1px) scale(.94); }
+.question-highlight-indicator:focus-visible { outline:2px solid #a67c10; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .question-highlight-indicator { transition:none; } }
+@media print { .question-highlight-indicator { display:none; } .question-student-highlight { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+
+/* Les documents restent visibles pendant le classement et la correction. */
+.learning-session .session-layout--timeline:has(.document-classification) {
+  min-height: 0 !important;
+  padding: clamp(8px, 1.6vh, 18px) clamp(12px, 2vw, 30px);
+}
+.document-classification { gap: clamp(9px, 1.7vh, 18px); max-width: 1440px; margin: auto; }
+.document-classification .timeline-question__header { padding: 10px 16px; }
+.document-classification .timeline-question__header > div { max-width: none; }
+.document-classification .timeline-question__header h2 {
+  font-size: clamp(22px, 1.9vw, 27px);
+  font-weight: 800;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.document-classification .timeline-question__header h2 .question-selectable-text {
+  display: inline;
+  font: inherit;
+  color: inherit;
+}
+.classification-documents, .classification-phases, .classification-phases section > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 16px);
+}
+.classification-documents { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.classification-documents article, .classification-phases section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(8px, 1vw, 15px);
+}
+.classification-documents article { display: grid; grid-template-rows: auto 1fr auto; gap: 9px; }
+.classification-documents article[data-selected=true] { box-shadow: 0 0 0 3px var(--gold); }
+.classification-documents header { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.classification-label, .classification-phases button {
+  border: 1px solid #977335;
+  font-weight: 800;
+  border-radius: 9px;
+  padding: 7px 10px;
+  cursor: grab;
+  transition: transform .18s, box-shadow .18s;
+  background: #efd59e;
+  color: #192d3d;
+  box-shadow: 0 3px 0 #977335, 0 5px 9px #00000018;
+}
+.classification-label { font-size: clamp(14px, 1.26vw, 19px); }
+.classification-label, .classification-phases button[data-filled=true] { touch-action: none; user-select: none; }
+.classification-drag { position: fixed; transform: translate(-50%, -65%); pointer-events: none; z-index: 120; }
+.classification-documents [data-placed=true] .classification-label { background: var(--card); color: var(--ink); border-color: var(--line); box-shadow: 0 2px 0 var(--line); }
+.classification-documents .classification-label[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.classification-expand { color: var(--ink); font-size: clamp(12px, 1vw, 15px); text-decoration: underline; text-underline-offset: 3px; padding: 6px 1px; cursor: zoom-in; }
+.classification-documents figure, .classification-excerpt { align-self: center; }
+.classification-documents figure button { display: block; width: 100%; cursor: zoom-in; }
+.classification-documents img { width: 100%; height: clamp(100px, 19dvh, 235px); object-fit: contain; }
+.classification-documents figcaption { margin-top: 6px; font-size: clamp(13px, 1.1vw, 17px); line-height: 1.3; text-align: center; }
+.classification-excerpt blockquote { margin: 0; font-size: clamp(15px, 1.4vw, 21px); line-height: 1.38; }
+.classification-documents small { font-size: clamp(11px, .98vw, 14px); color: var(--muted); text-align: center; line-height: 1.2; }
+.classification-phases h3 { text-align: center; font-size: clamp(17px, 1.5vw, 22px); font-weight: 750; margin: 0 0 8px; }
+.classification-phases h3 span { color: var(--gold-strong); margin-left: 8px; font-size: .85em; }
+.classification-phases button { font-size: clamp(14px, 1.2vw, 18px); min-height: 44px; }
+.classification-phases button[data-filled=false] { border: 2px dashed var(--line); background: var(--card); color: var(--ink); box-shadow: none; cursor: pointer; }
+.document-classification button:disabled { cursor: default; }
+.document-classification .timeline-question__footer > button { flex: none; }
+.document-classification .interactive-feedback { padding: 9px 14px; }
+.document-classification .interactive-feedback strong { font-size: 18px; }
+.document-classification .interactive-feedback p { margin-top: 2px; font-size: clamp(14px, 1.18vw, 18px); line-height: 1.3; }
+.classification-modal { margin: auto; color: var(--ink); }
+.classification-modal::backdrop { background: rgba(0,9,17,.86); }
+.learning-session .session-layout--timeline [data-result="correct"] { --result-color: #137044; --result-edge: #259a60; }
+.learning-session .session-layout--timeline [data-result="incorrect"] { --result-color: #af2432; --result-edge: #e34c58; }
+.learning-session .session-layout--timeline :is(
+  .timeline-placed-card, .causal-chain-link article, .association-targets article, .migration-document-card
+)[data-result],
+.classification-documents article[data-result] {
+  border-color: var(--result-edge);
+  background: color-mix(in srgb, var(--result-edge) 10%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--result-edge);
+}
+.classification-documents article[data-result][data-selected=true] { outline: 3px solid var(--gold); outline-offset: 2px; }
+.classification-documents article[data-result] .classification-label,
+.classification-phases button[data-result] {
+  color: white;
+  background: var(--result-color);
+  border-color: var(--result-color);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--result-color) 75%, black);
+}
+.classification-mark {
+  display: inline-grid; place-items: center; vertical-align: middle;
+  width: 1.18em; height: 1.18em; margin-right: .32em;
+  border-radius: 50%; background: white; color: var(--result-color); font-weight: 900; line-height: 1;
+}
+.learning-session .session-layout--timeline :is(
+  .competency-category__dropzone button[data-result], .association-map-zone .association-map-date[data-result],
+  .migration-cause-target button[data-result], .migration-document-card[data-result] .migration-document-number,
+  .association-targets article[data-result] .association-assigned-item, .timeline-placed-card[data-result] .timeline-placed-card__content
+) {
+  background: var(--result-color);
+  border-color: var(--result-color);
+  color: white;
+  opacity: 1;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--result-color) 70%, black);
+}
+.learning-session .session-layout--timeline :is(
+  .competency-category__dropzone button[data-result] small, .association-targets article[data-result] .association-assigned-item small,
+  .timeline-placed-card[data-result] h3
+) { color: white; }
+.learning-session .session-layout--timeline :is(
+  .causal-chain-link article[data-result] input, .association-targets article[data-result] .association-assigned-document__preview
+) {
+  border-color: var(--result-edge) !important;
+  box-shadow: inset 0 0 0 1px var(--result-edge);
+  opacity: 1;
+}
+.learning-session .session-layout--timeline [data-result] .classification-mark {
+  border: 2px solid var(--result-color); box-sizing: content-box;
+  font-size: clamp(15px, 1em, 21px); flex-shrink: 0;
+}
+.learning-session .document-classification [data-result] .classification-mark { border: none; font-size: inherit; }
+.learning-session :is(.association-map-date, .migration-cause-target button, .timeline-placed-card)[data-result] {
+  position: relative;
+}
+.learning-session .session-layout--timeline :is(.association-map-date, .migration-cause-target button, .timeline-placed-card)[data-result] > .classification-mark {
+  position: absolute; z-index: 1; left: -10px; top: -8px;
+  font-size: 15px; margin: 0; padding: 0; box-shadow: 0 1px 4px #0004;
+}
+.learning-session .session-layout--timeline .timeline-question .timeline-placed-card[data-result] > .classification-mark {
+  top: 4px; left: 4px; font-size: 19px;
+}
+.learning-session .timeline-question .timeline-placed-card[data-result] h3 {
+  display: block; overflow: visible; overflow-wrap: anywhere;
+}
+.learning-session .timeline-question .timeline-placed-card[data-result] { height: auto; }
+.causal-chain-answer {
+  display: grid; gap: 4px; margin-top: auto; padding: 8px 10px;
+  border: 2px solid var(--result-edge); border-radius: 10px;
+  background: var(--surface); color: var(--ink); overflow-wrap: anywhere;
+  font-size: 16px; line-height: 1.3;
+}
+.causal-chain-answer strong { font-size: 14px; font-weight: 750; }
+.timeline-question__footer { scroll-margin-bottom: 10px; }
+.learning-session .timeline-question__footer > :is(button, .interactive-bilan) {
+  flex: none; white-space: normal; text-align: center; max-width: 100%;
+}
+.timeline-question__footer .interactive-bilan {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-height: 48px; padding: 8px 20px;
+  border-radius: 10px; border: 2px solid #084b42; background: #12665b;
+  color: white; font-weight: 800; box-shadow: 0 3px 0 #083d36;
+}
+.interactive-bilan:hover { background: #084b42; }
+@media (min-width: 800px) and (max-width: 1000px) {
+  .classification-documents article[data-result] .classification-label { padding-inline: 6px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .classification-label:enabled:hover, .classification-phases button:enabled:hover { transform: translateY(-3px); border-color: var(--gold-strong); }
+}
+@media (max-height: 710px) and (min-width: 800px) {
+  .learning-session .session-layout--timeline:has(.document-classification) { padding-block: 5px; }
+  .document-classification { gap: 8px; }
+  .document-classification .timeline-question__header h2 { font-size: 20px; }
+  .document-classification .interactive-feedback { padding: 5px 10px; gap: 8px; }
+  .document-classification .interactive-feedback:not(:has(.interactive-feedback__icon)) strong { display: none; }
+  .classification-documents img { height: clamp(86px, 16dvh, 114px); }
+  .document-classification .timeline-question__header, .classification-documents article, .classification-phases section { padding: 7px 10px; }
+  .classification-documents article { gap: 6px; }
+  .classification-excerpt blockquote { font-size: clamp(14px, 1.32vw, 17px); line-height: 1.26; }
+  .classification-phases h3 { margin-bottom: 5px; }
+  .document-classification .timeline-question__footer { padding-top: 6px; }
+}
+@media (max-width: 799px) {
+  .classification-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .classification-phases section > div { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  .classification-documents header { flex-wrap: wrap; justify-content: center; }
+  .classification-phases h3 span { display: block; margin-left: 0; }
+}
+
+/* Carte des régions industrielles du Québec */
+.learning-session .industrial-regions .association-map-board {
+  width: 100%; aspect-ratio: 30 / 19; height: auto; margin: 0;
+  container-type: inline-size; border: 1px solid #9a8866; border-radius: 15px;
+}
+.learning-session .industrial-regions .association-map-zone {
+  flex-direction: column; border: 1px solid #193b50; border-radius: 10px;
+  background: #fffdf6; box-shadow: 0 3px 6px #16374a30;
+}
+.learning-session .industrial-regions .association-map-zone > span {
+  display: grid; place-items: center; position: static; transform: none;
+  width: 100%; max-width: none; min-height: 39%; padding: 2px;
+  background: #193b50; border-radius: 8px 8px 0 0; color: white;
+  font-size: clamp(11px, 2.32cqw, 23px); font-weight: 800; line-height: 1.08;
+}
+.learning-session .industrial-regions .association-map-zone button {
+  flex: 1; width: calc(100% - 8px); margin: 4px; padding: 1px 5px;
+  border-radius: 6px; font-size: clamp(11px, 2.12cqw, 21px); line-height: 1.08;
+  opacity: 1; overflow-wrap: normal;
+}
+.learning-session .industrial-regions .association-map-drop {
+  border: 1.5px dashed #9b8e75; color: #726650;
+}
+.learning-session .industrial-regions .association-map-drop:enabled {
+  border-color: #116255; background: #d1eee5; color: #105044; cursor: pointer;
+}
+.learning-session .industrial-regions .association-map-zone button small { display: none; }
+.learning-session .industrial-regions .association-map-zone button[data-result] {
+  padding-inline: clamp(10px, 2.7cqw, 21px);
+}
+.learning-session .industrial-regions .association-map-zone > span label { cursor: inherit; }
+.learning-session .industrial-regions .association-map-zone:has(button:enabled) { cursor: pointer; }
+.learning-session .industrial-regions .association-map-zone button:focus-visible {
+  outline: 3px solid #107972; outline-offset: 1px;
+}
+.learning-session .industrial-regions .association-pool { width: 100%; padding: 12px; }
+.learning-session .industrial-regions .association-pool h3 { font-size: clamp(17px, 1.4vw, 22px); }
+.learning-session .industrial-regions .association-pool > div { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+.learning-session .industrial-regions .association-pool > div:empty { display: none; }
+.learning-session .industrial-regions .association-pool > div > button {
+  width: 100%; padding: 6px 8px; min-height: clamp(40px, 6dvh, 65px);
+  font-size: clamp(15px, 1.36vw, 21px); line-height: 1.16;
+}
+.learning-session .industrial-regions .timeline-question__header { padding: 9px 14px; }
+.learning-session .industrial-regions .timeline-question__header > div { max-width: none; }
+.learning-session .industrial-regions .timeline-question__header h2,
+.learning-session .industrial-regions .timeline-question__header h2 .question-selectable-text {
+  font-size: clamp(18px, 1.65vw, 25px); font-weight: 750; line-height: 1.2; color: inherit;
+}
+.learning-session .industrial-regions .timeline-question__footer {
+  flex-direction: column; align-items: stretch; border: 0; padding: 0; gap: 10px;
+}
+.learning-session .industrial-regions .timeline-question__footer > button { padding: 6px 9px; min-height: 45px; font-size: clamp(16px,1.36vw,20px); }
+.learning-session .industrial-regions .interactive-feedback { gap: 8px; padding: 10px 12px; flex: none; }
+.learning-session .industrial-regions .interactive-feedback strong { font-size: 18px; }
+.learning-session .industrial-regions .interactive-feedback p { font-size: clamp(15px,1.18vw,19px); line-height: 1.28; margin-top: 4px; }
+.learning-session .industrial-regions .interactive-feedback__icon { flex-basis: 32px; width: 32px; height: 32px; font-size: 24px; }
+.learning-session .industrial-regions .interactive-feedback__icon svg { width: 28px; height: 28px; }
+@media (min-width: 720px) {
+  .learning-session .session-layout--timeline:has(.industrial-regions) {
+    height: calc(100dvh - var(--session-header-height, 120px)) !important;
+    min-height: 0 !important; padding: 8px 16px 14px;
+  }
+  .learning-session .association-question.industrial-regions:not(:has(.migration-map-board)) {
+    display: grid; width: 100%; height: 100%; min-height: 0; max-width: none;
+    grid-template-columns: minmax(0,1fr) clamp(255px, 27vw, 410px);
+    grid-template-rows: auto auto minmax(0,1fr); align-items: start; gap: 10px 16px;
+  }
+  .industrial-regions .timeline-question__header { grid-column: 1 / -1; }
+  .industrial-regions .association-pool { grid-column: 2; grid-row: 2; }
+  .industrial-regions .timeline-question__footer { grid-column: 2; grid-row: 3; }
+  .industrial-regions .association-map-fit-stage { align-self: stretch; }
+  .learning-session .industrial-regions .association-map-fit-stage .association-map-board {
+    width: min(100cqw, calc(100cqh * 30 / 19)); aspect-ratio: 30 / 19;
+  }
+}
+@media (max-height: 700px) and (min-width: 720px) {
+  .learning-session .industrial-regions .association-pool { padding: 7px 10px 10px; }
+  .learning-session .industrial-regions .association-pool > div { gap: 7px; margin-top: 5px; }
+  .learning-session .industrial-regions .association-pool > div > button { min-height: 36px; font-size: 15px; padding: 4px 6px; }
+  .learning-session .industrial-regions .interactive-feedback { padding: 7px 9px; }
+  .learning-session .industrial-regions .timeline-question__header { padding-block: 6px; }
+  .learning-session .industrial-regions .timeline-question__header h2 { margin-top: 4px; }
+}
+@media (max-width: 719px) {
+  .learning-session .industrial-regions .association-pool > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .learning-session .industrial-regions .association-map-zone button { margin: 1px; width: 100%; padding: 0 1px; }
+  .learning-session .industrial-regions .association-map-zone > span { padding: 1px; }
 }

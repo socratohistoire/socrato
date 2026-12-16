@@ -102,10 +102,10 @@ export const MIGRATIONS_EXODE_EMIGRATION_COMPARISON_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Comparez l’exode rural vers Montréal, entre 1845 et 1875, et l’émigration vers la Nouvelle-Angleterre, des années 1850 aux années 1890, en indiquant une similitude et une différence.",
-  instruction: "Appuyez chaque élément de comparaison sur un indice tiré des documents.",
+  prompt: "Compare l’exode rural vers Montréal, entre 1845 et 1875, et l’émigration vers la Nouvelle-Angleterre, des années 1850 aux années 1890. Relève une similitude et une différence.",
+  instruction: "Appuie ta comparaison sur un indice de chaque texte.",
   initialGuidance: "J’attends votre comparaison…",
-  expectedAnswer: "Une similitude est que, dans les deux mouvements, des Canadiens français quittent les campagnes parce qu’il leur est difficile d’y gagner leur vie ou de s’établir sur une terre et parce que des emplois salariés les attirent dans des milieux industriels. Une différence est l’espace parcouru : l’exode rural vers Montréal est une migration interne, puisque les personnes demeurent au Québec et au Canada, tandis que l’émigration vers la Nouvelle-Angleterre est une migration internationale qui franchit la frontière vers les États-Unis. Les documents permettent aussi de préciser que le départ vers la Nouvelle-Angleterre est directement associé aux mauvaises récoltes, aux fermes hypothéquées, au manque de travail et à l’espoir de salaires réguliers.",
+  expectedAnswer: "Une similitude et une différence cohérentes suffisent. Similitude : des familles rurales cherchent de meilleurs moyens de vivre, notamment par des emplois salariés dans des centres industriels. Différence : le déplacement vers Montréal demeure à l’intérieur du Québec et du Canada, tandis que celui vers la Nouvelle-Angleterre franchit la frontière américaine. Un détail fidèle de chaque texte constitue l’appui : emplois et familles rurales à Montréal, salaires des filatures ou difficultés rurales dans le second. Ne pas exiger tous les facteurs économiques, les réseaux de parenté, les dates exactes ni une conclusion répétant la comparaison.",
   historicalDocumentIds: MIGRATIONS_EXODE_EMIGRATION_COMPARISON_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Décrire séparément les deux mouvements sans formuler un point commun et un point de différence.",

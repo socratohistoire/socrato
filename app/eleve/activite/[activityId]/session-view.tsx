@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { DragEvent as ReactDragEvent, FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { DragEvent as ReactDragEvent, FormEvent, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "../../tableau-de-bord/theme-toggle";
 import { StudentLogoutButton } from "../../logout-button";
 import { saveConsolidationOutcomeToDatabase, saveStudentOutcomeToDatabase, saveStudentProgressToDatabase } from "../progress-actions";
 import { analyzeAuthorizedConsolidationCoachTurn, analyzeAuthorizedStudentResponse } from "../analysis-actions";
 import { personalizeCompletedStudentSummary } from "../summary-actions";
 import { analyzeTeacherTestResponse } from "@/app/teacher/api-test/actions";
-import { CausesConsequencesLearningAnalyzer } from "@/lib/pedagogical-session-engine/causes-consequences-learning-analyzer";
-import { CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID } from "@/lib/teacher-activity-creator/intellectual-operation-learning";
 import { createStudentProgressContract, restoreStudentProgress } from "@/lib/student-progress";
 import { createConfiguredDataRepository } from "@/lib/data-repository";
 import { createDemoPedagogicalDefinition, createPedagogicalFeedback, createPedagogicalSession, finalizePedagogicalSession, LocalDeterministicResponseAnalyzer, MAX_EXPLICIT_HINT_LEVEL, MAX_PEDAGOGICAL_ATTEMPTS, pedagogicalQuestionAttemptLimit, requestNextHint, skipQuestionAfterAnalysisUnavailable, submitStudentResponse, type PedagogicalSessionState, type ResponseAnalyzer } from "@/lib/pedagogical-session-engine";
@@ -19,10 +19,21 @@ import { getCurrentLearningQuestion, getInitialQuestionDocument, getLearningSess
 import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQuestion, StudentLearningSessionData } from "@/lib/student-learning-session/types";
 import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
-import { arpTextSegments, arpChangedTextRange, applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
+import { applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
+import { matchesCausalChainAnswer } from "@/lib/student-learning-session/causal-chain-answers";
+import { OperationHelp } from "@/app/components/operation-help";
+import { QuestionTextHighlighter } from "@/app/components/question-text-highlighter";
+import { ZoomableDocumentImage } from "@/app/components/zoomable-document-image";
+import { DocumentDossier } from "@/app/components/document-dossier";
+import dossierStyles from "@/app/components/document-dossier.module.css";
 import { SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
 import { sectionCOpeningMessage } from "@/lib/student-learning-session/section-c-writing-plan";
 import { HistoricalComparisonChart } from "@/app/components/historical-comparison-chart";
+import { anchoredDocumentScroll, bindDocumentTrackpadZoom, clampDocumentImageZoom } from "@/lib/student-learning-session/document-image-zoom";
+
+const PreviewDashboard = dynamic(() => import("../../tableau-de-bord/preview-dashboard"), {
+  loading: () => <p role="status">Ouverture du bilan…</p>,
+});
 
 // Le serveur interrompt son analyse avant cette limite; l’élève récupère ainsi
 // toujours sa réponse et peut réessayer sans perdre une tentative.
@@ -114,31 +125,6 @@ function correctAnswerCount(count: number, total: number, past = false) {
 
 function AnalysisWaiting({ label }: { label: string }) {
   return <p className="analysis-waiting-message analysis-waiting-animated" role="status"><span className="analysis-waiting-spinner" aria-hidden="true" /><span>{label}<span className="analysis-waiting-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></p>;
-}
-
-function StudentAnnotatedResponse({ review, pausedParts, onShowCorrections }: { review: ARPReview; pausedParts: string[]; onShowCorrections: () => void }) {
-  const previousTextRef = useRef<string | null>(null);
-  const previousText = previousTextRef.current;
-  const changed = arpChangedTextRange(previousText, review.sourceText);
-  const segments = arpTextSegments(review);
-  let position = 0;
-  useEffect(() => { previousTextRef.current = review.sourceText; }, [review.sourceText]);
-  return <section className="student-annotated-response arp-text-review" aria-label="Ta réponse et son repérage ARP">
-    <header className="student-annotation-header"><strong>Ton texte annoté</strong></header>
-    <div className="arp-legend" aria-label="Légende ARP">{ARP_ROLES.map((role) => <span key={role} className={`arp-key arp-${role}`}>{ARP_LABELS[role]}</span>)}</div>
-    <blockquote className="arp-annotated-text">{segments.map((segment, index) => {
-      const start = position;
-      position += segment.text.length;
-      const animate = start < changed.end && position > changed.start;
-      const echoPaused = review.elements.some((element, elementIndex) => ARP_ROLES.some((role) => {
-        if (!pausedParts.includes(`${elementIndex}:${role}`) || !element[role].quote) return false;
-        const quoteStart = review.sourceText.indexOf(element[role].quote);
-        return quoteStart >= 0 && start < quoteStart + element[role].quote.length && position > quoteStart;
-      }));
-      return segment.roles.length || segment.needsReview ? <mark key={index} className={`arp-highlight ${segment.roles.map((role) => `arp-${role}`).join(" ")}${segment.needsReview ? " arp-highlight--review" : ""}${echoPaused ? " arp-echo-paused" : ""}${animate ? " arp-annotation-new" : ""}`} style={animate ? { animationDelay: `${previousText === null ? Math.min(index * 70, 280) : 0}ms` } : undefined} title={`${segment.roles.map((role) => ARP_LABELS[role]).join(" / ") || "Passage"}${segment.needsReview ? " — à revoir" : ""}`}><span className="arp-inline-label" aria-hidden="true">{segment.roles.map((role) => ARP_LABELS[role][0]).join("/")}{segment.needsReview ? <b className="arp-inline-alert"> !</b> : null}</span>{segment.text}</mark> : <Fragment key={index}>{segment.text}</Fragment>;
-    })}</blockquote>
-    <button type="button" className="arp-text-toggle arp-go-to-cards" onClick={onShowCorrections}>Voir les cases ARP ↓</button>
-  </section>;
 }
 
 function ARPStatusIcon({ success }: { success: boolean }) {
@@ -237,12 +223,10 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
 }
 
 function ResponseRevisionContent({ revision }: { revision: ResponseRevision }) {
-  const { sourceText, start, end, passage } = revision;
+  const { sourceText, start, end } = revision;
   return <section className="response-revision" aria-label="Ton texte avec le passage à revoir">
-    <h4>Ton texte — passage à revoir</h4>
+    <h4>{revision.fromEarlierAnswer ? "Dans ta réponse précédente" : "Ton texte — passage à revoir"}</h4>
     <blockquote>{sourceText.slice(0, start)}<u className="response-revision__passage">{sourceText.slice(start, end)}</u>{sourceText.slice(end)}</blockquote>
-    <h4>Pourquoi le revoir?</h4>
-    <p>{passage.explanation}</p>
   </section>;
 }
 
@@ -265,9 +249,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const initialEngineState = useMemo(() => restoreStudentProgress(createPedagogicalSession(engineDefinition), data.progress), [data.progress, engineDefinition]);
   const teacherAnalysisErrorRef = useRef("");
   const analysisFallbackRef = useRef(false);
-  const analyzer = useMemo<ResponseAnalyzer>(() => data.questions.some(({ id }) => id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID)
-    ? new CausesConsequencesLearningAnalyzer()
-    : teacherApiTest || teacherPreview ? {
+  const analyzer = useMemo<ResponseAnalyzer>(() => teacherApiTest || teacherPreview ? {
     async analyze(response) {
       teacherAnalysisErrorRef.current = "";
       const result = await analyzeTeacherTestResponse({
@@ -313,6 +295,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const isInteractiveTimeline = question?.type === "interactive_timeline";
   const isInteractiveAssociation = question?.type === "interactive_association";
   const isInteractiveCausalChain = question?.type === "interactive_causal_chain";
+  const isInteractive = isInteractiveAssociation || isInteractiveCausalChain || isInteractiveTimeline;
   const isMultipleChoice = question?.type === "multiple_choice";
   const isDevelopment = question?.format === "development-150";
   const [timelineCompleted, setTimelineCompleted] = useState(false);
@@ -329,6 +312,21 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     percent: Math.round((progressCompletedQuestions / data.questions.length) * 100),
   };
   const completionReady = !isDevelopment && Boolean(engineState.summary && finalFeedbackDelivered);
+  // Une consolidation élève peut aussi désactiver la sauvegarde de progression.
+  const pathname = usePathname();
+  const temporaryDashboard = !persistProgress && (teacherPreview || teacherApiTest || pathname.startsWith("/preview/"));
+  const [showPreview, setShowPreview] = useState(false);
+  useEffect(() => {
+    if (!temporaryDashboard || !completionReady) return;
+    function followHistory() { setShowPreview(window.location.hash === "#bilan"); }
+    window.addEventListener("hashchange", followHistory);
+    return () => window.removeEventListener("hashchange", followHistory);
+  }, [temporaryDashboard, completionReady]);
+  function openPreview() {
+    window.location.hash = "bilan";
+    setShowPreview(true);
+  }
+  const previewOpen = temporaryDashboard && completionReady && showPreview;
   const completionHref = `${data.dashboardHref.replace(/#.*$/, "")}${data.dashboardHref.includes("?") ? "&" : "?"}reveal=bilan#bilan`;
   const heading = getLearningSessionHeading(data);
   const primaryOperation = question?.intellectualOperations.find(({ id }) => id === question.primaryOperationId);
@@ -338,7 +336,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     const index = initialEngineState.currentQuestionIndex;
     const initial = forceReferenceCorrection
       ? [{ id: `socrato-reference-correction-${index}`, author: "socrato" as const, content: REFERENCE_CORRECTION_OPENING }]
-      : data.consolidationStrategyLabel
+      : !isDevelopment && data.consolidationStrategyLabel
       ? [{ id: "socrato-consolidation-strategy", author: "socrato" as const, content: consolidationCoachOpening(consolidationCoachLabel(data.questions[index], data.consolidationStrategyLabel), data.questions[index]?.prompt ?? "") }]
       : data.questions[index]?.initialMessages ?? [];
     const runtime = initialEngineState.questionStates[index];
@@ -351,7 +349,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       { id: `socrato-restored-${runtime.questionId}`, author: "socrato", content: feedback.studentFacingText },
     ];
   });
-  const [consolidationCoachStep, setConsolidationCoachStep] = useState<number | null>(data.consolidationStrategyLabel ? 0 : null);
+  const [consolidationCoachStep, setConsolidationCoachStep] = useState<number | null>(!isDevelopment && data.consolidationStrategyLabel ? 0 : null);
   const [response, setResponse] = useState("");
   const [currentHint, setCurrentHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -510,6 +508,33 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const newestMessageRef = useRef<HTMLElement>(null);
   const choiceFeedbackRef = useRef<HTMLElement>(null);
   const renderedMessageCountRef = useRef(messages.length);
+  const sessionRootRef = useRef<HTMLElement>(null);
+  const sessionHeaderRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const root = sessionRootRef.current;
+    const header = sessionHeaderRef.current;
+    if (!root || !header) return;
+    const updateHeaderHeight = () => root.style.setProperty("--session-header-height", `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    renderedMessageCountRef.current = messages.length;
+    const resetQuestionScroll = () => {
+      const root = sessionRootRef.current;
+      root?.querySelectorAll<HTMLElement>(".message-list, .documents-pane, .document-preview, .stacked-document-list, .question-pane").forEach((pane) => pane.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+      for (let parent: HTMLElement | null = root; parent; parent = parent.parentElement) parent.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    };
+    resetQuestionScroll();
+    let settleFrame = 0;
+    const frame = window.requestAnimationFrame(() => { resetQuestionScroll(); settleFrame = window.requestAnimationFrame(resetQuestionScroll); });
+    return () => { window.cancelAnimationFrame(frame); window.cancelAnimationFrame(settleFrame); };
+  }, [question?.id]);
+
   const developmentConversationExpanded = isDevelopment && (activeQuestionState.attemptNumber > 0 || messages.some(({ author }) => author === "student"));
   useEffect(() => {
     if (!developmentConversationExpanded) return;
@@ -563,10 +588,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     renderedMessageCountRef.current = messages.length;
     const region = messagesRegionRef.current;
     const newestMessage = newestMessageRef.current;
-    const annotation = region ? [...region.querySelectorAll<HTMLElement>(".student-annotated-response")].at(-1) : undefined;
-    if (isDevelopment && messages.at(-1)?.arpReview && annotation) annotation.scrollIntoView({ block: "start", behavior: "auto" });
+    const review = region ? [...region.querySelectorAll<HTMLElement>(".arp-correction-review")].at(-1) : undefined;
+    if (isDevelopment && messages.at(-1)?.arpReview && review) review.scrollIntoView({ block: "start", behavior: "auto" });
     else if (region && newestMessage) revealNewestConversationMessage(region, newestMessage);
-  }, [messages]);
+  }, [isDevelopment, messages]);
 
   useEffect(() => {
     if (!completionReady || !messagesRegionRef.current) return;
@@ -603,6 +628,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   }, [response, isDevelopment]);
 
   if (!question) return null;
+  const questionHighlightKey = `socrato:question-highlights:${data.id}:${data.activityId}:${question.id}`;
 
   async function completeWithReferenceCorrection(content: string, studentMessageAlreadyAdded = false) {
     const submissionId = pendingSubmissionRef.current?.id ?? crypto.randomUUID();
@@ -657,7 +683,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       await completeWithReferenceCorrection(content);
       return;
     }
-    if (consolidationCoachStep !== null && consolidationCoachStep < 3 && data.consolidationStrategyLabel && data.consolidationContext) {
+    if (!isDevelopment && consolidationCoachStep !== null && consolidationCoachStep < 3 && data.consolidationStrategyLabel && data.consolidationContext) {
       const activeCoachLabel = consolidationCoachLabel(question, data.consolidationStrategyLabel);
       const studentMessage = { id: `student-coach-${messages.length}`, author: "student" as const, content };
       setMessages((current) => [...current, studentMessage]);
@@ -801,7 +827,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
           });
         } else {
           const conversationFeedback = transition.hint ? `${feedback.studentFacingText}\n\nIndice\n${transition.hint.text}` : feedback.studentFacingText;
-          const revision = createResponseRevision(content, analysis);
+          const graded = analysis !== activeQuestionState.lastAnalysis && !transition.hint && !feedback.technicalNotice;
+          const revision = graded ? createResponseRevision(content, analysis) : undefined;
           const review = isDevelopment && analysis?.arpAnalysis?.length ? { sourceText: content, elements: analysis.arpAnalysis, correctionQuote: revision?.passage.quote } : undefined;
           setMessages((current) => [...current.map((message) => message.id === optimisticMessageId && review ? { ...message, arpAnnotation: review } : message), {
             id: `socrato-${current.length}`, author: "socrato", content: conversationFeedback,
@@ -889,6 +916,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const questionDocuments = getQuestionDocuments(activeData);
   const usesEmbeddedCauseDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.causeDocuments?.length);
   const usesEmbeddedAssociationDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.items.some(({ documentId }) => documentId));
+  const fitAllDocuments = questionDocuments.length > 0 && !isDevelopment && !isMultipleChoice && !isInteractiveTimeline && !isInteractiveAssociation && !isInteractiveCausalChain;
   const useStackedDocuments = questionDocuments.length > 0 && !isInteractiveTimeline && !isInteractiveAssociation;
   const isShortAnswerWithoutDocuments = question.format === "short-answer" && questionDocuments.length === 0;
 
@@ -978,10 +1006,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     setEngineState((current) => ({ ...current, status: "active", currentQuestionIndex: nextIndex }));
     setMessages(referenceCorrectionMode
       ? [{ id: `socrato-reference-correction-${nextIndex}`, author: "socrato", content: REFERENCE_CORRECTION_OPENING }]
-      : data.consolidationStrategyLabel && data.consolidationContext
+      : nextQuestion.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext
       ? [{ id: `socrato-consolidation-strategy-${nextIndex}`, author: "socrato", content: consolidationCoachOpening(consolidationCoachLabel(nextQuestion, data.consolidationStrategyLabel), nextQuestion.prompt) }]
       : nextQuestion.initialMessages);
-    setConsolidationCoachStep(data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
+    setConsolidationCoachStep(nextQuestion?.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
     setResponse("");
     setCurrentHint(null);
     setSelectedAnswer(null);
@@ -997,10 +1025,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     setEngineState(pendingNextState);
     if (nextQuestion) setMessages(referenceCorrectionMode
       ? [{ id: `socrato-reference-correction-${pendingNextState.currentQuestionIndex}`, author: "socrato", content: REFERENCE_CORRECTION_OPENING }]
-      : data.consolidationStrategyLabel && data.consolidationContext
+      : nextQuestion.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext
       ? [{ id: `socrato-consolidation-strategy-${pendingNextState.currentQuestionIndex}`, author: "socrato", content: consolidationCoachOpening(consolidationCoachLabel(nextQuestion, data.consolidationStrategyLabel), nextQuestion.prompt) }]
       : nextQuestion.initialMessages);
-    setConsolidationCoachStep(data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
+    setConsolidationCoachStep(nextQuestion?.format !== "development-150" && data.consolidationStrategyLabel && data.consolidationContext ? 0 : null);
     setResponse("");
     setCurrentHint(null);
     setSelectedAnswer(null);
@@ -1035,7 +1063,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       <section ref={choiceFeedbackRef} className={`multiple-choice-response${useFullPanel ? " multiple-choice-socrato-panel" : ""}`} aria-label="Validation du choix de réponse">
         <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div>
         {choiceFeedback ? <div className={choiceFeedback.startsWith("Bonne") ? "choice-feedback-correct" : "choice-feedback-retry"} role="status"><strong>Socrato</strong><p>{choiceFeedback}</p>{activeQuestionState.status === "completed" && engineState.currentQuestionIndex < data.questions.length - 1 ? <button type="button" className="socrato-next-question" onClick={() => moveToQuestion(1)}>Passer à la question suivante →</button> : null}</div> : null}
-        {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} strengths={engineState.summary.strengths} consolidationTargets={engineState.summary.consolidationTargets} teacherPreview={teacherPreview} /> : null}
+        {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} onPreview={temporaryDashboard ? openPreview : undefined} /> : null}
       </section>
     );
   }
@@ -1047,10 +1075,31 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     }, 120);
   }
 
+  const continuation = (timelineCompleted || completionReady) ? (
+    engineState.currentQuestionIndex < data.questions.length - 1
+      ? <button type="button" className="socrato-next-question section-a-next" onClick={() => moveToQuestion(1)}>Question suivante →</button>
+      : completionReady && engineState.summary
+        ? temporaryDashboard
+          ? <button className="interactive-bilan" type="button" onClick={openPreview}>Voir mon bilan →</button>
+          : <Link className="interactive-bilan" href={completionHref}>Voir mon bilan →</Link>
+        : <button type="button" disabled aria-busy="true">Préparation du bilan…</button>
+  ) : null;
+  const interactiveProps: ObjectiveQuestionProps = {
+    question, highlightScope: questionHighlightKey, operationLabel: primaryOperation?.label,
+    initialAttempts: activeQuestionState.attemptNumber, initialHintLevel: activeQuestionState.hintLevel,
+    onAttempt: recordObjectiveAttempt, onHint: recordObjectiveHint, continuation,
+    onComplete(satisfactory, attemptNumber) {
+      setTimelineCompleted(true);
+      void completeObjectiveQuestion(satisfactory, attemptNumber);
+    },
+  };
+
   return (
-    <main data-question-id={question.id} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
+    <>
+    {previewOpen && engineState.summary ? <PreviewDashboard data={data} summary={engineState.summary} /> : null}
+    <main style={previewOpen ? { display: "none" } : undefined} data-question-id={question.id} ref={sessionRootRef} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
       {teacherPreview && !teacherApiTest ? <nav className="teacher-preview-navigation" aria-label="Navigation du test enseignant"><strong>Mode test enseignant · aucune réponse enregistrée</strong><div><button type="button" disabled={engineState.currentQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button><span>{progress.current === progress.total ? `Dernière question · ${progress.current} sur ${progress.total}` : `Question ${progress.current} sur ${progress.total}`}</span><button type="button" disabled={engineState.currentQuestionIndex >= data.questions.length - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button><button type="button" className="teacher-preview-close" onClick={exitTeacherPreview}>Fermer l’aperçu</button></div></nav> : null}
-      <header className="session-header">
+      <header ref={sessionHeaderRef} className="session-header">
         <div className="session-header-top">
           <Link href={data.dashboardHref} className="session-brand" aria-label="Retour au tableau de bord Socrato">
             <Image src="/logos/socrato-logo-blanc-recadre.png" alt="Logo Socrato" width={38} height={38} priority unoptimized />
@@ -1061,8 +1110,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
           </Link>
           <div className="session-title-block">
             <h1>{heading.primaryTitle}</h1>
-            {heading.contextualNotion ? <strong>{heading.contextualNotion}</strong> : null}
-            <span>Période historique · {getHistoricalPeriodLabel(data.historicalPeriod)}</span>
+            {question.id === "question:transversal:industrialisation:comparaison-deux-phases" ? <span>Québec · 1840–1945</span> : <>
+              {heading.contextualNotion ? <strong>{heading.contextualNotion}</strong> : null}
+              <span>Période historique · {getHistoricalPeriodLabel(data.historicalPeriod)}</span>
+            </>}
           </div>
           <div className="session-header-actions"><ThemeToggle />{teacherPreview || classroomMode ? null : <StudentLogoutButton />}</div>
         </div>
@@ -1073,32 +1124,46 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       </header>
       {persistenceMessage && !analysisUnavailable ? <div className="session-data-error" role="alert"><p>{persistenceMessage}</p></div> : null}
 
-      <div style={developmentComposerFollowing && followingComposerBounds ? { paddingBottom: followingComposerBounds.height + 36 } : undefined} className={`session-layout${isInteractiveTimeline || isInteractiveAssociation || isInteractiveCausalChain ? " session-layout--timeline" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
+      <div style={developmentComposerFollowing && followingComposerBounds ? { paddingBottom: followingComposerBounds.height + 36 } : undefined} className={`session-layout${isInteractive ? " session-layout--timeline" : ""}${fitAllDocuments ? " session-layout--fit-documents" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
         {isInteractiveCausalChain && question.causalChainInteraction ? (
-          <InteractiveCausalChainQuestion key={question.id} question={question} operationLabel={primaryOperation?.label} initialAttempts={activeQuestionState.attemptNumber} initialHintLevel={activeQuestionState.hintLevel} onAttempt={recordObjectiveAttempt} onHint={recordObjectiveHint} onComplete={(satisfactory, attemptNumber) => { setTimelineCompleted(true); void completeObjectiveQuestion(satisfactory, attemptNumber); }} />
+          <InteractiveCausalChainQuestion key={question.id} {...interactiveProps} />
         ) : isInteractiveTimeline && question.timelineInteraction ? (
-          <InteractiveTimelineQuestion classroomMode={classroomMode} key={question.id} question={question} operationLabel={primaryOperation?.label} initialAttempts={activeQuestionState.attemptNumber} initialHintLevel={activeQuestionState.hintLevel} onAttempt={recordObjectiveAttempt} onHint={recordObjectiveHint} onComplete={(satisfactory, attemptNumber) => { setTimelineCompleted(true); void completeObjectiveQuestion(satisfactory, attemptNumber); }} />
+          <InteractiveTimelineQuestion key={question.id} {...interactiveProps} classroomMode={classroomMode} />
         ) : isInteractiveAssociation && question.associationInteraction?.categories?.length ? (
-          <InteractiveCompetencyCategorizationQuestion key={question.id} question={question} operationLabel={primaryOperation?.label} initialAttempts={activeQuestionState.attemptNumber} initialHintLevel={activeQuestionState.hintLevel} onAttempt={recordObjectiveAttempt} onHint={recordObjectiveHint} onComplete={(satisfactory, attemptNumber) => { setTimelineCompleted(true); void completeObjectiveQuestion(satisfactory, attemptNumber); }} />
+          <InteractiveCompetencyCategorizationQuestion key={question.id} {...interactiveProps} documents={questionDocuments} />
         ) : isInteractiveAssociation && question.associationInteraction ? (
-          <InteractiveAssociationQuestion key={question.id} question={question} documents={questionDocuments} operationLabel={primaryOperation?.label} initialAttempts={activeQuestionState.attemptNumber} initialHintLevel={activeQuestionState.hintLevel} onAttempt={recordObjectiveAttempt} onHint={recordObjectiveHint} onComplete={(satisfactory, attemptNumber) => { setTimelineCompleted(true); void completeObjectiveQuestion(satisfactory, attemptNumber); }} />
+          <InteractiveAssociationQuestion key={question.id} {...interactiveProps} documents={questionDocuments} />
         ) : <>
         <section className="question-pane" aria-labelledby="question-section-title">
           <div className="question-module">
             <div className={`question-card${isShortAnswerWithoutDocuments ? " question-card--short-no-documents" : ""}`}>
               <div className="question-card-meta">
                 <h2 id="question-section-title">Question {question.number}</h2>
-                {primaryOperation ? <span className="operation-chip">{primaryOperation.label}</span> : null}
+                <OperationHelp key={question.id} operationId={question.primaryOperationId} label={primaryOperation?.label} />
+                <button type="button" className="question-highlight-indicator" aria-label="Surligneur : sélectionne un passage pour le marquer, puis sélectionne-le de nouveau pour retirer sa couleur." title="Sélectionne un passage pour le surligner. Sélectionne-le de nouveau pour retirer sa couleur.">
+                  <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#805e0c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m9 11-6 6v3h9l3-3" fill="#ffe38a" />
+                    <path d="m22 12-4 4-10-10 4-4 10 10Z" fill="#ffd84d" />
+                    <path d="M2 23h12" stroke="#e6b51e" strokeWidth="2" />
+                  </svg>
+                </button>
               </div>
-              {question.developmentContext ? <p>{question.developmentContext}</p> : null}
+              {question.developmentContext ? <p><QuestionTextHighlighter text={question.developmentContext} storageKey={`${questionHighlightKey}:context`} /></p> : null}
               <div className="question-card-heading-row">
-                <h3 id="question-title">{question.prompt}</h3>
+                <h3 id="question-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${questionHighlightKey}:prompt`} /></h3>
               </div>
               {isDevelopment ? (
                 <div style={{ marginTop: 8 }}>
-                  <p>{question.instruction.split("\n")[0]}</p>
+                  <p><QuestionTextHighlighter text={question.instruction.split("\n")[0]} storageKey={`${questionHighlightKey}:instruction`} /></p>
                   <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>
-                    {question.instruction.split("\n").slice(1).map((instruction) => <li key={instruction}>{instruction}</li>)}
+                    {question.instruction.split("\n").slice(1).map((instruction, index) => <li key={`${index}:${instruction}`}><QuestionTextHighlighter text={instruction} storageKey={`${questionHighlightKey}:instruction:${index}`} /></li>)}
+                  </ul>
+                </div>
+              ) : question.primaryOperationId === "causal_connections" && question.instruction.includes("\n") ? (
+                <div className="causal-question-instructions">
+                  <p><QuestionTextHighlighter text={question.instruction.split("\n")[0]} storageKey={`${questionHighlightKey}:instruction`} /></p>
+                  <ul>
+                    {question.instruction.split("\n").slice(1).filter(Boolean).map((element, index) => <li key={`${index}:${element}`}><QuestionTextHighlighter text={element} storageKey={`${questionHighlightKey}:instruction:${index}`} /></li>)}
                   </ul>
                 </div>
               ) : null}
@@ -1128,10 +1193,9 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
             <section id="question-conversation" ref={conversationRef} className={`conversation${developmentConversationExpanded ? " conversation--expanded" : ""}`} aria-label="Conversation avec Socrato">
             {isDevelopment && questionDocuments.length > 0 ? <div className="documentary-dossier-toolbar"><a className="documentary-dossier-link" href="#documents-title"><span aria-hidden="true">▤</span><span><strong>Dossier documentaire</strong><small>{questionDocuments.length} documents sous la conversation</small></span><span>Voir les documents ↓</span></a></div> : null}
             <div ref={messagesRegionRef} className="message-list" aria-live="polite" aria-relevant="additions">
-              {messages.map((message, index) => (
+              {messages.map((message, index) => isDevelopment && message.author === "student" && message.arpAnnotation ? null : (
                 <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${message.id.startsWith("socrato-analysis-unavailable-") ? " message--analysis-error" : ""}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
                   <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>
-                  {isDevelopment && message.author === "student" && message.arpAnnotation ? <StudentAnnotatedResponse review={message.arpAnnotation} pausedParts={arpWriting?.sourceText === message.arpAnnotation.sourceText ? arpWriting.parts : []} onShowCorrections={() => messagesRegionRef.current?.querySelectorAll<HTMLElement>(".arp-correction-review").item(0)?.scrollIntoView({ block: "start", behavior: "smooth" })} /> : null}
                   {isDevelopment && message.arpReview ? <ARPTextReview review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
                     const sourceText = message.arpReview!.sourceText;
                     const partKey = `${elementIndex}:${role}`;
@@ -1150,7 +1214,9 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                   }} /> : null}
                   {!message.arpReview && !message.arpAnnotation ? <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content) : message.content} revision={message.revision} /> : null}
                   {isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={`socrato:section-c-plan:${data.id}:${data.activityId}:${question.id}`} /> : null}
-                  {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className="socrato-next-question" onClick={continueAfterSocratoFeedback}>Continuer avec la question suivante →</button> : null}
+                  {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className={isDevelopment ? "socrato-next-question" : "socrato-next-question section-a-next"} onClick={continueAfterSocratoFeedback}>
+                    {isDevelopment ? "Continuer avec la question suivante →" : "Question suivante →"}
+                  </button> : null}
                   {message.author === "socrato" && index === messages.length - 1 && analysisUnavailable ? <div className="analysis-recovery-actions">
                     {response.trim() ? <button type="button" className="socrato-next-question" disabled={submitting} onClick={() => void sendLocalResponse()}>Analyser ma réponse de nouveau</button> : null}
                     <button type="button" className="socrato-next-question" disabled={submitting} onClick={() => void continueWithoutEvaluation()}>Continuer sans accompagnement</button>
@@ -1158,7 +1224,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                 </article>
               ))}
               {submitting && latestARPReviewIndex < 0 ? <AnalysisWaiting label="Socrato analyse ta réponse" /> : null}
-              {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} strengths={engineState.summary.strengths} consolidationTargets={engineState.summary.consolidationTargets} teacherPreview={teacherPreview} /> : null}
+              {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} onPreview={temporaryDashboard ? openPreview : undefined} /> : null}
             </div>
             <div ref={composerSlotRef} className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
             <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
@@ -1183,13 +1249,14 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
         {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading">
           {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading-copy"><h2 id="documents-title" className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>{isDevelopment ? <a className="documentary-return-link" href="#question-conversation">↑ Revenir à mon texte</a> : <span />}</div>}
         </div>}
-        <DocumentsPane key={question.id} documents={questionDocuments} initialDocumentId={initialDocumentId} stacked={useStackedDocuments} />
+        {isDevelopment ? <DevelopmentDocuments key={question.id} documents={questionDocuments} highlightScope={questionHighlightKey} /> :
+        <DocumentsPane key={question.id} documents={questionDocuments} initialDocumentId={initialDocumentId} stacked={useStackedDocuments} fitAll={fitAllDocuments} highlightScope={questionHighlightKey} />}
         </>}
         </>}
-        {timelineCompleted && !pendingNextState && !isMultipleChoice && engineState.currentQuestionIndex < data.questions.length - 1 ? <div className="session-question-next"><button type="button" className="socrato-next-question" onClick={() => moveToQuestion(1)}>Passer à la question suivante →</button></div> : null}
-        {completionReady && engineState.summary && (isInteractiveTimeline || isInteractiveAssociation || isInteractiveCausalChain) ? <section className="conversation session-completion-footer" aria-label="Conversation avec Socrato"><div className="message-list message-list--completion"><SessionCompletionLink href={completionHref} strengths={engineState.summary.strengths} consolidationTargets={engineState.summary.consolidationTargets} teacherPreview={teacherPreview} /></div></section> : null}
+        {!isInteractive && timelineCompleted && !pendingNextState && !isMultipleChoice && engineState.currentQuestionIndex < data.questions.length - 1 ? <div className="session-question-next"><button type="button" className="socrato-next-question" onClick={() => moveToQuestion(1)}>Passer à la question suivante →</button></div> : null}
       </div>
     </main>
+    </>
   );
 }
 
@@ -1197,11 +1264,19 @@ type TimelineInteraction = NonNullable<LearningSessionQuestion["timelineInteract
 type AssociationInteraction = NonNullable<LearningSessionQuestion["associationInteraction"]>;
 type CausalChainInteraction = NonNullable<LearningSessionQuestion["causalChainInteraction"]>;
 
-function SessionCompletionLink({ href, strengths, consolidationTargets, teacherPreview }: { href: string; strengths: string[]; consolidationTargets: string[]; teacherPreview: boolean }) {
-  return <article className="message message-socrato local-session-summary" aria-label="Activité terminée"><strong>Socrato</strong><h3><span aria-hidden="true">🌿</span> Ton bilan est prêt</h3><p>Bravo, tu as terminé l’activité. Tu peux maintenant consulter le bilan de ton travail.</p>{teacherPreview ? <details className="preview-session-bilan"><summary>Consulter mon bilan</summary><div><h4>Points forts</h4>{strengths.length ? <ul>{strengths.map((strength) => <li key={strength}>{strength}</li>)}</ul> : <p>Les réponses attendues ont été mobilisées avec succès.</p>}<h4>Éléments à consolider</h4>{consolidationTargets.length ? <ul>{consolidationTargets.map((target) => <li key={target}>{target}</li>)}</ul> : <p>Aucun élément prioritaire à consolider.</p>}</div></details> : <Link href={href}>Consulter mon bilan</Link>}</article>;
+function SessionCompletionLink({ href, onPreview }: { href: string; onPreview?: () => void }) {
+  return <article className="message message-socrato local-session-summary" aria-label="Activité terminée">
+    <strong>Socrato</strong><h3><span aria-hidden="true">🌿</span> Ton bilan est prêt</h3>
+    <p>Bravo, tu as terminé l’activité. Tu peux maintenant consulter le bilan de ton travail.</p>
+    {onPreview
+      ? <button type="button" className="socrato-next-question section-a-next" onClick={onPreview}>Consulter mon bilan</button>
+      : <Link className="socrato-next-question section-a-next" href={href}>Consulter mon bilan</Link>}
+  </article>;
 }
 
 type ObjectiveQuestionProps = {
+  continuation: React.ReactNode;
+  highlightScope: string;
   question: LearningSessionQuestion;
   operationLabel?: string;
   initialAttempts: number;
@@ -1211,56 +1286,127 @@ type ObjectiveQuestionProps = {
   onComplete: (satisfactory: boolean, attemptNumber: number) => void;
 };
 
-function normalizeShortAnswer(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").replace(/[^a-zA-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+type InteractiveFeedbackOutcome = "success" | "error" | "correction" | null;
+
+function InteractiveFeedbackIcon({ success }: { success: boolean }) {
+  return <span className={`interactive-feedback__icon interactive-feedback__icon--${success ? "success" : "error"}`} aria-hidden="true">{success ? <svg viewBox="0 0 48 48" fill="none"><path d="m12 25 8 8 17-19" /></svg> : "!"}</span>;
 }
 
-function InteractiveCausalChainQuestion({ question, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps) {
+function InteractiveFeedback({ message, outcome, attempt }: { message: string; outcome: InteractiveFeedbackOutcome; attempt: number }) {
+  return <div className={`interactive-feedback${outcome ? ` interactive-feedback--${outcome}` : ""}`} role="status" aria-live="polite" aria-atomic="true">
+    {outcome ? <InteractiveFeedbackIcon key={`${attempt}-${outcome}`} success={outcome === "success"} /> : null}
+    <div><strong>{outcome === "success" ? "Bonne réponse!" : outcome === "correction" ? "Correction à observer" : outcome === "error" ? "À corriger" : "Socrato"}</strong><p>{message}</p></div>
+  </div>;
+}
+
+function InteractiveFooter({ message: feedback, outcome, attempt, continuation, children }: {
+  message: string; outcome: InteractiveFeedbackOutcome; attempt: number;
+  continuation: React.ReactNode; children: React.ReactNode;
+}) {
+  const row = useRef<HTMLElement>(null);
+  const ready = Boolean(continuation);
+  useLayoutEffect(() => {
+    if (outcome || ready) row.current?.scrollIntoView({ block: "nearest" });
+  }, [outcome, ready, attempt]);
+
+  return <footer ref={row} className="timeline-question__footer">
+    <InteractiveFeedback message={feedback} outcome={outcome} attempt={attempt} />
+    {continuation ?? children}
+  </footer>;
+}
+
+type InteractiveAnswers = Record<string, string>;
+type InteractiveResults = Record<string, "correct" | "incorrect">;
+
+// Les couleurs représentent le dernier essai, même lorsque Socrato affiche le corrigé.
+function useInteractiveAnswers() {
+  const [values, setValues] = useState<InteractiveAnswers>({});
+  const [results, setResults] = useState<InteractiveResults>({});
+
+  function edit(change: InteractiveAnswers | ((current: InteractiveAnswers) => InteractiveAnswers)) {
+    const next = typeof change === "function" ? change(values) : change;
+    setResults(current => Object.fromEntries(Object.entries(current).filter(([id]) => next[id] === values[id])));
+    setValues(next);
+  }
+
+  function check(expected: InteractiveAnswers) {
+    const checked: InteractiveResults = {};
+    for (const id of Object.keys(expected)) checked[id] = values[id] === expected[id] ? "correct" : "incorrect";
+    setResults(checked);
+    return Object.values(checked).filter(value => value === "correct").length;
+  }
+
+  return { values, edit, check, results, reveal: setValues };
+}
+
+function ResultMark({ result }: { result?: InteractiveResults[string] }) {
+  if (!result) return null;
+  return <span className="classification-mark" role="img" aria-label={result === "correct" ? "Bonne réponse" : "Erreur"}>{result === "correct" ? "✓" : "!"}</span>;
+}
+
+function InteractiveCausalChainQuestion({ highlightScope, continuation, question, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps) {
   const interaction = question.causalChainInteraction as CausalChainInteraction;
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { values: answers, edit: setAnswers, results, check, reveal } = useInteractiveAnswers();
   const [attempts, setAttempts] = useState(initialAttempts);
   const [completed, setCompleted] = useState(false);
   const [showHint, setShowHint] = useState(initialHintLevel > 0);
+  const [feedbackOutcome, setFeedbackOutcome] = useState<InteractiveFeedbackOutcome>(null);
   const [feedback, setFeedback] = useState("Complète les six maillons de gauche à droite.");
-  const [stepsToReview, setStepsToReview] = useState<string[]>([]);
+  const stepsToReview = interaction.steps.filter(step => results[step.id] === "incorrect").map(step => step.id);
   const answered = interaction.steps.filter(({ id }) => answers[id]?.trim()).length;
 
-  function isCorrect(step: CausalChainInteraction["steps"][number]) {
-    const answer = normalizeShortAnswer(answers[step.id] ?? "");
-    if (step.id === "gr-chain-1849-law" && ((answer.includes("loi") && answer.includes("indemni")) || (answer.includes("indemni") && answer.includes("rebellion")))) return true;
-    if (step.id === "gr-chain-instability" && answer.includes("instabilit") && (answer.includes("politique") || answer.includes("minister"))) return true;
-    return step.acceptedAnswers.some((accepted) => { const expected = normalizeShortAnswer(accepted); return answer.includes(expected) || expected.includes(answer); });
-  }
-
   function verify() {
-    const correctCount = interaction.steps.filter(isCorrect).length;
+    // Garder la formulation de l’élève dès qu’elle est acceptée.
+    const expected = Object.fromEntries(interaction.steps.map(step => {
+      const answer = answers[step.id];
+      return [step.id, matchesCausalChainAnswer(step, answer) ? answer : step.expectedAnswer];
+    }));
+    const correctCount = check(expected);
     const nextAttempt = attempts + 1; setAttempts(nextAttempt); onAttempt(nextAttempt);
-    if (correctCount === interaction.steps.length) { setStepsToReview([]); setCompleted(true); setFeedback("Bravo! Les six maillons forment la bonne chaîne de causalité."); onComplete(true, nextAttempt); return; }
-    setStepsToReview(interaction.steps.filter((step) => !isCorrect(step)).map(({ id }) => id));
-    if (nextAttempt >= 2) { setAnswers(Object.fromEntries(interaction.steps.map((step) => [step.id, step.expectedAnswer]))); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length, true)} Socrato affiche maintenant la chaîne attendue.`); onComplete(false, nextAttempt); return; }
+    setFeedbackOutcome(correctCount === interaction.steps.length ? "success" : nextAttempt >= 2 ? "correction" : "error");
+    if (correctCount === interaction.steps.length) { setCompleted(true); setFeedback("Bravo! Les six maillons forment la bonne chaîne de causalité."); onComplete(true, nextAttempt); return; }
+    if (nextAttempt >= 2) { reveal(expected); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length, true)} Socrato a corrigé les maillons en rouge.`); onComplete(false, nextAttempt); return; }
     setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length)} Revois les maillons avant de vérifier une deuxième fois.`);
   }
 
   return <section className="causal-chain-question" aria-labelledby="causal-chain-title">
-    <header className="timeline-question__header"><div><p>Gouvernement responsable · Politique</p>{operationLabel ? <span className="operation-chip">{operationLabel}</span> : null}<h2 id="causal-chain-title">{question.prompt}</h2><span>{answered} réponse{answered > 1 ? "s" : ""} sur {interaction.steps.length}</span></div></header>
+    <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number} · Gouvernement responsable · Politique</p><OperationHelp operationId={question.primaryOperationId} label={operationLabel} /></div><h2 id="causal-chain-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${highlightScope}:prompt`} /></h2><span>{answered} réponse{answered > 1 ? "s" : ""} sur {interaction.steps.length}</span></div></header>
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
-    <div className="causal-chain-track">{interaction.steps.map((step, index) => <div className="causal-chain-link" key={step.id}><article><span>{step.date}</span><h3>{step.prompt}</h3><label><span>{step.placeholder}</span><input value={answers[step.id] ?? ""} disabled={completed} onChange={(event) => setAnswers((current) => ({ ...current, [step.id]: event.target.value }))} placeholder="Écris ta réponse…" /></label></article>{index < interaction.steps.length - 1 ? <span className="causal-chain-arrow" aria-hidden="true">→</span> : null}</div>)}</div>
-    {stepsToReview.length > 0 ? <aside className="causal-chain-socrato-help" role="status" aria-live="polite"><strong>Socrato</strong><p>Tu as déjà trouvé une partie de la chaîne. Reprends seulement les maillons suivants :</p><ul>{stepsToReview.map((stepId) => <li key={stepId}>{stepId === "gr-chain-1849-law" ? "Pour la loi de 1849, cherche les mots qui relient une indemnité aux Rébellions." : stepId === "gr-chain-instability" ? "Pour 1854–1864, nomme le problème politique créé par les changements fréquents de ministère." : stepId === "gr-chain-cause" ? "Demande-toi pourquoi un ministère perd l’appui nécessaire dans les deux sections." : `Relis le maillon « ${interaction.steps.find(({ id }) => id === stepId)?.prompt ?? "à corriger"} » et précise le fait historique demandé.`}</li>)}</ul><p>{completed ? "La chaîne attendue est maintenant affichée afin que tu puisses comparer chaque lien avec ta réponse." : "Tu peux corriger ces réponses, puis vérifier une deuxième fois."}</p></aside> : null}
-    <footer className="timeline-question__footer"><p role="status" aria-live="polite"><strong>Socrato</strong>{feedback}</p><button type="button" disabled={answered !== interaction.steps.length || completed} onClick={verify}>{completed ? "Réponse vérifiée" : attempts ? "Vérifier ma deuxième tentative" : "Vérifier mes réponses"}</button></footer>
+    <div className="causal-chain-track">{interaction.steps.map((step, index) => <div className="causal-chain-link" key={step.id}><article data-result={results[step.id]}><span><ResultMark result={results[step.id]} />{step.date}</span><h3><QuestionTextHighlighter text={step.prompt} storageKey={`${highlightScope}:step:${step.id}`} /></h3>
+      {completed ? <div className="causal-chain-answer">
+        <strong>{results[step.id] === "correct" ? "Ta réponse" : "Réponse attendue"}</strong>
+        {answers[step.id]}
+      </div> : <label>
+        <span>{step.placeholder}</span>
+        <input value={answers[step.id] ?? ""} onChange={event => {
+          setAnswers({ ...answers, [step.id]: event.target.value });
+          setFeedbackOutcome(null);
+          if (attempts) setFeedback("Vérifie de nouveau la chaîne quand tu as terminé.");
+        }} placeholder="Écris ta réponse…" />
+      </label>}
+    </article>{index < interaction.steps.length - 1 ? <span className="causal-chain-arrow" aria-hidden="true">→</span> : null}</div>)}</div>
+    {!completed && stepsToReview.length > 0 ? <aside className="causal-chain-socrato-help" role="status" aria-live="polite"><strong>Socrato</strong><p>{stepsToReview.length === interaction.steps.length ? "Aucun maillon n’est encore correct. Reprends les maillons suivants :" : "Tu as déjà trouvé une partie de la chaîne. Reprends seulement les maillons suivants :"}</p><ul>{stepsToReview.map((stepId) => <li key={stepId}>{stepId === "gr-chain-1849-law" ? "Pour la loi de 1849, cherche les mots qui relient une indemnité aux Rébellions." : stepId === "gr-chain-instability" ? "Pour 1854–1864, nomme le problème politique créé par les changements fréquents de ministère." : stepId === "gr-chain-cause" ? "Demande-toi pourquoi un ministère perd l’appui nécessaire dans les deux sections." : `Relis le maillon « ${interaction.steps.find(({ id }) => id === stepId)?.prompt ?? "à corriger"} » et précise le fait historique demandé.`}</li>)}</ul><p>Tu peux corriger ces réponses, puis vérifier une deuxième fois.</p></aside> : null}
+    <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
+      <button type="button" disabled={answered !== interaction.steps.length || completed} onClick={verify}>{completed ? "Réponse vérifiée" : attempts ? "Vérifier ma deuxième tentative" : "Vérifier mes réponses"}</button>
+    </InteractiveFooter>
   </section>;
 }
 
-function InteractiveAssociationQuestion({ question, documents, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps & { documents: LearningSessionDocument[] }) {
+function InteractiveAssociationQuestion({ highlightScope, question, documents, continuation, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps & { documents: LearningSessionDocument[] }) {
   const interaction = question.associationInteraction as AssociationInteraction;
   const hasDocumentItems = interaction.items.some(({ documentId }) => Boolean(documentId));
   const causeDocuments = interaction.causeDocuments ?? [];
   const causeTargets = interaction.causeTargets ?? [];
   const hasCauseLayer = causeDocuments.length > 0 && causeTargets.length > 0;
-  const [assignments, setAssignments] = useState<Record<string, string>>({});
-  const [causeAssignments, setCauseAssignments] = useState<Record<string, string>>({});
+  const { values: assignments, edit: setAssignments, results, check, reveal } = useInteractiveAnswers();
+  const causes = useInteractiveAnswers();
+  const { values: causeAssignments, edit: setCauseAssignments } = causes;
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedCauseDocumentId, setSelectedCauseDocumentId] = useState<string | null>(null);
+  const [feedbackOutcome, setFeedbackOutcome] = useState<InteractiveFeedbackOutcome>(null);
+  const isIndustrialMap = question.id === "question:deuxieme-phase-d-industrialisation:carte-regions-industrielles";
   const [feedback, setFeedback] = useState(() => {
+    if (isIndustrialMap) return "Clique sur une industrie, puis sur sa région.";
     if (causeDocuments.length) return `Commence par placer les ${interaction.items.length} mouvements sur les trajets en pointillés.`;
     if (hasDocumentItems) return "Sélectionne un document, puis le concept qu’il illustre.";
     return "Sélectionne un élément, puis l’emplacement auquel il correspond.";
@@ -1271,9 +1417,8 @@ function InteractiveAssociationQuestion({ question, documents, operationLabel, i
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [expandedCauseDocumentId, setExpandedCauseDocumentId] = useState<string | null>(null);
   const [causeDocumentImageZoom, setCauseDocumentImageZoom] = useState(1);
+  const causeOpener = useRef<HTMLButtonElement | null>(null);
   const causeDocumentCloseButtonRef = useRef<HTMLButtonElement>(null);
-  const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
-  const reviewDialogCloseButtonRef = useRef<HTMLButtonElement>(null);
   const itemById = new Map(interaction.items.map((item) => [item.id, item]));
   const assignedItemIds = new Set(Object.values(assignments));
   const causeDocumentById = new Map(causeDocuments.map((document) => [document.documentId, document]));
@@ -1301,46 +1446,60 @@ function InteractiveAssociationQuestion({ question, documents, operationLabel, i
   }, [expandedItemId]);
 
   useEffect(() => {
-    if (!expandedCauseDocumentId) return;
+    if (!expandedCauseDocumentId) {
+      causeOpener.current?.focus({ preventScroll: true });
+      causeOpener.current = null;
+      return;
+    }
     causeDocumentCloseButtonRef.current?.focus();
     function closeOnEscape(event: KeyboardEvent) { if (event.key === "Escape") setExpandedCauseDocumentId(null); }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [expandedCauseDocumentId]);
 
-  useEffect(() => {
-    if (!reviewDialogOpen) return;
-    reviewDialogCloseButtonRef.current?.focus();
-    function closeOnEscape(event: KeyboardEvent) { if (event.key === "Escape") setReviewDialogOpen(false); }
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [reviewDialogOpen]);
 
   function assign(targetId: string, itemId = selectedItemId) {
-    if (!itemId || completed || reviewDialogOpen) return;
+    if (!itemId || !itemById.has(itemId) || completed) return;
     setAssignments((current) => ({ ...Object.fromEntries(Object.entries(current).filter(([, value]) => value !== itemId)), [targetId]: itemId }));
     setSelectedItemId(null);
+    setFeedbackOutcome(null);
+    if (isIndustrialMap) {
+      setFeedback("Clique sur une industrie placée pour la retirer.");
+      return;
+    }
     setFeedback(hasCauseLayer ? "Mouvement placé. Continue avec les autres trajets, puis associe les documents-causes." : hasDocumentItems ? `Document placé. Continue jusqu’à ce que les ${interaction.targets.length} concepts soient complétés.` : `Association placée. Continue jusqu’à ce que les ${interaction.targets.length} associations soient complétées.`);
   }
   function assignCause(targetId: string, documentId = selectedCauseDocumentId) {
-    if (!documentId || completed || reviewDialogOpen) return;
+    if (!documentId || !causeDocumentById.has(documentId) || completed) return;
     setCauseAssignments((current) => ({ ...Object.fromEntries(Object.entries(current).filter(([, value]) => value !== documentId)), [targetId]: documentId }));
     setSelectedCauseDocumentId(null);
+    setFeedbackOutcome(null);
     setFeedback("Document-cause placé. Vérifie que son indice explique bien le mouvement associé.");
   }
   function beginDrag(event: ReactDragEvent<HTMLElement>, itemId: string) { event.dataTransfer.setData("text/plain", `movement:${itemId}`); setSelectedItemId(itemId); }
   function beginCauseDrag(event: ReactDragEvent<HTMLElement>, documentId: string) { event.dataTransfer.setData("text/plain", `cause:${documentId}`); setSelectedCauseDocumentId(documentId); }
   function droppedMovement(payload: string) { return payload.startsWith("movement:") ? payload.slice("movement:".length) : payload; }
   function verify() {
-    const correctMovementCount = interaction.targets.filter((target) => assignments[target.id] === target.correctItemId).length;
-    const correctCauseCount = causeTargets.filter((target) => causeAssignments[target.id] === target.correctDocumentId).length;
+    const expected = Object.fromEntries(interaction.targets.map(target => [target.id, target.correctItemId]));
+    const expectedCauses = Object.fromEntries(causeTargets.map(target => [target.id, target.correctDocumentId]));
+    const correctMovementCount = check(expected);
+    const correctCauseCount = causes.check(expectedCauses);
     const correctCount = correctMovementCount + correctCauseCount;
     const expectedCount = interaction.targets.length + causeTargets.length;
     const nextAttempt = attempts + 1; setAttempts(nextAttempt); onAttempt(nextAttempt);
-    if (correctCount === expectedCount) { setReviewDialogOpen(false); setCompleted(true); setFeedback(hasCauseLayer ? `Bravo! Les ${interaction.items.length} mouvements et leurs ${causeDocuments.length} causes sont placés correctement.` : hasMapLayout ? `Bravo! Les ${interaction.targets.length} éléments sont placés dans la bonne zone de la carte.` : hasDocumentItems ? `Bravo! Les ${interaction.targets.length} documents sont associés au bon concept.` : `Bravo! Les ${interaction.targets.length} éléments sont associés à la bonne description.`); onComplete(true, nextAttempt); return; }
-    if (nextAttempt >= 2) { setReviewDialogOpen(false); setAssignments(Object.fromEntries(interaction.targets.map((target) => [target.id, target.correctItemId]))); setCauseAssignments(Object.fromEntries(causeTargets.map((target) => [target.id, target.correctDocumentId]))); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, expectedCount, true)} Socrato affiche maintenant les associations attendues.`); onComplete(false, nextAttempt); return; }
+    setFeedbackOutcome(correctCount === expectedCount ? "success" : nextAttempt >= 2 ? "correction" : "error");
+    if (correctCount === expectedCount) { setCompleted(true); setFeedback(isIndustrialMap ? "Bravo ! Tu as associé les quatre industries aux bonnes régions." : hasCauseLayer ? `Bravo! Les ${interaction.items.length} mouvements et leurs ${causeDocuments.length} causes sont placés correctement.` : hasMapLayout ? `Bravo! Les ${interaction.targets.length} éléments sont placés dans la bonne zone de la carte.` : hasDocumentItems ? `Bravo! Les ${interaction.targets.length} documents sont associés au bon concept.` : `Bravo! Les ${interaction.targets.length} éléments sont associés à la bonne description.`); onComplete(true, nextAttempt); return; }
+    if (nextAttempt >= 2) { reveal(expected); causes.reveal(expectedCauses); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, expectedCount, true)} Socrato a corrigé les associations en rouge.`); onComplete(false, nextAttempt); return; }
     const movementNeedsReview = correctMovementCount < interaction.targets.length;
     const causeNeedsReview = correctCauseCount < causeTargets.length;
+    if (isIndustrialMap) {
+      const miningError = ["abitibi", "thetford"].some(id => assignments[id] !== expected[id]);
+      const hint = miningError
+        ? "Quel minerai fibreux extrait à Thetford Mines servait d’isolant ?"
+        : "À Arvida, quel métal produit-on grâce à l’hydroélectricité ?";
+      setFeedback(`${correctCount} sur 4. ${hint}`);
+      return;
+    }
     const reviewHint = hasCauseLayer
       ? movementNeedsReview && causeNeedsReview
         ? "Revois les trajets sur la carte, puis relis les indices des documents-causes."
@@ -1354,9 +1513,17 @@ function InteractiveAssociationQuestion({ question, documents, operationLabel, i
           : hasDocumentItems
             ? "Relis les indices dans chaque document et compare-les aux quatre concepts."
             : "Relis attentivement chaque description.";
-    const nextFeedback = `${correctAnswerCount(correctCount, expectedCount)} ${reviewHint} Ferme ce message pour corriger tes associations.`;
+    const nextFeedback = `${correctAnswerCount(correctCount, expectedCount)} ${reviewHint} Corrige tes associations, puis vérifie à nouveau.`;
     setFeedback(nextFeedback);
-    setReviewDialogOpen(true);
+  }
+
+  function highlightDocumentText(document: LearningSessionDocument, text: string, part: string) {
+    return <QuestionTextHighlighter text={text} storageKey={`${highlightScope}:document:${document.id}:${part}`} />;
+  }
+
+  function highlightDocumentExcerpt(document: LearningSessionDocument) {
+    if (document.content.kind !== "historical_excerpt") return null;
+    return highlightDocumentText(document, document.content.adapted ? document.content.excerpt : `« ${document.content.excerpt} »`, "excerpt");
   }
 
   function renderAssociationItem(item: AssociationInteraction["items"][number]) {
@@ -1364,9 +1531,9 @@ function InteractiveAssociationQuestion({ question, documents, operationLabel, i
     if (document) {
       const documentNumber = interaction.items.findIndex(({ id }) => id === item.id) + 1;
       return <article className="association-document-choice" key={item.id} draggable={!completed} onDragStart={(event) => beginDrag(event, item.id)}>
-        <button className="association-document-select" type="button" aria-pressed={selectedItemId === item.id} onClick={() => { setSelectedItemId(item.id); setCauseDocumentImageZoom(1); setExpandedItemId(item.id); }}>
+        <button className="association-document-select" type="button" aria-pressed={selectedItemId === item.id} onClick={(event) => { if ((event.target as HTMLElement).closest(".question-selectable-text")) return; setSelectedItemId(item.id); setCauseDocumentImageZoom(1); setExpandedItemId(item.id); }}>
           <span className="association-document-choice__meta"><strong>Document {documentNumber}</strong><small>{document.dateLabel}</small></span>
-          {document.content.kind === "historical_excerpt" ? <span className="association-document-choice__excerpt">« {document.content.excerpt} »</span> : document.content.kind === "historical_image" ? <Image className="association-document-choice__image" src={document.content.localSrc} alt={document.content.alt} width={600} height={380} sizes="(max-width: 760px) 88vw, 42vw" draggable={false} unoptimized /> : null}
+          {document.content.kind === "historical_excerpt" ? <span className="association-document-choice__excerpt">{highlightDocumentExcerpt(document)}</span> : document.content.kind === "historical_image" ? <Image className="association-document-choice__image" src={document.content.localSrc} alt={document.content.alt} width={600} height={380} sizes="(max-width: 760px) 88vw, 42vw" draggable={false} unoptimized /> : null}
           <span className="association-document-choice__author">{document.authorLabel}</span>
         </button>
         <button className="association-document-expand" type="button" aria-label={`Agrandir le document ${documentNumber}`} onClick={() => { setSelectedItemId(item.id); setCauseDocumentImageZoom(1); setExpandedItemId(item.id); }}><span aria-hidden="true">⤢</span> Agrandir</button>
@@ -1376,53 +1543,66 @@ function InteractiveAssociationQuestion({ question, documents, operationLabel, i
     return <button key={item.id} type="button" draggable={!completed} aria-pressed={selectedItemId === item.id} onDragStart={(event) => beginDrag(event, item.id)} onClick={() => setSelectedItemId(item.id)}><span>{item.label}</span></button>;
   }
 
-  return <section className={`association-question${question.id === "question:industrie-forestiere:association-bois-marches" ? " association-question--forestry-markets" : ""}${useCompactDateLayout ? " association-question--compact-dates association-question--date-timeline" : ""}${hasMapLayout ? " association-question--map" : ""}${hasDocumentItems ? " association-question--documents" : ""}`} aria-labelledby="association-question-title">
-    <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number}</p>{operationLabel ? <span className="operation-chip">{operationLabel}</span> : null}</div><h2 id="association-question-title">{question.prompt}</h2>{hasDocumentItems && question.instruction && question.instruction !== question.prompt ? <p className="association-question__intro">{question.instruction}</p> : null}</div></header>
+  const mapBoard = hasMapLayout && interaction.map ? <div className={`association-map-board${hasCauseLayer ? " migration-map-board" : ""}`}><Image className="association-map-image" src={interaction.map.imageUrl} alt={interaction.map.imageAlt} width={isIndustrialMap ? 1200 : 1600} height={isIndustrialMap ? 760 : 1220} unoptimized />{interaction.targets.map((target) => { const item = itemById.get(assignments[target.id]); const zone = target.zone; if (!zone) return null; return <article className={`association-map-zone association-map-zone--${target.id}`} key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); assign(target.id, droppedMovement(event.dataTransfer.getData("text/plain"))); }}><span>{isIndustrialMap ? <label htmlFor={target.id}>{target.label}</label> : target.label}</span>{item ? <button id={isIndustrialMap ? target.id : undefined} className="association-map-date" aria-label={isIndustrialMap ? [target.label, item.label, results[target.id] === "correct" ? "Bonne réponse" : results[target.id] ? completed ? "Corrigé par Socrato" : "À corriger" : "", completed ? "" : "Retirer"].filter(Boolean).join(", ") : undefined} data-result={results[target.id]} type="button" disabled={completed} onClick={() => {
+      setAssignments(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id)));
+      if (isIndustrialMap) {
+        setFeedbackOutcome(null);
+        setFeedback("Choisis une industrie pour la case libre.");
+      }
+    }}><ResultMark result={results[target.id]} />{item.label}<small>{completed ? "" : "Retirer"}</small></button> : <button id={isIndustrialMap ? target.id : undefined} className="association-map-drop" type="button" disabled={!selectedItemId || completed} aria-label={isIndustrialMap ? target.description : hasCauseLayer ? `Emplacement : ${target.description}` : undefined} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : hasCauseLayer ? "" : interaction.map?.dropLabel ?? "Date"}</button>}</article>; })}{causeTargets.map((target) => { const documentReference = causeDocumentById.get(causeAssignments[target.id]); const zone = target.zone; return <article className="migration-cause-target" key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const payload = event.dataTransfer.getData("text/plain"); if (payload.startsWith("cause:")) assignCause(target.id, payload.slice("cause:".length)); }}><span>{target.label}</span><button type="button" data-result={causes.results[target.id]} disabled={completed || (!documentReference && !selectedCauseDocumentId)} aria-label={documentReference ? `Document ${documentReference.number} placé comme cause${completed ? "" : ", retirer"}${causes.results[target.id] === "correct" ? ", correct" : causes.results[target.id] ? ", erreur" : ""}` : "Déposer le numéro du document-cause"} onClick={() => documentReference ? setCauseAssignments((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id))) : assignCause(target.id)}><ResultMark result={causes.results[target.id]} />{documentReference?.number ?? "?"}</button></article>; })}</div> : null;
+
+  return <section className={`association-question${isIndustrialMap ? " industrial-regions" : ""}${question.id === "question:industrie-forestiere:association-bois-marches" ? " association-question--forestry-markets" : ""}${useCompactDateLayout ? " association-question--compact-dates association-question--date-timeline" : ""}${hasMapLayout ? " association-question--map" : ""}${hasDocumentItems ? " association-question--documents" : ""}`} aria-labelledby="association-question-title">
+    <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number}</p><OperationHelp operationId={question.primaryOperationId} label={operationLabel} /></div><h2 id="association-question-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${highlightScope}:prompt`} /></h2>{hasDocumentItems && question.instruction && question.instruction !== question.prompt ? <p className="association-question__intro"><QuestionTextHighlighter text={question.instruction} storageKey={`${highlightScope}:instruction`} /></p> : null}</div></header>
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
-    <section className={`association-pool${hasImageItems ? " association-pool--images" : ""}${hasDocumentItems ? " association-pool--documents" : ""}${hasCauseLayer ? " migration-movement-pool" : ""}`} aria-labelledby="association-pool-title">{hasCauseLayer ? <header className="migration-step-heading"><span>A</span><h3 id="association-pool-title">Place les mouvements migratoires</h3></header> : <h3 id="association-pool-title">{hasDocumentItems ? "Documents à associer" : "Éléments à associer"}</h3>}<div>{interaction.items.filter(({ id }) => !assignedItemIds.has(id)).map(renderAssociationItem)}</div></section>
-    {hasMapLayout && interaction.map ? <div className={`association-map-board${hasCauseLayer ? " migration-map-board" : ""}`}><Image className="association-map-image" src={interaction.map.imageUrl} alt={interaction.map.imageAlt} width={1600} height={1220} unoptimized />{interaction.targets.map((target) => { const item = itemById.get(assignments[target.id]); const zone = target.zone; if (!zone) return null; return <article className={`association-map-zone association-map-zone--${target.id}`} key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); assign(target.id, droppedMovement(event.dataTransfer.getData("text/plain"))); }}><span>{target.label}</span>{item ? <button className="association-map-date" type="button" disabled={completed || reviewDialogOpen} onClick={() => setAssignments((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id)))}>{item.label}<small>{completed ? "" : "Retirer"}</small></button> : <button className="association-map-drop" type="button" disabled={!selectedItemId || completed || reviewDialogOpen} aria-label={hasCauseLayer ? `Emplacement : ${target.description}` : undefined} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : hasCauseLayer ? "" : interaction.map?.dropLabel ?? "Date"}</button>}</article>; })}{causeTargets.map((target) => { const documentReference = causeDocumentById.get(causeAssignments[target.id]); const zone = target.zone; return <article className="migration-cause-target" key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const payload = event.dataTransfer.getData("text/plain"); if (payload.startsWith("cause:")) assignCause(target.id, payload.slice("cause:".length)); }}><span>{target.label}</span><button type="button" disabled={completed || reviewDialogOpen || (!documentReference && !selectedCauseDocumentId)} aria-label={documentReference ? `Document ${documentReference.number} placé comme cause; retirer` : "Déposer le numéro du document-cause"} onClick={() => documentReference ? setCauseAssignments((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id))) : assignCause(target.id)}>{documentReference?.number ?? "?"}</button></article>; })}</div> : null}
-    {hasCauseLayer ? <section className="migration-document-bank" aria-labelledby="migration-document-bank-title"><header><div className="migration-step-heading"><span>B</span><h3 id="migration-document-bank-title">Associe les documents-causes</h3></div><p>Lis chaque document, puis déplace seulement son numéro dans un cercle « Cause ».</p></header><div>{causeDocuments.map((reference) => { const document = learningDocumentById.get(reference.documentId); if (!document) return null; const assigned = Object.values(causeAssignments).includes(reference.documentId); const expandDocument = () => { setCauseDocumentImageZoom(1); setExpandedCauseDocumentId(reference.documentId); }; return <article className={`migration-document-card${assigned ? " migration-document-card--assigned" : ""}`} key={reference.documentId} onClick={(event) => { if ((event.target as HTMLElement).closest("button, details, a")) return; expandDocument(); }}><button className="migration-document-number" type="button" draggable={!completed} aria-pressed={selectedCauseDocumentId === reference.documentId} aria-label={`Sélectionner le document ${reference.number} comme cause`} onDragStart={(event) => beginCauseDrag(event, reference.documentId)} onClick={() => setSelectedCauseDocumentId(reference.documentId)}>{reference.number}</button><div className="migration-document-card__content"><div><span>Document {reference.number}</span><small>{document.dateLabel}</small></div>{document.content.kind === "historical_excerpt" ? <blockquote>{document.content.excerpt}</blockquote> : document.content.kind === "historical_image" ? <figure><Image src={document.content.localSrc} alt={document.content.alt} width={320} height={190} sizes="(max-width: 760px) 42vw, 250px" draggable={false} unoptimized /><figcaption>{document.content.visibleCaption ?? document.content.description}</figcaption></figure> : null}<div className="migration-document-card__actions"><button className="expand-document migration-document-expand" type="button" aria-haspopup="dialog" onClick={expandDocument}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>Agrandir</button><details><summary>Source et droits</summary><p>{document.sourceLabel}</p><p>{document.rightsLabel}</p></details></div></div></article>; })}</div></section> : null}
+    <section className={`association-pool${hasImageItems ? " association-pool--images" : ""}${hasDocumentItems ? " association-pool--documents" : ""}${hasCauseLayer ? " migration-movement-pool" : ""}`} aria-labelledby="association-pool-title">{hasCauseLayer ? <header className="migration-step-heading"><span>A</span><h3 id="association-pool-title">Place les mouvements migratoires</h3></header> : <h3 id="association-pool-title">{isIndustrialMap ? `Industries · ${assignedItemIds.size}/${interaction.items.length}` : hasDocumentItems ? "Documents à associer" : "Éléments à associer"}</h3>}<div>{interaction.items.filter(({ id }) => !assignedItemIds.has(id)).map(renderAssociationItem)}</div></section>
+    {isIndustrialMap || question.id === "question:politique-interieure-canadienne:carte-ordre-provinces-territoire" ? <div className="association-map-fit-stage">{mapBoard}</div> : mapBoard}
+    {hasCauseLayer ? <section className="migration-document-bank" aria-labelledby="migration-document-bank-title"><header><div className="migration-step-heading"><span>B</span><h3 id="migration-document-bank-title">Associe les documents-causes</h3></div><p>Lis chaque document, puis déplace seulement son numéro dans un cercle « Cause ».</p></header><div>{causeDocuments.map((reference) => { const document = learningDocumentById.get(reference.documentId); if (!document) return null; const assigned = causeTargets.find(target => causeAssignments[target.id] === reference.documentId); const result = assigned && causes.results[assigned.id]; const expandDocument = (button: HTMLButtonElement | null) => { causeOpener.current = button; setCauseDocumentImageZoom(1); setExpandedCauseDocumentId(reference.documentId); }; return <article className={`migration-document-card${assigned ? " migration-document-card--assigned" : ""}`} data-result={result} key={reference.documentId} onClick={(event) => { if ((event.target as HTMLElement).closest("button, details, a, .question-selectable-text")) return; expandDocument(event.currentTarget.querySelector<HTMLButtonElement>(".migration-document-expand")); }}><button className="migration-document-number" disabled={completed} type="button" draggable={!completed} aria-pressed={selectedCauseDocumentId === reference.documentId} aria-label={`Sélectionner le document ${reference.number} comme cause`} onDragStart={(event) => beginCauseDrag(event, reference.documentId)} onClick={() => setSelectedCauseDocumentId(reference.documentId)}>{reference.number}</button><div className="migration-document-card__content"><div><span><ResultMark result={result} />Document {reference.number}</span><small>{document.dateLabel}</small></div>{document.content.kind === "historical_excerpt" ? <blockquote>{highlightDocumentExcerpt(document)}</blockquote> : document.content.kind === "historical_image" ? <figure><Image src={document.content.localSrc} alt={document.content.alt} width={320} height={190} sizes="(max-width: 760px) 42vw, 250px" draggable={false} unoptimized /><figcaption>{highlightDocumentText(document, document.content.visibleCaption ?? document.content.description, document.content.visibleCaption ? "caption" : "description")}</figcaption></figure> : null}<div className="migration-document-card__actions"><button className="expand-document migration-document-expand" type="button" aria-haspopup="dialog" onClick={event => expandDocument(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>Agrandir</button><details><summary>Source et droits</summary><p>{document.sourceLabel}</p><p>{document.rightsLabel}</p></details></div></div></article>; })}</div></section> : null}
     <div className={`association-targets${hasImageTargets ? " association-targets--maps" : ""}${hideTargetLabels ? " association-targets--without-labels" : ""}${hasDescriptiveTargetLabels ? " association-targets--descriptive-labels" : ""}${useCompactDateLayout ? ` association-targets--date-timeline association-targets--count-${interaction.targets.length}` : ""}`} role={useCompactDateLayout ? "list" : undefined} aria-label={useCompactDateLayout ? "Ligne du temps de l’expansion territoriale du Canada" : undefined}>{interaction.targets.map((target, index) => {
       const item = itemById.get(assignments[target.id]);
       const assignedDocument = item?.documentId ? learningDocumentById.get(item.documentId) : undefined;
       const removeAssignedItem = () => setAssignments((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id)));
-      return <article role={useCompactDateLayout ? "listitem" : undefined} key={target.id} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); assign(target.id, droppedMovement(event.dataTransfer.getData("text/plain"))); }}>
+      return <article data-result={results[target.id]} role={useCompactDateLayout ? "listitem" : undefined} key={target.id} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); assign(target.id, droppedMovement(event.dataTransfer.getData("text/plain"))); }}>
         <span>{target.label ?? index + 1}</span>
         {target.description !== target.label ? <p>{target.description}</p> : null}
         {target.imageUrl ? <Image className="association-target-image" src={target.imageUrl} alt={target.imageAlt ?? target.description} width={920} height={700} sizes="(max-width: 760px) 92vw, 44vw" unoptimized /> : null}
         {item ? assignedDocument ? <div className="association-assigned-document">
-          <button className="association-assigned-document__preview" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => { setCauseDocumentImageZoom(1); setExpandedItemId(item.id); }}>
-            <span className="association-assigned-document__meta"><strong>{item.label}</strong><small>{assignedDocument.dateLabel}</small></span>
-            {assignedDocument.content.kind === "historical_excerpt" ? <span className="association-assigned-document__excerpt">« {assignedDocument.content.excerpt} »</span> : assignedDocument.content.kind === "historical_image" ? <Image className="association-assigned-document__image" src={assignedDocument.content.localSrc} alt={assignedDocument.content.alt} width={460} height={270} sizes="(max-width: 800px) 80vw, 32vw" draggable={false} unoptimized /> : <span className="association-assigned-document__excerpt">{assignedDocument.title}</span>}
+          <button className="association-assigned-document__preview" type="button" aria-label={`Agrandir ${item.label}`} onClick={(event) => { if ((event.target as HTMLElement).closest(".question-selectable-text")) return; setCauseDocumentImageZoom(1); setExpandedItemId(item.id); }}>
+            <span className="association-assigned-document__meta"><strong><ResultMark result={results[target.id]} />{item.label}</strong><small>{assignedDocument.dateLabel}</small></span>
+            {assignedDocument.content.kind === "historical_excerpt" ? <span className="association-assigned-document__excerpt">{highlightDocumentExcerpt(assignedDocument)}</span> : assignedDocument.content.kind === "historical_image" ? <Image className="association-assigned-document__image" src={assignedDocument.content.localSrc} alt={assignedDocument.content.alt} width={460} height={270} sizes="(max-width: 800px) 80vw, 32vw" draggable={false} unoptimized /> : <span className="association-assigned-document__excerpt">{assignedDocument.title}</span>}
             <span className="association-assigned-document__source">{assignedDocument.sourceLabel}</span>
           </button>
           {!completed ? <button className="association-assigned-document__remove" type="button" onClick={removeAssignedItem}>Retirer</button> : null}
-        </div> : <><button className={`association-assigned-item${item.imageUrl ? " association-assigned-item--image" : ""}`} type="button" disabled={completed} onClick={removeAssignedItem}>{item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 70vw, 22vw" draggable={false} unoptimized /> : null}<span>{item.label}</span><small>{completed ? "" : "Retirer"}</small></button>{item.imageUrl ? <button className="association-placed-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><span aria-hidden="true">⤢</span> Agrandir</button> : null}</> : <button type="button" disabled={!selectedItemId || completed} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : "Choisis un élément"}</button>}
+        </div> : <><button className={`association-assigned-item${item.imageUrl ? " association-assigned-item--image" : ""}`} type="button" disabled={completed} onClick={removeAssignedItem}>{item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 70vw, 22vw" draggable={false} unoptimized /> : null}<span><ResultMark result={results[target.id]} />{item.label}</span><small>{completed ? "" : "Retirer"}</small></button>{item.imageUrl ? <button className="association-placed-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><span aria-hidden="true">⤢</span> Agrandir</button> : null}</> : <button type="button" disabled={!selectedItemId || completed} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : "Choisis un élément"}</button>}
       </article>;
     })}</div>
-    {reviewDialogOpen ? <div className="association-feedback-dialog-backdrop" role="presentation"><section className="association-feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="association-feedback-dialog-title" aria-describedby="association-feedback-dialog-message"><span>Socrato</span><h3 id="association-feedback-dialog-title">Quelques associations sont à revoir</h3><p id="association-feedback-dialog-message">{feedback}</p><button ref={reviewDialogCloseButtonRef} type="button" onClick={() => setReviewDialogOpen(false)}>Fermer et corriger mes réponses</button></section></div> : null}
-    <footer className="timeline-question__footer"><p role="status" aria-live="polite"><strong>Socrato</strong>{feedback}</p><button type="button" disabled={Object.keys(assignments).length !== interaction.targets.length || (hasCauseLayer && Object.keys(causeAssignments).length !== causeTargets.length) || completed || reviewDialogOpen} onClick={verify}>{completed ? "Réponse vérifiée" : attempts ? "Vérifier ma deuxième tentative" : "Vérifier mes réponses"}</button></footer>
-    {expandedCauseDocument ? <div className="document-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedCauseDocumentId(null); }}><section className="document-modal" role="dialog" aria-modal="true" aria-labelledby="expanded-document-title"><button ref={causeDocumentCloseButtonRef} type="button" className="close-document" onClick={() => setExpandedCauseDocumentId(null)} aria-label="Fermer la vue agrandie">×</button><DocumentContent document={expandedCauseDocument} expanded hideHeadingLabel imageZoom={causeDocumentImageZoom} onImageZoomChange={setCauseDocumentImageZoom} /></section></div> : null}
-    {expandedItemDocument ? <div className="document-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedItemId(null); }}><section className="document-modal" role="dialog" aria-modal="true" aria-labelledby="expanded-association-document-title"><button type="button" className="close-document" onClick={() => setExpandedItemId(null)} aria-label="Fermer la vue agrandie">×</button><div id="expanded-association-document-title" className="sr-only">{expandedItemDocument.title}</div><DocumentContent document={expandedItemDocument} expanded hideHeadingLabel imageZoom={causeDocumentImageZoom} onImageZoomChange={setCauseDocumentImageZoom} /></section></div> : expandedItem?.imageUrl ? <div className="association-image-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedItemId(null); }}><section className="association-image-modal" role="dialog" aria-modal="true" aria-label={`${expandedItem.label} agrandie`}><button className="association-image-modal__close" type="button" onClick={() => setExpandedItemId(null)}>Fermer <span aria-hidden="true">×</span></button><div className="association-image-modal__image" role="img" aria-label={expandedItem.imageAlt ?? expandedItem.label} style={{ backgroundImage: `url("${expandedItem.imageUrl}")` }} /><strong>{expandedItem.label}</strong></section></div> : null}
+    <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
+      <button type="button" disabled={Object.keys(assignments).length !== interaction.targets.length || (hasCauseLayer && Object.keys(causeAssignments).length !== causeTargets.length) || completed} onClick={verify}>{completed ? "Réponse vérifiée" : attempts ? "Vérifier ma deuxième tentative" : "Vérifier mes réponses"}</button>
+    </InteractiveFooter>
+    {expandedCauseDocument ? <div className="document-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedCauseDocumentId(null); }}><section className="document-modal" role="dialog" aria-modal="true" aria-labelledby="expanded-document-title"><button ref={causeDocumentCloseButtonRef} type="button" className="close-document" onClick={() => setExpandedCauseDocumentId(null)} aria-label="Fermer la vue agrandie">×</button><DocumentContent document={expandedCauseDocument} highlightScope={highlightScope} expanded hideHeadingLabel imageZoom={causeDocumentImageZoom} onImageZoomChange={setCauseDocumentImageZoom} /></section></div> : null}
+    {expandedItemDocument ? <div className="document-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedItemId(null); }}><section className="document-modal" role="dialog" aria-modal="true" aria-labelledby="expanded-association-document-title"><button type="button" className="close-document" onClick={() => setExpandedItemId(null)} aria-label="Fermer la vue agrandie">×</button><div id="expanded-association-document-title" className="sr-only">{expandedItemDocument.title}</div><DocumentContent document={expandedItemDocument} highlightScope={highlightScope} expanded hideHeadingLabel imageZoom={causeDocumentImageZoom} onImageZoomChange={setCauseDocumentImageZoom} /></section></div> : expandedItem?.imageUrl ? <div className="association-image-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedItemId(null); }}><section className="association-image-modal" role="dialog" aria-modal="true" aria-label={`${expandedItem.label} agrandie`}><button className="association-image-modal__close" type="button" onClick={() => setExpandedItemId(null)}>Fermer <span aria-hidden="true">×</span></button><div className="association-image-modal__image"><ZoomableDocumentImage src={expandedItem.imageUrl} alt={expandedItem.imageAlt ?? expandedItem.label} /></div><strong>{expandedItem.label}</strong></section></div> : null}
   </section>;
 }
 
-function InteractiveCompetencyCategorizationQuestion({ question, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps) {
+function InteractiveCompetencyCategorizationQuestion({ highlightScope, question, documents, continuation, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps & { documents: OrderedDocument[] }) {
   const interaction = question.associationInteraction as AssociationInteraction;
   const categories = interaction.categories ?? [];
-  const [placements, setPlacements] = useState<Record<string, string>>({});
+  const documentMode = interaction.items.every(item => item.documentId);
+  const { values: placements, edit: setPlacements, results, check, reveal } = useInteractiveAnswers();
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState("Déplace chaque étiquette dans la bonne catégorie.");
+  const [feedbackOutcome, setFeedbackOutcome] = useState<InteractiveFeedbackOutcome>(null);
+  const [feedback, setFeedback] = useState(documentMode ? "Clique sur un numéro puis sur une case, ou glisse le numéro dans la case." : "Déplace chaque étiquette dans la bonne catégorie.");
   const [attempts, setAttempts] = useState(initialAttempts);
   const [completed, setCompleted] = useState(false);
   const [showHint, setShowHint] = useState(initialHintLevel > 0);
   const itemById = new Map(interaction.items.map((item) => [item.id, item]));
   const unplacedItems = interaction.items.filter(({ id }) => !placements[id]);
 
+
   function place(itemId: string | null, categoryId: string) {
-    if (!itemId || completed) return;
+    if (!itemId || !itemById.has(itemId) || completed) return;
     setPlacements((current) => ({ ...current, [itemId]: categoryId }));
     setSelectedItemId(null);
+    setFeedbackOutcome(null);
     setFeedback("Étiquette placée. Continue jusqu’à ce que toutes les étiquettes soient classées.");
   }
 
@@ -1432,28 +1612,53 @@ function InteractiveCompetencyCategorizationQuestion({ question, operationLabel,
   }
 
   function verify() {
-    const correctCount = categories.reduce((count, category) => count + category.correctItemIds.filter((itemId) => placements[itemId] === category.id).length, 0);
+    const expected = Object.fromEntries(categories.flatMap(category => category.correctItemIds.map(id => [id, category.id])));
+    const correctCount = check(expected);
     const nextAttempt = attempts + 1;
     setAttempts(nextAttempt);
     onAttempt(nextAttempt);
+    setFeedbackOutcome(correctCount === interaction.items.length ? "success" : nextAttempt >= 2 ? "correction" : "error");
     if (correctCount === interaction.items.length) {
       setCompleted(true);
-      setFeedback(interaction.tension ? "Bravo! Toutes les étiquettes sont classées correctement. Observe maintenant la zone de tension." : "Bravo! Toutes les étiquettes sont classées correctement.");
+      setFeedback(documentMode ? "Bravo! " + interaction.correction : interaction.tension ? "Bravo! Toutes les étiquettes sont classées correctement. Observe maintenant la zone de tension." : "Bravo! Toutes les étiquettes sont classées correctement.");
       onComplete(true, nextAttempt);
       return;
     }
     if (nextAttempt >= 2) {
-      setPlacements(Object.fromEntries(categories.flatMap((category) => category.correctItemIds.map((itemId) => [itemId, category.id]))));
+      reveal(expected);
       setCompleted(true);
-      setFeedback(`${correctCount} étiquette${correctCount > 1 ? "s" : ""} sur ${interaction.items.length} ${correctCount > 1 ? "étaient correctes" : "était correcte"}. Socrato affiche maintenant le classement attendu.`);
+      setFeedback(documentMode ? correctAnswerCount(correctCount, interaction.items.length, true) + " Les documents en rouge ont été replacés dans la bonne phase." : `${correctCount} étiquette${correctCount > 1 ? "s" : ""} sur ${interaction.items.length} ${correctCount > 1 ? "étaient correctes" : "était correcte"}. Socrato a replacé les étiquettes en rouge.`);
       onComplete(false, nextAttempt);
       return;
     }
-    setFeedback(`${correctCount} étiquette${correctCount > 1 ? "s sont bien classées" : " est bien classée"} sur ${interaction.items.length}. Relis le titre et la description de chaque catégorie avant ta deuxième tentative.`);
+    setFeedback(documentMode ? correctAnswerCount(correctCount, interaction.items.length) + " " + question.instruction : `${correctCount} étiquette${correctCount > 1 ? "s sont bien classées" : " est bien classée"} sur ${interaction.items.length}. Relis le titre et la description de chaque catégorie avant ta deuxième tentative.`);
   }
 
+  const header = <header className="timeline-question__header"><div>
+    <div className="association-question__meta"><p>Question {question.number}{!documentMode && " · Classement interactif"}</p><OperationHelp operationId={question.primaryOperationId} label={operationLabel} /></div>
+    <h2 id="competency-categorization-title"><QuestionTextHighlighter text={question.prompt} storageKey={highlightScope + ":prompt"} /></h2>
+    {!documentMode && <span>{Object.keys(placements).length} étiquette{Object.keys(placements).length > 1 ? "s" : ""} sur {interaction.items.length}</span>}
+  </div></header>;
+
+  if (documentMode) return <section className="association-question document-classification" aria-labelledby="competency-categorization-title">
+    {header}
+    <DocumentClassificationBoard interaction={interaction} documents={documents} highlightScope={highlightScope} results={results}
+      completed={completed} placements={placements} onChange={next => {
+        setPlacements(next);
+        setFeedbackOutcome(null);
+        setFeedback(Object.keys(next).length === interaction.items.length
+          ? "Pour échanger deux documents, choisis un numéro en haut, puis la case de l’autre document."
+          : "Place deux documents par phase. Clique sur une case remplie pour retirer son document.");
+      }} />
+    <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
+      <button type="button" disabled={Object.keys(placements).length !== interaction.items.length || completed} onClick={verify}>
+        {attempts ? "Vérifier ma deuxième tentative" : "Vérifier mes réponses"}
+      </button>
+    </InteractiveFooter>
+  </section>;
+
   return <section className="association-question competency-categorization" aria-labelledby="competency-categorization-title">
-    <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number} · Classement interactif</p>{operationLabel ? <span className="operation-chip">{operationLabel}</span> : null}</div><h2 id="competency-categorization-title">{question.prompt}</h2><span>{Object.keys(placements).length} étiquette{Object.keys(placements).length > 1 ? "s" : ""} sur {interaction.items.length}</span></div></header>
+    {header}
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
     <section className="association-pool competency-pool" aria-labelledby="competency-pool-title"><h3 id="competency-pool-title">Étiquettes à classer</h3><p>Sélectionne une étiquette ou fais-la glisser dans la bonne colonne.</p><div>{unplacedItems.map((item) => <button key={item.id} type="button" draggable={!completed} aria-pressed={selectedItemId === item.id} onDragStart={(event) => beginDrag(event, item.id)} onClick={() => setSelectedItemId(item.id)}>{item.label}</button>)}</div>{unplacedItems.length === 0 ? <strong className="competency-pool__empty">Toutes les étiquettes sont placées.</strong> : null}</section>
     <div className={interaction.chronologicalAnchor ? "chronology-classification-scroll" : undefined}><div className={`competency-classification-table${interaction.chronologicalAnchor ? " competency-classification-table--chronology" : ""}`} role="table" aria-label="Tableau de classement des étiquettes">{categories.map((category) => {
@@ -1461,7 +1666,7 @@ function InteractiveCompetencyCategorizationQuestion({ question, operationLabel,
       return <section className="competency-category" role="rowgroup" key={category.id} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); place(event.dataTransfer.getData("text/plain"), category.id); }}>
         <header role="columnheader">{!interaction.chronologicalAnchor && category.articleLabel ? <span>{category.articleLabel}</span> : null}<h3>{category.label}</h3><p>{category.description}</p></header>
         <div className="competency-category__dropzone" role="cell" aria-label={`Étiquettes classées sous ${category.label}`}>
-          {placedItems.map((item) => <button key={item.id} type="button" disabled={completed} onClick={() => setPlacements((current) => Object.fromEntries(Object.entries(current).filter(([itemId]) => itemId !== item.id)))}>{item.label}<small>{completed ? "" : "Retirer"}</small></button>)}
+          {placedItems.map((item) => <button key={item.id} data-result={results[item.id]} type="button" disabled={completed} onClick={() => setPlacements((current) => Object.fromEntries(Object.entries(current).filter(([itemId]) => itemId !== item.id)))}><ResultMark result={results[item.id]} />{item.label}<small>{completed ? "" : "Retirer"}</small></button>)}
           {placedItems.length === 0 ? <p>Aucune étiquette placée.</p> : null}
           <button className="competency-category__place" type="button" disabled={!selectedItemId || completed} onClick={() => place(selectedItemId, category.id)}>{selectedItemId ? `Déposer « ${itemById.get(selectedItemId)?.label ?? "cette étiquette"} » ici` : "Choisis d’abord une étiquette"}</button>
         </div>
@@ -1469,7 +1674,9 @@ function InteractiveCompetencyCategorizationQuestion({ question, operationLabel,
     })}{interaction.chronologicalAnchor ? <div className="chronology-classification-anchor" role="rowgroup"><div role="cell"><strong>{interaction.chronologicalAnchor.year}</strong><span>{interaction.chronologicalAnchor.label}</span></div></div> : null}</div></div>
     {completed && interaction.correction ? <aside className="competency-tension competency-tension--revealed"><h3>Corrigé</h3><p>{interaction.correction}</p></aside> : null}
     {interaction.tension ? <aside className={`competency-tension${completed ? " competency-tension--revealed" : ""}`}><span>À expliquer après le classement</span><h3>{interaction.tension.title}</h3><p><strong>{interaction.tension.prompt}</strong></p>{completed ? <p>{interaction.tension.explanation}</p> : <p>L’explication apparaîtra lorsque le tableau aura été vérifié.</p>}</aside> : null}
-    <footer className="timeline-question__footer"><p role="status" aria-live="polite"><strong>Socrato</strong>{feedback}</p><button type="button" disabled={Object.keys(placements).length !== interaction.items.length || completed} onClick={verify}>{completed ? "Classement vérifié" : attempts ? "Vérifier ma deuxième tentative" : "Vérifier le tableau"}</button></footer>
+    <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
+      <button type="button" disabled={Object.keys(placements).length !== interaction.items.length || completed} onClick={verify}>{completed ? "Classement vérifié" : attempts ? "Vérifier ma deuxième tentative" : "Vérifier le tableau"}</button>
+    </InteractiveFooter>
   </section>;
 }
 
@@ -1483,7 +1690,7 @@ function MapAnswerDialog({ imageUrl, imageAlt, title, completed, onClose, onChoo
   }, []);
   return <dialog ref={dialogRef} className="map-answer-dialog" aria-label={`${title} agrandie`} onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <header><h2>{title}</h2><button type="button" autoFocus onClick={onClose}>Fermer ×</button></header>
-    <div className="map-answer-dialog__image"><Image src={imageUrl} alt={imageAlt} width={4096} height={3366} sizes="95vw" unoptimized /></div>
+    <div className="map-answer-dialog__image"><ZoomableDocumentImage src={imageUrl} alt={imageAlt} width={4096} height={3366} /></div>
     <footer><button type="button" disabled={completed} onClick={onChoose}>Choisir cette carte</button></footer>
   </dialog>;
 }
@@ -1511,15 +1718,17 @@ function TimelineEntryVisual({ entry, width, height }: { entry: TimelineInteract
   return <div className="timeline-entry-image-pair" role="img" aria-label={entry.imageAlt} style={{ gridTemplateColumns: `repeat(${sources.length}, minmax(0, 1fr))` }}>{sources.map((source) => <Image key={source} src={source} alt="" width={Math.round(width / sources.length)} height={height} draggable={false} unoptimized />)}</div>;
 }
 
-function InteractiveTimelineQuestion({ question, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete, classroomMode = false }: ObjectiveQuestionProps & { classroomMode?: boolean }) {
+function InteractiveTimelineQuestion({ highlightScope, question, continuation, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete, classroomMode = false }: ObjectiveQuestionProps & { classroomMode?: boolean }) {
   const interaction = question.timelineInteraction as TimelineInteraction;
   const shuffledEntries = useMemo(() => {
     const order = interaction.entries.length === 7 ? [2, 6, 0, 4, 1, 5, 3] : [2, 5, 0, 4, 1, 3];
     return order.flatMap((index) => interaction.entries[index] ? [interaction.entries[index]] : []);
   }, [interaction.entries]);
-  const [assignments, setAssignments] = useState<Record<string, string>>({});
+  const { values: assignments, edit: setAssignments, results, check, reveal } = useInteractiveAnswers();
+  const expected = Object.fromEntries(interaction.entries.map(entry => [entry.date, entry.id]));
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(initialAttempts);
+  const [feedbackOutcome, setFeedbackOutcome] = useState<InteractiveFeedbackOutcome>(null);
   const [feedback, setFeedback] = useState("Sélectionne une carte, puis choisis sa date.");
   const [showHint, setShowHint] = useState(initialHintLevel > 0);
   const [completed, setCompleted] = useState(false);
@@ -1535,6 +1744,7 @@ function InteractiveTimelineQuestion({ question, operationLabel, initialAttempts
       return { ...withoutSelected, [date]: selectedEntryId };
     });
     setSelectedEntryId(null);
+    setFeedbackOutcome(null);
     setFeedback(`Carte placée. Continue jusqu’à ce que les ${interaction.dates.length} dates soient complétées.`);
   }
 
@@ -1549,21 +1759,23 @@ function InteractiveTimelineQuestion({ question, operationLabel, initialAttempts
   function dropOnDate(event: ReactDragEvent<HTMLDivElement>, date: string) {
     event.preventDefault();
     const entryId = event.dataTransfer.getData("text/plain");
-    if (!entryId || completed) return;
-    setSelectedEntryId(entryId);
+    if (!entryId || !entryById.has(entryId) || completed) return;
+    setSelectedEntryId(null);
     setAssignments((current) => {
       const withoutDragged = Object.fromEntries(Object.entries(current).filter(([, currentEntryId]) => currentEntryId !== entryId));
       return { ...withoutDragged, [date]: entryId };
     });
+    setFeedbackOutcome(null);
     setFeedback(`Carte placée. Continue jusqu’à ce que les ${interaction.dates.length} dates soient complétées.`);
   }
 
   function verifyTimeline() {
     if (placedCount !== interaction.dates.length || completed) return;
-    const correctCount = interaction.dates.filter((date) => entryById.get(assignments[date])?.date === date).length;
+    const correctCount = check(expected);
     const nextAttempt = attempts + 1;
     setAttempts(nextAttempt);
     onAttempt(nextAttempt);
+    setFeedbackOutcome(correctCount === interaction.dates.length ? "success" : nextAttempt >= 2 ? "correction" : "error");
     if (correctCount === interaction.dates.length) {
       setCompleted(true);
       setFeedback(`Bravo! Les ${interaction.dates.length} événements sont placés dans le bon ordre chronologique.`);
@@ -1571,9 +1783,9 @@ function InteractiveTimelineQuestion({ question, operationLabel, initialAttempts
       return;
     }
     if (nextAttempt >= 2) {
-      setAssignments(Object.fromEntries(interaction.entries.map((entry) => [entry.date, entry.id])));
+      reveal(expected);
       setCompleted(true);
-      setFeedback(`${correctAnswerCount(correctCount, interaction.dates.length, true)} Socrato affiche maintenant l’ordre attendu pour te permettre de le revoir.`);
+      setFeedback(`${correctAnswerCount(correctCount, interaction.dates.length, true)} Socrato a replacé les cartes en rouge à la bonne date.`);
       onComplete(false, nextAttempt);
       return;
     }
@@ -1581,29 +1793,201 @@ function InteractiveTimelineQuestion({ question, operationLabel, initialAttempts
   }
 
   function revealTimelineAnswer() {
-    setAssignments(Object.fromEntries(interaction.entries.map((entry) => [entry.date, entry.id])));
+    setFeedbackOutcome("correction");
+    setAssignments(expected);
     setCompleted(true);
     setFeedback(`Voici la réponse attendue. Les ${interaction.dates.length} événements sont maintenant placés dans le bon ordre chronologique.`);
   }
 
   return <section className="timeline-question" data-slot-count={interaction.dates.length} aria-labelledby="timeline-question-title">
-    <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number}</p>{operationLabel ? <span className="operation-chip">{operationLabel}</span> : null}</div><h2 id="timeline-question-title">{question.prompt}</h2><span>{question.instruction}</span></div></header>
+    <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number}</p><OperationHelp operationId={question.primaryOperationId} label={operationLabel} /></div><h2 id="timeline-question-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${highlightScope}:prompt`} /></h2><span><QuestionTextHighlighter text={question.instruction} storageKey={`${highlightScope}:instruction`} /></span></div></header>
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
     <div className="timeline-question__dates" aria-label="Dates de la ligne du temps">{interaction.dates.map((date) => {
       const entry = entryById.get(assignments[date]);
       return <div key={date} className={`timeline-date-slot${entry ? " is-filled" : ""}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => dropOnDate(event, date)}>
         <strong>{date}</strong><span className="timeline-date-marker" aria-hidden="true" />
-        {entry ? <article className="timeline-placed-card" draggable={!completed} onDragStart={(event) => beginDrag(event, entry.id)}><TimelineEntryVisual entry={entry} width={360} height={150} />{!completed ? <button className="timeline-placed-card__remove" type="button" aria-label={`Retirer la carte « ${entry.title} »`} title="Retirer cette carte" onClick={() => setAssignments((current) => Object.fromEntries(Object.entries(current).filter(([slotDate]) => slotDate !== date)))}>×</button> : null}<div className="timeline-placed-card__content"><h3>{entry.title}</h3></div></article> : <button type="button" className="timeline-empty-slot" disabled={!selectedEntryId || completed} onClick={() => assignSelectedTo(date)}>{selectedEntryId ? `Placer ici sous ${date}` : "Choisis d’abord une carte"}</button>}
+        {entry ? <article className="timeline-placed-card" data-result={results[date]} draggable={!completed} onDragStart={(event) => beginDrag(event, entry.id)}><ResultMark result={results[date]} /><TimelineEntryVisual entry={entry} width={360} height={150} />{!completed ? <button className="timeline-placed-card__remove" type="button" aria-label={`Retirer la carte « ${entry.title} »`} title="Retirer cette carte" onClick={() => setAssignments((current) => Object.fromEntries(Object.entries(current).filter(([slotDate]) => slotDate !== date)))}>×</button> : null}<div className="timeline-placed-card__content"><h3>{entry.title}</h3></div></article> : <button type="button" className="timeline-empty-slot" disabled={!selectedEntryId || completed} onClick={() => assignSelectedTo(date)}>{selectedEntryId ? `Placer ici sous ${date}` : "Choisis d’abord une carte"}</button>}
       </div>;
     })}</div>
     <section className="timeline-card-pool" aria-labelledby="timeline-cards-title"><header><div><h2 id="timeline-cards-title">Cartes à placer</h2><p>{interaction.entries.length - assignedEntryIds.size} restante{interaction.entries.length - assignedEntryIds.size > 1 ? "s" : ""}</p></div><span>Sélectionne ou fais glisser une carte</span></header><div>{shuffledEntries.filter(({ id }) => !assignedEntryIds.has(id)).map((entry) => <button key={entry.id} type="button" draggable={!completed} aria-pressed={selectedEntryId === entry.id} onDragStart={(event) => beginDrag(event, entry.id)} onClick={() => setSelectedEntryId(entry.id)}><TimelineEntryVisual entry={entry} width={320} height={190} /><span><strong>{entry.title}</strong></span></button>)}</div></section>
-    <footer className="timeline-question__footer"><p role="status" aria-live="polite"><strong>Socrato</strong>{feedback}</p><div className="timeline-question__actions">{classroomMode && !completed ? <button type="button" className="timeline-reveal-answer" onClick={revealTimelineAnswer}>Afficher la réponse</button> : null}<button type="button" disabled={placedCount !== interaction.dates.length || completed} onClick={verifyTimeline}>{completed ? "Réponse vérifiée" : attempts === 0 ? "Vérifier mes réponses" : "Vérifier ma deuxième tentative"}</button></div></footer>
+    <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
+      <div className="timeline-question__actions">{classroomMode && !completed ? <button type="button" className="timeline-reveal-answer" onClick={revealTimelineAnswer}>Afficher la réponse</button> : null}<button type="button" disabled={placedCount !== interaction.dates.length || completed} onClick={verifyTimeline}>{completed ? "Réponse vérifiée" : attempts === 0 ? "Vérifier mes réponses" : "Vérifier ma deuxième tentative"}</button></div>
+    </InteractiveFooter>
   </section>;
 }
 
 type OrderedDocument = LearningSessionDocument & { displayOrder: number };
 
-function DocumentsPane({ documents, initialDocumentId, stacked = false }: { documents: OrderedDocument[]; initialDocumentId: string | null; stacked?: boolean }) {
+function DocumentClassificationBoard({ interaction, documents, highlightScope, completed, placements, results, onChange }: {
+  results: InteractiveResults;
+  interaction: AssociationInteraction;
+  documents: OrderedDocument[];
+  highlightScope: string;
+  completed: boolean;
+  placements: Record<string, string>;
+  onChange: (placements: Record<string, string>) => void;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [slotByItem, setSlotByItem] = useState<Record<string, number>>({});
+  const [dragging, setDragging] = useState<{ id: string; x: number; y: number } | null>(null);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const moved = useRef(false);
+  const [expanded, setExpanded] = useState<OrderedDocument | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const categories = interaction.categories ?? [];
+  const byId = new Map(documents.map(doc => [doc.id, doc]));
+
+  function assign(itemId: string | null, category: string, index: number, occupant?: string) {
+    if (completed || (itemId !== null && !interaction.items.some(item => item.id === itemId))) return;
+    setSelected(null);
+    const next = { ...placements };
+    if (occupant) {
+      if (itemId && placements[itemId]) next[occupant] = placements[itemId];
+      else delete next[occupant];
+    }
+    if (itemId) next[itemId] = category;
+    const slots = { ...slotByItem };
+    if (occupant) {
+      if (itemId && placements[itemId]) slots[occupant] = slots[itemId];
+      else delete slots[occupant];
+    }
+    if (itemId) slots[itemId] = index;
+    setSlotByItem(slots);
+    onChange(next);
+  }
+
+  function handleDocument(id: string | undefined, click: () => void) {
+    return {
+      onClick(event: React.MouseEvent) {
+        if (!moved.current || event.detail === 0) click();
+        moved.current = false;
+      },
+      onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+        if (!event.isPrimary || event.button !== 0 || completed) return;
+        moved.current = false;
+        if (!id) return;
+        dragStart.current = { x: event.clientX, y: event.clientY };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      },
+      onPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+        const start = dragStart.current;
+        if (!id || !start || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        if (!moved.current && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5) return;
+        moved.current = true;
+        setDragging({ id, x: event.clientX, y: event.clientY });
+      },
+      onPointerUp(event: React.PointerEvent<HTMLButtonElement>) {
+        if (!event.isPrimary) return;
+        const start = dragStart.current;
+        dragStart.current = null;
+        setDragging(null);
+        if (!id || !start || Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5) return;
+        moved.current = true;
+        const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-classification-slot]");
+        if (slot?.dataset.category) assign(id, slot.dataset.category, Number(slot.dataset.classificationSlot), slot.dataset.occupant);
+      },
+      onLostPointerCapture() {
+        dragStart.current = null;
+        setDragging(null);
+      },
+    };
+  }
+
+  function enlarge(doc: OrderedDocument) {
+    setZoom(1);
+    // Avant la correction, une référence datée donnerait la réponse.
+    setExpanded(completed ? doc : {
+      ...doc, dateLabel: undefined, sourceUrls: [],
+      sourceLabel: doc.title + ". Référence datée disponible après la correction.",
+    });
+    dialog.current?.showModal();
+  }
+
+  return <>
+    <div className="classification-documents">
+      {interaction.items.map(item => {
+        const doc = byId.get(item.documentId!);
+        if (!doc) return null;
+        const content = doc.content;
+        const { highlightText } = documentPresentation(doc, highlightScope);
+        const phase = categories.find(category => category.id === placements[item.id]);
+        const result = results[item.id];
+        return <article key={item.id} data-dossier-document="" data-selected={!completed && selected === item.id} data-placed={!!phase} data-result={result}>
+          <header>
+            <button type="button" className="classification-label" disabled={completed}
+              aria-pressed={!completed && selected === item.id}
+              {...handleDocument(item.id, () => setSelected(selected === item.id ? null : item.id))}>
+              <ResultMark result={result} />{item.label}
+              {result && <span className="sr-only">{result === "correct" ? " bien classé" : completed ? " replacé par Socrato" : " à corriger"}</span>}
+            </button>
+            <button type="button" className="classification-expand" aria-label={"Agrandir le document " + doc.displayOrder} aria-haspopup="dialog" onClick={() => enlarge(doc)}>Agrandir</button>
+          </header>
+          {content.kind === "historical_image" ? <figure>
+            <button type="button" onClick={() => enlarge(doc)} aria-label={"Voir en grand · " + doc.title}>
+              <Image src={content.localSrc} alt={content.alt} width={600} height={380} unoptimized draggable={false} />
+            </button>
+            <figcaption>{highlightText(content.visibleCaption ?? doc.title, "caption")}</figcaption>
+          </figure> : <div className="classification-excerpt"><WrittenDocument document={doc} highlightScope={highlightScope} /></div>}
+          <small>{doc.authorLabel ?? doc.institutionLabel}{completed && doc.dateLabel ? " · " + doc.dateLabel : ""}</small>
+        </article>;
+      })}
+    </div>
+    <div className="classification-phases">
+      {categories.map(category => {
+        const members = interaction.items.filter(item => placements[item.id] === category.id);
+        return <section key={category.id} aria-label={category.label}>
+          <h3>{category.label} <span>{category.articleLabel}</span></h3>
+          <div>{Array.from({ length: category.correctItemIds.length }, (_, index) => {
+            const member = completed ? members[index] : members.find(item => slotByItem[item.id] === index);
+            const result = member && results[member.id];
+            const verdict = !result ? "" : result === "correct" ? " · bien classé" : completed ? " · replacé par Socrato" : " · à corriger";
+            return <button key={index} type="button" disabled={completed} data-filled={!!member} data-result={result}
+              aria-label={category.label + " · " + (member?.label ?? "Case " + (index + 1)) + verdict}
+              data-classification-slot={index} data-category={category.id} data-occupant={member?.id}
+              {...handleDocument(member?.id, () => assign(selected, category.id, index, member?.id))}>
+              {member ? <><ResultMark result={result} />{member.label}{!completed && !result && <span aria-hidden="true"> ×</span>}</> : selected ? "Déposer ici" : "Dépose un document"}
+            </button>;
+          })}</div>
+        </section>;
+      })}
+    </div>
+    {dragging && <span className="classification-label classification-drag" aria-hidden="true" style={{ left: dragging.x, top: dragging.y }}>
+      {interaction.items.find(item => item.id === dragging.id)?.label}
+    </span>}
+    <dialog ref={dialog} className="document-modal classification-modal" aria-labelledby="expanded-document-title"
+      onClose={() => setExpanded(null)} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <button type="button" className="close-document" aria-label="Fermer la vue agrandie" onClick={() => dialog.current?.close()}>×</button>
+      {expanded && <DocumentContent document={expanded} expanded highlightScope={highlightScope} imageZoom={zoom} onImageZoomChange={setZoom} />}
+    </dialog>
+  </>;
+}
+
+// Measure each table independently, including its caption and any wrapped cells.
+// Batch writes before measuring so several tables share one layout per step.
+function fitDocumentTables(list: HTMLElement) {
+  const frames = list.querySelectorAll<HTMLElement>(".population-table-wrap");
+  const sizes = Array.from(frames, frame => ({ frame, low: 9, high: 24 }));
+  if (!window.matchMedia("(min-width: 720px)").matches) {
+    frames.forEach(frame => frame.style.removeProperty("--table-font-size"));
+    return;
+  }
+  while (sizes.some(({ low, high }) => low < high)) {
+    const trials = sizes.filter(({ low, high }) => low < high).map(size => {
+      const font = Math.ceil(size.low + size.high) / 2;
+      size.frame.style.setProperty("--table-font-size", `${font}px`);
+      return { size, font };
+    });
+    for (const { size, font } of trials) {
+      const { frame } = size;
+      if (frame.scrollHeight <= frame.clientHeight && frame.scrollWidth <= frame.clientWidth) size.low = font;
+      else size.high = font - 0.5;
+    }
+  }
+  for (const { frame, low } of sizes) frame.style.setProperty("--table-font-size", `${low}px`);
+}
+
+function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll = false, highlightScope }: { documents: OrderedDocument[]; initialDocumentId: string | null; stacked?: boolean; fitAll?: boolean; highlightScope?: string }) {
   const [selectedId, setSelectedId] = useState(initialDocumentId);
   const [consultedIds, setConsultedIds] = useState(() => new Set(initialDocumentId ? [initialDocumentId] : []));
   const [expanded, setExpanded] = useState(false);
@@ -1623,6 +2007,7 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false }: { docu
     };
   }, [expanded]);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const expandOpener = useRef<HTMLButtonElement | null>(null);
   const thumbnailRefs = useRef(new Map<string, HTMLButtonElement>());
   const stackedListRef = useRef<HTMLDivElement>(null);
   const selected = documents.find(({ id }) => id === selectedId) ?? documents[0];
@@ -1635,28 +2020,37 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false }: { docu
       window.cancelAnimationFrame(animationFrame);
       animationFrame = window.requestAnimationFrame(() => {
         const quotes = Array.from(list.querySelectorAll<HTMLQuoteElement>(".document-content-compact blockquote"));
-        if (quotes.length) {
-          const availableHeights = quotes.map((quote) => quote.clientHeight);
-          quotes.forEach((quote) => {
-            quote.style.flex = "none";
-            quote.style.height = "auto";
-          });
-          let minimum = 10;
-          let maximum = 40;
-          for (let iteration = 0; iteration < 9; iteration += 1) {
+        const fitQuotes = () => {
+          let minimum = fitAll ? 8 : 10;
+          let maximum = fitAll ? 24 : 40;
+          for (let iteration = 0; iteration < 10; iteration += 1) {
             const candidate = (minimum + maximum) / 2;
             quotes.forEach((quote) => { quote.style.fontSize = `${candidate}px`; });
-            const allFit = quotes.every((quote, index) => quote.scrollHeight <= availableHeights[index] + 1);
+            const allFit = quotes.every((quote) => quote.scrollHeight <= quote.clientHeight + 1);
             if (allFit) minimum = candidate;
             else maximum = candidate;
           }
-          const sharedFontSize = `${Math.floor(minimum * 2) / 2}px`;
-          quotes.forEach((quote) => {
-            quote.style.fontSize = sharedFontSize;
-            quote.style.flex = "1 1 auto";
-            quote.style.height = "";
+          const size = Math.floor(minimum * 2) / 2;
+          quotes.forEach((quote) => { quote.style.fontSize = `${size}px`; });
+          return size;
+        };
+        if (fitAll) {
+          list.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+          const imageFitWeight = Number.parseFloat(window.getComputedStyle(list).getPropertyValue("--document-image-fit-weight")) || 220;
+          const weights = documents.map((document) => {
+            if (document.content.kind === "historical_excerpt") return 100 + document.content.excerpt.length * 119 / Math.max(1, list.clientWidth);
+            if (document.content.kind === "historical_image") return imageFitWeight + (document.content.visibleCaption?.length ?? 0) / 6;
+            if (document.content.kind === "comparison_table" || document.content.kind === "population_table") {
+              // Reserve more of the stack for long tables before fitting the text.
+              const extraRows = Math.max(0, document.content.rows.length - 5);
+              return 220 + extraRows * (documents.length >= 4 ? 65 : 24);
+            }
+            return 220;
           });
+          list.style.setProperty("grid-template-rows", weights.map((weight) => `minmax(0, ${weight}fr)`).join(" "), "important");
         }
+        fitQuotes();
+        if (fitAll) fitDocumentTables(list);
 
         list.querySelectorAll<HTMLElement>(".document-content-compact .student-political-structure").forEach((diagram) => {
           const group = diagram.closest<HTMLElement>(".document-content-group");
@@ -1673,37 +2067,34 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false }: { docu
     fitDocuments();
     const observer = new ResizeObserver(fitDocuments);
     observer.observe(list);
+    window.document.fonts.addEventListener("loadingdone", fitDocuments);
     return () => {
+      window.document.fonts.removeEventListener("loadingdone", fitDocuments);
       observer.disconnect();
       window.cancelAnimationFrame(animationFrame);
     };
-  }, [documents, stacked]);
+  }, [documents, stacked, fitAll]);
 
-  useEffect(() => {
-    if (!expanded) return;
-    closeButtonRef.current?.focus();
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        const scrollPosition = window.scrollY;
-        setExpanded(false);
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: scrollPosition, behavior: "auto" });
-          thumbnailRefs.current.get(selected?.id ?? "")?.focus();
-        });
-      }
-    }
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [expanded, selected?.id]);
-
-  function closeExpandedDocument() {
+  const closeExpandedDocument = useCallback(() => {
     const scrollPosition = window.scrollY;
+    const opener = expandOpener.current ?? thumbnailRefs.current.get(selected?.id ?? "");
+    expandOpener.current = null;
     setExpanded(false);
     requestAnimationFrame(() => {
       window.scrollTo({ top: scrollPosition, behavior: "auto" });
-      thumbnailRefs.current.get(selected?.id ?? "")?.focus();
+      opener?.focus({ preventScroll: true });
     });
-  }
+  }, [selected?.id]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    closeButtonRef.current?.focus({ preventScroll: true });
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") closeExpandedDocument();
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [expanded, closeExpandedDocument]);
 
   function selectDocument(documentId: string) {
     const scrollPosition = window.scrollY;
@@ -1712,7 +2103,8 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false }: { docu
     requestAnimationFrame(() => window.scrollTo({ top: scrollPosition, behavior: "auto" }));
   }
 
-  function expandStackedDocument(documentId: string) {
+  function expandStackedDocument(documentId: string, opener: HTMLButtonElement | null) {
+    expandOpener.current = opener;
     setSelectedId(documentId);
     setConsultedIds((current) => new Set(current).add(documentId));
     setImageZoom(1);
@@ -1730,15 +2122,16 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false }: { docu
           </div>
         ) : (
           <>
-          <div className={`document-system-card${stacked ? " document-system-card--stacked" : ""}`}>
-            {stacked ? <div ref={stackedListRef} className="stacked-document-list" style={{ gridTemplateRows: `repeat(${documents.length}, minmax(0, 1fr))` }}>{documents.map((document) => <article className="stacked-document" key={document.id} onClick={(event) => {
-              if ((event.target as HTMLElement).closest("button, details, a")) return;
-              expandStackedDocument(document.id);
+          <div className={`document-system-card${stacked ? " document-system-card--stacked" : ""}${fitAll ? " document-system-card--fit" : ""}`}>
+            {stacked ? <div ref={stackedListRef} className="stacked-document-list" style={{ gridTemplateRows: `repeat(${documents.length}, minmax(0, 1fr))` }}>{documents.map((document) => <article className={`stacked-document${highlightScope ? " stacked-document--highlightable" : ""}`} key={document.id} onClick={(event) => {
+              if ((event.target as HTMLElement).closest("button, details, a, .question-selectable-text")) return;
+              if (highlightScope && !(event.target as HTMLElement).closest(".historical-document-image")) return;
+              expandStackedDocument(document.id, event.currentTarget.querySelector<HTMLButtonElement>(".expand-document"));
             }}>
-              <DocumentContent document={document} compact onExpand={() => expandStackedDocument(document.id)} />
+              <DocumentContent document={document} highlightScope={highlightScope} compact onExpand={button => expandStackedDocument(document.id, button)} />
             </article>)}</div> : <>
             <article className="document-preview">
-              <DocumentContent document={selected} onExpand={() => expandStackedDocument(selected.id)} />
+              <DocumentContent document={selected} highlightScope={highlightScope} onExpand={button => expandStackedDocument(selected.id, button)} />
             </article>
             <div className="document-separator" aria-hidden="true" />
             <div className="document-navigation" aria-label="Navigation entre les documents">
@@ -1767,7 +2160,7 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false }: { docu
             <div className="document-modal-backdrop" style={visibleViewport ? { ...visibleViewport, right: "auto", bottom: "auto" } : undefined} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeExpandedDocument(); }}>
               <section className="document-modal" style={visibleViewport ? { width: "100%", height: "100%", maxWidth: 1400, maxHeight: "100%" } : undefined} role="dialog" aria-modal="true" aria-labelledby="expanded-document-title">
                 <button ref={closeButtonRef} type="button" className="close-document" onClick={closeExpandedDocument} aria-label="Fermer la vue agrandie">×</button>
-                <DocumentContent document={selected} expanded imageZoom={imageZoom} onImageZoomChange={setImageZoom} />
+                <DocumentContent document={selected} highlightScope={highlightScope} expanded imageZoom={imageZoom} onImageZoomChange={setImageZoom} />
               </section>
             </div>
           ) : null}
@@ -1802,7 +2195,13 @@ function DocumentThumbnailPreview({ document }: { document: OrderedDocument }) {
     );
   }
   if (document.content.kind === "comparison_table") {
-    return <div className="document-thumbnail-table" aria-hidden="true"><table><tbody>{document.content.rows.slice(0, 3).map((row) => <tr key={row.label}><th>{row.label}</th><td>{row.value}</td></tr>)}</tbody></table></div>;
+    return <div className="document-thumbnail-table" aria-hidden="true"><table><tbody>
+      {document.content.rows.map(row => <tr key={row.label}>
+        <th>{row.label}</th>
+        <td>{row.value}</td>
+        {"secondValue" in row && <td>{row.secondValue}</td>}
+      </tr>).slice(0, 3)}
+    </tbody></table></div>;
   }
   if (document.content.kind === "historical_comparison_chart") {
     return <div className="document-thumbnail-table" aria-hidden="true"><table><tbody>{document.content.chart.items.slice(0, 3).map((item) => <tr key={item.id}><th>{item.label}</th><td>{item.displayValue}</td></tr>)}</tbody></table></div>;
@@ -1818,10 +2217,163 @@ function DocumentThumbnailPreview({ document }: { document: OrderedDocument }) {
   return <blockquote className="document-thumbnail-quote" aria-hidden="true">{document.content.adapted ? document.content.excerpt : <>« {document.content.excerpt} »</>}</blockquote>;
 }
 
-function DocumentContent({ document, expanded = false, compact = false, hideHeadingLabel = false, onExpand, imageZoom = 1, onImageZoomChange }: { document: OrderedDocument; expanded?: boolean; compact?: boolean; hideHeadingLabel?: boolean; onExpand?: () => void; imageZoom?: number; onImageZoomChange?: (zoom: number) => void }) {
+function documentPresentation(document: OrderedDocument, highlightScope?: string) {
+  function highlightText(text: string, part: string) {
+    return highlightScope
+      ? <QuestionTextHighlighter text={text} storageKey={`${highlightScope}:document:${document.id}:${part}`} />
+      : text;
+  }
   const identification = document.content.kind === "population_table" || document.content.kind === "comparison_table" || document.content.kind === "historical_comparison_chart"
     ? [document.sourceLabel, document.dateLabel].filter(Boolean).join(" · ")
     : [document.authorLabel ?? document.institutionLabel ?? document.sourceLabel, document.dateLabel].filter(Boolean).join(" · ");
+  return { highlightText, identification };
+}
+
+function DocumentMetadata({ document }: { document: OrderedDocument }) {
+  return <>
+    <dl className="document-metadata">
+    <dt>Nature du document</dt><dd>{document.typeLabel}</dd>
+    {document.content.kind === "historical_image" && document.content.description ? <><dt>Description factuelle</dt><dd>{document.content.description}</dd></> : null}
+    {document.dateLabel ? <><dt>Date</dt><dd>{document.dateLabel}</dd></> : null}
+    {document.authorLabel ? <><dt>Auteur</dt><dd>{document.authorLabel}</dd></> : null}
+    {document.institutionLabel ? <><dt>Institution ou lieu de présentation</dt><dd>{document.institutionLabel}</dd></> : null}
+    {document.originalDocumentLabel ? <><dt>Document original</dt><dd>{document.originalDocumentLabel}</dd></> : null}
+    {document.publicationLabel ? <><dt>Publication</dt><dd>{document.publicationLabel}</dd></> : null}
+    <dt>Source complète</dt><dd>{document.sourceLabel}</dd>
+    <dt>Droits et attribution</dt><dd>{document.rightsLabel}</dd>
+    </dl>
+    {document.sourceUrls.length ? <ul className="document-links" aria-label="Liens de référence">{document.sourceUrls.map((url, index) => <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">Consulter la référence {index + 1}</a></li>)}</ul> : null}
+  </>;
+}
+
+function WrittenDocument({ document, highlightScope }: { document: OrderedDocument; highlightScope?: string }) {
+  const { highlightText } = documentPresentation(document, highlightScope);
+  return document.content.kind === "population_table" ? (
+    <div className="population-table-wrap">
+      <table>
+        <caption>{highlightText("Population et représentation des deux Canadas","table-caption")}</caption>
+        <thead><tr><th scope="col">Section</th><th scope="col">Population</th><th scope="col">Représentation</th></tr></thead>
+        <tbody>{document.content.rows.map((row) => <tr key={row.region}><th scope="row">{highlightText(row.region,`region:${row.region}`)}</th><td>{highlightText(row.population,`population:${row.region}`)}</td><td>{highlightText(row.representatives,`representatives:${row.region}`)}</td></tr>)}</tbody>
+      </table>
+    </div>
+  ) : document.content.kind === "comparison_table" ? (
+    <div className="population-table-wrap">
+      <table className={document.content.headers.length === 3 ? "comparison-pair" : undefined}>
+        <caption className={document.content.caption.startsWith("Université ") ? "university-table-title" : undefined}>{highlightText(document.content.caption,"table-caption")}</caption>
+        <thead><tr>{document.content.headers.map((header) => <th scope="col" key={header}>{highlightText(header,`header:${header}`)}</th>)}</tr></thead>
+        <tbody>{document.content.rows.map(row => <tr key={row.label}>
+          <th scope="row">{highlightText(row.label,`label:${row.label}`)}</th>
+          <td>{highlightText(row.value,`value:${row.label}`)}</td>
+          {"secondValue" in row && <td>{highlightText(row.secondValue,`secondValue:${row.label}`)}</td>}
+        </tr>)}</tbody>
+      </table>
+    </div>
+  ) : document.content.kind === "historical_comparison_chart" ? (
+    <HistoricalComparisonChart chart={document.content.chart} />
+  ) : document.content.kind === "historical_timeline" ? (
+    <div className="historical-timeline-document">
+      {document.content.entries.map((entry) => <article key={entry.date}>
+        <strong>{highlightText(entry.date,`timeline:${entry.date}:date`)}</strong>
+        <Image src={entry.imageUrl} alt={entry.imageAlt} width={420} height={250} unoptimized />
+        <small>{highlightText(entry.phase,`timeline:${entry.date}:phase`)}</small>
+        <h4>{highlightText(entry.title,`timeline:${entry.date}:title`)}</h4>
+        <p>{highlightText(entry.description,`timeline:${entry.date}:description`)}</p>
+        <cite>{entry.credit}</cite>
+      </article>)}
+    </div>
+  ) : document.content.kind === "political_structure_diagram" && document.content.period === "gouvernement-responsable" ? (
+    <div className="student-political-structure responsible-government-structure responsible-government-1848" role="img" aria-label="Schéma du gouvernement responsable de 1848 : la Couronne agit par le gouvernement britannique; le gouvernement britannique recommande la nomination du gouverneur; le gouverneur nomme les conseils; le Conseil exécutif conseille le gouverneur et doit conserver la confiance de l’Assemblée; le Conseil législatif et l’Assemblée adoptent les lois; les électeurs du Haut-Canada et du Bas-Canada élisent chacun 42 députés.">
+      <div className="ps-node rg-crown"><strong>Couronne britannique</strong></div>
+      <div className="rg-link">agit par l’intermédiaire du ↓</div>
+      <div className="ps-node rg-british-government"><strong>Gouvernement britannique</strong></div>
+      <div className="rg-link">recommande la nomination du ↓</div>
+      <div className="ps-node ps-governor rg-governor"><strong>Gouverneur général</strong><span>Sanctionne les lois</span></div>
+      <div className="rg-two-links"><span><b>nomme ↓</b></span><span><b>nomme ↓</b></span></div>
+      <div className="rg-councils"><div className="ps-node ps-ministry"><strong>Conseil exécutif</strong><span>Le chef de la majorité choisit ses ministres dans le Conseil exécutif.</span><span>Met en application les lois</span></div><div className="ps-node rg-legislative-council"><strong>Conseil législatif</strong><span>Étudie les projets de loi</span></div></div>
+      <div className="rg-two-links rg-assembly-links"><span><b>doit conserver la confiance de ↓</b></span><span><b>adopte les lois avec ↓</b></span></div>
+      <div className="ps-node ps-assembly rg-assembly"><strong>Assemblée législative · 84 députés</strong><span>Vote les lois, les taxes et les crédits</span></div>
+      <div className="rg-two-links rg-election-links"><span>élit 42 députés ↑</span><span>élit 42 députés ↑</span></div>
+      <div className="rg-populations"><div className="ps-node ps-voters"><strong>Population électorale du Haut-Canada</strong></div><div className="ps-node ps-voters"><strong>Population électorale du Bas-Canada</strong></div></div>
+      <div className="responsible-loss"><strong>Si le Conseil exécutif perd la confiance de l’Assemblée</strong><span>Il démissionne ou demande la dissolution du Parlement et la tenue d’élections.</span></div>
+    </div>
+  ) : document.content.kind === "political_structure_diagram" ? (
+    <div className="student-political-structure" role="img" aria-label="Schéma de la structure politique de l’Acte d’Union : la Couronne nomme le gouverneur; le gouverneur nomme les conseils; les électeurs élisent une Assemblée commune de 84 députés.">
+      <div className="ps-node ps-crown"><small>Autorité impériale</small><strong>Couronne et Parlement britannique</strong><span>Adoptent l’Acte d’Union</span></div><div className="ps-arrow">nomme ↓</div>
+      <div className="ps-node ps-governor"><small>Pouvoir exécutif</small><strong>Gouverneur général</strong><span>Nomme les conseils · sanctionne ou réserve les lois</span></div><div className="ps-arrow">nomme les membres et consulte ↓</div>
+      <div className="ps-councils"><div className="ps-node"><small>Nommé</small><strong>Conseil exécutif</strong><span>Conseille le gouverneur et administre</span></div><div className="ps-node"><small>Nommé</small><strong>Conseil législatif</strong><span>Étudie et adopte les projets de loi</span></div></div>
+      <div className="ps-council-links"><span><b>Le Conseil propose des mesures ↓</b><em>L’Assemblée vote les lois et les crédits ↑</em></span><span><b>Le Conseil étudie et adopte les projets ↓</b><em>L’Assemblée débat, vote et transmet les projets ↑</em></span></div><div className="ps-node ps-assembly"><small>Élue</small><strong>Assemblée législative · 84 députés</strong><span>Débat, vote les lois et les taxes</span><div><b>Canada-Ouest · 42</b><b>Canada-Est · 42</b></div></div><div className="ps-arrow">élisent ↑</div>
+      <div className="ps-node ps-voters"><strong>Électeurs admissibles</strong></div>
+    </div>
+  ) : document.content.kind === "historical_excerpt" ? <blockquote style={highlightScope ? { userSelect: "text", WebkitUserSelect: "text" } : undefined}>{highlightScope ? highlightText(document.content.adapted ? document.content.excerpt : `« ${document.content.excerpt} »`,"excerpt") : document.content.adapted ? document.content.excerpt : <>« {document.content.excerpt} »</>}</blockquote> : null;
+}
+
+function DevelopmentDocuments({ documents, highlightScope }: { documents: OrderedDocument[]; highlightScope?: string }) {
+  const items = documents.map(document => {
+    const { highlightText, identification } = documentPresentation(document, highlightScope);
+    const image = document.content.kind === "historical_image" ? document.content : null;
+    return {
+      id: document.id,
+      label: getVisibleDocumentHeading(document),
+      text: image ? null : <WrittenDocument document={document} highlightScope={highlightScope} />,
+      image: image ? { src: image.localSrc, alt: image.alt } : undefined,
+      notes: <>
+        {image && <p>{highlightText(image.visibleCaption || document.title, "caption")}</p>}
+        {image?.visibleCaptionNote && <small>{highlightText(image.visibleCaptionNote, "caption-note")}</small>}
+        {identification && <p className={dossierStyles.credit}>Source · <strong>{highlightText(identification, "identification")}</strong></p>}
+      </>,
+      details: <DocumentMetadata document={document} />,
+    };
+  });
+  return <aside className="development-dossier" aria-labelledby="documents-title">
+    <DocumentDossier section="C" items={items} />
+  </aside>;
+}
+
+function DocumentContent({ document, expanded = false, compact = false, hideHeadingLabel = false, onExpand, imageZoom = 1, onImageZoomChange, highlightScope }: { document: OrderedDocument; expanded?: boolean; compact?: boolean; hideHeadingLabel?: boolean; onExpand?: (button: HTMLButtonElement) => void; imageZoom?: number; onImageZoomChange?: (zoom: number) => void; highlightScope?: string }) {
+  const { highlightText, identification } = documentPresentation(document, highlightScope);
+  const zoomViewportRef = useRef<HTMLDivElement>(null);
+  const liveImageZoomRef = useRef(imageZoom);
+  const zoomAnchorRef = useRef<{ x: number; y: number; left: number; top: number; width: number; height: number } | null>(null);
+  const changeImageZoom = useCallback((nextZoom: number, point?: { clientX?: number; clientY?: number }) => {
+    const next = clampDocumentImageZoom(nextZoom);
+    if (!onImageZoomChange || next === liveImageZoomRef.current) return;
+    const viewport = zoomViewportRef.current;
+    const figure = viewport?.querySelector("figure");
+    if (viewport && figure) {
+      const bounds = viewport.getBoundingClientRect();
+      const canvas = figure.getBoundingClientRect();
+      zoomAnchorRef.current = {
+        x: Math.max(0, Math.min(viewport.clientWidth, point?.clientX === undefined ? viewport.clientWidth / 2 : point.clientX - bounds.left - viewport.clientLeft)),
+        y: Math.max(0, Math.min(viewport.clientHeight, point?.clientY === undefined ? viewport.clientHeight / 2 : point.clientY - bounds.top - viewport.clientTop)),
+        left: viewport.scrollLeft, top: viewport.scrollTop, width: canvas.width, height: canvas.height,
+      };
+    }
+    liveImageZoomRef.current = next;
+    onImageZoomChange(next);
+  }, [onImageZoomChange]);
+
+  useLayoutEffect(() => {
+    liveImageZoomRef.current = imageZoom;
+    const viewport = zoomViewportRef.current;
+    const figure = viewport?.querySelector("figure");
+    const anchor = zoomAnchorRef.current;
+    if (!viewport || !figure || !anchor) return;
+    const canvas = figure.getBoundingClientRect();
+    viewport.scrollLeft = anchoredDocumentScroll(anchor.left, anchor.x, anchor.width, canvas.width);
+    viewport.scrollTop = anchoredDocumentScroll(anchor.top, anchor.y, anchor.height, canvas.height);
+    zoomAnchorRef.current = null;
+  }, [imageZoom]);
+
+  useEffect(() => {
+    const viewport = zoomViewportRef.current;
+    if (!expanded || !onImageZoomChange || !viewport) return;
+    return bindDocumentTrackpadZoom(viewport, {
+      getZoom: () => liveImageZoomRef.current,
+      getPageHeight: () => viewport.clientHeight,
+      onZoom: changeImageZoom,
+    });
+  }, [expanded, document.id, onImageZoomChange, changeImageZoom]);
+
   const compactTextLength = compact && document.content.kind === "historical_excerpt" ? document.content.excerpt.length : 0;
   const compactDensity = !compact ? "" : compactTextLength <= 300 ? " document-content-compact--short" : compactTextLength <= 430 ? " document-content-compact--medium" : " document-content-compact--long";
 
@@ -1835,99 +2387,36 @@ function DocumentContent({ document, expanded = false, compact = false, hideHead
             <small>{getVisibleDocumentHeading(document)}</small>
           </>}
         </h3>
-        {document.content.kind === "population_table" ? (
-          <div className="population-table-wrap">
-            <table>
-              <caption>Population et représentation des deux Canadas</caption>
-              <thead><tr><th scope="col">Section</th><th scope="col">Population</th><th scope="col">Représentation</th></tr></thead>
-              <tbody>{document.content.rows.map((row) => <tr key={row.region}><th scope="row">{row.region}</th><td>{row.population}</td><td>{row.representatives}</td></tr>)}</tbody>
-            </table>
-          </div>
-        ) : document.content.kind === "comparison_table" ? (
-          <div className="population-table-wrap">
-            <table>
-              <caption className={document.content.caption.startsWith("Université ") ? "university-table-title" : undefined}>{document.content.caption}</caption>
-              <thead><tr>{document.content.headers.map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead>
-              <tbody>{document.content.rows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody>
-            </table>
-          </div>
-        ) : document.content.kind === "historical_comparison_chart" ? (
-          <HistoricalComparisonChart chart={document.content.chart} />
-        ) : document.content.kind === "historical_timeline" ? (
-          <div className="historical-timeline-document">
-            {document.content.entries.map((entry) => <article key={entry.date}>
-              <strong>{entry.date}</strong>
-              <Image src={entry.imageUrl} alt={entry.imageAlt} width={420} height={250} unoptimized />
-              <small>{entry.phase}</small>
-              <h4>{entry.title}</h4>
-              <p>{entry.description}</p>
-              <cite>{entry.credit}</cite>
-            </article>)}
-          </div>
-        ) : document.content.kind === "political_structure_diagram" && document.content.period === "gouvernement-responsable" ? (
-          <div className="student-political-structure responsible-government-structure responsible-government-1848" role="img" aria-label="Schéma du gouvernement responsable de 1848 : la Couronne agit par le gouvernement britannique; le gouvernement britannique recommande la nomination du gouverneur; le gouverneur nomme les conseils; le Conseil exécutif conseille le gouverneur et doit conserver la confiance de l’Assemblée; le Conseil législatif et l’Assemblée adoptent les lois; les électeurs du Haut-Canada et du Bas-Canada élisent chacun 42 députés.">
-            <div className="ps-node rg-crown"><strong>Couronne britannique</strong></div>
-            <div className="rg-link">agit par l’intermédiaire du ↓</div>
-            <div className="ps-node rg-british-government"><strong>Gouvernement britannique</strong></div>
-            <div className="rg-link">recommande la nomination du ↓</div>
-            <div className="ps-node ps-governor rg-governor"><strong>Gouverneur général</strong><span>Sanctionne les lois</span></div>
-            <div className="rg-two-links"><span><b>nomme ↓</b></span><span><b>nomme ↓</b></span></div>
-            <div className="rg-councils"><div className="ps-node ps-ministry"><strong>Conseil exécutif</strong><span>Le chef de la majorité choisit ses ministres dans le Conseil exécutif.</span><span>Met en application les lois</span></div><div className="ps-node rg-legislative-council"><strong>Conseil législatif</strong><span>Étudie les projets de loi</span></div></div>
-            <div className="rg-two-links rg-assembly-links"><span><b>doit conserver la confiance de ↓</b></span><span><b>adopte les lois avec ↓</b></span></div>
-            <div className="ps-node ps-assembly rg-assembly"><strong>Assemblée législative · 84 députés</strong><span>Vote les lois, les taxes et les crédits</span></div>
-            <div className="rg-two-links rg-election-links"><span>élit 42 députés ↑</span><span>élit 42 députés ↑</span></div>
-            <div className="rg-populations"><div className="ps-node ps-voters"><strong>Population électorale du Haut-Canada</strong></div><div className="ps-node ps-voters"><strong>Population électorale du Bas-Canada</strong></div></div>
-            <div className="responsible-loss"><strong>Si le Conseil exécutif perd la confiance de l’Assemblée</strong><span>Il démissionne ou demande la dissolution du Parlement et la tenue d’élections.</span></div>
-          </div>
-        ) : document.content.kind === "political_structure_diagram" ? (
-          <div className="student-political-structure" role="img" aria-label="Schéma de la structure politique de l’Acte d’Union : la Couronne nomme le gouverneur; le gouverneur nomme les conseils; les électeurs élisent une Assemblée commune de 84 députés.">
-            <div className="ps-node ps-crown"><small>Autorité impériale</small><strong>Couronne et Parlement britannique</strong><span>Adoptent l’Acte d’Union</span></div><div className="ps-arrow">nomme ↓</div>
-            <div className="ps-node ps-governor"><small>Pouvoir exécutif</small><strong>Gouverneur général</strong><span>Nomme les conseils · sanctionne ou réserve les lois</span></div><div className="ps-arrow">nomme les membres et consulte ↓</div>
-            <div className="ps-councils"><div className="ps-node"><small>Nommé</small><strong>Conseil exécutif</strong><span>Conseille le gouverneur et administre</span></div><div className="ps-node"><small>Nommé</small><strong>Conseil législatif</strong><span>Étudie et adopte les projets de loi</span></div></div>
-            <div className="ps-council-links"><span><b>Le Conseil propose des mesures ↓</b><em>L’Assemblée vote les lois et les crédits ↑</em></span><span><b>Le Conseil étudie et adopte les projets ↓</b><em>L’Assemblée débat, vote et transmet les projets ↑</em></span></div><div className="ps-node ps-assembly"><small>Élue</small><strong>Assemblée législative · 84 députés</strong><span>Débat, vote les lois et les taxes</span><div><b>Canada-Ouest · 42</b><b>Canada-Est · 42</b></div></div><div className="ps-arrow">élisent ↑</div>
-            <div className="ps-node ps-voters"><strong>Électeurs admissibles</strong></div>
-          </div>
-        ) : document.content.kind === "historical_image" ? (<>
+        {document.content.kind === "historical_image" ? (<>
           {expanded && onImageZoomChange ? <div className="document-image-zoom-controls" role="group" aria-label="Agrandissement de la carte">
-            <button type="button" aria-label="Réduire la carte de 5 %" disabled={imageZoom <= 1} onClick={() => onImageZoomChange(Math.max(1, Number((imageZoom - .05).toFixed(2))))}>−</button>
-            <button type="button" className="document-image-zoom-reset" aria-label="Afficher l’image complète" onClick={() => onImageZoomChange(1)}>{Math.round(imageZoom * 100)} %</button>
-            <button type="button" aria-label="Agrandir la carte de 5 %" disabled={imageZoom >= 3} onClick={() => onImageZoomChange(Math.min(3, Number((imageZoom + .05).toFixed(2))))}>+</button>
+            <button type="button" aria-label="Réduire la carte de 5 %" disabled={imageZoom <= 1} onClick={() => changeImageZoom(Math.max(1, Number((imageZoom - .05).toFixed(2))))}>−</button>
+            <button type="button" className="document-image-zoom-reset" aria-label="Afficher l’image complète" onClick={() => changeImageZoom(1)}>{Math.round(imageZoom * 100)} %</button>
+            <button type="button" aria-label="Agrandir la carte de 5 %" disabled={imageZoom >= 3} onClick={() => changeImageZoom(Math.min(3, Number((imageZoom + .05).toFixed(2))))}>+</button>
           </div> : null}
-          <div className={`document-visual-viewport${expanded ? " document-visual-viewport--expanded" : ""}`}>
-            <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} data-document-id={document.id} style={imageZoom > 1 ? { width: `${imageZoom * 100}%` } : undefined}>
+          <div ref={zoomViewportRef} className={`document-visual-viewport${expanded ? " document-visual-viewport--expanded" : ""}`} title={expanded ? "Pince avec deux doigts sur le trackpad pour zoomer ou dézoomer." : undefined}>
+            <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} data-document-id={document.id} style={imageZoom > 1 ? { width: `${imageZoom * 100}%`, height: `${imageZoom * 100}%` } : undefined}>
               <Image className="historical-document-image" src={document.content.localSrc} alt={document.content.alt} width={1600} height={1100} unoptimized />
               {document.id !== "IND-I-005" && document.id !== "IND-I-006" ? <figcaption className={document.content.visibleCaption ? "historical-document-caption historical-document-caption--expanded" : "historical-document-caption"}>
-                {document.content.visibleCaption ? <>{document.id !== "RFP-I-003" && document.id !== "MIG-I-002" ? <strong>{document.id === "RFP-I-001" ? "Description factuelle" : "Description traduite"}</strong> : null}<span>{document.content.visibleCaption}</span>{document.content.visibleCaptionNote ? <small>{document.content.visibleCaptionNote}</small> : null}</> : document.title}
+                {document.content.visibleCaption ? <>{document.id !== "RFP-I-003" && document.id !== "MIG-I-002" ? <strong>{["RFP-I-001", "IND2-ETAT-ECOLE", "IND2-HQ-BEAUHARNOIS", "IND2-CRISE-MEURLING", "IND2-FILAGE-CAP", "IND2-FILAGE-SHAWINIGAN"].includes(document.id) ? "Description factuelle" : "Description traduite"}</strong> : null}<span>{highlightText(document.content.visibleCaption,"caption")}</span>{document.content.visibleCaptionNote ? <small>{highlightText(document.content.visibleCaptionNote,"caption-note")}</small> : null}</> : highlightText(document.title,"caption")}
               </figcaption> : null}
             </figure>
           </div>
-        </>) : <blockquote>{document.content.adapted ? document.content.excerpt : <>« {document.content.excerpt} »</>}</blockquote>}
+        </>) : <WrittenDocument document={document} highlightScope={highlightScope} />}
         {document.content.kind === "historical_excerpt"
-          ? <cite className="document-identification">{identification}</cite>
-          : <p className="document-identification">{identification}</p>}
+          ? <cite className="document-identification">{highlightText(identification,"identification")}</cite>
+          : <p className="document-identification">{highlightText(identification,"identification")}</p>}
       </div>
       <div className="document-flex-space" aria-hidden="true" />
       <div className="document-actions">
         {onExpand ? (
-          <button type="button" className="expand-document" onClick={onExpand} aria-haspopup="dialog">
+          <button type="button" className="expand-document" onClick={event => onExpand(event.currentTarget)} aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>
             Agrandir
           </button>
         ) : null}
         <details className="document-details">
-          <summary>Détails</summary>
-          <dl className="document-metadata">
-          <dt>Nature du document</dt><dd>{document.typeLabel}</dd>
-          {document.content.kind === "historical_image" && document.content.description ? <><dt>Description factuelle</dt><dd>{document.content.description}</dd></> : null}
-          {document.dateLabel ? <><dt>Date</dt><dd>{document.dateLabel}</dd></> : null}
-          {document.authorLabel ? <><dt>Auteur</dt><dd>{document.authorLabel}</dd></> : null}
-          {document.institutionLabel ? <><dt>Institution ou lieu de présentation</dt><dd>{document.institutionLabel}</dd></> : null}
-          {document.originalDocumentLabel ? <><dt>Document original</dt><dd>{document.originalDocumentLabel}</dd></> : null}
-          {document.publicationLabel ? <><dt>Publication</dt><dd>{document.publicationLabel}</dd></> : null}
-          <dt>Source complète</dt><dd>{document.sourceLabel}</dd>
-          <dt>Droits et attribution</dt><dd>{document.rightsLabel}</dd>
-          </dl>
-          {document.sourceUrls.length ? <ul className="document-links" aria-label="Liens de référence">{document.sourceUrls.map((url, index) => <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">Consulter la référence {index + 1}</a></li>)}</ul> : null}
+          <summary><span className="document-details-label">Détails</span><span className="document-details-close-label">Fermer les détails</span></summary>
+          <DocumentMetadata document={document} />
         </details>
       </div>
     </div>

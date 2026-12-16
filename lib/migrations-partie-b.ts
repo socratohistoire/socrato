@@ -1,3 +1,4 @@
+import { restoreSectionBCorrectionProgress, type SectionBCorrections } from "./section-b-correction.ts";
 export const MIGRATIONS_ACTIVITY_ID = "migrations-partie-b-evaluation-v2";
 export const MIGRATIONS_TITLE = "Le Québec et le Canada, 1840-1896";
 export const MIGRATIONS_INSTRUCTION = "Décrivez les déplacements de population qui touchent le Québec entre 1840 et 1896. Remplissez le schéma à l’aide de vos connaissances et des documents pertinents. Certains documents ne répondent à aucune case du schéma.";
@@ -15,7 +16,8 @@ export const MIGRATIONS_SCHEMA_FIELDS = [
 export type MigrationsSchemaFieldId = (typeof MIGRATIONS_SCHEMA_FIELDS)[number]["id"];
 export type MigrationsDraft = {
   answers: Record<MigrationsSchemaFieldId, string>;
-  submitted: boolean;
+  choices: Record<number, "" | "direct" | "exclude">;
+  corrections?: SectionBCorrections; submitted: boolean;
 };
 
 // La grille porte sur une appréciation humaine de chaque réponse, jamais sur des mots-clés.
@@ -207,7 +209,8 @@ export const MIGRATIONS_DOCUMENTS = DOCUMENT_ORDER.map((originalNumber, index) =
 export function emptyMigrationsDraft(): MigrationsDraft {
   return {
     answers: Object.fromEntries(MIGRATIONS_SCHEMA_FIELDS.map(({ id }) => [id, ""])) as Record<MigrationsSchemaFieldId, string>,
-    submitted: false,
+    choices: {},
+    corrections: {}, submitted: false,
   };
 }
 
@@ -220,7 +223,14 @@ export function restoreMigrationsDraft(raw: unknown): MigrationsDraft {
     const text = answers[id];
     if (typeof text === "string") draft.answers[id] = text.slice(0, 2000);
   }
-  draft.submitted = value.submitted === true && migrationsMissingCount(draft) === 0;
+  if (value.choices && typeof value.choices === "object" && !Array.isArray(value.choices)) {
+    const choices = value.choices as Record<number, unknown>;
+    for (const { number } of MIGRATIONS_DOCUMENTS) {
+      const choice = choices[number];
+      if (choice === "direct" || choice === "exclude") draft.choices[number] = choice;
+    }
+  }
+  Object.assign(draft, restoreSectionBCorrectionProgress(value.corrections, value.submitted, draft.answers, 2000));
   return draft;
 }
 

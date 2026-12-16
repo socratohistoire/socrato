@@ -18,8 +18,8 @@ test("la question compare les fonctions économique et territoriale du Canadien 
   assert.equal(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.operationId, "differences_and_similarities");
   assert.deepEqual(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.historicalDocumentIds, ["PN-T-006", "PN-T-008"]);
   assert.deepEqual(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.distractors, []);
-  assert.match(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.expectedAnswer, /circulation des marchandises/i);
-  assert.match(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.expectedAnswer, /unification du territoire/i);
+  assert.match(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.expectedAnswer, /échanges.*grain vers l’Est.*produits de l’Est/iu);
+  assert.match(POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.expectedAnswer, /territoriale.*liaison.*Colombie-Britannique.*Ouest/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_CPR_FUNCTIONS_COMPARISON_QUESTION.id));
 });
 

@@ -11,6 +11,13 @@ export function sectionCOpeningMessage(format: string | undefined, original: str
 
 export function sectionCPlanColumns(questionId: string): readonly [string, string] {
   const columns: Record<string, readonly [string, string]> = {
+    "question:acte-union:development-001": ["Des Rébellions à l’Union", "Des réformistes au gouvernement responsable"],
+    "question:acte-union:development-002": ["Une cause des Rébellions", "Les conséquences politiques et humaines"],
+    "question:acte-union:development-003": ["Une similitude", "Une différence"],
+    "question:acte-union:development-004": ["Le partage des dettes", "La représentation politique"],
+    "question:acte-union:development-005": ["L’objectif de Durham", "L’opposition de La Fontaine"],
+    "question:deuxieme-phase-d-industrialisation:developpement-consequences": ["La production industrielle", "Le développement des villes"],
+    "question:premiere-guerre-mondiale:developpement-consequences": ["Le retour à la vie civile", "La place du Canada dans le monde"],
     "question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development": ["Une cause politique", "Une cause économique"],
     "question:premiere-phase-d-industrialisation:developpement-economie": ["La production des biens", "Les emplois en manufacture"],
     "question:politique-nationale:developpement-manufactures-peuplement": ["Le développement des manufactures", "Le peuplement de l’Ouest"],

@@ -1,0 +1,19 @@
+Carte de synthèse Socrato : L’Empire britannique en 1914 (avant la Première Guerre mondiale).
+Fond : Historical National Boundaries, University of Minnesota, Year_1914, CC BY 3.0 US.
+https://doi.org/10.13020/146x-1412
+https://services.arcgis.com/8df8p0NlLFEShl0r/ArcGIS/rest/services/Historic_National_Boundaries_NEW/FeatureServer/6
+Données adaptées fournies dans world-1914.geojson. Génération SVG : build.cjs, D3 Natural Earth.
+Palette reprise des cartes Socrato : océan bleu pâle, autres territoires ivoire, dominions dorés, possessions vertes, métropole bleu foncé.
+Contrôle historique : NZHistory, Manatū Taonga, The British Empire; Canada Year Book 1914, Constitution and government.
+https://nzhistory.govt.nz/page/british-empire
+https://www65.statcan.gc.ca/acyb07/acyb07_2014-eng.htm
+Dominions : Canada, Terre-Neuve (séparée), Australie, Nouvelle-Zélande, Union de l’Afrique du Sud.
+Royaume-Uni de Grande-Bretagne et d’Irlande; Finlande incluse dans l’Empire russe.
+Égypte : occupée par les Britanniques, sous souveraineté ottomane nominale avant décembre 1914.
+Inde et Birmanie : administration britannique et États princiers regroupés pour la lisibilité.
+Soudan anglo-égyptien : condominium, classé parmi les territoires administrés.
+Nouvelles-Hébrides : condominium franco-britannique, inclus dans les territoires administrés.
+Nauru, le Sud-Ouest africain allemand, l’Afrique orientale allemande et les colonies allemandes du Pacifique ne sont pas colorés britanniques : pas de mandats d’après-guerre anticipés.
+Petits protectorats du Golfe et points d’appui : points aux coordonnées réelles, sans agrandir leur surface.
+Territoires autochtones et souverainetés imposées : les couleurs décrivent les structures impériales, non le consentement des populations.
+Limites simplifiées à l’échelle mondiale; frontière du Labrador contestée à cette date. Ce n’est pas une représentation juridique définitive.

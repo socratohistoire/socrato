@@ -1,4 +1,3 @@
-import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { BRITISH_NORTH_AMERICA_MACDONALD_CONFEDERATION_DOCUMENT } from "./british-north-america-confederation-documents.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -69,10 +68,10 @@ export const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION = {
   historicalRecordId: "historical-record:politique-nationale",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Pourquoi John A. Macdonald propose-t-il la Politique nationale dans les années 1870?",
+  prompt: "Pourquoi Macdonald propose-t-il la Politique nationale dans les années 1870? Explique deux raisons données dans l’extrait pertinent.",
   instruction: "Appuie-toi sur l’extrait pertinent, puis explique deux raisons données par Macdonald.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Macdonald propose la Politique nationale afin de rétablir la prospérité des industries en difficulté, de protéger le marché canadien contre les surplus étrangers, de stimuler le commerce entre les provinces et d’obtenir une meilleure réciprocité commerciale avec les pays voisins. Deux raisons pertinentes suffisent.",
+  expectedAnswer: "Deux raisons parmi les quatre du texte suffisent : rétablir les industries en difficulté; protéger le marché contre l’écoulement des surplus étrangers; stimuler le commerce interprovincial; utiliser une politique tarifaire pour obtenir une meilleure réciprocité commerciale avec les voisins. Chaque raison doit expliquer brièvement le problème ou l’objectif, sans imposer une analyse de toutes les raisons, une citation ou des résultats déjà réalisés. Une reformulation précise de deux objectifs comme relancer les industries et développer les échanges entre provinces suffit. Le discours de 1865 sur la Confédération est à écarter sans devoir justifier son rejet.",
   historicalDocumentIds: POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Utiliser le document de 1865 simplement parce qu’il est lui aussi de Macdonald.",

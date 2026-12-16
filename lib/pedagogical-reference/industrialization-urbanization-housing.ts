@@ -85,7 +85,7 @@ export const INDUSTRIALIZATION_URBANIZATION_HOUSING_QUESTION = {
   format: "document-interpretation",
   prompt: "Indique une conséquence de l’urbanisation sur les conditions de logement des familles ouvrières à Montréal dans la seconde moitié du XIXᵉ siècle.",
   instruction: "Réponds en une courte phrase.",
-  expectedAnswer: "Les logements ouvriers deviennent surpeuplés. Accepter une formulation équivalente qui indique que plusieurs personnes doivent vivre ensemble dans un logement qui compte peu de pièces.",
+  expectedAnswer: "Une seule conséquence clairement nommée suffit : surpeuplement, entassement, promiscuité ou plusieurs personnes vivant dans peu de pièces. Une courte phrase, voire le terme surpeuplement, répond à cette question qui demande d’indiquer un fait. Ne pas réclamer une explication développée, une statistique, une citation ni un indice de chacun des documents. La proximité des bâtiments seule ne dit pas comment les familles sont logées et la photo ne prouve pas le nombre de personnes par logement.",
   historicalDocumentIds: INDUSTRIALIZATION_URBANIZATION_HOUSING_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Donner une cause de l’urbanisation, comme l’arrivée des familles en ville.",

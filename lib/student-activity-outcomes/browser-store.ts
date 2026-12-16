@@ -35,7 +35,7 @@ export function clearStudentActivityOutcome(storage: Storage, activityId: string
   }
 }
 
-function dashboardStatus(status: ResultStatus): ProgressStatus {
+export function dashboardStatus(status: ResultStatus): ProgressStatus {
   return status === "mastered" ? "mastered" : status === "to_consolidate" ? "consolidate" : "needs_work";
 }
 

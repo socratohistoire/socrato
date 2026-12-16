@@ -9,10 +9,7 @@ import { createDemoStudentLearningSession } from "../lib/student-learning-sessio
 
 test("demande d’expliquer deux facteurs distincts du départ", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_DEPARTURE_FACTORS_QUESTION), {});
-  assert.equal(
-    MIGRATIONS_DEPARTURE_FACTORS_QUESTION.prompt,
-    "Entre 1840 et 1896, expliquez deux facteurs qui contribuent au départ de familles des milieux ruraux du Québec vers les États-Unis.",
-  );
+  assert.match(MIGRATIONS_DEPARTURE_FACTORS_QUESTION.prompt, /1840 et 1896.*explique deux facteurs.*départ.*milieux ruraux.*États-Unis/iu);
   assert.equal(MIGRATIONS_DEPARTURE_FACTORS_QUESTION.operationId, "causes_and_consequences");
   assert.deepEqual(MIGRATIONS_DEPARTURE_FACTORS_QUESTION.historicalDocumentIds, ["MIG-T-003", "MIG-T-005"]);
   assert.deepEqual(MIGRATIONS_DEPARTURE_FACTORS_QUESTION.distractors, ["MIG-T-005"]);

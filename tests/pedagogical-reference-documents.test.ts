@@ -60,10 +60,10 @@ test("prépare deux sources primaires comparables sur les résistances métisses
 });
 
 test("prépare les documents sur la création du Dominion et l’Intercolonial", () => {
-  assert.deepEqual(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS.map(({ id }) => id), ["AANB-T-001", "AANB-T-002", "AANB-T-003", "AANB-T-004", "AANB-T-005", "AANB-T-006", "AANB-T-007", "AANB-T-008", "AANB-M-005", "AANB-S-001", "AANB-I-001", "AANB-T-009", "AANB-T-010", "AANB-T-011", "AANB-T-014", "AANB-S-002", "AANB-T-015", "AANB-T-016", "AANB-I-002", "AANB-D-001", "AANB-D-002", "AANB-T-012", "AANB-T-013"]);
+  assert.deepEqual(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS.map(({ id }) => id), ["AANB-T-001", "AANB-T-002", "AANB-T-003", "AANB-T-004", "AANB-T-005", "AANB-T-006", "AANB-T-007", "AANB-T-008", "AANB-M-005", "AANB-S-001", "AANB-T-017", "AANB-I-001", "AANB-T-009", "AANB-T-010", "AANB-T-011", "AANB-T-014", "AANB-S-002", "AANB-T-015", "AANB-T-016", "AANB-I-002", "AANB-D-001", "AANB-D-002", "AANB-T-012", "AANB-T-013"]);
   assert.ok(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS.every((document) => Object.keys(validateHistoricalDocument(document)).length === 0));
   assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[0]?.transcription ?? "", /renforcerons ainsi le Parlement central/);
-  assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[1]?.transcription ?? "", /diversité des populations, des religions et des intérêts locaux/);
+  assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[1]?.transcription ?? "", /intérêts particuliers et locaux.*système fédéral.*droits civils et religieux/iu);
   assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[2]?.transcription ?? "", /minorité de représentants/);
   assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[3]?.transcription ?? "", /chemin de fer doit précéder l’union/);
   assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[4]?.transcription ?? "", /chemin de fer Intercolonial/);
@@ -72,10 +72,12 @@ test("prépare les documents sur la création du Dominion et l’Intercolonial",
   assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[7]?.transcription ?? "", /\[les Résolutions de Québec\]/);
   assert.ok(readFileSync(`public${BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[8]?.assetUrl}`).length > 1_000_000);
   assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[9]?.transcription ?? "", /342 196.*522 710/);
-  assert.ok(readFileSync(`public${BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[10]?.assetUrl}`).length > 1_000_000);
-  assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[11]?.transcription ?? "", /ne pourraient pas se défendre seules/);
-  assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[12]?.transcription ?? "", /transporter rapidement leurs troupes/);
-  assert.match(BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS[13]?.transcription ?? "", /Île-du-Prince-Édouard rejette expressément/);
+  const byId = (id: string) => BRITISH_NORTH_AMERICA_CONFEDERATION_DOCUMENTS.find(document => document.id === id);
+  assert.match(byId("AANB-T-017")?.transcription ?? "", /construction du chemin de fer/i);
+  assert.ok(readFileSync(`public${byId("AANB-I-001")?.assetUrl}`).length > 1_000_000);
+  assert.match(byId("AANB-T-009")?.transcription ?? "", /ne pourraient pas se défendre seules/);
+  assert.match(byId("AANB-T-010")?.transcription ?? "", /transporter rapidement leurs troupes/);
+  assert.match(byId("AANB-T-011")?.transcription ?? "", /Île-du-Prince-Édouard rejette expressément/);
 });
 
 test("prépare le texte constitutionnel qui alimente le classement des compétences", () => {
@@ -95,7 +97,7 @@ test("prépare onze textes et un tableau statistique pour les affaires indiennes
   assert.ok(INDIAN_AFFAIRS_PRIMARY_DOCUMENTS.every((document) => Object.keys(validateHistoricalDocument(document)).length === 0));
   assert.ok(INDIAN_AFFAIRS_PRIMARY_DOCUMENTS.every(({ knowledgeHeadingIds }) => knowledgeHeadingIds.includes("affaires-indiennes")));
   assert.match(INDIAN_AFFAIRS_PRIMARY_DOCUMENTS.find(({ id }) => id === "AI-T-004")?.transcription ?? "", /réserves, des terres, des sommes et des biens/);
-  assert.match(INDIAN_AFFAIRS_PRIMARY_DOCUMENTS.find(({ id }) => id === "AI-T-007")?.transcription ?? "", /tutelle.*droit de vote/);
+  assert.match(INDIAN_AFFAIRS_PRIMARY_DOCUMENTS.find(({ id }) => id === "AI-T-007")?.transcription ?? "", /émancipée.*ne sont plus considérées.*au sens des lois.*sauf pour certains droits/iu);
   assert.match(INDIAN_AFFAIRS_PRIMARY_DOCUMENTS.find(({ id }) => id === "AI-T-011")?.transcription ?? "", /fréquentation obligatoire/);
   assert.equal(INDIAN_AFFAIRS_SCHOOL_ENROLMENT_TABLE_DOCUMENT.kind, "statistics");
   assert.match(INDIAN_AFFAIRS_SCHOOL_ENROLMENT_TABLE_DOCUMENT.transcription, /1890 : 6 671/);
@@ -127,7 +129,7 @@ test("présente la photographie de Qu’Appelle avec une description traduite pr
   assert.deepEqual(INDIAN_AFFAIRS_ICONOGRAPHIC_DOCUMENTS.map(({ id }) => id), ["AI-I-001", "AI-I-002", "AI-I-003", "AI-I-004", "AI-I-005", "AI-I-006", "AI-I-007"]);
   assert.deepEqual(validateHistoricalDocument(INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT), {});
   assert.ok(readFileSync(`public${INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT.assetUrl}`).length > 50_000);
-  assert.match(INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT.studentVisibleCaption ?? "", /parents autochtones campent à l’extérieur/);
+  assert.match(INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT.studentVisibleCaption ?? "", /hors de la clôture.*pourraient appartenir.*familles métisses et des Premières Nations/iu);
   assert.doesNotMatch(INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT.studentVisibleCaption ?? "", /loi|interdi/iu);
   assert.equal(INDIAN_AFFAIRS_QUAPPELLE_FAMILIES_DOCUMENT.studentVisibleCaptionNote, undefined);
   assert.doesNotMatch(
@@ -142,7 +144,10 @@ test("réunit deux photographies nettes sur la christianisation dans les pension
   assert.equal(documents.length, 2);
   assert.ok(documents.every((document) => Object.keys(validateHistoricalDocument(document)).length === 0));
   assert.ok(documents.every(({ assetUrl }) => readFileSync(`public${assetUrl}`).length > 45_000));
-  assert.match(documents[0]?.transcription ?? "", /LOOKING UNTO JESUS/);
+  assert.equal(documents[0]?.historicalDate, "1939");
+  assert.match(documents[0]?.sourceLocator ?? "", /Archives Deschâtelets.*Fort George/);
+  assert.match(documents[0]?.rightsStatement ?? "", /domaine public au Canada/);
+  assert.match(documents[0]?.accessibleDescription ?? "", /religieuse.*croix/);
   assert.match(documents[1]?.sourceLocator ?? "", /T-127/);
   assert.match(documents[1]?.historicalDate ?? "", /1964/);
 });
@@ -199,9 +204,9 @@ test("conserve un seul rapport Durham et sept présentations élèves retenues",
   assert.match(anglicizationExcerpt.studentText, /immigration anglaise/);
   const advancementExcerpt = ACTE_UNION_DURHAM_PRESENTATIONS.find(({ id }) => id === "historical-presentation:acte-union:durham-anglicisation-avancement");
   assert.ok(advancementExcerpt);
-  assert.match(advancementExcerpt.studentText, /fondre son caractère français et à adopter complètement une nationalité américaine/);
-  assert.match(advancementExcerpt.studentText, /les Français se qualifièrent en apprenant l’anglais/);
-  assert.match(advancementExcerpt.studentText, /une majorité anglaise prédominera en permanence/);
+  assert.match(advancementExcerpt.studentText, /abandonner leur identité française et à adopter une identité américaine/);
+  assert.match(advancementExcerpt.studentText, /Les Français apprenaient donc l’anglais pour accéder à ces postes/);
+  assert.match(advancementExcerpt.studentText, /une majorité anglaise domine de façon permanente/);
   assert.match(advancementExcerpt.editorialNote, /traduction française abrégée et fidèle/i);
 });
 
@@ -265,7 +270,7 @@ test("approuve les points de vue favorables de Russell et du Conseil spécial", 
   assert.equal(ACTE_UNION_RUSSELL_POINT_OF_VIEW_DOCUMENT.status, "approved");
   assert.equal(ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.id, "AU-T-003");
   assert.equal(ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.status, "approved");
-  assert.match(ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.transcription, /nécessité indispensable et urgente/);
+  assert.match(ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.transcription, /urgent et nécessaire/);
   assert.match(ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT.sourceUrl, /canadiana\.ca/);
   assert.deepEqual(validateHistoricalDocument(ACTE_UNION_RUSSELL_POINT_OF_VIEW_DOCUMENT), {});
   assert.deepEqual(validateHistoricalDocument(ACTE_UNION_SPECIAL_COUNCIL_RESOLUTIONS_DOCUMENT), {});
@@ -304,7 +309,7 @@ test("approuve les résolutions Russell comme réponse aux revendications", () =
   assert.equal(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.id, "PAT-T-003");
   assert.equal(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.status, "approved");
   assert.match(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.sourceLocator, /résolutions 4, 5 et 8/);
-  assert.match(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.transcription, /Conseil législatif électif/);
+  assert.match(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.transcription, /membres du Conseil législatif soient élus/);
   assert.match(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.transcription, /Conseil exécutif/);
   assert.match(PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.transcription, /revenus de la province/);
   assert.equal((PATRIOTES_RUSSELL_RESOLUTIONS_DOCUMENT.transcription.match(/\[…\]/g) ?? []).length, 2);
@@ -343,8 +348,8 @@ test("approuve un troisième extrait indépendant de La Minerve sur l’idée d�
 test("approuve un extrait de La Minerve reliant le refus britannique à la résistance", () => {
   assert.equal(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.id, "PAT-T-007");
   assert.equal(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.kind, "newspaper");
-  assert.match(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.transcription, /repousse toutes et chacune des réformes/);
-  assert.match(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.transcription, /celle de la résistance/);
+  assert.match(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.transcription, /rejette toutes les réformes/);
+  assert.match(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT.transcription, /répondons par la résistance/);
   assert.deepEqual(validateHistoricalDocument(PATRIOTES_MINERVE_BRITISH_REFUSAL_RESISTANCE_DOCUMENT), {});
 });
 

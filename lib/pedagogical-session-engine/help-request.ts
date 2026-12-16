@@ -1,10 +1,16 @@
 export type HelpRequestKind = "forgotten" | "needs_method" | "asks_for_answer" | "general";
 
 function asksForCompleteAnswer(normalized: string) {
-  const namesAnswer = /\b(reponse|solution|quoi (?:ecrire|dire|repondre))\b/.test(normalized);
-  const requestsIt = /\b(je (?:veux|voudrais|souhaite)|donne|dis|ecris|reponds|revele|montre|peux[- ]?tu|pourrais[- ]?tu|c['’ ]?est quoi|quelle est)\b/.test(normalized);
-  const delegatesWork = /\b(fais|fait|reponds|ecris)(?:-le|-la)?\s+(?:a ma place|pour moi)\b/.test(normalized);
-  return (namesAnswer && requestsIt) || delegatesWork;
+  // Relier la demande à son objet dans la même phrase. « Une solution… le
+  // document montre… » décrit un raisonnement, pas une demande adressée à Socrato.
+  return normalized.split(/[.!?;\n]+/).some(sentence => {
+    const clause = sentence.trim();
+    const namesAnswer = /\b(reponse|solution|quoi (?:ecrire|dire|repondre))\b/.test(clause);
+    const requestsIt = /\b(je (?:veux|voudrais|souhaite)|peux[- ]?tu|pourrais[- ]?tu|tu peux|c['’ ]?est quoi|quelle est)\b/.test(clause)
+      || /^(?:(?:s['’ ]?il te plait|svp|stp|socrato)[ ,:]*)?(donne|dis|ecris|reponds|revele|montre)(?:[- ]moi)?\b/.test(clause);
+    const delegatesWork = /\b(fais|reponds|ecris)(?:-le|-la)?\s+(?:a ma place|pour moi)\b/.test(clause);
+    return (namesAnswer && requestsIt) || delegatesWork;
+  });
 }
 
 export function explicitHelpRequestKind(content: string): HelpRequestKind | null {

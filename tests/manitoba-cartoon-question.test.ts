@@ -10,7 +10,7 @@ test("Manitoba cartoon exposes the tomb translation to students and preserves ch
   const q = MANITOBA_CARTOON_INTERPRETATION_QUESTION;
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === q.id));
   assert.deepEqual(q.historicalDocumentIds, ["RFP-I-002"]);
-  assert.match(q.expectedAnswer, /précède l’accord/);
+  assert.match(q.expectedAnswer, /fin espérée.*enterrement prématuré.*deux indices/iu);
   assert.deepEqual(validateHistoricalDocument(MANITOBA_NEGOTIATION_CARTOON), {});
   assert.ok(existsSync(new URL(`../public${MANITOBA_NEGOTIATION_CARTOON.assetUrl}`, import.meta.url)));
   const content = ACTE_UNION_DOCUMENTS.find(({ id }) => id === "RFP-I-002")!.content;
