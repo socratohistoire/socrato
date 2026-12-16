@@ -1058,11 +1058,15 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     }
   }
 
+  const nextQuestionButton = (
+    <button type="button" className="socrato-next-question section-a-next" onClick={() => moveToQuestion(1)}>Question suivante →</button>
+  );
+
   function renderMultipleChoiceResponse(useFullPanel = false) {
     return (
       <section ref={choiceFeedbackRef} className={`multiple-choice-response${useFullPanel ? " multiple-choice-socrato-panel" : ""}`} aria-label="Validation du choix de réponse">
-        <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div>
-        {choiceFeedback ? <div className={choiceFeedback.startsWith("Bonne") ? "choice-feedback-correct" : "choice-feedback-retry"} role="status"><strong>Socrato</strong><p>{choiceFeedback}</p>{activeQuestionState.status === "completed" && engineState.currentQuestionIndex < data.questions.length - 1 ? <button type="button" className="socrato-next-question" onClick={() => moveToQuestion(1)}>Passer à la question suivante →</button> : null}</div> : null}
+        {questionDocuments.length === 0 || !choiceFeedback ? <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div> : null}
+        {choiceFeedback ? <div className={choiceFeedback.startsWith("Bonne") ? "choice-feedback-correct" : "choice-feedback-retry"} role="status"><strong>Socrato</strong><p>{choiceFeedback}</p>{activeQuestionState.status === "completed" && engineState.currentQuestionIndex < data.questions.length - 1 ? nextQuestionButton : null}</div> : null}
         {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} onPreview={temporaryDashboard ? openPreview : undefined} /> : null}
       </section>
     );
@@ -1077,7 +1081,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
 
   const continuation = (timelineCompleted || completionReady) ? (
     engineState.currentQuestionIndex < data.questions.length - 1
-      ? <button type="button" className="socrato-next-question section-a-next" onClick={() => moveToQuestion(1)}>Question suivante →</button>
+      ? nextQuestionButton
       : completionReady && engineState.summary
         ? temporaryDashboard
           ? <button className="interactive-bilan" type="button" onClick={openPreview}>Voir mon bilan →</button>
@@ -1180,7 +1184,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                   ))}
                 </div>
               ) : null}
-              {isMultipleChoice ? <div className="multiple-choice-actions">
+              {isMultipleChoice && (questionDocuments.length === 0 || activeQuestionState.status !== "completed") ? <div className="multiple-choice-actions">
                 <button type="button" className="multiple-choice-check" disabled={!selectedAnswer || activeQuestionState.status === "completed"} onClick={() => void verifyMultipleChoiceAnswer()}>Vérifier ma réponse</button>
               </div> : null}
               {question.answerOptions?.some(option => option.imageCredit) ? <details className="map-source-details"><summary>Détails</summary>{[...new Set(question.answerOptions.map(option => option.imageCredit).filter(Boolean))].map(credit => <p key={credit}>{credit}</p>)}<a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank" rel="noreferrer">Consulter la licence</a></details> : null}
@@ -1253,7 +1257,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
         <DocumentsPane key={question.id} documents={questionDocuments} initialDocumentId={initialDocumentId} stacked={useStackedDocuments} fitAll={fitAllDocuments} highlightScope={questionHighlightKey} />}
         </>}
         </>}
-        {!isInteractive && timelineCompleted && !pendingNextState && !isMultipleChoice && engineState.currentQuestionIndex < data.questions.length - 1 ? <div className="session-question-next"><button type="button" className="socrato-next-question" onClick={() => moveToQuestion(1)}>Passer à la question suivante →</button></div> : null}
+        {!isInteractive && timelineCompleted && !pendingNextState && !isMultipleChoice && engineState.currentQuestionIndex < data.questions.length - 1 ? <div className="session-question-next">{nextQuestionButton}</div> : null}
       </div>
     </main>
     </>
@@ -2049,7 +2053,12 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
           });
           list.style.setProperty("grid-template-rows", weights.map((weight) => `minmax(0, ${weight}fr)`).join(" "), "important");
         }
-        fitQuotes();
+        // Les extraits des QCM ont une hauteur libre. Leur taille dépend de l’écran en CSS.
+        if (list.closest(".session-layout--choice-with-documents")) {
+          quotes.forEach(quote => quote.style.removeProperty("font-size"));
+        } else {
+          fitQuotes();
+        }
         if (fitAll) fitDocumentTables(list);
 
         list.querySelectorAll<HTMLElement>(".document-content-compact .student-political-structure").forEach((diagram) => {

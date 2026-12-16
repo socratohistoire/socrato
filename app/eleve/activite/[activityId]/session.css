@@ -94,6 +94,11 @@
 .multiple-choice-response [role="status"] strong { font-size:12px; }
 .choice-feedback-correct { max-height:min(42vh,360px); overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding-right:8px; color:#68b943; }
 .choice-feedback-correct p { color:var(--ink); }
+.session-layout--choice-with-documents .choice-feedback-correct {
+  overflow: visible;
+  max-height: none;
+}
+.multiple-choice-response .section-a-next { cursor: pointer; justify-self: end; }
 .choice-feedback-retry { color:var(--gold); }
 .socrato-choice-pane { height:100%; }
 .multiple-choice-socrato-panel { min-height:260px; height:100%; align-items:stretch; flex-direction:column; justify-content:flex-start; padding:20px; }
@@ -498,13 +503,34 @@
   .student-activity-progress__track { width:52px; }
 }
 
+/* Les extraits des QCM restent lisibles sans agrandir leur propre conteneur. */
+.learning-session .session-layout--choice-with-documents .document-content-compact blockquote {
+  display: block;
+  flex: none;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  font-size: clamp(15px, min(1.45vw, 2.35dvh), 20px);
+  line-height: 1.4;
+  margin-block: 8px;
+  padding: 0;
+}
+.learning-session .session-layout--choice-with-documents .document-content-compact .document-identification {
+  font-size: clamp(12px, 1vw, 14px);
+  line-height: 1.3;
+  white-space: normal;
+}
+.learning-session .session-layout--choice-with-documents .document-content-compact .expand-document {
+  font-size: 13px;
+  min-height: 30px;
+  padding: 4px 10px;
+}
 @media (min-width:900px) {
   .learning-session .session-layout--choice-with-documents {
     display:grid!important;
     height:auto!important;
     min-height:0!important;
     grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)!important;
-    grid-template-rows:auto auto!important;
+    grid-template-rows:max-content 1fr!important;
     align-items:start!important;
     column-gap:24px;
     overflow:visible!important;
@@ -531,6 +557,28 @@
     grid-row:2;
     height:auto;
   }
+}
+
+@media (min-width: 900px) and (max-height: 680px) {
+  .learning-session .session-layout--choice-with-documents:has(.document-content-group-textual) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
+  }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-options:not(.multiple-choice-options--maps) button {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 7px;
+    padding: 5px 8px;
+  }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-options:not(.multiple-choice-options--maps) button span {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-actions { margin-top: 8px; }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-response {
+    margin-top: 6px;
+    padding: 6px 10px;
+  }
+  .learning-session .session-layout--choice-with-documents .multiple-choice-response p { line-height: 1.25; }
+  .learning-session .session-layout--choice-with-documents .socrato-next-question { margin-top: 2px; }
 }
 
 /* Cartes compactes de la ligne du temps : mêmes dimensions, quel que soit le titre. */
