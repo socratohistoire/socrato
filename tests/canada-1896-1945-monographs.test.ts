@@ -245,7 +245,9 @@ test("les contributions civiles distinguent les secours et les obligations du se
   assert.equal(visual.content.kind, "historical_image");
   if (visual.content.kind === "historical_image") {
     assert.doesNotMatch([visual.content.description, visual.content.visibleCaption].join(" "), /prêt|obligations|financement/i);
-    assert.match(visual.content.description, /femmes travaillant en France/);
+    assert.equal(visual.content.localSrc, "/historical-documents/pgm-souscrivez-victoire.jpg");
+    assert.match(visual.content.alt, /Souscrivez à l’Emprunt de la Victoire/);
+    assert.match(visual.content.description, /soldat.*population canadienne/);
   }
   assert.deepEqual(CANADA_1896_1945_QUESTION_TOPICS[id], ["effort"]);
   const definition = definitionFor(id);

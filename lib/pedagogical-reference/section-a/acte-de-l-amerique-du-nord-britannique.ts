@@ -13,6 +13,9 @@ export default {
   "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-003": [
     ["Liaison commune souhaitée", ["AANB-T-004", "AANB-T-005"], "Qu’est-ce qui faciliterait les déplacements entre les colonies?", "Quel projet de transport revient dans les deux textes?"],
   ],
+  "question:gouvernement-responsable:document-interpretation-005": [
+    ["Objectif de la coalition", ["GR-T-007"], "Quel problème persiste malgré les élections?", "Pourquoi des adversaires acceptent-ils de collaborer pour sortir de cette situation?"],
+  ],
   "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-004": [
     ["Instabilité documentée", ["AANB-T-006"], "Qu’est-ce qui rend le gouvernement difficile à maintenir?", "Quel problème politique Belleau décrit-il?"],
     ["Motif de la coalition", ["AANB-T-006", "AANB-T-007"], "Pourquoi des adversaires voudraient-ils collaborer?", "Comment leur accord répond-il à l’impasse décrite?"],

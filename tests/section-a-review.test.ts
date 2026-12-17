@@ -41,7 +41,8 @@ function attempt(question: PedagogicalQuestionDefinition, content: string): Stud
 }
 
 test("toute la banque écrite a un corrigé, des erreurs et deux pistes par élément, sans déborder sur les autres formats", () => {
-  assert.equal(written.length,152);
+  assert.equal(written.length,147);
+  assert.ok(written.some(q => q.id === "question:gouvernement-responsable:short-answer-008"));
   assert.equal(new Set(written.map(q=>q.knowledgeHeadingId)).size,19);
   for (const q of catalog.questions) {
     if (q.format === "development-150" || q.format === "multiple-choice" || q.causalChainInteraction || q.format.startsWith("interactive")) {

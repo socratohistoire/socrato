@@ -61,7 +61,7 @@ import { ACTE_UNION_AUSTRALIA_DEPORTATION_DOCUMENT, ACTE_UNION_BANQ_512_PRISONER
 import { ACTE_UNION_DURHAM_DOCUMENT, ACTE_UNION_DURHAM_PRESENTATIONS } from "../pedagogical-reference/historical-document-presentations.ts";
 import { ACTE_UNION_DEBT_COMPARISON_CHART, ACTE_UNION_POPULATION_COMPARISON_CHART, COLONIAL_ECONOMY_RECIPROCITY_EXPORTS_CHART } from "../pedagogical-reference/historical-comparison-charts.ts";
 import { ACTE_UNION_POLITICAL_STRUCTURE_DIAGRAM, ACTE_UNION_STUDENT_TIMELINE, RESPONSIBLE_GOVERNMENT_ICONOGRAPHIC_DOCUMENTS, RESPONSIBLE_GOVERNMENT_STUDENT_TIMELINE } from "../pedagogical-reference/responsible-government-iconography.ts";
-import { RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT, RESPONSIBLE_GOVERNMENT_DOUBLE_MAJORITY_DEBATE_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_GREY_MINISTRY_LETTER_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_MINISTRY_APPOINTMENTS_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_NON_INTERVENTION_DOCUMENT, RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT, RESPONSIBLE_GOVERNMENT_METCALFE_RESIGNATION_DOCUMENT, RESPONSIBLE_GOVERNMENT_MINISTRY_DEFEAT_1858_DOCUMENT, RESPONSIBLE_GOVERNMENT_REBELLION_LOSSES_ACT_DOCUMENT, RESPONSIBLE_GOVERNMENT_SECTIONAL_DIFFICULTIES_1864_DOCUMENT, RESPONSIBLE_GOVERNMENT_TORY_MOBILIZATION_DOCUMENT } from "../pedagogical-reference/responsible-government-primary-documents.ts";
+import { RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT, RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT, RESPONSIBLE_GOVERNMENT_DOUBLE_MAJORITY_DEBATE_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_GREY_MINISTRY_LETTER_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_INDEMNITY_CORRESPONDENCE_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_MINISTRY_APPOINTMENTS_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELGIN_NON_INTERVENTION_DOCUMENT, RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT, RESPONSIBLE_GOVERNMENT_METCALFE_RESIGNATION_DOCUMENT, RESPONSIBLE_GOVERNMENT_MINISTRY_DEFEAT_1858_DOCUMENT, RESPONSIBLE_GOVERNMENT_REBELLION_LOSSES_ACT_DOCUMENT, RESPONSIBLE_GOVERNMENT_SECTIONAL_DIFFICULTIES_1864_DOCUMENT, RESPONSIBLE_GOVERNMENT_TORY_MOBILIZATION_DOCUMENT } from "../pedagogical-reference/responsible-government-primary-documents.ts";
 import { RESPONSIBLE_GOVERNMENT_ELECTORAL_LAW_DOCUMENT, RESPONSIBLE_GOVERNMENT_ELECTORAL_LAW_PRESENTATION } from "../pedagogical-reference/responsible-government-electoral-law.ts";
 import { COLONIAL_ECONOMY_PRIMARY_DOCUMENTS } from "../pedagogical-reference/colonial-economy-primary-documents.ts";
 import { INDIAN_AFFAIRS_PRIMARY_DOCUMENTS } from "../pedagogical-reference/indian-affairs-primary-documents.ts";
@@ -937,6 +937,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
   ...[
     RESPONSIBLE_GOVERNMENT_ELGIN_GREY_MINISTRY_LETTER_DOCUMENT,
     RESPONSIBLE_GOVERNMENT_ELGIN_MINISTRY_APPOINTMENTS_DOCUMENT,
+    RESPONSIBLE_GOVERNMENT_ELGIN_INDEMNITY_CORRESPONDENCE_DOCUMENT,
     RESPONSIBLE_GOVERNMENT_METCALFE_RESIGNATION_DOCUMENT,
     RESPONSIBLE_GOVERNMENT_ELGIN_NON_INTERVENTION_DOCUMENT,
     RESPONSIBLE_GOVERNMENT_REBELLION_LOSSES_ACT_DOCUMENT,
@@ -946,7 +947,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
   ].map((document) => ({
     id: document.id,
     title: document.title,
-    typeLabel: document.kind === "law-or-official-text" ? "Texte officiel" : document.kind === "newspaper" ? "Compte rendu parlementaire" : document.creator.includes("Brown") ? "Discours parlementaire" : "Correspondance privée",
+    typeLabel: document.id === RESPONSIBLE_GOVERNMENT_ELGIN_INDEMNITY_CORRESPONDENCE_DOCUMENT.id ? "Correspondance" : document.kind === "law-or-official-text" ? "Texte officiel" : document.kind === "newspaper" ? "Compte rendu parlementaire" : document.creator.includes("Brown") ? "Discours parlementaire" : "Correspondance privée",
     dateLabel: document.historicalDate,
     authorLabel: document.creator,
     institutionLabel: document.holdingInstitution,
@@ -988,6 +989,22 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
     content: { kind: "historical_image", localSrc: RESPONSIBLE_GOVERNMENT_PARLIAMENT_FIRE_IMAGE.assetUrl, alt: RESPONSIBLE_GOVERNMENT_PARLIAMENT_FIRE_IMAGE.accessibleDescription, description: RESPONSIBLE_GOVERNMENT_PARLIAMENT_FIRE_IMAGE.historicalContext },
     historicalKnowledgeIds: ["gouvernement-responsable", "loi-indemnisation", "incendie-parlement-montreal"],
     intellectualOperationIds: [...RESPONSIBLE_GOVERNMENT_PARLIAMENT_FIRE_IMAGE.operationIds],
+  },
+  {
+    id: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.id,
+    title: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.title,
+    typeLabel: "Extrait d’un journal",
+    dateLabel: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.historicalDate,
+    authorLabel: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.creator,
+    institutionLabel: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.holdingInstitution,
+    originalDocumentLabel: "Nelson Examiner and New Zealand Chronicle — Outbreak in Canada",
+    sourceLabel: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.sourceLocator,
+    sourceUrls: [RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.sourceUrl],
+    rightsLabel: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.rightsStatement,
+    editorialNote: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.interpretationCautions[0],
+    content: { kind: "historical_excerpt", excerpt: RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.transcription },
+    historicalKnowledgeIds: ["gouvernement-responsable", "loi-indemnisation", "incendie-parlement-montreal"],
+    intellectualOperationIds: [...RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT.operationIds],
   },
   {
     id: RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT.id,
@@ -1033,7 +1050,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
     rightsLabel: RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT.rightsStatement,
     editorialNote: RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT.interpretationCautions[0],
     content: { kind: "historical_excerpt", excerpt: RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT.transcription },
-    historicalKnowledgeIds: ["gouvernement-responsable", "instabilite-ministerielle", "grande-coalition"],
+    historicalKnowledgeIds: ["acte-de-l-amerique-du-nord-britannique", "gouvernement-responsable", "instabilite-ministerielle", "grande-coalition"],
     intellectualOperationIds: [...RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT.operationIds],
   },
   ...[RESPONSIBLE_GOVERNMENT_MAN_FIRED_PARLIAMENT_CARTOON, RESPONSIBLE_GOVERNMENT_HERE_WE_GO_CARTOON].map((document) => ({
@@ -1047,7 +1064,16 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
     sourceUrls: [document.sourceUrl],
     rightsLabel: document.rightsStatement,
     editorialNote: document.interpretationCautions[0],
-    content: { kind: "historical_image" as const, localSrc: document.assetUrl, alt: document.accessibleDescription, description: document.historicalContext },
+    content: {
+      kind: "historical_image" as const,
+      localSrc: document.assetUrl,
+      alt: document.accessibleDescription,
+      description: document.historicalContext,
+      ...(document.id === RESPONSIBLE_GOVERNMENT_MAN_FIRED_PARLIAMENT_CARTOON.id ? {
+        visibleCaption: "« L’homme qui a mis le feu au Parlement ! »",
+        visibleCaptionNote: "Sur la torche de La Fontaine, « Rebellion Bill » désigne le projet de loi d’indemnisation.",
+      } : {}),
+    },
     historicalKnowledgeIds: ["gouvernement-responsable", "loi-indemnisation", "incendie-parlement-montreal"],
     intellectualOperationIds: [...document.operationIds],
   })),

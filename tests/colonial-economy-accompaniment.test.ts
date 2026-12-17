@@ -1,3 +1,4 @@
+import { sectionAGuide, partHint } from "../lib/pedagogical-reference/section-a/index.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
@@ -75,6 +76,19 @@ test("les corrigés distinguent seuil de réussite, exemples et enrichissements"
   assert.match(definition("document-interpretation-004").evaluationContext!.evaluationGuide!.expectedAnswer, /Ne pas exiger les quatre valeurs/);
   assert.match(definition("document-interpretation-005").evaluationContext!.successCriteria.join(" "), /Un détail par auteur suffit/);
   assert.match(definition("document-interpretation-006").evaluationContext!.successCriteria.join(" "), /un exemple est facultatif/);
+});
+
+test("Corn Laws — distinguer les réactions des éléments qui les appuient", () => {
+  const q = definition("document-interpretation-005");
+  assert.match(q.questionPrompt!, /ce que souhaite Cobden et une conséquence/);
+  const criteria = q.evaluationContext!.successCriteria.join(" ");
+  assert.match(criteria, /inquiétude est partiel/);
+  assert.match(criteria, /opinion publique britannique seule/);
+  assert.match(criteria, /concurrence accrue/);
+  const guide = sectionAGuide(q.id)!;
+  assert.match(guide[0][0], /conséquence concrète/);
+  assert.match(partHint(q.id, q.documentIds, 0, 2)!.text, /^Document 2 .*produits canadiens/);
+  assert.match(partHint(q.id, q.documentIds, 1, 2)!.text, /^Document 1 .*Cobden/);
 });
 
 test("les documents restent présents et les trois questions objectives ont un corrigé cohérent", () => {

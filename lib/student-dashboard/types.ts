@@ -10,6 +10,7 @@ export type IntellectualOperation = { id: string; label: string; status: Progres
 export type HistoricalKnowledge = { id: string; label: string; status: ProgressStatus };
 
 export type ActivitySummary = {
+  sectionA?: import("./section-a-report.ts").SectionAReport;
   state: "pending" | "local_demo_structured" | "server_structured";
   strengths: string[];
   consolidationTargets: string[];

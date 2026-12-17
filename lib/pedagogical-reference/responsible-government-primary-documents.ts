@@ -26,6 +26,32 @@ export const RESPONSIBLE_GOVERNMENT_ELGIN_MINISTRY_APPOINTMENTS_DOCUMENT = {
   approvedAt: null,
 } as const satisfies HistoricalDocumentRecord;
 
+export const RESPONSIBLE_GOVERNMENT_ELGIN_INDEMNITY_CORRESPONDENCE_DOCUMENT = {
+  schemaVersion: 1,
+  id: "GR-T-015",
+  title: "Lord Elgin et la loi d’indemnisation de 1849",
+  kind: "other",
+  status: "ready-for-review",
+  periodIds: ["1840-1896"],
+  knowledgeHeadingIds: ["gouvernement-responsable"],
+  operationIds: ["causal_connections", "relationships_between_facts"],
+  historicalDate: "1849",
+  creator: "Lord Elgin, gouverneur général de la Province du Canada",
+  holdingInstitution: "Archives publiques du Canada et édition de Theodore Walrond",
+  sourceUrl: "https://primarydocuments.ca/wp-content/uploads/2018/04/ElginGreyV41937.pdf#page=167",
+  assetUrl: "https://www.gutenberg.org/cache/epub/10610/pg10610.html",
+  sourceLocator: "Lord Elgin à lord Grey, 1ᵉʳ mars 1849, Letters and Journals of James, Eighth Earl of Elgin (1872), passage sur le Rebellion Losses Bill. Dépêche du 5 mai 1849 (§ 9 et 14), The Elgin-Grey Papers, vol. IV, p. 1466 et 1469.",
+  rightsStatement: "Correspondance de 1849 dans le domaine public. Traduction française adaptée pour Socrato. Le signe […] sépare les passages réunis.",
+  transcription: "Je regrette beaucoup que l’on augmente notre dette en ce moment pour indemniser les gens qui ont perdu des biens lors des rébellions au Bas-Canada. […] Je ne me croyais pas en droit de risquer une crise en empêchant mes ministres de présenter ce projet de loi. Une large majorité des députés nouvellement élus les appuyait. […] Après les indemnités accordées au Haut-Canada, le Parlement aurait eu raison de s’indigner si j’avais refusé d’approuver la loi pour le Bas-Canada.",
+  accessibleDescription: "Deux passages de la correspondance de lord Elgin avec lord Grey, avant et après la sanction de la loi d’indemnisation en 1849.",
+  historicalContext: "Le ministère La Fontaine–Baldwin entre en fonction en 1848. L’année suivante, Elgin sanctionne la loi qui prévoit l’indemnisation des pertes subies au Bas-Canada lors des rébellions de 1837 et 1838.",
+  observationGuide: ["Identifier la dépense qui préoccupe Elgin.", "Repérer sur quel appui ses ministres peuvent compter à l’Assemblée."],
+  interpretationCautions: ["Les passages proviennent de deux lettres distinctes. Les coupures sont signalées par […].", "Les réserves d’Elgin portent sur la dette. Elles ne signifient pas qu’il rejette le principe de toute indemnisation."],
+  pedagogicalUses: ["Distinguer la nomination du ministère en 1848 de la décision prise par Elgin en 1849."],
+  version: "1.0",
+  approvedAt: null,
+} as const satisfies HistoricalDocumentRecord;
+
 export const RESPONSIBLE_GOVERNMENT_ELGIN_GREY_MINISTRY_LETTER_DOCUMENT = {
   schemaVersion: 1,
   id: "GR-T-006",
@@ -59,7 +85,7 @@ export const RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT = {
   kind: "other",
   status: "ready-for-review",
   periodIds: ["1840-1896"],
-  knowledgeHeadingIds: ["gouvernement-responsable"],
+  knowledgeHeadingIds: ["acte-de-l-amerique-du-nord-britannique", "gouvernement-responsable"],
   operationIds: ["causal_connections", "relationships_between_facts"],
   historicalDate: "14 juin 1864",
   creator: "George Brown, député du Canada-Ouest",
@@ -183,6 +209,32 @@ export const RESPONSIBLE_GOVERNMENT_ELGIN_NON_INTERVENTION_DOCUMENT = {
   approvedAt: null,
 } as const satisfies HistoricalDocumentRecord;
 
+export const RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT = {
+  schemaVersion: 1,
+  id: "GR-T-016",
+  title: "Montréal, le 26 avril 1849",
+  kind: "newspaper",
+  status: "ready-for-review",
+  periodIds: ["1840-1896"],
+  knowledgeHeadingIds: ["gouvernement-responsable"],
+  operationIds: ["causes_and_consequences"],
+  historicalDate: "22 septembre 1849",
+  creator: "Nelson Examiner and New Zealand Chronicle",
+  holdingInstitution: "Bibliothèque nationale de Nouvelle-Zélande · Papers Past",
+  sourceUrl: "https://paperspast.natlib.govt.nz/newspapers/NENZC18490922.2.9",
+  assetUrl: "https://paperspast.natlib.govt.nz/newspapers/NENZC18490922.2.9",
+  sourceLocator: "« Outbreak in Canada », correspondance de Montréal du 26 avril 1849, passages sur la sanction royale, la marche vers le Parlement et l’incendie, publiée dans le Nelson Examiner and New Zealand Chronicle le 22 septembre 1849. Papers Past, NENZC18490922.2.9.",
+  rightsStatement: "Article de 1849, sans droit d’auteur connu en Nouvelle-Zélande selon la Bibliothèque nationale. Traduction française abrégée et adaptée pour Socrato. […] indique une coupure. La précision entre crochets identifie le projet surnommé « Rebel Bill » dans l’article.",
+  transcription: "Montréal, le 26 avril 1849. […] Hier, vers cinq heures, le gouverneur est entré dans la salle du Conseil. […] Avant la fin de la cérémonie, environ 1 500 personnes s’étaient rassemblées devant le Parlement. Des témoins qui se trouvaient à l’intérieur ont annoncé à la foule que le projet tant détesté [sur l’indemnisation des pertes subies lors des rébellions de 1837 et 1838] figurait parmi les 48 projets de loi qui venaient de recevoir la sanction royale. Vers six heures, lord Elgin est monté dans sa voiture sous les huées et une pluie d’œufs pourris, de boue et de pierres. […] Des milliers de personnes, précédées de porteurs de torches, ont marché rapidement vers le Parlement. […] Pendant que des manifestants saccageaient la salle de l’Assemblée législative, quelqu’un a soudain crié au feu. […] En moins de quinze minutes, toute l’aile occupée par l’Assemblée était en flammes.",
+  accessibleDescription: "Récit daté de Montréal le lendemain des événements du 25 avril 1849. Des témoins informent la foule du sort du projet contesté. Le correspondant décrit ensuite la marche vers le Parlement et la propagation de l’incendie.",
+  historicalContext: "Le correspondant raconte les événements du 25 avril à Montréal. Son récit du 26 avril est publié en septembre en Nouvelle-Zélande.",
+  observationGuide: ["Repérer ce que les témoins annoncent à la foule.", "Distinguer la décision du gouverneur de la réaction des opposants."],
+  interpretationCautions: ["L’expression « tant détesté » traduit le point de vue du correspondant. La date en tête de l’extrait est celle du récit, celle sous le texte est la date de publication."],
+  pedagogicalUses: ["Déterminer la cause politique des événements représentés dans la lithographie de Montréal."],
+  version: "2.0",
+  approvedAt: null,
+} as const satisfies HistoricalDocumentRecord;
+
 export const RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT = {
   schemaVersion: 1,
   id: "GR-T-004",
@@ -237,6 +289,7 @@ export const RESPONSIBLE_GOVERNMENT_TORY_MOBILIZATION_DOCUMENT = {
 
 export const RESPONSIBLE_GOVERNMENT_METCALFE_ELGIN_DOCUMENTS = [
   RESPONSIBLE_GOVERNMENT_ELGIN_MINISTRY_APPOINTMENTS_DOCUMENT,
+  RESPONSIBLE_GOVERNMENT_ELGIN_INDEMNITY_CORRESPONDENCE_DOCUMENT,
   RESPONSIBLE_GOVERNMENT_ELGIN_GREY_MINISTRY_LETTER_DOCUMENT,
   RESPONSIBLE_GOVERNMENT_GEORGE_BROWN_COALITION_SPEECH_DOCUMENT,
   RESPONSIBLE_GOVERNMENT_REBELLION_LOSSES_ACT_DOCUMENT,
@@ -246,5 +299,6 @@ export const RESPONSIBLE_GOVERNMENT_METCALFE_ELGIN_DOCUMENTS = [
   RESPONSIBLE_GOVERNMENT_METCALFE_RESIGNATION_DOCUMENT,
   RESPONSIBLE_GOVERNMENT_ELGIN_NON_INTERVENTION_DOCUMENT,
   RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT,
+  RESPONSIBLE_GOVERNMENT_INDEMNITY_OPPOSITION_DOCUMENT,
   RESPONSIBLE_GOVERNMENT_TORY_MOBILIZATION_DOCUMENT,
 ] as const;

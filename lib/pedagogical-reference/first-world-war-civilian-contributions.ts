@@ -34,22 +34,22 @@ export const FIRST_WORLD_WAR_CIVILIAN_DOCUMENTS: LearningSessionDocument[] = [
       "establish_facts"
     ],
     "id": "PGM-CIVILS-EMPRUNT-1918",
-    "title": "Tout le monde peut servir",
+    "title": "Souscrivez à l’Emprunt de la Victoire",
     "typeLabel": "Affiche",
-    "dateLabel": "1918",
-    "authorLabel": "Lithographe non identifié, d’après une photographie Brown Bros.",
-    "sourceLabel": "Affiche canadienne de collecte de fonds, 1918 : Elles servent la France — Tout le monde peut servir — Souscrivons à l’Emprunt de la Victoire. Lithographe non identifié, d’après une photographie Brown Bros. Library of Congress, Prints and Photographs Division, identifiant cph.3g10661. Version restaurée par Durova, reproduite sur Commons : rotation, recadrage et correction de salissures, plis et couleurs documentés dans la notice; aucune génération d’image. La scène représente trois Françaises tirant une charrue.",
+    "dateLabel": "Vers 1917–1918",
+    "authorLabel": "Artiste non identifié",
+    "sourceLabel": "Affiche canadienne, vers 1917–1918. Hoover Institution Library & Archives, Stanford, Poster collection, CN 457 (XX343.1870). Datation d’après le Musée canadien de la guerre, 19920166-186.",
     "sourceUrls": [
-      "https://commons.wikimedia.org/wiki/File:Canada_WWI_l'Emprunt_de_la_Victoire2.jpg",
-      "https://hdl.loc.gov/loc.pnp/cph.3g10661"
+      "https://digitalcollections.hoover.org/objects/11494/",
+      "https://www.museedelaguerre.ca/collections/artifact/1019547"
     ],
-    "rightsLabel": "Affiche canadienne de 1918, domaine public au Canada selon la notice Commons (PD-Canada); document historique conservé à la Library of Congress. Version numérisée restaurée de 2601 × 3806 pixels; crédit de restauration Durova conservé.",
+    "rightsLabel": "La Hoover Institution indique qu’aucune restriction n’est connue pour cet exemplaire.",
     "content": {
       "kind": "historical_image",
-      "localSrc": "/historical-documents/pgm-emprunt-victoire-1918.jpg",
-      "alt": "Affiche canadienne de 1918 montrant trois femmes françaises tirant une charrue, avec les mots Elles servent la France, Tout le monde peut servir et Souscrivons à l’Emprunt de la Victoire.",
-      "description": "Affiche canadienne de 1918 montrant trois femmes travaillant en France. Elles tirent une charrue dans un champ.",
-      "visibleCaption": "Affiche canadienne de 1918 montrant des femmes aux champs en France."
+      "localSrc": "/historical-documents/pgm-souscrivez-victoire.jpg",
+      "alt": "Un soldat pointe le doigt vers le public. Le slogan dit « Souscrivez à l’Emprunt de la Victoire ».",
+      "description": "Un soldat s’adresse directement à la population canadienne pour l’inciter à soutenir l’effort de guerre.",
+      "visibleCaption": "Un soldat s’adresse directement à la population canadienne pour l’inciter à soutenir l’effort de guerre."
     }
   }
 ];
@@ -68,7 +68,7 @@ export const FIRST_WORLD_WAR_CIVILIAN_QUESTION = {
   "format": "document-interpretation",
   "prompt": "Indique deux moyens par lesquels les civils canadiens participent à l’effort de guerre entre 1914 et 1918.",
   "instruction": "Nomme deux moyens distincts.",
-  "expectedAnswer": "Plusieurs moyens civils sont possibles. Les documents montrent les dons d’argent au Fonds patriotique pour soutenir les familles de militaires, le bénévolat dans les comités de secours, la collecte et l’envoi de matériel ou de fournitures pour les hôpitaux et les prisonniers par la Croix-Rouge, ainsi que l’achat d’obligations de la Victoire pour prêter de l’argent au gouvernement et financer la guerre. Accepter deux moyens pertinents et distincts; ne pas exiger une liste exhaustive. Une réponse courte sous forme de liste ou une phrase suffit. Par exemple : la population fait des dons ou du bénévolat et achète des obligations pour financer la guerre. Accepter également d’autres contributions civiles historiquement justes si elles sont claires : travailler dans les usines de munitions, accroître la production agricole, économiser les aliments pour approvisionner les Alliés, collecter ou confectionner des vêtements et fournitures pour les soldats. Ne pas exiger les noms exacts des organismes, une date, un chiffre, une citation, un numéro de document, la méthode ARP ou 150 mots. Accepter les formulations équivalentes et les fautes de langue si le sens reste clair. Deux formulations du même moyen, par exemple donner de l’argent et faire un don, ne forment qu’un seul moyen : reconnaître ce qui est juste puis inviter à en nommer un différent. Si l’élève donne un seul moyen, le conserver et demander seulement un second. Le service comme soldat et le service comme infirmière militaire ne sont pas des contributions civiles; le bénévolat civil auprès de la Croix-Rouge est recevable. L’achat d’obligations est un prêt remboursable avec intérêts, à distinguer du don non remboursable aux organismes de secours. La population ne prête pas de l’argent aux soldats individuellement. L’affiche a été diffusée au Canada mais la scène représente des femmes françaises : ne pas exiger d’identifier ces femmes ni en déduire qu’elles sont canadiennes. La propagande invite à agir; elle ne prouve pas que toute la population achète des obligations ou donne de l’argent.",
+  "expectedAnswer": "Plusieurs moyens civils sont possibles. Les documents montrent les dons d’argent au Fonds patriotique pour soutenir les familles de militaires, le bénévolat dans les comités de secours, la collecte et l’envoi de matériel ou de fournitures pour les hôpitaux et les prisonniers par la Croix-Rouge, ainsi que l’achat d’obligations de la Victoire pour prêter de l’argent au gouvernement et financer la guerre. Accepter deux moyens pertinents et distincts; ne pas exiger une liste exhaustive. Une réponse courte sous forme de liste ou une phrase suffit. Par exemple : la population fait des dons ou du bénévolat et achète des obligations pour financer la guerre. Accepter également d’autres contributions civiles historiquement justes si elles sont claires : travailler dans les usines de munitions, accroître la production agricole, économiser les aliments pour approvisionner les Alliés, collecter ou confectionner des vêtements et fournitures pour les soldats. Ne pas exiger les noms exacts des organismes, une date, un chiffre, une citation, un numéro de document, la méthode ARP ou 150 mots. Accepter les formulations équivalentes et les fautes de langue si le sens reste clair. Deux formulations du même moyen, par exemple donner de l’argent et faire un don, ne forment qu’un seul moyen : reconnaître ce qui est juste puis inviter à en nommer un différent. Si l’élève donne un seul moyen, le conserver et demander seulement un second. Le service comme soldat et le service comme infirmière militaire ne sont pas des contributions civiles; le bénévolat civil auprès de la Croix-Rouge est recevable. L’achat d’obligations est un prêt remboursable avec intérêts, à distinguer du don non remboursable aux organismes de secours. La population ne prête pas de l’argent aux soldats individuellement. Le soldat invite les civils à souscrire à l’emprunt. Sa présence sur l’affiche ne signifie pas qu’il s’agit de recrutement militaire. L’affiche ne prouve pas que toute la population souscrit.",
   "historicalDocumentIds": [
     "PGM-CIVILS-SECOURS-1918",
     "PGM-CIVILS-EMPRUNT-1918"
@@ -77,7 +77,7 @@ export const FIRST_WORLD_WAR_CIVILIAN_QUESTION = {
     "Donner le service militaire comme moyen alors que la question l’exclut.",
     "Confondre l’achat d’obligations avec un don non remboursable.",
     "Nommer deux fois le même moyen avec des mots différents.",
-    "Présenter les femmes représentées sur l’affiche comme des Canadiennes."
+    "Confondre l’appel à souscrire à l’emprunt avec une invitation à s’enrôler."
   ],
   "distractors": [],
   "operationId": "establish_facts",
@@ -101,17 +101,16 @@ export const FIRST_WORLD_WAR_CIVILIAN_QUESTION = {
     {
       "id": "source:pgm-civils-emprunt-1918",
       "kind": "museum-or-archive",
-      "title": "Elles servent la France — Tout le monde peut servir — Souscrivons à l’Emprunt de la Victoire",
-      "creator": "Lithographe non identifié, d’après une photographie Brown Bros.",
-      "publisher": "Library of Congress, cph.3g10661; reproduction Commons, restauration Durova",
-      "publicationYear": 1918,
-      "url": "https://commons.wikimedia.org/wiki/File:Canada_WWI_l'Emprunt_de_la_Victoire2.jpg",
-      "locator": "Affiche canadienne de collecte de fonds, 1918 : Elles servent la France — Tout le monde peut servir — Souscrivons à l’Emprunt de la Victoire. Lithographe non identifié, d’après une photographie Brown Bros. Library of Congress, Prints and Photographs Division, identifiant cph.3g10661. Version restaurée par Durova, reproduite sur Commons : rotation, recadrage et correction de salissures, plis et couleurs documentés dans la notice; aucune génération d’image. La scène représente trois Françaises tirant une charrue.",
-      "rightsNote": "Affiche canadienne de 1918, domaine public au Canada selon la notice Commons (PD-Canada); document historique conservé à la Library of Congress. Version numérisée restaurée de 2601 × 3806 pixels; crédit de restauration Durova conservé.",
+      "title": "Souscrivez à l’Emprunt de la Victoire",
+      "creator": "Artiste non identifié",
+      "publisher": "Hoover Institution Library & Archives, Stanford",
+      "url": "https://digitalcollections.hoover.org/objects/11494/",
+      "locator": "Affiche canadienne, vers 1917–1918. Hoover Institution Library & Archives, Stanford, Poster collection, CN 457 (XX343.1870). Datation d’après le Musée canadien de la guerre, 19920166-186.",
+      "rightsNote": "La Hoover Institution indique qu’aucune restriction n’est connue pour cet exemplaire.",
       "verificationStatus": "verified"
     }
   ],
-  "rationale": "Section A, notion Première Guerre mondiale, précision Effort de guerre des hommes et des femmes, opération Établir des faits. Identifier plusieurs formes de mobilisation civile hors du service militaire : dons, bénévolat, fournitures et financement par l’Emprunt de la Victoire. Deux documents primaires de 1918, dont un extrait de quatre phrases et une affiche canadienne en français du domaine public. Lien explicite à la section effort de la monographie pour l’API. Correction souple; deux moyens distincts suffisent, sans accompagnement ARP. Aucun document du RÉCIT.",
+  "rationale": "Section A, notion Première Guerre mondiale, précision Effort de guerre des hommes et des femmes, opération Établir des faits. Identifier plusieurs formes de mobilisation civile hors du service militaire : dons, bénévolat, fournitures et financement par l’Emprunt de la Victoire. Deux sources primaires de la Première Guerre mondiale, un extrait de 1918 et une affiche canadienne en français vers 1917–1918. Lien explicite à la section effort de la monographie pour l’API. Correction souple; deux moyens distincts suffisent, sans accompagnement ARP. Aucun document du RÉCIT.",
   "review": {
     "documented": true,
     "historicallyVerified": true,

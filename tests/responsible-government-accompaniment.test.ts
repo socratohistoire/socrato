@@ -1,4 +1,5 @@
 import test from "node:test";
+import { sectionAGuide } from "../lib/pedagogical-reference/section-a/index.ts";
 import assert from "node:assert/strict";
 import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
 import { responsibleGovernmentAccompaniment } from "../lib/pedagogical-reference/responsible-government-evaluation.ts";
@@ -11,10 +12,10 @@ function definition(id: string) {
   return createPedagogicalQuestionDefinition(q, "gouvernement-responsable", "Gouvernement responsable", session.documents);
 }
 
-test("les douze questions ouvertes transmettent un indice et un seuil adaptés à leur consigne", () => {
-  assert.equal(catalog.length, 15);
+test("les onze questions ouvertes transmettent un indice et un seuil adaptés à leur consigne", () => {
+  assert.equal(catalog.length, 14);
   const open = session.questions.filter(q => q.type !== "interactive_causal_chain" && !["interactive-timeline", "multiple-choice"].includes(q.format!));
-  assert.equal(open.length, 12);
+  assert.equal(open.length, 11);
   for (const q of open) {
     const guide = responsibleGovernmentAccompaniment(q.id);
     assert.ok(guide, q.id);
@@ -40,9 +41,50 @@ test("le schéma de 1848 expose ses faits à l’API et reste distinct du régim
 test("la correction ne transforme pas des enrichissements en obligations supplémentaires", () => {
   assert.match(definition("short-answer-003").evaluationContext!.successCriteria.join(" "), /dissolution.*facultatif/);
   assert.match(definition("document-interpretation-003").evaluationContext!.successCriteria.join(" "), /Une seule restriction/);
-  assert.match(definition("document-interpretation-001").evaluationContext!.successCriteria.join(" "), /un seul élément visible/);
   assert.match(definition("document-interpretation-002").evaluationContext!.successCriteria.join(" "), /caricature est facultative/);
   assert.match(definition("short-answer-004").evaluationContext!.successCriteria.join(" "), /demander uniquement ce qui demeure/);
+});
+
+test("incendie de 1849 : une décision suffit, le récit du lendemain montre le sort du projet sans nommer la décision", () => {
+  const q = definition("document-interpretation-001");
+  assert.equal(q.primaryOperationId, "causes_and_consequences");
+  assert.deepEqual(q.documentIds, ["GR-I-002", "GR-T-016"]);
+  assert.equal(sectionAGuide(q.id)?.length, 1);
+  assert.match(q.evaluationContext!.successCriteria.join(" "), /Valider immédiatement.*sanction de la loi d’indemnisation/);
+  const news = q.evaluationContext!.approvedDocuments.find(doc => doc.id === "GR-T-016")!;
+  assert.match(news.content, /26 avril 1849.*indemnisation.*rébellions.*48 projets de loi.*sanction royale.*huées/);
+  assert.match(news.content, /pierres\. \[…\].*torches.*Parlement\. \[…\].*crié au feu\. \[…\].*quinze minutes.*en flammes/);
+  assert.doesNotMatch(news.content, /pas encore|dissuader/);
+  assert.match(q.hintSequence[1], /annonce/);
+  assert.match(q.hintSequence[2], /nouvelles lois/);
+  const article = session.documents.find(doc => doc.id === "GR-T-016")!;
+  assert.equal(article.dateLabel, "22 septembre 1849");
+  assert.match(article.sourceLabel!, /Outbreak in Canada/);
+  assert.doesNotMatch(news.content, /a signé|a sanctionné|a approuvé|accorde la sanction/);
+  const entry = catalog.find(item => item.id === q.id)!;
+  assert.deepEqual(entry.sourceIds, ["document-source:GR-I-002", "document-source:GR-T-016"]);
+  assert.ok(definition("document-interpretation-002").documentIds.includes("GR-T-004"));
+});
+
+test("la caricature de La Fontaine conserve son titre original et affiche sa légende en français", () => {
+  const cartoon = session.documents.find(doc => doc.id === "GR-I-006")!;
+  assert.match(cartoon.title, /The Man Wot Fired the Parliament House/);
+  assert.ok(cartoon.content.kind === "historical_image");
+  assert.equal(cartoon.content.visibleCaption, "« L’homme qui a mis le feu au Parlement ! »");
+  assert.match(cartoon.content.visibleCaptionNote!, /Rebellion Bill.*projet de loi d’indemnisation/);
+});
+
+test("Elgin : le lien causal exige un fait au choix dans l’un des deux documents", () => {
+  const context = definition("short-answer-008").evaluationContext!;
+  assert.deepEqual(context.approvedDocuments.map(d => d.id), ["GR-T-005", "GR-T-015"]);
+  assert.match(context.approvedDocuments[1].content.replace(/\s+/g, " "), /dette.*indemniser.*majorité des députés/);
+  assert.doesNotMatch(context.approvedDocuments[1].content, /25 avril|1ᵉʳ mars|5 mai/);
+  assert.match(context.approvedDocuments[1].content, /Bas-Canada\. \[…\] Je ne me croyais/);
+  assert.match(context.successCriteria.join(" "), /un seul fait précis.*1848.*OU.*1849/);
+  assert.equal(sectionAGuide("question:gouvernement-responsable:short-answer-008")?.length, 2);
+  assert.match(context.evaluationGuide!.expectedAnswer, /La Fontaine et Baldwin.*loi d’indemnisation/);
+  const question = catalog.find(q => q.id.endsWith(":short-answer-008"))!;
+  assert.deepEqual(question.sourceIds, ["document-source:GR-T-005", "document-source:GR-T-015"]);
 });
 
 test("les liens politiques distinguent double majorité, égalité des sièges et causalité automatique", () => {

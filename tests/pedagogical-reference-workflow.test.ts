@@ -389,7 +389,7 @@ test("documente les quatre précisions de l’AANB de secondaire 4 et son évolu
     "changes_and_continuities", "relationships_between_facts", "causal_connections",
   ]));
   const questions = getQuestionsForKnowledgeHeading(record.knowledgeHeadingId);
-  assert.equal(questions.length, 20);
+  assert.equal(questions.length, 21);
   assert.equal(questions[0]?.operationId, "changes_and_continuities");
   assert.deepEqual(questions[0]?.historicalDocumentIds, ["AANB-M-001", "AANB-M-002"]);
   assert.match(questions[0]?.prompt ?? "", /deux changements territoriaux/);
@@ -401,6 +401,9 @@ test("documente les quatre précisions de l’AANB de secondaire 4 et son évolu
   assert.equal(railwayCondition?.operationId, "establish_facts");
   assert.deepEqual(railwayCondition?.historicalDocumentIds, ["AANB-T-004", "AANB-T-005"]);
   assert.match(railwayCondition?.expectedAnswer ?? "", /chemin de fer reliant les colonies.*Intercolonial/iu);
+  const coalitionInterpretation = questions.find(({ id }) => id === "question:gouvernement-responsable:document-interpretation-005");
+  assert.equal(coalitionInterpretation?.prompt, "Pourquoi d’anciens adversaires politiques forment-ils la Grande Coalition en 1864?");
+  assert.deepEqual(coalitionInterpretation?.historicalDocumentIds, ["GR-T-007"]);
   const coalitionCausal = questions.find(({ id }) => id === "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-004");
   assert.equal(coalitionCausal?.operationId, "causal_connections");
   assert.deepEqual(coalitionCausal?.historicalDocumentIds, ["AANB-T-006", "AANB-T-007", "AANB-T-008"]);
@@ -612,7 +615,7 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   assert.equal(PEDAGOGICAL_QUESTION_CATALOG.filter(({ status }) => status === "approved").length, 35);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.every((question) => Object.keys(validateApprovedQuestion(question)).length === 0));
   assert.equal(getQuestionsForKnowledgeHeading("acte-union").length, 35);
-  assert.equal(getQuestionsForKnowledgeHeading("gouvernement-responsable").length, 15);
+  assert.equal(getQuestionsForKnowledgeHeading("gouvernement-responsable").length, 14);
   const indianAffairsQuestions = getQuestionsForKnowledgeHeading("affaires-indiennes");
   assert.equal(indianAffairsQuestions.length, 11);
   assert.equal(indianAffairsQuestions[0]?.id, "question:affaires-indiennes:document-interpretation-001");
@@ -695,7 +698,10 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   assert.equal(colonialEconomyReciprocityMap?.operationId, "changes_and_continuities");
   assert.deepEqual(colonialEconomyReciprocityMap?.historicalDocumentIds, ["EC-M-001"]);
   assert.match(colonialEconomyReciprocityMap?.expectedAnswer ?? "", /produits naturels et agricoles.*États-Unis.*sans droits de douane.*blé.*bois.*charbon/iu);
-  assert.ok(getQuestionsForKnowledgeHeading("gouvernement-responsable").some(({ prompt }) => /incendie du Parlement/.test(prompt)));
+  const fire = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(q => q.id === "question:gouvernement-responsable:document-interpretation-001");
+  assert.equal(fire?.prompt, "Quelle décision de lord Elgin provoque les événements illustrés dans le document 1 en 1849?");
+  assert.equal(fire?.historicalDocumentIds[0], "GR-I-002");
+  assert.equal(fire?.operationId, "causes_and_consequences");
   const responsibleTimeline = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ format }) => format === "interactive-timeline");
   assert.ok(responsibleTimeline?.timelineInteraction);
   assert.deepEqual(responsibleTimeline.timelineInteraction.dates, ["1841", "1841-1842", "1848", "1849", "1854-1864", "1864"]);
@@ -705,15 +711,13 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   assert.deepEqual(responsibleDevelopment?.historicalDocumentIds, ["GR-D-001"]);
   assert.match(responsibleDevelopment?.prompt ?? "", /Grande Coalition en 1864 \(150 mots\)/);
   assert.deepEqual(validateApprovedQuestion(responsibleDevelopment!), {});
-  const elginRole = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ prompt }) => prompt === "Quel rôle lord Elgin joue-t-il dans l’obtention du gouvernement responsable en 1848?");
+  const elginRole = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:short-answer-008");
+  assert.equal(elginRole?.prompt, "Comment le principe du gouvernement responsable influence-t-il les décisions de lord Elgin? Appuie ta réponse sur un fait précis tiré du dossier documentaire.");
   assert.equal(elginRole?.format, "short-answer");
   assert.equal(elginRole?.operationId, "causal_connections");
   const elginLetterInterpretation = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:document-interpretation-004");
   assert.equal(elginLetterInterpretation?.operationId, "relationships_between_facts");
   assert.deepEqual(elginLetterInterpretation?.historicalDocumentIds, ["GR-T-006"]);
-  const coalitionInterpretation = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:document-interpretation-005");
-  assert.equal(coalitionInterpretation?.prompt, "Pourquoi d’anciens adversaires politiques forment-ils la Grande Coalition en 1864?");
-  assert.deepEqual(coalitionInterpretation?.historicalDocumentIds, ["GR-T-007"]);
   const causalChain = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ causalChainInteraction }) => causalChainInteraction);
   assert.equal(causalChain?.format, "short-answer");
   assert.deepEqual(causalChain?.historicalDocumentIds, []);
@@ -725,8 +729,8 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   const functioning = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:short-answer-003");
   assert.deepEqual(functioning?.historicalDocumentIds, ["GR-D-002"]);
   const instability = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:short-answer-005");
-  assert.deepEqual(instability?.historicalDocumentIds, ["GR-T-011", "GR-T-012", "GR-T-013", "GR-T-007"]);
-  assert.equal(instability?.sourceCatalog.length, 4);
+  assert.deepEqual(instability?.historicalDocumentIds, ["GR-T-011", "GR-T-012", "GR-T-007"]);
+  assert.equal(instability?.sourceCatalog.length, 3);
   const limitedParticipation = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ prompt }) => /toute la population ne participe pas/.test(prompt));
   assert.deepEqual(limitedParticipation?.historicalDocumentIds, ["GR-T-001-P1"]);
   assert.match(limitedParticipation?.expectedAnswer ?? "", /pas le suffrage universel.*femmes sont exclues/iu);

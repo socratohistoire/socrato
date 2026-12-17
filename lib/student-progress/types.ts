@@ -16,6 +16,7 @@ export type StudentQuestionRuntimeProgress = {
   instructionOmissionObserved?: boolean;
   omittedInstructionElements?: string[];
   observedDifficulties?: string[];
+  resultStatus?: StudentProgressResultStatus;
   questionPrompt?: string;
   skippedWithoutEvaluation?: boolean;
 };

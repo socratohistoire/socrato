@@ -6,7 +6,8 @@ import { getActivityDashboardUrl } from "../student-dashboard/selection.ts";
 
 const STORAGE_KEY = "socrato-student-activity-outcomes-v1";
 
-export type StoredStudentActivityOutcomes = Record<string, PedagogicalSummary>;
+type LocalOutcome = PedagogicalSummary & { sectionA?: import("../student-dashboard/section-a-report.ts").SectionAReport };
+export type StoredStudentActivityOutcomes = Record<string, LocalOutcome>;
 
 export function readStudentActivityOutcomes(storage: Pick<Storage, "getItem">): StoredStudentActivityOutcomes {
   try {
@@ -17,7 +18,7 @@ export function readStudentActivityOutcomes(storage: Pick<Storage, "getItem">): 
   }
 }
 
-export function saveStudentActivityOutcome(storage: Storage, summary: PedagogicalSummary) {
+export function saveStudentActivityOutcome(storage: Storage, summary: LocalOutcome) {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify({ ...readStudentActivityOutcomes(storage), [summary.activityId]: summary }));
   } catch {
@@ -65,6 +66,7 @@ export function applyStoredStudentActivityOutcomes(data: StudentDashboardData, s
         historicalKnowledgeIds: historicalKnowledge.map(({ id }) => id),
         summary: {
           state: "local_demo_structured" as const,
+          sectionA: outcome.sectionA,
           strengths: outcome.strengths.length ? outcome.strengths : ["Tu as mené l’activité jusqu’à son terme et mobilisé les démarches demandées."],
           consolidationTargets: outcome.consolidationTargets,
           recommendation: outcome.recommendation?.label ?? null,

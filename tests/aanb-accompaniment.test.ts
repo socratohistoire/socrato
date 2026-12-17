@@ -14,21 +14,29 @@ function definition(suffix: string) {
 }
 function criteria(suffix: string) { return definition(suffix).evaluationContext!.successCriteria.join(" "); }
 
-test("les onze questions ouvertes transmettent un seuil et un indice propres à la consigne", () => {
-  assert.equal(catalog.length, 19);
+test("les douze questions ouvertes transmettent un seuil et un indice propres à la consigne", () => {
+  assert.equal(catalog.length, 20);
   const open = session.questions.filter(q => ["document-interpretation", "short-answer", "development-150"].includes(q.format!));
-  assert.equal(open.length, 11);
+  assert.equal(open.length, 12);
   for (const q of open) {
     const guide = aanbAccompaniment(q.id);
     assert.ok(guide, q.id);
     assert.equal(q.localHint, guide.hint);
     assert.notEqual(q.localHint, q.instruction);
-    const def = definition(q.id.split(":").at(-1)!);
+    const def = createPedagogicalQuestionDefinition(q, notion, "Acte de l’Amérique du Nord britannique", session.documents);
     assert.ok(def.evaluationContext!.successCriteria.includes(guide.criteria[0]));
     assert.equal(def.evaluationContext!.evaluationGuide!.expectedAnswer, q.answerExplanation);
     assert.equal(def.writingMethod, q.format === "development-150" ? "ARP" : undefined);
   }
   assert.equal(aanbAccompaniment("question:affaires-indiennes:document-interpretation-001"), undefined);
+});
+
+test("le discours de Brown utilise la monographie de l’AANB même dans une ancienne activité", () => {
+  const q = session.questions.find(item => item.id === "question:gouvernement-responsable:document-interpretation-005")!;
+  const def = createPedagogicalQuestionDefinition(q, "gouvernement-responsable", "Gouvernement responsable", session.documents);
+  assert.equal(def.evaluationContext?.referenceMonograph.id, "historical-record:acte-de-l-amerique-du-nord-britannique");
+  assert.deepEqual(def.documentIds, ["GR-T-007"]);
+  assert.match(def.evaluationContext!.successCriteria.join(" "), /discours de Brown/);
 });
 
 test("l’article historique s’ajoute à la carte et au tableau sans les remplacer", () => {

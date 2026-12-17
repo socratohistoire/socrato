@@ -16,8 +16,8 @@ export default {
     ["Valeur après le traité et évolution", ["EC-G-001"], "Comment évoluent les exportations ensuite?", "Compare un montant de 1855 ou 1856 au premier chiffre."],
   ],
   "question:economie-coloniale:document-interpretation-005": [
-    ["Opinion de Cobden et appui", ["EC-T-006"], "Que souhaite Cobden pour les tarifs?", "Quelle demande de Cobden montre sa position sur l’abolition?"],
-    ["Avis opposé du Bureau et appui", ["EC-T-007"], "Qu’est-ce qui préoccupe les marchands de Québec?", "Relie leurs craintes à leur position face à celle de Cobden."],
+    ["Bureau de commerce de Québec : conséquence concrète que le Bureau redoute pour la colonie. Inquiétude seule = partial, même si elle est citée.", ["EC-T-007"], "Quelle conséquence de l’abolition inquiète le Bureau de commerce de Québec?", "D’après le début de la pétition, qu’est-ce qui risque de changer pour les produits canadiens sur le marché britannique?"],
+    ["Cobden : souhait personnel précis concernant l’abolition. Opinion des Britanniques seule = partial.", ["EC-T-006"], "Que souhaite Richard Cobden lui-même concernant l’abolition?", "À la fin de sa lettre, que souhaite Cobden au sujet du moment où l’abolition devrait avoir lieu?"],
   ],
   "question:economie-coloniale:document-interpretation-006": [
     ["Changement commercial expliqué", ["EC-M-001"], "Qu’arrive-t-il aux frais à la frontière?", "Comment la nouvelle règle modifie-t-elle le commerce des produits visés?"],

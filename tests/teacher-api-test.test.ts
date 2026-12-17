@@ -56,7 +56,7 @@ test("date la création de l’alliance politique Baldwin–La Fontaine", () => 
 test("analyse les questions du gouvernement responsable avec leur propre monographie", () => {
   const approved = getQuestionsForKnowledgeHeading("gouvernement-responsable");
   const catalog = createCatalogLearningSessionQuestions(approved.map(({ id }) => id));
-  assert.equal(catalog.questions.length, 15);
+  assert.equal(catalog.questions.length, 14);
   for (const question of catalog.questions) {
     const definition = createPedagogicalQuestionDefinition(question, "gouvernement-responsable", "Gouvernement responsable", catalog.documents);
     assert.equal(definition.evaluationContext?.referenceMonograph.id, "historical-record:gouvernement-responsable");
@@ -83,13 +83,20 @@ test("analyse aussi les autres notions documentées avec leur propre monographie
   }
 });
 
-test("fournit quatre sources primaires distinctes et pertinentes pour la question 12 sur l’instabilité", () => {
+test("présente les trois éléments à relier et trois documents pour l’instabilité ministérielle", () => {
   const question = getQuestionsForKnowledgeHeading("gouvernement-responsable")
     .find(({ id }) => id === "question:gouvernement-responsable:short-answer-005");
   assert.ok(question);
   const catalog = createCatalogLearningSessionQuestions([question.id]);
-  assert.deepEqual(catalog.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["GR-T-011", "GR-T-012", "GR-T-013", "GR-T-007"]);
-  assert.equal(catalog.documents.length, 4);
+  assert.deepEqual(catalog.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["GR-T-011", "GR-T-012", "GR-T-007"]);
+  assert.equal(catalog.documents.length, 3);
+  const [instruction, ...elements] = catalog.questions[0].instruction.split("\n");
+  assert.match(instruction, /deux liens/);
+  assert.deepEqual(elements, [
+    "La difficulté de conserver une majorité à l’Assemblée",
+    "L’instabilité ministérielle",
+    "La formation de la Grande Coalition en 1864",
+  ]);
   for (const document of catalog.documents) {
     assert.equal(document.content.kind, "historical_excerpt");
     assert.match(document.content.kind === "historical_excerpt" ? document.content.excerpt : "", /\[…\]/);

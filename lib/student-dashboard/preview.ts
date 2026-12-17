@@ -1,3 +1,4 @@
+import { createSectionAReport } from "./section-a-report.ts";
 import type { PedagogicalSummary } from "../pedagogical-session-engine/types.ts";
 import type { StudentLearningSessionData } from "../student-learning-session/types.ts";
 import { dashboardStatus } from "../student-activity-outcomes/browser-store.ts";
@@ -10,6 +11,7 @@ import type { StudentDashboardData } from "./types.ts";
 export function createPreviewDashboard(data: Pick<StudentLearningSessionData,
   "activityTitle" | "historicalPeriod" | "notionId" | "notionTitle" | "questions">,
   outcome: PedagogicalSummary,
+  questionStates?: import("../pedagogical-session-engine/types.ts").PedagogicalSessionState["questionStates"],
 ): StudentDashboardData {
   const { activityTitle, historicalPeriod, notionId, notionTitle, questions } = data;
   const labels = new Map(questions.flatMap(question => question.intellectualOperations.map(op => [op.id, op.label] as const)));
@@ -31,6 +33,7 @@ export function createPreviewDashboard(data: Pick<StudentLearningSessionData,
         id, label: knowledge.get(id) ?? getSecondaryFourKnowledgeHeading(id)?.officialLabel ?? notionTitle, status: dashboardStatus(status),
       })),
       summary: {
+        sectionA: createSectionAReport(questions, questionStates),
         state: "local_demo_structured", strengths: outcome.strengths,
         consolidationTargets: outcome.consolidationTargets, readingAdvice: outcome.readingAdvice,
         recommendation: outcome.recommendation?.label ?? null, consolidationActivity: null,

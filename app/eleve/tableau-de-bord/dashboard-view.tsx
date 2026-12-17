@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionAReportView } from "./section-a-report";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -320,11 +321,12 @@ function SummaryPanel({ activity, reveal, preview }: { activity: StudentActivity
   const hasActionableConsolidation = confirmedTargets.length > 0 && consolidationEntries.length > 0 && !preview;
   const consolidationHref = hasActionableConsolidation ? getConsolidationSessionUrl(activity.id, activity.notionIds[0] ?? "acte-union", targetOperation?.id, effectiveTargetKnowledge?.id, priorityStrategy, priorityStrategyAdvice) : null;
   const strategy = consolidationEntries[0];
+  const report = complete && activity.activityType !== "development" ? activity.summary.sectionA : undefined;
   return (
     <section id="bilan" className={`summary-panel${reveal ? " summary-panel--reveal" : ""}`} aria-labelledby="summary-title">
-      <div className="summary-heading"><CompassIcon /><div><h2 id="summary-title">{DASHBOARD_LABELS.summary}</h2>{preview && <p>Aperçu · Bilan temporaire</p>}</div></div>
+      <div className="summary-heading"><CompassIcon /><div><h2 id="summary-title">{report ? "Mon bilan" : DASHBOARD_LABELS.summary}</h2>{preview && <p>Aperçu · Bilan temporaire</p>}</div></div>
       {consolidationProgress && <article className={`consolidation-progress consolidation-progress--${consolidationProgress.state}`} aria-labelledby="consolidation-progress-title"><div><span>Activité de consolidation</span><h3 id="consolidation-progress-title">{consolidationProgressTitle}</h3><p>{consolidationProgress.observation}</p></div><dl><div><dt>Origine</dt><dd>{consolidationSource}</dd></div><div><dt>Terminée le</dt><dd>{consolidationProgress.completedAt}</dd></div></dl></article>}
-      {complete ? <div className="summary-grid" key={activity.id}>
+      {report ? <SectionAReportView key={activity.id} report={report} consolidationHref={consolidationHref} /> : complete ? <div className="summary-grid" key={activity.id}>
         {(activity.summary.strengths.length > 0 || strategy) && <div className="summary-column">
           <Strengths entries={activity.summary.strengths} />
           {strategy && <Strategy entry={strategy} consolidationHref={consolidationHref} />}

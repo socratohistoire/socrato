@@ -12,6 +12,10 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     criteria: ["Identifier un chemin de fer reliant les colonies, ou nommer l’Intercolonial, suffit. Ne pas exiger le calendrier, les villes, une comparaison entre Annand et Fisher ni le nom exact de la ligne si le lien ferroviaire est clair. Annand est un opposant qui exprime une condition; son propos n’est pas une position unanime de la Nouvelle-Écosse."],
     hint: "Quel ouvrage de transport est demandé dans les deux prises de position?",
   },
+  "question:gouvernement-responsable:document-interpretation-005": {
+    criteria: ["Expliquer que les crises ministérielles et les désaccords entre les sections empêchent de gouverner durablement et poussent les anciens adversaires à s’allier pour sortir de l’impasse. Une reformulation fidèle du discours de Brown suffit. Une solution constitutionnelle ou la future fédération peut enrichir la réponse, mais n’est pas une précision obligatoire. Ne pas créer la Confédération dès 1864."],
+    hint: "Dans le discours de Brown, quel problème persiste malgré les élections et pousse les adversaires à s’allier?",
+  },
   "document-interpretation-004": {
     criteria: ["Expliquer les deux liens : les crises politiques poussent des adversaires à coopérer dans la Grande Coalition; cette coalition fait négocier et élaborer un projet fédéral qui conduit au Dominion. Un élément de chaque document doit soutenir la chaîne, mais une paraphrase des crises, de la coopération et des négociations suffit. Ne pas exiger tous les dirigeants, les dates, le nombre de résolutions ou les noms des deux conférences. Conserver un lien acquis et demander seulement l’autre lors d’une correction."],
     hint: "Quel problème pousse les adversaires à coopérer? Que leur gouvernement entreprend-il ensuite avec les autres colonies?",
@@ -47,8 +51,8 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
 };
 export function aanbAccompaniment(questionId: string): Accompaniment | undefined {
   const prefix = "question:acte-de-l-amerique-du-nord-britannique:";
-  if (!questionId.startsWith(prefix)) return undefined;
-  return GUIDES[questionId.slice(prefix.length)];
+  // La question sur le discours de Brown conserve son identifiant antérieur au transfert.
+  return GUIDES[questionId.startsWith(prefix) ? questionId.slice(prefix.length) : questionId];
 }
 export const AANB_ACCEPTANCE_RULES = [
   "Évaluer les obligations de la consigne et l’opération demandée; accepter les reformulations, synonymes et arrondis fidèles de quatrième secondaire. Les exemples du corrigé sont des alternatives, pas une liste entière à réciter.",

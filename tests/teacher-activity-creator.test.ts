@@ -135,14 +135,14 @@ test("expose dans l’ordre les 56 rubriques de connaissances du programme minis
   assert.deepEqual(catalog.notions.slice(-3).map(({ title }) => title), ["Dévitalisation de localités", "Relations internationales", "Ère de l’information"]);
 });
 
-test("répartit les 15 questions du gouvernement responsable entre les sections A et C", async () => {
+test("répartit les 9 questions actives du gouvernement responsable entre les sections A et C", async () => {
   const catalog = await new LocalActivityCreatorProvider("test").getCatalog();
-  const config = { ...baseConfig, notionIds: ["gouvernement-responsable"], questionCount: 15 };
+  const config = { ...baseConfig, notionIds: ["gouvernement-responsable"], questionCount: 8 };
   const eligible = getEligibleActivityQuestions(config, catalog);
   const documentIds = new Set(catalog.documents.map(({ id }) => id));
-  assert.equal(eligible.length, 14);
+  assert.equal(eligible.length, 8);
   assert.equal(eligible.filter(({ status }) => status === "approved").length, 1);
-  assert.equal(eligible.filter(({ status }) => status === "ready-for-review").length, 13);
+  assert.equal(eligible.filter(({ status }) => status === "ready-for-review").length, 7);
   assert.equal(getEligibleActivityQuestions({ ...config, workType: "development" }, catalog).length, 1);
   assert.ok(eligible.every(({ historicalDocumentIds }) => historicalDocumentIds.every((id) => documentIds.has(id))));
 });
@@ -294,6 +294,43 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   assert.match(first.question, /réponse britannique.*Rébellions/);
   assert.equal(first.guidance[0], "Je suis prêt à t’aider…");
   assert.equal(first.questionId, getEligibleActivityQuestions(unlimitedRevisionConfig, catalog)[0]?.id);
+});
+
+test("le discours de Brown est proposé uniquement sous l’AANB et reste disponible dans les anciennes activités", async () => {
+  const id = "question:gouvernement-responsable:document-interpretation-005";
+  const provider = new LocalActivityCreatorProvider("test");
+  const catalog = await provider.getCatalog();
+  const oldConfig = { ...baseConfig, notionIds: ["gouvernement-responsable"] };
+  const newConfig = { ...baseConfig, notionIds: ["acte-de-l-amerique-du-nord-britannique"] };
+  assert.ok(!getEligibleActivityQuestions(oldConfig, catalog).some(q => q.id === id));
+  const moved = getEligibleActivityQuestions(newConfig, catalog).filter(q => q.id === id);
+  assert.equal(moved.length, 1);
+  assert.deepEqual(moved[0].historicalDocumentIds, ["GR-T-007"]);
+  assert.ok(getEligibleActivityQuestions(oldConfig, await provider.getCatalog([id])).some(q => q.id === id));
+});
+
+test("conserve les cinq questions retirées du gouvernement responsable uniquement dans les activités qui les utilisaient", async () => {
+  const provider = new LocalActivityCreatorProvider("test");
+  const retired = [
+    "question:gouvernement-responsable:short-answer-003",
+    "question:gouvernement-responsable:document-interpretation-003",
+    "question:gouvernement-responsable:document-interpretation-004",
+    "question:gouvernement-responsable:short-answer-004",
+    "question:gouvernement-responsable:short-answer-006",
+  ];
+  const config = { ...baseConfig, notionIds: ["gouvernement-responsable"] };
+  const active = getEligibleActivityQuestions(config, await provider.getCatalog());
+  assert.ok(!active.some(q => retired.includes(q.id)));
+  assert.ok(active.some(q => q.id === "question:gouvernement-responsable:timeline-001"));
+  const ids = active.map(q => q.id);
+  assert.deepEqual(ids.slice(4, 6), [
+    "question:gouvernement-responsable:short-answer-008",
+    "question:gouvernement-responsable:short-answer-005",
+  ]);
+  for (const id of retired) {
+    const assigned = getEligibleActivityQuestions(config, await provider.getCatalog([id]));
+    assert.deepEqual(assigned.filter(q => retired.includes(q.id)).map(q => q.id), [id]);
+  }
 });
 
 test("retire cinq doublons des nouvelles révisions et conserve les Rébellions et la question sur les dettes", async () => {

@@ -1,3 +1,4 @@
+import { createSectionAReport } from "./section-a-report.ts";
 import { getNotionsHistoricalPeriod } from "./presentation.ts";
 import { getSocratoDatabase } from "../server/database.ts";
 import { getActivityDashboardUrl, prioritizeDashboardActivities } from "./selection.ts";
@@ -322,7 +323,10 @@ function toStudentActivity(row: ActivityRow): StudentActivity {
     actionHref: effectiveState === "completed" ? `${getActivityDashboardUrl(row.id)}#bilan` : `/eleve/activite/${encodeURIComponent(row.id)}?${params.toString()}`,
     operations,
     historicalKnowledge,
-    summary: outcome ? { state: "server_structured", strengths, consolidationTargets: summaryDetails.consolidationTargets, readingAdvice: summaryDetails.readingAdvice, recommendation, consolidationActivity: recommendation, recommendedOperationIds, recommendedHistoricalKnowledgeIds, consolidationProgress: savedConsolidationProgress } : { state: "pending", strengths: [], consolidationTargets: [], recommendation: null, consolidationActivity: null, consolidationProgress: null },
+    summary: outcome ? { state: "server_structured",
+      sectionA: effectiveState === "completed" && row.work_type !== "development"
+        ? createSectionAReport([...questionsById.values()], row.question_runtime) : undefined,
+      strengths, consolidationTargets: summaryDetails.consolidationTargets, readingAdvice: summaryDetails.readingAdvice, recommendation, consolidationActivity: recommendation, recommendedOperationIds, recommendedHistoricalKnowledgeIds, consolidationProgress: savedConsolidationProgress } : { state: "pending", strengths: [], consolidationTargets: [], recommendation: null, consolidationActivity: null, consolidationProgress: null },
   };
 }
 

@@ -41,8 +41,8 @@ const BOERS_B_SOURCE_DOCUMENTS = [
     },
     excerpt(8, FIRST_WORLD_WAR_CONSCRIPTION_DOCUMENTS[0], null, "premiere-guerre-mondiale", "À écarter : la Loi du service militaire de 1917 impose un recrutement obligatoire pendant la Première Guerre mondiale. Ce n’est pas le mode de recrutement de l’expédition de 1899."),
     {
-      number: 9, title: "Un appel au financement", date: "1918", author: poster.authorLabel ?? "", source: `Source primaire : ${poster.sourceLabel} ${poster.rightsLabel ?? ""}`, urls: [...poster.sourceUrls ?? []],
-      image: { src: poster.content.localSrc, width: 2601, height: 3806, alt: "Affiche canadienne montrant trois femmes françaises tirant une charrue, avec les mots Elles servent la France et Souscrivons à l’Emprunt de la Victoire.", caption: "Affiche canadienne invitant à souscrire à l’Emprunt de la Victoire." },
+      number: 9, title: "Un appel au financement", date: poster.dateLabel ?? "", author: poster.authorLabel ?? "", source: `Source primaire : ${poster.sourceLabel} ${poster.rightsLabel ?? ""}`, urls: [...poster.sourceUrls ?? []],
+      image: { src: poster.content.localSrc, width: 546, height: 800, alt: poster.content.alt, caption: poster.content.visibleCaption ?? poster.content.description },
       supports: null, context: "premiere-guerre-mondiale", correction: "À écarter : cet appel à l’Emprunt de la Victoire concerne la Première Guerre mondiale. Il ne documente pas les frais de transport du contingent envoyé en Afrique du Sud.",
     },
     excerpt(10, WESTMINSTER_AUTONOMY_1931_DOCUMENTS[1], null, "entre-deux-guerres", "À écarter : le Statut de Westminster de 1931 concerne l’autonomie législative des dominions. Il ne décrit pas la décision canadienne de 1899 ni les réactions à cette expédition."),

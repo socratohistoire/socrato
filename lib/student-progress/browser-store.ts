@@ -29,6 +29,7 @@ function isStudentProgressContract(value: unknown): value is StudentProgressCont
       && [0, 1, 2].includes(Number(item.hintLevel)) && Number.isInteger(item.hintRequestCount) && Number(item.hintRequestCount) >= 0
       && Number.isInteger(item.nonExploitableCount) && Number(item.nonExploitableCount) >= 0
       && ["presented", "awaiting_response", "completed"].includes(String(item.status))
+      && (item.resultStatus === undefined || RESULT_STATUSES.has(String(item.resultStatus)))
       && (item.skippedWithoutEvaluation === undefined || typeof item.skippedWithoutEvaluation === "boolean");
   });
   return (record.schemaVersion === LEGACY_STUDENT_PROGRESS_CONTRACT_VERSION || record.schemaVersion === STUDENT_PROGRESS_CONTRACT_VERSION || record.schemaVersion === STUDENT_PROGRESS_CONVERSATION_VERSION)
@@ -85,6 +86,7 @@ export function createStudentProgressContract(
       ...(instructionOmissionObserved ? { instructionOmissionObserved, omittedInstructionElements: [...(omittedInstructionElements ?? [])] } : {}),
       ...(observedDifficulties?.length ? { observedDifficulties: [...observedDifficulties] } : {}),
       ...(skippedWithoutEvaluation ? { skippedWithoutEvaluation: true } : {}),
+      ...(result ? { resultStatus: result.status } : {}),
       ...(result?.questionPrompt ? { questionPrompt: result.questionPrompt } : {}),
     })),
     operationResults: state.summary?.operationResults ?? resultEntries(operationResults),
@@ -157,7 +159,7 @@ export function restoreStudentProgress(state: PedagogicalSessionState, progress:
     } : question;
     if (!completedIds.has(question.questionId)) return restoredQuestion;
     if (runtime?.skippedWithoutEvaluation) return { ...restoredQuestion, status: "completed" as const, skippedWithoutEvaluation: true };
-    const status = operationStatuses.get(question.primaryOperationId)
+    const status = runtime?.resultStatus ?? operationStatuses.get(question.primaryOperationId)
       ?? question.historicalKnowledgeIds.map((id) => knowledgeStatuses.get(id)).find(Boolean)
       ?? "to_consolidate";
     return {

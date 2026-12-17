@@ -932,23 +932,16 @@ test("guide l’élève sous la chaîne après une tentative imparfaite", () => 
   assert.match(cssSource, /\.causal-chain-socrato-help\{[^}]*border-radius:18px/);
 });
 
-test("recadre les caricatures verticales dans leurs vignettes sans recadrer la vue agrandie", () => {
-  assert.match(cssSource, /\.document-visual-viewport:has\(\.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\]\)[^{]*\{height:126px/);
-  assert.match(cssSource, /\.stacked-document \.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\][^{]*\{width:100%;height:96px[^}]*object-fit:cover;object-position:center 43%\}/);
+test("place la caricature complète de La Fontaine à gauche de sa traduction dans la fiche et la vue agrandie", () => {
+  assert.match(cssSource, /\.stacked-document \.historical-document-figure\[data-document-id="GR-I-006"\],\s*\.document-modal \.historical-document-figure\[data-document-id="GR-I-006"\] \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\)/);
+  assert.match(cssSource, /\[data-document-id="GR-I-006"\] > \.historical-document-image \{[^}]*height: 100%;[^}]*object-fit: contain/);
   assert.match(cssSource, /\.stacked-document \.historical-document-image\[src\$="gr-here-we-go\.jpg"\][^{]*\{width:100%;height:96px[^}]*object-fit:cover;object-position:center 43%\}/);
-  assert.match(cssSource, /\.document-modal \.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\][^{]*\{[^}]*width:auto!important[^}]*height:100%!important[^}]*object-fit:contain/);
-  assert.match(cssSource, /\.document-modal \.historical-document-figure:has\(\.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\]\)[^{]*\{display:grid;grid-template-rows:minmax\(0,1fr\) auto/);
 });
 
 test("relie la loi d’indemnisation à la mobilisation tory avec un troisième document", () => {
   assert.match(questionCatalogSource, /const rebellionLossesConsequencesDocumentIds = \[RESPONSIBLE_GOVERNMENT_CANADIEN_PARLIAMENT_FIRE_DOCUMENT\.id, manFiredParliamentCartoon\.id, RESPONSIBLE_GOVERNMENT_TORY_MOBILIZATION_DOCUMENT\.id\];/);
   assert.match(questionCatalogSource, /la colère et la mobilisation des Tories, puis l’incendie du Parlement/);
   assert.match(questionCatalogSource, /La caricature peut servir d’appui, mais tu n’es pas obligé de l’utiliser/);
-});
-
-test("agrandit la caricature restante lorsque la question comporte deux documents", () => {
-  assert.match(cssSource, /\.stacked-document-list:has\(>\.stacked-document:nth-child\(2\):last-child\)[^{]*\.document-visual-viewport:has\(\.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\]\)[^{]*\{height:230px;min-height:230px\}/);
-  assert.match(cssSource, /\.stacked-document-list:has\(>\.stacked-document:nth-child\(2\):last-child\) \.historical-document-image\[src\$="gr-man-fired-parliament\.jpg"\]\{width:100%;height:200px;min-height:200px;object-fit:contain/);
 });
 
 test("le dossier développé de section C laisse la molette et le toucher faire défiler la page", async () => {

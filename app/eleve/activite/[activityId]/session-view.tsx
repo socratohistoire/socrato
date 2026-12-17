@@ -11,6 +11,7 @@ import { saveConsolidationOutcomeToDatabase, saveStudentOutcomeToDatabase, saveS
 import { analyzeAuthorizedConsolidationCoachTurn, analyzeAuthorizedStudentResponse } from "../analysis-actions";
 import { personalizeCompletedStudentSummary } from "../summary-actions";
 import { analyzeTeacherTestResponse } from "@/app/teacher/api-test/actions";
+import { createSectionAReport } from "@/lib/student-dashboard/section-a-report";
 import { createStudentProgressContract, restoreStudentProgress } from "@/lib/student-progress";
 import { createConfiguredDataRepository } from "@/lib/data-repository";
 import { createDemoPedagogicalDefinition, createPedagogicalFeedback, createPedagogicalSession, finalizePedagogicalSession, LocalDeterministicResponseAnalyzer, MAX_EXPLICIT_HINT_LEVEL, MAX_PEDAGOGICAL_ATTEMPTS, pedagogicalQuestionAttemptLimit, requestNextHint, skipQuestionAfterAnalysisUnavailable, submitStudentResponse, type PedagogicalSessionState, type ResponseAnalyzer } from "@/lib/pedagogical-session-engine";
@@ -992,7 +993,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
         const outcomeResult = await saveStudentOutcomeToDatabase(state.summary);
         if (!outcomeResult.ok) throw new Error(outcomeResult.error);
       } else {
-        await createConfiguredDataRepository(window.localStorage).saveStudentOutcome(state.summary);
+        const summary = { ...state.summary, sectionA: createSectionAReport(data.questions, state.questionStates) };
+        await createConfiguredDataRepository(window.localStorage).saveStudentOutcome(summary);
       }
     } catch {
       setPersistenceMessage(isDevelopment ? "Ta réponse n’a pas pu être enregistrée. Réessaie avant de quitter." : "Ton bilan n’a pas pu être enregistré. Réessaie avant de quitter.");
@@ -1063,10 +1065,18 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   );
 
   function renderMultipleChoiceResponse(useFullPanel = false) {
+    const showNext = activeQuestionState.status === "completed" && engineState.currentQuestionIndex < data.questions.length - 1;
     return (
-      <section ref={choiceFeedbackRef} className={`multiple-choice-response${useFullPanel ? " multiple-choice-socrato-panel" : ""}`} aria-label="Validation du choix de réponse">
-        {questionDocuments.length === 0 || !choiceFeedback ? <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div> : null}
-        {choiceFeedback ? <div className={choiceFeedback.startsWith("Bonne") ? "choice-feedback-correct" : "choice-feedback-retry"} role="status"><strong>Socrato</strong><p>{choiceFeedback}</p>{activeQuestionState.status === "completed" && engineState.currentQuestionIndex < data.questions.length - 1 ? nextQuestionButton : null}</div> : null}
+      <section ref={choiceFeedbackRef} className={`multiple-choice-response${useFullPanel && !choiceFeedback ? " multiple-choice-socrato-panel" : ""}`} aria-label="Validation du choix de réponse">
+        {choiceFeedback ? (
+          <div className={choiceFeedback.startsWith("Bonne") ? "choice-feedback-correct" : "choice-feedback-retry"} role="status">
+            <strong>Socrato</strong>
+            <p>{choiceFeedback}</p>
+          </div>
+        ) : (
+          <div className="multiple-choice-socrato-welcome"><article><strong>Socrato</strong><p>{SOCRATO_INITIAL_RESPONSE_PROMPT}</p></article></div>
+        )}
+        {choiceFeedback && showNext ? nextQuestionButton : null}
         {completionReady && engineState.summary ? <SessionCompletionLink href={completionHref} onPreview={temporaryDashboard ? openPreview : undefined} /> : null}
       </section>
     );
@@ -1100,7 +1110,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
 
   return (
     <>
-    {previewOpen && engineState.summary ? <PreviewDashboard data={data} summary={engineState.summary} /> : null}
+    {previewOpen && engineState.summary ? <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} /> : null}
     <main style={previewOpen ? { display: "none" } : undefined} data-question-id={question.id} ref={sessionRootRef} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
       {teacherPreview && !teacherApiTest ? <nav className="teacher-preview-navigation" aria-label="Navigation du test enseignant"><strong>Mode test enseignant · aucune réponse enregistrée</strong><div><button type="button" disabled={engineState.currentQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button><span>{progress.current === progress.total ? `Dernière question · ${progress.current} sur ${progress.total}` : `Question ${progress.current} sur ${progress.total}`}</span><button type="button" disabled={engineState.currentQuestionIndex >= data.questions.length - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button><button type="button" className="teacher-preview-close" onClick={exitTeacherPreview}>Fermer l’aperçu</button></div></nav> : null}
       <header ref={sessionHeaderRef} className="session-header">
@@ -1184,8 +1194,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                   ))}
                 </div>
               ) : null}
-              {isMultipleChoice && (questionDocuments.length === 0 || activeQuestionState.status !== "completed") ? <div className="multiple-choice-actions">
-                <button type="button" className="multiple-choice-check" disabled={!selectedAnswer || activeQuestionState.status === "completed"} onClick={() => void verifyMultipleChoiceAnswer()}>Vérifier ma réponse</button>
+              {isMultipleChoice && activeQuestionState.status !== "completed" ? <div className="multiple-choice-actions">
+                <button type="button" className="multiple-choice-check" disabled={!selectedAnswer} onClick={() => void verifyMultipleChoiceAnswer()}>Vérifier ma réponse</button>
               </div> : null}
               {question.answerOptions?.some(option => option.imageCredit) ? <details className="map-source-details"><summary>Détails</summary>{[...new Set(question.answerOptions.map(option => option.imageCredit).filter(Boolean))].map(credit => <p key={credit}>{credit}</p>)}<a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank" rel="noreferrer">Consulter la licence</a></details> : null}
               {currentHint ? <p className="local-hint" role="status">{currentHint}</p> : null}
@@ -1815,7 +1825,14 @@ function InteractiveTimelineQuestion({ highlightScope, question, continuation, o
     })}</div>
     <section className="timeline-card-pool" aria-labelledby="timeline-cards-title"><header><div><h2 id="timeline-cards-title">Cartes à placer</h2><p>{interaction.entries.length - assignedEntryIds.size} restante{interaction.entries.length - assignedEntryIds.size > 1 ? "s" : ""}</p></div><span>Sélectionne ou fais glisser une carte</span></header><div>{shuffledEntries.filter(({ id }) => !assignedEntryIds.has(id)).map((entry) => <button key={entry.id} type="button" draggable={!completed} aria-pressed={selectedEntryId === entry.id} onDragStart={(event) => beginDrag(event, entry.id)} onClick={() => setSelectedEntryId(entry.id)}><TimelineEntryVisual entry={entry} width={320} height={190} /><span><strong>{entry.title}</strong></span></button>)}</div></section>
     <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
-      <div className="timeline-question__actions">{classroomMode && !completed ? <button type="button" className="timeline-reveal-answer" onClick={revealTimelineAnswer}>Afficher la réponse</button> : null}<button type="button" disabled={placedCount !== interaction.dates.length || completed} onClick={verifyTimeline}>{completed ? "Réponse vérifiée" : attempts === 0 ? "Vérifier mes réponses" : "Vérifier ma deuxième tentative"}</button></div>
+      <div className="timeline-question__actions">
+        {classroomMode && !completed && question.id !== "question:gouvernement-responsable:timeline-001" ? (
+          <button type="button" className="timeline-reveal-answer" onClick={revealTimelineAnswer}>Afficher la réponse</button>
+        ) : null}
+        <button type="button" disabled={placedCount !== interaction.dates.length || completed} onClick={verifyTimeline}>
+          {completed ? "Réponse vérifiée" : attempts === 0 ? "Vérifier mes réponses" : "Vérifier ma deuxième tentative"}
+        </button>
+      </div>
     </InteractiveFooter>
   </section>;
 }

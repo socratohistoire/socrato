@@ -15,25 +15,22 @@ export default {
     ["Une exclusion malgré la responsabilité ministérielle", ["GR-T-001-P1"], "Qui peut participer aux élections?", "Explique pourquoi la confiance des élus ne garantit pas à tout le monde le droit de voter."],
   ],
   "question:gouvernement-responsable:short-answer-008": [
-    ["Décision d’Elgin et majorité réformiste", ["GR-T-005"], "À qui Elgin confie-t-il le ministère?", "Quel lien unit les dirigeants qu’il nomme et la majorité de l’Assemblée?"],
+    ["Lien entre l’appui des élus au ministère et la décision d’Elgin", ["GR-T-015"], "Pourquoi Elgin laisse-t-il ces ministres gouverner?", "Sur quel appui les ministres peuvent-ils compter et en quoi cela influence-t-il Elgin?"],
+    ["Un fait précis au choix : nomination de La Fontaine et Baldwin ou décision sur la loi d’indemnisation", ["GR-T-005", "GR-T-015"], "Quelle décision précise d’Elgin illustre ton explication?", "Quel geste du gouverneur peux-tu relever dans l’avis de nomination ou dans sa correspondance?"],
   ],
   "question:gouvernement-responsable:document-interpretation-004": [
     ["Choix d’un ministère soutenu par les élus", ["GR-T-006"], "Quelle attitude Elgin adopte-t-il envers ses ministres?", "Pourquoi la confiance du Parlement guide-t-elle sa décision?"],
-  ],
-  "question:gouvernement-responsable:document-interpretation-005": [
-    ["Objectif de la coalition", ["GR-T-007"], "Quel problème persiste malgré les élections?", "Pourquoi des adversaires acceptent-ils de collaborer pour sortir de cette situation?"],
   ],
   "question:gouvernement-responsable:short-answer-004": [
     ["Différence entre les décisions", ["GR-T-002", "GR-T-003"], "Comment chaque gouverneur réagit-il à l’avis de ses ministres?", "Compare le refus de 1843 à la décision concernant la loi de 1849."],
     ["Continuité dans la fonction", ["GR-T-002", "GR-T-003"], "Quel rôle conserve le gouverneur dans les deux cas?", "Distingue la fonction officielle de la manière d’exercer le pouvoir."],
   ],
   "question:gouvernement-responsable:short-answer-005": [
-    ["Majorités fragiles et instabilité", ["GR-T-011", "GR-T-012"], "Que risque un ministère qui perd ses appuis?", "Comment des défaites répétées en Chambre affectent-elles la durée des gouvernements?"],
-    ["Lien avec la coalition", ["GR-T-013", "GR-T-007"], "Pourquoi changer de stratégie en 1864?", "Comment une alliance entre adversaires pourrait-elle remédier aux chutes de ministères?"],
+    ["De la perte des appuis parlementaires aux changements fréquents de gouvernement", ["GR-T-011", "GR-T-012"], "Comment la perte d’appuis à l’Assemblée peut-elle entraîner un changement de gouvernement?", "Que fait le ministère après le vote défavorable et qu’arrive-t-il si cette situation se répète?"],
+    ["De l’instabilité persistante à l’alliance entre adversaires en 1864", ["GR-T-007"], "Pourquoi les changements répétés de gouvernement poussent-ils des adversaires à s’allier?", "D’après Brown, quel problème les élections successives n’ont-elles pas réglé et que cherchent les adversaires en s’alliant?"],
   ],
   "question:gouvernement-responsable:document-interpretation-001": [
-    ["Détail visible du sinistre", ["GR-I-002"], "Que vois-tu sur l’image du Parlement?", "Nomme un détail visible des lieux ou de la foule."],
-    ["Décision d’Elgin et réaction", ["GR-T-004"], "Quelle décision provoque la colère des opposants?", "Relie le sort de la loi d’indemnisation aux événements représentés."],
+    ["Approbation de la loi d’indemnisation par Elgin", ["GR-T-016"], "Qu’annonce-t-on à la foule au sujet du projet contesté?", "Que peux-tu déduire de la décision d’Elgin en voyant le projet parmi les nouvelles lois?"],
   ],
   "question:gouvernement-responsable:short-answer-006": [
     ["Une conséquence précise", [], "Comment les opposants réagissent-ils à la sanction de la loi?", "Pense à ce qui se passe à Montréal après la décision d’Elgin."],

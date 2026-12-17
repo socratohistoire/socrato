@@ -23,7 +23,8 @@ test("le schéma distingue l’objet et deux mises en relation de trois élémen
 test("dix documents, six utiles, quatre à discriminer dont exactement deux de la Seconde Guerre mondiale", () => {
   assert.deepEqual(PGM_B_DOCUMENTS.map(d => d.number), [1,2,3,4,5,6,7,8,9,10]);
   const poster = PGM_B_DOCUMENTS.find(d => d.number === 9)!.image!;
-  assert.match(poster.caption, /France/);
+  assert.match(poster.caption, /soldat.*population canadienne/i);
+  assert.match(poster.alt, /Souscrivez à l’Emprunt de la Victoire/);
   assert.doesNotMatch(poster.caption, /prêt|obligations|financement/i);
   const excluded = PGM_B_DOCUMENTS.filter(d => expectedPgmBDocumentChoice(d.number) === "exclude");
   assert.deepEqual(excluded.map(d => d.number), [3,6,8,10]);

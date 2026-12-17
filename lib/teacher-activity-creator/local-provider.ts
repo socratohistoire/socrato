@@ -1,5 +1,5 @@
 import { ACTE_UNION_CAUSAL_PILOT_DOCUMENTS, ACTE_UNION_DOCUMENTS } from "../student-learning-session/document-catalog.ts";
-import { PEDAGOGICAL_QUESTION_CATALOG } from "../pedagogical-reference/question-catalog.ts";
+import { PEDAGOGICAL_QUESTION_CATALOG, BRITISH_NORTH_AMERICA_ACT_BROWN_COALITION_QUESTION } from "../pedagogical-reference/question-catalog.ts";
 import { INTELLECTUAL_OPERATIONS } from "../pedagogical-reference/intellectual-operations.ts";
 import { createLocalTeacherDashboardData } from "../teacher-dashboard/local-provider.ts";
 import { SECONDARY_FOUR_NOTIONS } from "./secondary-four-notions.ts";
@@ -19,6 +19,11 @@ const retiredQuestions = new Set([
   "question:acte-union:multiple-choice-005",
   "question:acte-union:document-interpretation-007",
   "question:acte-union:multiple-choice-008",
+  "question:gouvernement-responsable:short-answer-003",
+  "question:gouvernement-responsable:document-interpretation-003",
+  "question:gouvernement-responsable:document-interpretation-004",
+  "question:gouvernement-responsable:short-answer-004",
+  "question:gouvernement-responsable:short-answer-006",
 ]);
 
 export class LocalActivityCreatorProvider {
@@ -29,13 +34,19 @@ export class LocalActivityCreatorProvider {
       throw new Error("The local activity-creator provider is disabled in production.");
     }
     const dashboard = createLocalTeacherDashboardData();
+    // Les anciennes activités peuvent encore demander le discours de Brown sous son ancienne notion.
+    const questions = PEDAGOGICAL_QUESTION_CATALOG
+      .filter(({ id }) => !retiredQuestions.has(id) || existingQuestionIds.includes(id))
+      .map(question => question.id === BRITISH_NORTH_AMERICA_ACT_BROWN_COALITION_QUESTION.id && existingQuestionIds.includes(question.id)
+        ? { ...question, relatedKnowledgeHeadingIds: [...question.relatedKnowledgeHeadingIds, "gouvernement-responsable"] }
+        : question);
     return {
       source: "local_demo",
       groups: dashboard.groups.map(({ id, name }) => ({ id, name })),
       notions: SECONDARY_FOUR_NOTIONS,
       operations: INTELLECTUAL_OPERATIONS.map(({ id, officialLabel }) => ({ id, label: officialLabel })),
       documents: [...ACTE_UNION_CAUSAL_PILOT_DOCUMENTS, ...ACTE_UNION_DOCUMENTS, ...INTELLECTUAL_OPERATION_LEARNING_DOCUMENTS],
-      questions: [...PEDAGOGICAL_QUESTION_CATALOG.filter(({ id }) => !retiredQuestions.has(id) || existingQuestionIds.includes(id)), CAUSES_CONSEQUENCES_LEARNING_QUESTION],
+      questions: [...questions, CAUSES_CONSEQUENCES_LEARNING_QUESTION],
     };
   }
 }

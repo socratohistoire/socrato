@@ -38,6 +38,7 @@ function validProgress(value: unknown): value is StudentProgressContract {
       && [0, 1, 2].includes(Number(question.hintLevel)) && Number.isInteger(question.hintRequestCount) && Number(question.hintRequestCount) >= 0
       && Number.isInteger(question.nonExploitableCount) && Number(question.nonExploitableCount) >= 0
       && ["presented", "awaiting_response", "completed"].includes(String(question.status))
+      && (question.resultStatus === undefined || RESULT_STATUSES.has(String(question.resultStatus)))
       && (question.skippedWithoutEvaluation === undefined || typeof question.skippedWithoutEvaluation === "boolean");
   });
   return (item.schemaVersion === 1 || item.schemaVersion === 2 || item.schemaVersion === 3) && typeof item.activityId === "string" && typeof item.notionId === "string"
