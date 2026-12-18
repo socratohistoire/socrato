@@ -28,11 +28,18 @@ function TeacherStrategyEntry({ entry }: { entry: string }) {
   </div>;
 }
 
-export default async function StoredTeacherStudentPage({ params }: { params: Promise<{ groupId: string; studentId: string }> }) {
+export default async function StoredTeacherStudentPage({ params, searchParams }: {
+  params: Promise<{ groupId: string; studentId: string }>;
+  searchParams: Promise<{ activity?: string | string[] }>;
+}) {
   const { groupId, studentId } = await params;
   if (!SAFE_ID.test(groupId) || !SAFE_ID.test(studentId) || groupId.length > 80 || studentId.length > 80) notFound();
   const teacher = await requireTeacherActor();
-  const student = await getStoredTeacherStudentDetail(teacher, groupId, studentId);
+  const { activity } = await searchParams;
+  if (activity !== undefined && (typeof activity !== "string" || !SAFE_ID.test(activity) || activity.length > 160)) notFound();
+  const student = activity
+    ? await getStoredTeacherStudentDetail(teacher, groupId, studentId, activity)
+    : await getStoredTeacherStudentDetail(teacher, groupId, studentId);
   if (!student) notFound();
   const initials = teacher.displayName.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
   const groupHref = `/teacher/groups/${encodeURIComponent(groupId)}`;

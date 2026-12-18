@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { filterTeacherGroupStudents, isAuthorizedLocalTeacherGroupContext, isSafeTeacherContextId, LocalTeacherGroupDetailProvider, TEACHER_GROUP_STATE_LABELS, createTeacherGroupDetailViewModel, isLocalTeacherGroupDetailEnabled } from "../lib/teacher-group-detail/index.ts";
+import { studentProgressPercentage, filterTeacherGroupStudents, isAuthorizedLocalTeacherGroupContext, isSafeTeacherContextId, LocalTeacherGroupDetailProvider, TEACHER_GROUP_STATE_LABELS, createTeacherGroupDetailViewModel, isLocalTeacherGroupDetailEnabled } from "../lib/teacher-group-detail/index.ts";
 
 const routeSource = readFileSync("app/teacher/activities/[activityId]/groups/[groupId]/page.tsx", "utf8");
 const viewSource = readFileSync("app/teacher/activities/[activityId]/groups/[groupId]/teacher-group-detail-view.tsx", "utf8");
@@ -60,6 +60,37 @@ test("combine les filtres de priorité et d’état avec un état vide", async (
   assert.deepEqual(filterTeacherGroupStudents(students, "high", "in_progress").map(({ displayLabel }) => displayLabel), ["Sofia P. (fictive)"]);
   assert.equal(filterTeacherGroupStudents(students, "high", "not_started").length, 0);
   assert.match(viewSource, /Aucun élève ne correspond à ces filtres/);
+});
+
+test("inclut chaque élève une seule fois même si plusieurs activités sont en cours", async () => {
+  const { students } = await localViewModel();
+  const personal = { id: "personal-1", title: "Révision personnalisée", personal: true, publishedDate: "16/12/2026", progressPercentage: studentProgressPercentage(false, 2, 9) };
+  const group = { ...personal, id: "group-1", personal: false, progressPercentage: studentProgressPercentage(false, 4, 5) };
+  const rows = [
+    { ...students[0], activityState: "not_started" as const, ongoingActivities: [personal] },
+    { ...students[1], activityState: "completed" as const, ongoingActivities: [group, personal] },
+    { ...students[2], activityState: "in_progress" as const, ongoingActivities: [group] },
+    { ...students[3], activityState: "not_started" as const, ongoingActivities: [] },
+  ];
+  const active = filterTeacherGroupStudents(rows, "all", "in_progress");
+  assert.equal(active.length, 3);
+  assert.deepEqual(active.find(s => s.id === rows[1].id)?.ongoingActivities?.map(a => a.progressPercentage), [80, 22]);
+  assert.deepEqual(filterTeacherGroupStudents(rows, "all", "group_in_progress"), [rows[2]]);
+  assert.equal(studentProgressPercentage(false, 0, 9), 0);
+  assert.equal(studentProgressPercentage(false, 9, 9), 99);
+  assert.equal(studentProgressPercentage(true, 9, 9), 100);
+});
+
+test("la liste vérifie la dernière session et les affectations avant de montrer la progression", () => {
+  const query = storedGroupsServerSource.split("as items")[1].split(") ongoing on true")[0];
+  assert.match(query, /distinct on \(sp.activity_id\)[\s\S]*sp.student_id = s.id and sp.group_id = g.id[\s\S]*order by sp.activity_id, sp.updated_at desc/);
+  assert.match(query, /a.teacher_id = g.teacher_id/);
+  assert.match(query, /a.publication_status = 'published' and latest.state = 'in_progress'/);
+  assert.match(query, /aga.id = 'personal-' \|\| a.id \|\| '-' \|\| s.id/);
+  assert.match(query, /not exists .*student_outcomes/);
+  assert.match(viewSource, /ongoingActivities.map/);
+  assert.match(viewSource, /encodeURIComponent\(activity.id\)/);
+  assert.match(storedGroupsServerSource, /student.activity_id !== activityId/);
 });
 
 test("présente les trois états et les deux priorités sans détail pédagogique excessif", async () => {

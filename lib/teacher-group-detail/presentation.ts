@@ -7,8 +7,18 @@ export const TEACHER_GROUP_STATE_LABELS: Record<TeacherGroupActivityState, strin
   not_started: "Non commencée",
 };
 
+export function studentProgressPercentage(completed: boolean, current: number | null, total: number | null) {
+  if (completed) return 100;
+  return total && total > 0 ? Math.max(0, Math.min(99, Math.round(((current ?? 0) / total) * 100))) : 0;
+}
+
 export function filterTeacherGroupStudents(students: readonly TeacherGroupStudent[], priority: TeacherGroupPriorityFilter, state: TeacherGroupStateFilter) {
-  return students.filter((student) => (priority === "all" || student.priority === priority) && (state === "all" || student.activityState === state)).sort(compareStudentsByFamilyName);
+  return students.filter((student) => {
+    if (priority !== "all" && student.priority !== priority) return false;
+    if (state === "in_progress" && student.ongoingActivities) return student.ongoingActivities.length > 0;
+    if (state === "group_in_progress") return student.activityState === "in_progress";
+    return state === "all" || student.activityState === state;
+  }).sort(compareStudentsByFamilyName);
 }
 
 export function createTeacherGroupDetailViewModel(record: TeacherGroupDetailRecord): TeacherGroupDetailViewModel {

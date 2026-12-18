@@ -1,4 +1,5 @@
 import { getSocratoDatabase } from "./database";
+import { studentProgressPercentage } from "../teacher-group-detail/presentation";
 import type { TeacherActor } from "../authentication/teacher-session";
 import type { TeacherGroupDetailRecord } from "../teacher-group-detail/types";
 import { INTELLECTUAL_OPERATIONS } from "../pedagogical-reference/intellectual-operations";
@@ -126,6 +127,15 @@ export async function listStoredGroupStudentAliases(teacherId: string, groupId: 
   } catch { return []; }
 }
 
+type OngoingActivityRow = {
+  id: string;
+  title: string;
+  personal: boolean;
+  published_date: string;
+  current_question_index: number;
+  total_questions: number;
+};
+
 export async function getStoredTeacherGroupDetail(teacher: TeacherActor, groupId: string): Promise<TeacherGroupDetailRecord | null> {
   try {
     const sql = getSocratoDatabase();
@@ -142,8 +152,9 @@ export async function getStoredTeacherGroupDetail(teacher: TeacherActor, groupId
       limit 1
     `;
     const activity = activities[0] ?? null;
-    const students = await sql<{ id: string; display_alias: string; activity_state: "completed" | "in_progress" | "not_started" | null; current_question_index: number | null; total_questions: number | null; outcome_summary: unknown; operation_results: unknown; historical_knowledge_results: unknown; question_runtime: StudentQuestionRuntimeProgress[] | null }[]>`
-      select s.id, s.display_alias, progress.state as activity_state,
+    const students = await sql<{ id: string; display_alias: string; ongoing: OngoingActivityRow[]; activity_state: "completed" | "in_progress" | "not_started" | null; current_question_index: number | null; total_questions: number | null; outcome_summary: unknown; operation_results: unknown; historical_knowledge_results: unknown; question_runtime: StudentQuestionRuntimeProgress[] | null }[]>`
+      select s.id, s.display_alias, coalesce(ongoing.items, '[]'::jsonb) as ongoing,
+        case when progress.outcome_summary is not null then 'completed' else progress.state end as activity_state,
         progress.current_question_index, progress.total_questions, progress.outcome_summary,
         progress.operation_results, progress.historical_knowledge_results, progress.question_runtime
       from socrato.students s
@@ -156,17 +167,37 @@ export async function getStoredTeacherGroupDetail(teacher: TeacherActor, groupId
         left join socrato.student_outcomes outcomes on outcomes.session_id = sp.session_id
         where sp.student_id = s.id and sp.group_id = g.id
           and sp.activity_id = ${activity?.id ?? "no-activity"}
-        order by sp.updated_at desc
+        order by sp.updated_at desc, sp.session_id desc
         limit 1
       ) progress on true
-      where g.id = ${groupId} and g.teacher_id = ${teacher.id} and s.archived_at is null
+      left join lateral (
+        -- Pick the latest session before filtering, so finished work never resurfaces.
+        select jsonb_agg(jsonb_build_object(
+          'id', a.id, 'title', a.title, 'personal', aga.id like 'personal-%',
+          'published_date', to_char(a.published_at at time zone 'America/Toronto', 'DD/MM/YYYY'),
+          'current_question_index', latest.current_question_index, 'total_questions', latest.total_questions
+        ) order by latest.updated_at desc, a.id) as items
+        from (
+          select distinct on (sp.activity_id) sp.activity_id, sp.session_id, sp.state,
+            sp.current_question_index, sp.total_questions, sp.updated_at
+          from socrato.student_progress sp
+          where sp.student_id = s.id and sp.group_id = g.id
+          order by sp.activity_id, sp.updated_at desc, sp.session_id desc
+        ) latest
+        join socrato.activities a on a.id = latest.activity_id and a.teacher_id = g.teacher_id
+        join socrato.activity_group_assignments aga on aga.activity_id = a.id and aga.group_id = g.id
+        where a.publication_status = 'published' and latest.state = 'in_progress'
+          and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || s.id)
+          and not exists (select 1 from socrato.student_outcomes o where o.session_id = latest.session_id and o.summary is not null)
+      ) ongoing on true
+      where g.id = ${groupId} and g.teacher_id = ${teacher.id} and g.archived_at is null and s.archived_at is null
       order by s.display_alias asc
     `;
     const completedStudentCount = students.filter(({ activity_state }) => activity_state === "completed").length;
     const startedStudentCount = students.filter(({ activity_state }) => activity_state === "in_progress").length;
     const initials = teacher.displayName.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
     return {
-      source: "server", activityId: activity?.id ?? "no-activity", activityTitle: activity?.title ?? "Aucune activité en cours", groupId, groupName: group.name,
+      source: "server", activityId: activity?.id ?? "no-activity", activityTitle: activity?.title ?? "Aucune activité de groupe publiée", groupId, groupName: group.name,
       completedStudentCount, targetedStudentCount: students.length,
       socratoSummary: activity
         ? { mastery: completedStudentCount > 0 ? `${completedStudentCount} élève${completedStudentCount > 1 ? "s ont" : " a"} terminé l’activité.` : startedStudentCount > 0 ? `${startedStudentCount} élève${startedStudentCount > 1 ? "s ont" : " a"} commencé l’activité.` : "Aucun élève n’a encore commencé l’activité.", mainChallenge: "Les résultats apparaîtront au fur et à mesure de la participation." }
@@ -190,17 +221,24 @@ export async function getStoredTeacherGroupDetail(teacher: TeacherActor, groupId
         return ({
         id: student.id,
         displayLabel: student.display_alias,
+        ongoingActivities: student.ongoing.map(item => ({
+          id: item.id,
+          title: activityTitleWithoutStudentIdentity(item.title),
+          personal: item.personal,
+          publishedDate: item.published_date,
+          progressPercentage: studentProgressPercentage(false, item.current_question_index, item.total_questions),
+        })),
         activityState: student.activity_state ?? "not_started",
         priority: assessment.level,
         mainDifficulty: student.activity_state === "completed" ? completedDifficulty : student.activity_state === "in_progress" ? "Bilan en préparation" : "Aucun résultat disponible",
-        progressPercentage: student.activity_state === "completed" ? 100 : student.total_questions ? Math.min(99, Math.round(((student.current_question_index ?? 0) / student.total_questions) * 100)) : 0,
+        progressPercentage: studentProgressPercentage(student.activity_state === "completed", student.current_question_index, student.total_questions),
         studentDetailHref: `/teacher/groups/${encodeURIComponent(groupId)}/students/${encodeURIComponent(student.id)}`,
       }); }).sort(compareStudentsByFamilyName),
     };
   } catch { return null; }
 }
 
-export async function getStoredTeacherStudentDetail(teacher: TeacherActor, groupId: string, studentId: string): Promise<StoredTeacherStudentDetail | null> {
+export async function getStoredTeacherStudentDetail(teacher: TeacherActor, groupId: string, studentId: string, activityId?: string): Promise<StoredTeacherStudentDetail | null> {
   try {
     const sql = getSocratoDatabase();
     const rows = await sql<{ student_id: string; display_alias: string; group_id: string; group_name: string; activity_id: string | null; activity_title: string | null; activity_notion_ids: string[] | null; question_ids: string[] | null; activity_state: "completed" | "in_progress" | "not_started" | null; current_question_index: number | null; total_questions: number | null; operation_results: unknown; historical_knowledge_results: unknown; question_runtime: StudentQuestionRuntimeProgress[] | null; outcome_summary: unknown }[]>`
@@ -212,14 +250,19 @@ export async function getStoredTeacherStudentDetail(teacher: TeacherActor, group
       join socrato.group_memberships gm on gm.student_id = s.id and gm.active = true
       join socrato.groups g on g.id = gm.group_id and g.archived_at is null
       left join lateral (
-        select a.id, a.title, a.notion_ids, a.question_ids, sp.state as activity_state, sp.current_question_index, sp.total_questions,
+        select a.id, a.title, a.notion_ids, a.question_ids, case when outcomes.summary is not null then 'completed' else sp.state end as activity_state, sp.current_question_index, sp.total_questions,
           sp.operation_results, sp.historical_knowledge_results, sp.question_runtime, outcomes.summary as outcome_summary
         from socrato.activity_group_assignments aga
         join socrato.activities a on a.id = aga.activity_id
-        left join socrato.student_progress sp on sp.activity_id = a.id and sp.student_id = s.id and sp.group_id = g.id
+        left join lateral (
+          select p.* from socrato.student_progress p
+          where p.activity_id = a.id and p.student_id = s.id and p.group_id = g.id
+          order by p.updated_at desc, p.session_id desc limit 1
+        ) sp on true
         left join socrato.student_outcomes outcomes on outcomes.session_id = sp.session_id
         where aga.group_id = g.id and a.teacher_id = ${teacher.id} and a.publication_status = 'published'
           and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || s.id)
+          and (${activityId ?? null}::text is null or a.id = ${activityId ?? null})
         order by (outcomes.summary is not null) desc, sp.completed_at desc nulls last, sp.updated_at desc nulls last, a.published_at desc
         limit 1
       ) activity on true
@@ -227,7 +270,7 @@ export async function getStoredTeacherStudentDetail(teacher: TeacherActor, group
       limit 1
     `;
     const student = rows[0];
-    if (!student) return null;
+    if (!student || (activityId && student.activity_id !== activityId)) return null;
     const operationLabels = new Map(INTELLECTUAL_OPERATIONS.map(({ id, officialLabel }) => [id, officialLabel]));
     const knowledgeLabels = new Map((student.activity_notion_ids ?? []).flatMap((notionId) => HISTORICAL_KNOWLEDGE_CATALOG[notionId] ?? []).map(({ id, label }) => [id, label]));
     const knowledge = new Map<string, StoredStudentResult>();
@@ -264,7 +307,7 @@ export async function getStoredTeacherStudentDetail(teacher: TeacherActor, group
       groupName: student.group_name,
       assignedActivityTitle: student.activity_title ? activityTitleWithoutStudentIdentity(student.activity_title) : null,
       activityState: student.activity_state ?? "not_started",
-      progressPercentage: student.activity_state === "completed" ? 100 : student.total_questions ? Math.min(99, Math.round(((student.current_question_index ?? 0) / student.total_questions) * 100)) : 0,
+      progressPercentage: studentProgressPercentage(student.activity_state === "completed", student.current_question_index, student.total_questions),
       strengths: getSharedStrengths({
         savedStrengths: summaryStrings(student.outcome_summary, "strengths"),
         questionRuntime: student.question_runtime,
