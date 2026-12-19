@@ -69,7 +69,7 @@ test("l’API reçoit les passages, la provenance, le corrigé et les documents 
       const analysis = {responseDisposition: "substantive", pedagogicalOutcome: "partially_satisfactory", historicalAccuracy: "partial", documentUse: "partial", justificationQuality: "partial", primaryOperationPerformance: "partial", demonstratedKnowledgeIds: [], observedOperationIds: [definition.primaryOperationId], usedDocumentIds: [], observedStrengths: ["Une idée pertinente."], missingElements: ["Quel fait du document appuie ton idée ?"], nextAction: "request_revision", confidence: "medium"};
       const missing = { controle: "manque", status: "missing", quote: "", comment: "Quel fait du dossier appuie ton idée ?", contradiction: false };
       const structured = JSON.parse(String(init?.body)).text.format.name === "socrato_section_c" ? {
-        substantive: true, axes: [1,2].map(document => ({document, affirmation: missing, reason: missing, evidence: missing})),
+        substantive: true, axes: [1,2].map(document => ({document, donnees: [], affirmation: missing, reason: missing, evidence: missing})),
       } : JSON.parse(String(init?.body)).text.format.name !== "socrato_section_a" ? analysis : {
         responseDisposition: "substantive", confidence: "medium", usedDocumentIds: [],
         items: JSON.parse(input).question.elements.map(({number}: {number: number}) => ({
