@@ -50,8 +50,8 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Dans les textes, quelle raison les Tories donnent-ils à leur opposition? Comment les protestations passent-elles d’une mobilisation politique à la violence?",
   },
   "document-interpretation-002": {
-    criteria: ["Relier la sanction de la loi à la colère des Tories, leur mobilisation et l’incendie par des émeutiers. La caricature est facultative, conformément à la consigne; ne pas imposer son analyse. Si elle est utilisée, reconnaître sa satire : son accusation contre La Fontaine n’est pas une preuve qu’il a allumé le feu. Ne pas exiger des noms de journaux ou de dirigeants."],
-    hint: "Sépare le motif de colère des opposants, leur rassemblement et le geste des émeutiers. Si tu utilises la caricature, représente-t-elle un fait ou une accusation politique?",
+    criteria: ["Deux conséquences distinctes, sans exiger le motif de la colère ni une chaîne causale. La caricature est facultative. Distinguer satire et témoignage."],
+    hint: "Qu’arrive-t-il à Montréal après l’adoption de la loi?",
   },
 };
 

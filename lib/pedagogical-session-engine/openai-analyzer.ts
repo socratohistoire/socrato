@@ -1,3 +1,5 @@
+import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
+import { asksForEvidence, minimumAnswer, operationGuidance, visibleInstruction } from "../pedagogical-reference/section-a/expectations.ts";
 import { validReview } from "./section-a-state.ts";
 import { alignQuoteToSource as alignARPQuoteToSource } from "./align-quote.ts";
 export { alignARPQuoteToSource };
@@ -210,12 +212,22 @@ function extractOutputText(payload: unknown) {
 
 function pedagogicalContext(response: StudentResponse, question: PedagogicalQuestionDefinition) {
   const evaluation = question.evaluationContext;
+  const parts = !question.writingMethod ? sectionAGuide(question.id) : undefined;
+  const instruction = evaluation?.instruction ?? question.instruction ?? "";
+  const prompt = evaluation?.questionPrompt ?? question.questionPrompt ?? "";
+  const minimum = parts && minimumAnswer[question.id];
+  const errors = evaluation?.evaluationGuide?.commonErrors ?? [];
   return {
     question: {
       id: question.id,
       writingMethod: question.writingMethod,
-      prompt: evaluation?.questionPrompt ?? question.questionPrompt ?? "",
-      instruction: evaluation?.instruction ?? question.instruction ?? "",
+      prompt,
+      instruction: parts ? visibleInstruction(question.primaryOperationId, instruction) : instruction,
+      ...(parts ? {
+        operationGuidance: operationGuidance[question.primaryOperationId],
+        programPrecisions: evaluation?.referenceMonograph.programPrecisions,
+        asksForEvidence: asksForEvidence(prompt),
+      } : {}),
       intellectualOperation: {
         id: question.primaryOperationId,
         label: evaluation?.primaryOperationLabel ?? question.primaryOperationId,
@@ -223,20 +235,29 @@ function pedagogicalContext(response: StudentResponse, question: PedagogicalQues
       monographReference: evaluation ? { id: evaluation.referenceMonograph.id, notionId: evaluation.referenceMonograph.knowledgeHeadingId, title: evaluation.referenceMonograph.title, scopeBoundary: evaluation.referenceMonograph.scopeBoundary, linkedSectionIds: evaluation.referenceMonograph.linkedSectionIds } : undefined,
       targetedHistoricalKnowledge: {
         ids: question.historicalKnowledgeIds,
-        expectedAnswer: evaluation?.evaluationGuide?.expectedAnswer ?? "",
+        expectedAnswer: minimum && sectionAExamples[question.id] ? sectionAExamples[question.id].example : evaluation?.evaluationGuide?.expectedAnswer ?? "",
         relevantMonographPassages: selectRelevantMonographPassages(question),
       },
-      successCriteria: evaluation?.successCriteria ?? [],
-      elements: sectionAGuide(question.id)?.map(([criterion, documents], index) => ({
-        number: index + 1, criterion, documents: documents.filter(id => question.documentIds.includes(id)),
-      })),
+      successCriteria: minimum ? [minimum] : evaluation?.successCriteria ?? [],
+      elements: parts?.map(([criterion, documents, firstHint, secondHint], index) => {
+        const nextHintLevel = response.priorTurn?.sectionA?.items[index]?.level ? 2 : 1;
+        return {
+          number: index + 1, criterion, nextHintLevel,
+          readingHint: nextHintLevel === 1 ? firstHint : secondHint,
+          documents: documents.filter(id => question.documentIds.includes(id)),
+        };
+      }),
       gradingBoundary: {
         required: "Seulement ce qui est explicitement demandé dans prompt et instruction.",
         optional: "Les autres précisions de expectedAnswer, des documents ou de la monographie sont des enrichissements facultatifs.",
         completionRule: "Lorsque toutes les demandes explicites sont satisfaites correctement, conclure satisfactory et complete_question sans demander de reformulation.",
       },
-      relevantCommonErrors: evaluation?.evaluationGuide?.commonErrors ?? [],
-      associatedDocuments: evaluation?.approvedDocuments ?? [],
+      relevantCommonErrors: minimum ? errors.filter(error =>
+        !/sans relever un argument|sans l’appuyer sur un indice|sans formuler explicitement leur différence/iu.test(error)) : errors,
+      associatedDocuments: parts ? evaluation?.approvedDocuments.map(doc => ({
+        ...doc, number: question.documentIds.indexOf(doc.id) + 1,
+        criteria: parts.flatMap(([,ids],i) => ids.includes(doc.id) ? [i+1] : []),
+      })) ?? [] : evaluation?.approvedDocuments ?? [],
     },
     attemptNumber: response.attemptNumber,
     hintLevel: response.hintLevel,
@@ -267,7 +288,8 @@ export function selectRelevantMonographPassages(question: PedagogicalQuestionDef
     const best = candidates.filter((passage) => passage.sectionId === sectionId).sort((a, b) => b.score - a.score)[0];
     return best ? [best] : [];
   }).slice(0, 3);
-  const remaining = candidates.filter(({id, score}) => score >= 2 && !selected.some((passage) => passage.id === id))
+  const confined = !!monograph.programPrecisions?.length && selected.length > 0;
+  const remaining = candidates.filter(({id, sectionId, score}) => (!confined || linked.has(sectionId)) && score >= 2 && !selected.some((passage) => passage.id === id))
     .sort((a, b) => Number(linked.has(b.sectionId)) - Number(linked.has(a.sectionId)) || b.score - a.score);
   selected.push(...remaining.slice(0, 3 - selected.length));
   return selected.map(({id, sectionTitle, text, sourceIds}) => ({

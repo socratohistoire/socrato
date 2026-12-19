@@ -1,5 +1,6 @@
 // Essai volontaire avec réponses fictives. Appels facturés, hors de la suite automatique.
 // SOCRATO_TEST_SECTION_A=1 node --env-file=.env.local --experimental-transform-types tests/section-a-live.ts
+import { scenarios, studentCases } from "./section-a-scenarios.ts";
 import assert from "node:assert/strict";
 import { createConfiguredOpenAIPedagogicalAnalyzer } from "../lib/pedagogical-session-engine/openai-analyzer.ts";
 import { createPedagogicalQuestionDefinition } from "../lib/pedagogical-session-engine/question-context.ts";
@@ -23,8 +24,8 @@ const cases: [string, [string, string][]][] = [
   ["question:acte-union:001", [
     ["Les Patriotes veulent que les élus contrôlent le budget. Londres refuse et permet au gouverneur de prendre l’argent sans le vote de la Chambre. Certains perdent donc confiance dans les moyens parlementaires et se tournent vers la rébellion.", "satisfactory"],
   ]],
-  ["question:gouvernement-responsable:short-answer-006", [
-    ["Le parlement de Montréal est incendié.", "satisfactory"],
+  ["question:gouvernement-responsable:document-interpretation-002", [
+    ["Des opposants manifestent à Montréal et les émeutiers incendient le Parlement.", "satisfactory"],
   ]],
   ["question:economie-coloniale:document-interpretation-006", [
     ["Les produits naturels visés peuvent traverser la frontière sans droits de douane.", "satisfactory"],
@@ -75,7 +76,20 @@ const cases: [string, [string, string][]][] = [
 if (process.env.SOCRATO_TEST_SECTION_A === "1") {
   const analyzer = createConfiguredOpenAIPedagogicalAnalyzer();
   const failures: string[] = [];
-  for (const [id, turns] of cases) {
+  // Pour examiner une question précise, spécifier son identifiant complet.
+  // Chaque scénario commence dans une séance indépendante (neuf envois au maximum).
+  const selected = process.env.SOCRATO_TEST_SECTION_A_QUESTION;
+  const sample = [...cases];
+  if (selected) {
+    assert.ok(Object.hasOwn(studentCases, selected), "Question de section A inconnue.");
+    sample.length = 0;
+    for (const [profile, turns] of Object.entries(scenarios(selected))) {
+      sample.push([selected, turns.map((text, index) => [text,
+        ["erreur", "lecture", "incomplet"].includes(profile) || (profile === "complément" && index === 0)
+          ? "retry" : "satisfactory"])]);
+    }
+  }
+  for (const [id, turns] of sample) {
     const notionId = id.split(":")[1];
     const { questions, documents } = createCatalogLearningSessionQuestions([id]);
     const definition = createPedagogicalQuestionDefinition(questions[0], notionId, notionId, documents);
@@ -86,7 +100,10 @@ if (process.env.SOCRATO_TEST_SECTION_A === "1") {
       state = step.state;
       const result = state.questionStates[0].lastAnalysis;
       console.log(id, step.feedback?.studentFacingText);
-      if (step.feedback?.technicalNotice || result?.pedagogicalOutcome !== expected || result.sectionA?.clarify) {
+      const correct = expected === "retry"
+        ? result?.pedagogicalOutcome === "partially_satisfactory" || result?.pedagogicalOutcome === "insufficient"
+        : result?.pedagogicalOutcome === expected;
+      if (step.feedback?.technicalNotice || !correct || !result?.sectionA || result.sectionA.clarify) {
         failures.push(id + " — " + text);
         break;
       }

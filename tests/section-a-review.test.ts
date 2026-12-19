@@ -429,3 +429,66 @@ test("monopoles — accepter le lien explicite dès le premier essai et relancer
   const next = await submitStudentResponse(session,first.state,detail,analyzer);
   assert.equal(next.state.questionStates[0].lastAnalysis?.pedagogicalOutcome,"satisfactory");
 });
+
+test("les indices de lecture doivent correspondre au critère et à une source visible", () => {
+  const q = questionFor("question:premiere-guerre-mondiale:identifier-conscription-1917");
+  const a = attempt(q, "Le volontariat.");
+  const wrong = raw(observation(1, "incorrect", "", "volontariat"));
+  const coach = { target: 1, difficulty: "source", question: "Que risquent les hommes qui refusent de se présenter ?", document: 1, anchor: "une peine de prison" };
+  const check = (patch: Partial<typeof coach>) => reviewSectionA({ ...wrong, coaching: { ...coach, ...patch } }, a, q);
+  const valid = check({});
+  assert.equal(valid.missingElements[0], "Document 1 — " + coach.question);
+  assert.equal(valid.sectionA?.difficulty, "source");
+  for (const invalid of [
+    { target: 2 }, { document: 8 }, { anchor: "une prime de 10 dollars" }, { anchor: "peine de pri" },
+    { question: "Que dit le document 9 ?" }, { question: "Pourquoi les 400 hommes partent-ils ?" },
+    { question: "Les hommes peuvent-ils refuser ?" }, { question: "Comment appelle-t-on la conscription ?" },
+    { difficulty: "proof" }, { question: "Quelle preuve peux-tu donner pour appuyer ta réponse ?" },
+  ]) {
+    assert.equal(check(invalid).missingElements[0], partHint(q.id, q.documentIds, 0, 1)?.text);
+  }
+  const next = reviewSectionA({ ...wrong, coaching: coach }, { ...a, priorTurn: valid, attemptNumber: 2 }, q);
+  assert.match(next.missingElements[0], /Document 1.*comment appelle-t-on/u);
+  const final = reviewSectionA({ ...wrong, coaching: coach }, { ...a, priorTurn: next, attemptNumber: 3 }, q);
+  const feedback = createPedagogicalFeedback(final, q, 0, true);
+  assert.match(feedback.studentFacingText, /sanction.*\n\nExemple de réponse\nLa conscription/u);
+  assert.equal(feedback.priorityPrompt, undefined);
+});
+
+test("1849 — distinguer une accusation satirique d’un fait et suivre l’ordre des documents", () => {
+  const q = questionFor("question:gouvernement-responsable:document-interpretation-002");
+  q.documentIds.reverse();
+  const a = attempt(q, "La Fontaine a mis le feu au Parlement.");
+  const wrong = raw(observation(1, "incorrect", "", "La Fontaine"), observation(2, "missing"));
+  const result = reviewSectionA(wrong, a, q);
+  assert.equal(result.sectionA?.difficulty, "source");
+  assert.match(result.missingElements[0], /^Document 3.*caricature.*témoins/u);
+  assert.equal(result.correctionPassages?.[0].quote, "La Fontaine");
+  const unclear = reviewSectionA({ ...wrong, confidence: "low" }, a, q);
+  assert.equal(unclear.sectionA?.difficulty, "unclear");
+  assert.equal(unclear.correctionPassages?.length, 0);
+});
+
+test("une source présente mais sans lien avec le critère ne doit pas servir à la relance", () => {
+  const q = questionFor("question:acte-union:short-answer-003");
+  const a = attempt(q, "La population change.");
+  const wrongDoc = q.evaluationContext!.approvedDocuments.find(d => d.id === "AU-G-001")!;
+  const coach = { target: 1, difficulty: "source", question: "Où vois-tu le chiffre de la dette ?",
+    document: q.documentIds.indexOf(wrongDoc.id) + 1, anchor: wrongDoc.content.split(" ").slice(0,5).join(" ") };
+  const result = reviewSectionA({ ...raw(observation(1, "partial", a.content), observation(2, "missing"),
+    observation(3, "missing")), coaching: coach }, a, q);
+  assert.equal(result.missingElements[0], partHint(q.id, q.documentIds, 0, 1)?.text);
+  assert.equal(result.correctionPassages?.length, 0);
+});
+
+test("1917 — ne pas féliciter pour le thème répété sous une caractéristique fausse", () => {
+  const q = questionFor("question:premiere-guerre-mondiale:identifier-conscription-1917");
+  const result = reviewSectionA({ ...raw(observation(1, "partial", "recrutement")),
+    recognition: "Tu as bien nommé le recrutement." }, attempt(q, "Le recrutement volontaire."), q);
+  assert.equal(result.pedagogicalOutcome, "insufficient");
+  assert.equal(result.correctionPassages?.[0].quote, "volontaire");
+  assert.deepEqual(result.observedStrengths, []);
+  const answer = "Le recrutement volontaire ne suffit plus, le service devient obligatoire.";
+  const corrected = reviewSectionA(raw(observation(1, "accepted", answer)), attempt(q, answer), q);
+  assert.equal(corrected.pedagogicalOutcome, "satisfactory");
+});

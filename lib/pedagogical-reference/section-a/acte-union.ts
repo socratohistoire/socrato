@@ -2,7 +2,7 @@ import type { GuideBank } from "./types.ts";
 
 export default {
   "question:acte-union:001": [
-    ["Revendication des Patriotes", ["PAT-T-002"], "Que cherchent à obtenir les élus?", "Repère un pouvoir que les Patriotes souhaitent donner à la Chambre."],
+    ["Revendication des Patriotes, implicite si le refus est précisé", ["PAT-T-002"], "Que cherchent à obtenir les élus?", "Repère un pouvoir que les Patriotes souhaitent donner à la Chambre."],
     ["Réponse britannique liée à la revendication", ["PAT-T-003"], "Quelle suite Londres donne-t-elle à cette demande?", "Compare les pouvoirs souhaités à ceux que les résolutions Russell maintiennent ou accordent."],
     ["Lien entre refus et radicalisation", ["PAT-T-007"], "Comment ce refus modifie-t-il les moyens d’action envisagés?", "Pourquoi certains Patriotes perdent-ils confiance dans les démarches parlementaires et se tournent-ils vers la résistance?"],
   ],
@@ -13,8 +13,8 @@ export default {
     ["Réponse justifiée sur la responsabilité ministérielle", [], "Qui choisit les ministres au moment de l’entrée en vigueur de l’Acte d’Union?", "À quelle date ou devant qui les ministres deviennent-ils responsables?"],
   ],
   "question:acte-union:short-answer-003": [
-    ["Comparaison des populations avec donnée", ["AU-G-002"], "Quelle colonie a le plus d’habitants?", "Appuie la comparaison sur un nombre d’habitants du tableau."],
-    ["Comparaison des dettes avec donnée", ["AU-G-001"], "Quelle colonie doit le plus d’argent?", "Relève une valeur de dette qui illustre cet écart."],
+    ["Comparaison des populations, chiffres facultatifs", ["AU-G-002"], "Quelle colonie a le plus d’habitants?", "Quel écart vois-tu en comparant les populations?"],
+    ["Comparaison des dettes, chiffres facultatifs", ["AU-G-001"], "Quelle colonie doit le plus d’argent?", "De quel côté la dette est-elle la plus élevée?"],
     ["Avantage du partage pour le Haut-Canada", ["AU-G-001", "AU-G-002"], "Qui doit maintenant contribuer à payer la dette la plus élevée?", "Quel avantage la colonie la plus endettée tire-t-elle du nombre d’habitants de l’autre colonie?"],
   ],
   "question:acte-union:short-answer-004": [
@@ -29,20 +29,20 @@ export default {
     ["Organisation législative avant et après", ["AU-T-001"], "Qui faisait les lois dans chaque colonie?", "Compare le nombre de législatures avant et après l’Union."],
   ],
   "question:acte-union:document-interpretation-003": [
-    ["Position de Russell et argument", ["AU-T-002"], "Quel résultat Russell espère-t-il obtenir?", "Comment son argument sur le Parlement commun explique-t-il sa position?"],
-    ["Position de La Fontaine et argument opposé", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Comment La Fontaine juge-t-il le projet?", "Quel reproche adresse-t-il à l’Union et en quoi s’oppose-t-il à Russell?"],
+    ["Position de Russell", ["AU-T-002"], "Quel résultat Russell espère-t-il obtenir?", "Comment son argument sur le Parlement commun explique-t-il sa position?"],
+    ["Position de La Fontaine en contraste", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Comment La Fontaine juge-t-il le projet?", "Quel reproche adresse-t-il à l’Union et en quoi s’oppose-t-il à Russell?"],
   ],
   "question:acte-union:document-interpretation-004": [
-    ["Recommandation appliquée et appui", ["historical-presentation:acte-union:durham-union-legislative", "AU-T-001"], "Quel projet de Durham reconnais-tu dans la loi?", "Compare l’organisation des deux colonies proposée et celle instaurée."],
-    ["Recommandation différée et appui", ["historical-presentation:acte-union:durham-responsabilite", "AU-T-013"], "Qui contrôle encore le Conseil exécutif?", "Compare l’appui souhaité pour les ministres au pouvoir que garde le gouverneur."],
+    ["Recommandation appliquée", ["historical-presentation:acte-union:durham-union-legislative", "AU-T-001"], "Quel projet de Durham reconnais-tu dans la loi?", "Compare l’organisation des deux colonies proposée et celle instaurée."],
+    ["Recommandation différée", ["historical-presentation:acte-union:durham-responsabilite", "AU-T-013"], "Qui contrôle encore le Conseil exécutif?", "Compare l’appui souhaité pour les ministres au pouvoir que garde le gouverneur."],
   ],
   "question:acte-union:document-interpretation-005": [
     ["Représentation égale avec fait", ["AU-D-001"], "Comment les sièges sont-ils répartis?", "Relève combien de députés représente chaque section."],
     ["Inégalité financière et contraste", ["AU-G-001"], "Comment les dettes des deux sections se comparent-elles au moment de l’Union?", "Oppose une donnée du graphique à la répartition des sièges."],
   ],
   "question:acte-union:document-interpretation-006": [
-    ["Écart des dettes avec donnée", ["AU-G-001"], "Qui doit davantage avant l’Union?", "Quel montant du graphique illustre le déséquilibre?"],
-    ["Écart des populations avec donnée", ["AU-G-002"], "Où vit le plus grand nombre de personnes?", "Relève un nombre d’habitants pour comparer les deux colonies."],
+    ["Écart des dettes, chiffres facultatifs", ["AU-G-001"], "Qui doit davantage avant l’Union?", "Quel montant du graphique illustre le déséquilibre?"],
+    ["Contributions inégales au remboursement (la comparaison des populations est facultative)", ["AU-G-002"], "Qui doit contribuer au paiement de la dette après l’Union?", "Comment le partage change-t-il la charge de la colonie moins endettée?"],
     ["Motif d’opposition au partage", ["AU-G-001", "AU-G-002"], "Qui devra contribuer à rembourser la dette de l’autre colonie?", "Pourquoi les habitants du Bas-Canada peuvent-ils trouver cette répartition injuste?"],
   ],
   "question:acte-union:document-interpretation-007": [
@@ -68,7 +68,7 @@ export default {
   ],
   "question:acte-union:document-interpretation-011": [
     ["Premier type de conséquence et fait", ["AU-T-006", "AU-T-007", "AU-T-008"], "Qu’est-ce qui change après les soulèvements?", "Choisis un document et montre ce qui arrive à une institution ou à des personnes."],
-    ["Autre type de conséquence et autre appui", ["AU-T-006", "AU-T-007", "AU-T-008"], "Quel autre aspect de la vie au Bas-Canada est touché?", "Dans une autre source, cherche un effet d’une nature différente du premier."],
+    ["Autre type de conséquence expliqué", ["AU-T-006", "AU-T-007", "AU-T-008"], "Quel autre aspect de la vie au Bas-Canada est touché?", "Dans une autre source, cherche un effet d’une nature différente du premier."],
   ],
   "question:acte-union:short-answer-007": [
     ["Statut parlementaire du français", ["AU-T-010"], "Quelle langue fait autorité au Parlement?", "Distingue la langue des documents officiels de celle utilisée dans la vie quotidienne."],

@@ -21,11 +21,11 @@ export default {
     ["Arrivées et fonction sanitaire", ["MIG-S-002", "MIG-T-006"], "Pourquoi les navires passent-ils à Grosse-Île?", "Quelle action précise y est menée pour protéger la santé à l’arrivée?"],
   ],
   "question:migrations:short-answer-005": [
-    ["Similitude avec appui", ["MIG-T-008", "MIG-T-009"], "Qu’est-ce qui pousse ces familles à se déplacer?", "Compare ce qu’elles cherchent dans les deux destinations."],
-    ["Différence avec appui", ["MIG-T-008", "MIG-T-009"], "Où les familles s’installent-elles dans chaque cas?", "Compare les destinations par rapport aux frontières du Québec."],
+    ["Similitude", ["MIG-T-008", "MIG-T-009"], "Qu’est-ce qui pousse ces familles à se déplacer?", "Compare ce qu’elles cherchent dans les deux destinations."],
+    ["Différence", ["MIG-T-008", "MIG-T-009"], "Où les familles s’installent-elles dans chaque cas?", "Compare les destinations par rapport aux frontières du Québec."],
   ],
   "question:migrations:short-answer-006": [
-    ["Effet sur les Innus et fait", ["MIG-T-010", "MIG-T-011"], "Que change l’arrivée des colons pour les Innus?", "Relie une difficulté décrite à l’utilisation des terres ou des ressources."],
+    ["Effet expliqué sur les Innus", ["MIG-T-010", "MIG-T-011"], "Que change l’arrivée des colons pour les Innus?", "Relie une difficulté décrite à l’utilisation des terres ou des ressources."],
   ],
   "question:migrations:short-answer-007": [
     ["Emplois et déplacement", ["MIG-T-012"], "Qu’est-ce qui attire les familles vers les filatures?", "Pourquoi la possibilité d’un salaire peut-elle amener des familles à déménager?"],

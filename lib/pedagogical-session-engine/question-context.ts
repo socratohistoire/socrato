@@ -1,3 +1,5 @@
+import { sectionAReferences } from "../pedagogical-reference/section-a/references.ts";
+import { visualReading } from "../pedagogical-reference/section-a/visual-reading.ts";
 import { introductoryHints, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import { domesticPolicyGuide, DOMESTIC_POLICY_ACCEPTANCE_RULES } from "../pedagogical-reference/domestic-policy-evaluation.ts";
 import { firstWorldWarAccompaniment, firstWorldWarHintSequence, FIRST_WORLD_WAR_ACCEPTANCE_RULES } from "../pedagogical-reference/first-world-war-evaluation.ts";
@@ -53,6 +55,25 @@ function documentText(document: LearningSessionDocument) {
   if (document.id === "AU-D-001") return "Sous l’Acte d’Union : la Couronne britannique nomme le gouverneur. Le gouverneur représente la Couronne et nomme les conseils. Le Conseil exécutif nommé conseille le gouverneur et administre; il n’est pas encore obligé de conserver la confiance de l’Assemblée. Le Conseil législatif nommé étudie et adopte les projets de loi. L’Assemblée législative élue compte 84 députés : Canada-Ouest, 42; Canada-Est, 42. Elle débat et vote les lois et les taxes. Les électeurs des deux sections choisissent leurs députés.";
   if (content.kind === "political_structure_diagram" && content.period === "gouvernement-responsable") return "Schéma de 1848 : la Couronne agit par le gouvernement britannique, qui recommande la nomination du gouverneur. Le parti majoritaire à l’Assemblée forme le gouvernement; son chef choisit les ministres du Conseil exécutif, que le gouverneur nomme officiellement. Le Conseil exécutif conseille le gouverneur, administre et met les lois en application; il doit conserver la confiance de l’Assemblée élue. Le Conseil législatif nommé et l’Assemblée étudient et adoptent les lois. Les électeurs du Canada-Est et du Canada-Ouest élisent chacun 42 députés. Le gouverneur conserve sa fonction et ses pouvoirs officiels tout en suivant normalement les avis d’un ministère appuyé par les élus.";
   return "Schéma de la structure politique présenté dans l’activité.";
+}
+
+// Les supports restent ceux du dossier. Les indications ci-dessous sont réservées au tuteur.
+function readingGuide(document: LearningSessionDocument) {
+  const { content, id } = document;
+  if (content.kind === "historical_image") {
+    const [observation, guidance] = visualReading[id] ?? [content.alt, "Ne déduis que ce qui est observable."];
+    return { kind: content.kind, observation, guidance,
+      caption: [content.visibleCaption, content.visibleCaptionNote].filter(Boolean).join(" ") };
+  }
+  const guidance = {
+    historical_excerpt: "Repère les mots de l’auteur. Distingue son avis, un projet et un fait établi.",
+    historical_timeline: "Compare les repères. La succession seule ne démontre pas une cause.",
+    political_structure_diagram: "Suis le sens des flèches. Distingue nomination, élection et responsabilité.",
+    historical_comparison_chart: "Vérifie unité, période et grandeur. La variation seule ne prouve pas sa cause.",
+    population_table: "Compare population et représentation, sans confondre effectifs et proportions.",
+    comparison_table: "Lis les intitulés et les unités. Distingue évolution, niveau et rang.",
+  }[content.kind];
+  return { kind: content.kind, observation: document.typeLabel, guidance };
 }
 
 function successCriteria(question: LearningSessionQuestion) {
@@ -142,9 +163,13 @@ function referenceMonograph(notionId: string, questionId: string) {
         ? FORESTRY_HISTORICAL_RECORD
       : undefined);
   if (!record) throw new Error("Aucune monographie pédagogique n’est configurée pour cette notion.");
+  const link = sectionAReferences[questionId];
+  const programPrecisions = link?.precisions.flatMap(order =>
+    record.knowledgePrecisions.filter(p => p.officialOrder === order).map(p => p.officialLabel));
   return {
+    ...(link ? { programPrecisions } : {}),
     knowledgeHeadingId: record.knowledgeHeadingId,
-    linkedSectionIds: [...(agricultureMonographSections(questionId) ?? forestryMonographSections(questionId) ?? industrializationMonographSections(questionId) ?? (CANADA_1896_1945_QUESTION_TOPICS[questionId] ?? []).map((topic) => `mono:${record.knowledgeHeadingId}:${topic}`))],
+    linkedSectionIds: [...(link?.sections ?? agricultureMonographSections(questionId) ?? forestryMonographSections(questionId) ?? industrializationMonographSections(questionId) ?? (CANADA_1896_1945_QUESTION_TOPICS[questionId] ?? []).map((topic) => `mono:${record.knowledgeHeadingId}:${topic}`))],
     sourceCatalog: record.sourceCatalog.flatMap(({id, title, url, locator}) => url ? [{id, title, url, locator}] : []),
     id: record.id, title: record.manual.title, scope: record.scope, scopeBoundary: record.manual.scopeBoundary ?? "",
     sections: record.manual.sections.map(({ id, title, paragraphs }) => ({
@@ -187,6 +212,7 @@ export function createPedagogicalQuestionDefinition(question: LearningSessionQue
           id: document.id, title: document.title, typeLabel: document.typeLabel,
           attribution: [document.authorLabel, document.institutionLabel, document.dateLabel, document.sourceLabel].filter(Boolean).join(" · "),
           content: documentText(document),
+          ...(sectionAGuide(question.id) ? { reading: readingGuide(document) } : {}),
         }] : [];
       }),
     },

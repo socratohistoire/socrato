@@ -1,6 +1,10 @@
 // Textes destinés à l’élève uniquement. Ne jamais afficher les consignes de correction.
 // Les pistes suivent l’ordre des éléments du guide. Une piste unique vaut pour toute la question.
 export const sectionAExamples: Readonly<Record<string, { example: string; focus?: readonly string[] }>> = {
+  "question:acte-union:understand-causes-consequences": {
+    example: "Le refus des revendications des élus par Londres renforce le mécontentement qui mène aux Rébellions. Après les soulèvements, Londres envoie Durham enquêter sur la situation.",
+    focus: ["Distingue ce qui amène les Patriotes à se mobiliser de ce qui survient après les troubles."],
+  },
   "question:politique-interieure-canadienne:reglement-17-positions": {
     example: "Le gouvernement ontarien limite l’usage du français comme langue d’enseignement, alors que ses défenseurs veulent conserver le droit d’étudier en français.",
     focus: ["Distingue ce que le gouvernement impose de ce que les défenseurs du français revendiquent."],
@@ -191,8 +195,8 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Nomme un effet concret de la décision."],
   },
   "question:gouvernement-responsable:document-interpretation-002": {
-    example: "La sanction de la loi provoque la colère des Tories, qui la présentent comme une récompense aux rebelles. Des opposants se mobilisent, puis une émeute conduit à l’incendie du Parlement par certains émeutiers.",
-    focus: ["Précise pourquoi des opposants se mobilisent.", "Explique comment leur mobilisation se termine."],
+    example: "Des opposants à la loi manifestent à Montréal. Des émeutiers mettent ensuite le feu au Parlement.",
+    focus: ["Repère une réaction à la loi.", "Cherche une deuxième conséquence distincte."],
   },
   "question:acte-union:interactive-association-001": {
     example: "Couronne — autorité souveraine britannique et nomination officielle du gouverneur. Gouverneur — représentant de la Couronne, nomination des conseils et intervention dans la sanction des lois. Conseil exécutif — conseil et administration sans responsabilité initiale devant l’Assemblée. Conseil législatif — chambre haute nommée qui étudie les projets de loi. Assemblée législative — députés élus qui débattent des projets de loi et votent les fonds publics.",
@@ -335,7 +339,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Identifie le pouvoir de la province en éducation.", "Explique le motif de l’intervention demandée à Ottawa."],
   },
   "question:relations-federales-provinciales:document-interpretation-005": {
-    example: "Le Manitoba cesse de financer les écoles confessionnelles et instaure un réseau public non confessionnel.",
+    example: "Le Nouveau-Brunswick réserve le financement public aux écoles non confessionnelles. Les écoles catholiques perdent donc ce financement.",
     focus: ["Précise comment le financement des écoles change."],
   },
   "question:relations-federales-provinciales:document-interpretation-006": {
@@ -367,14 +371,14 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Décris le résultat politique de 1870.", "Compare-le aux suites politiques de 1885."],
   },
   "question:relations-federales-provinciales:document-interpretation-013": {
-    example: "Les provinces doivent financer leurs gouvernements et leurs responsabilités à partir notamment de la taxation directe, des terres et forêts publiques, des licences et des subventions fédérales prévues en 1867.",
+    example: "Les provinces doivent financer leurs gouvernements et leurs responsabilités à partir notamment de la taxation directe, des terres et forêts publiques, des licences et des subventions fédérales prévues en 1867. Elles jugent ces ressources insuffisantes pour couvrir leurs dépenses et demandent donc plus d’argent à Ottawa.",
     focus: ["Compare les besoins financiers des provinces à leurs revenus.", "Explique pourquoi les provinces ont besoin de subventions."],
   },
   "question:transversal:chronology-1867": {
     example: "Avant 1867 : adoption de l’Acte d’Union (1840) et formation de la Grande Coalition (1864). Après 1867 : adoption de la Loi sur les Indiens (1876) et résistance métisse du Nord-Ouest (1885). L’Acte d’Union est adopté en 1840 et entre en vigueur en 1841.",
   },
   "question:acte-de-l-amerique-du-nord-britannique:union-federation-change": {
-    example: "La fédération crée deux paliers de gouvernement, le fédéral et le provincial.",
+    example: "La Province du Canada est divisée en deux provinces, le Québec et l’Ontario. Le pouvoir se partage maintenant entre les gouvernements provinciaux et le gouvernement fédéral.",
     focus: ["Nomme les paliers de gouvernement issus de la fédération."],
   },
   "question:acte-de-l-amerique-du-nord-britannique:confederation-factors": {
@@ -472,7 +476,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Explique la cause des départs.", "Précise le rôle sanitaire des installations à l’arrivée."],
   },
   "question:migrations:short-answer-005": {
-    example: "Des familles rurales cherchent de meilleures conditions de vie dans les deux cas. Certaines s’installent dans de nouvelles régions du Québec et d’autres partent vers la Nouvelle-Angleterre.",
+    example: "Des familles rurales cherchent de meilleures conditions de vie dans les deux cas. Certaines quittent la campagne pour Montréal sans quitter le Québec, d’autres traversent la frontière vers la Nouvelle-Angleterre.",
     focus: ["Appuie la ressemblance sur un fait.", "Compare les destinations à l’aide des documents."],
   },
   "question:migrations:short-answer-006": {
@@ -661,7 +665,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:premiere-guerre-mondiale:identifier-conscription-1917": {
     example: "La conscription, c’est-à-dire le service militaire obligatoire instauré au Canada en 1917.",
-    focus: ["Nomme la forme de recrutement prévue par la loi."],
+    focus: ["La loi prévoit une sanction si un homme appelé ne se présente pas sans excuse valable. Le recrutement ne repose donc plus seulement sur le volontariat."],
   },
   "question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec": {
     example: "La conscription provoque des manifestations qui sont réprimées par les soldats et entraînent des morts à Québec.",

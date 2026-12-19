@@ -1,5 +1,8 @@
 import { sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 
+export const difficulties = ["none", "fact", "missing", "source", "cause", "time", "proof", "task", "unclear"] as const;
+export type Difficulty = typeof difficulties[number];
+
 export const statuses = ["accepted", "partial", "incorrect", "missing"] as const;
 export type Status = typeof statuses[number];
 export type SectionAReview = {
@@ -7,6 +10,7 @@ export type SectionAReview = {
   items: { status: Status; evidence: string; error: string; level: 0 | 1 | 2 }[];
   target: number;
   clarify: boolean;
+  difficulty?: Difficulty;
   // Une idée connexe peut être reconnue dans le dialogue sans devenir un acquis.
   refocus?: string;
 };
@@ -16,7 +20,8 @@ export function validReview(value: unknown, questionId: string): value is Sectio
   const review = value as SectionAReview;
   const parts = sectionAGuide(questionId);
   return !!parts && review.questionId === questionId && typeof review.clarify === "boolean"
-    && Object.keys(review).every(key => ["questionId", "items", "target", "clarify", "refocus"].includes(key))
+    && Object.keys(review).every(key => ["questionId", "items", "target", "clarify", "refocus", "difficulty"].includes(key))
+    && (review.difficulty === undefined || difficulties.includes(review.difficulty))
     && (review.refocus === undefined || (typeof review.refocus === "string" && review.refocus.length <= 160
       && /^Tu évoques [^.!?\n]+\.$/u.test(review.refocus) && !review.clarify && review.target >= 0))
     && Array.isArray(review.items) && review.items.length === parts.length

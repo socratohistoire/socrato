@@ -36,7 +36,7 @@ export default {
     ["Une conséquence précise", [], "Comment les opposants réagissent-ils à la sanction de la loi?", "Pense à ce qui se passe à Montréal après la décision d’Elgin."],
   ],
   "question:gouvernement-responsable:document-interpretation-002": [
-    ["Colère et mobilisation des opposants", ["GR-T-004", "GR-T-014"], "Pourquoi les Tories s’opposent-ils à l’indemnisation?", "Qui, selon eux, risque de profiter de la loi et comment réagissent-ils?"],
-    ["Issue de cette mobilisation", ["GR-T-004", "GR-T-014"], "Que devient le rassemblement des opposants?", "Relie la mobilisation aux dommages subis par le Parlement."],
+    ["Une conséquence de la loi", ["GR-T-004", "GR-T-014"], "Que se passe-t-il à Montréal après l’adoption de la loi?", "Quelle réaction des opposants le journal rapporte-t-il?"],
+    ["Une autre conséquence distincte", ["GR-T-004", "GR-T-014"], "Quel autre événement suit l’adoption de la loi?", "Quel autre geste des opposants ou dégât le journal rapporte-t-il?"],
   ],
 } satisfies GuideBank;

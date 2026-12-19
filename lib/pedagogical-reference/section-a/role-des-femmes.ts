@@ -16,7 +16,7 @@ export default {
     ["Autre domaine et service", ["RF-D-4"], "Quels autres besoins les sœurs comblent-elles?", "Cherche un service ayant un but différent et rattache-le à un second domaine."],
   ],
   "question:role-des-femmes:short-answer-009": [
-    ["Premier objectif appuyé par une action", ["RF-D-5", "RF-D-6"], "À quoi servent les activités proposées aux femmes?", "Choisis une activité et explique ce qu’elle permet aux participantes."],
-    ["Autre objectif et action", ["RF-D-5", "RF-D-6"], "Quelle autre difficulté ces associations cherchent-elles à réduire?", "Relève un autre service et montre en quoi son but diffère du premier."],
+    ["Premier objectif", ["RF-D-5", "RF-D-6"], "À quoi servent les activités proposées aux femmes?", "Choisis une activité et explique ce qu’elle permet aux participantes."],
+    ["Autre objectif distinct", ["RF-D-5", "RF-D-6"], "Quelle autre difficulté ces associations cherchent-elles à réduire?", "Relève un autre service et montre en quoi son but diffère du premier."],
   ],
 } satisfies GuideBank;

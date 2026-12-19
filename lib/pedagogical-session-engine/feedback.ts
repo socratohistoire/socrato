@@ -1,3 +1,4 @@
+import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
 import type { PedagogicalFeedback, PedagogicalQuestionDefinition, StructuredResponseAnalysis } from "./types.ts";
 import { sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import type { HelpRequestKind } from "./help-request.ts";
@@ -165,11 +166,14 @@ export function createPedagogicalFeedback(
       ? analysis.observedStrengths[0] : undefined;
     const success = analysis.pedagogicalOutcome === "satisfactory";
     const priorityPrompt = success || questionClosing ? undefined : analysis.missingElements[0];
+    const example = questionClosing && !success && !review.clarify ? sectionAExamples[question.id] : undefined;
+    const focus = example?.focus?.[review.target] ?? example?.focus?.[0];
     const assessment = success ? "Bravo, tu as bien répondu à la question! 🎉"
+      : example ? [focus, "Exemple de réponse\n" + example.example].filter(Boolean).join("\n\n")
       : questionClosing ? closingAssessment
       : review.clarify ? "Cette demande de précision ne compte pas comme un essai."
       : review.refocus ?? recognition ?? (review.items[review.target]?.status === "incorrect"
-        ? "Un détail est à corriger."
+        ? review.difficulty === "source" ? "" : "Un détail est à corriger."
         : review.items[review.target]?.level === 2 ? "" : briefOpening ?? "Reprenons une idée à la fois.");
     return {
       assessment, priorityPrompt, missingElement: priorityPrompt,

@@ -136,6 +136,7 @@ export type PedagogicalQuestionDefinition = {
     referenceMonograph: {
       knowledgeHeadingId?: string;
       linkedSectionIds?: string[];
+      programPrecisions?: string[];
       sourceCatalog?: Array<{id: string; title: string; url: string; locator: string}>;
       id: string;
       title: string;
@@ -150,6 +151,7 @@ export type PedagogicalQuestionDefinition = {
       typeLabel: string;
       attribution: string;
       content: string;
+      reading?: { kind: string; observation: string; guidance: string; caption?: string };
     }>;
   };
 };

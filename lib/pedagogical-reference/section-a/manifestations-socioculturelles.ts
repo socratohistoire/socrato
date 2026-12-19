@@ -2,8 +2,8 @@ import type { GuideBank } from "./types.ts";
 
 export default {
   "question:manifestations-socioculturelles:short-answer-001": [
-    ["Contexte politique avec appui", ["MSC-T-001", "MSC-T-004"], "Quelles difficultés politiques touchent les Canadiens français?", "Quel événement aide à comprendre la situation évoquée dans l’œuvre?"],
-    ["Réponse patriotique avec autre appui", ["MSC-T-001", "MSC-T-004"], "Que veut-on rappeler ou défendre?", "Relie une parole ou une idée du second texte au contexte politique."],
+    ["Contexte politique", ["MSC-T-001", "MSC-T-004"], "Quelles difficultés politiques touchent les Canadiens français?", "Quel événement aide à comprendre la situation évoquée dans l’œuvre?"],
+    ["Réponse patriotique liée au contexte", ["MSC-T-001", "MSC-T-004"], "Que veut-on rappeler ou défendre?", "Relie une parole ou une idée du second texte au contexte politique."],
   ],
   "question:manifestations-socioculturelles:short-answer-002": [
     ["Similitude universitaire", ["MSC-D-002", "MSC-D-003"], "Qu’offrent les deux établissements?", "Repère une faculté ou un domaine présent dans les deux tableaux."],

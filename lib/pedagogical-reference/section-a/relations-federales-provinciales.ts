@@ -21,8 +21,8 @@ export default {
     ["Modification scolaire contestée", ["RFP-T-007"], "Que devient le lien entre école et religion?", "Quel effet la réforme a-t-elle sur les écoles catholiques ou leur financement?"],
   ],
   "question:relations-federales-provinciales:document-interpretation-006": [
-    ["Concession et appui", ["RFP-T-019"], "Que permet l’entente sous certaines conditions?", "Quelle possibilité Laurier présente-t-il comme un gain?"],
-    ["Maintien du système et appui", ["RFP-T-020"], "Quelle règle demeure en vigueur?", "Quel aspect du réseau scolaire Greenway tient-il à préserver?"],
+    ["Concession", ["RFP-T-019"], "Que permet l’entente sous certaines conditions?", "Quelle possibilité Laurier présente-t-il comme un gain?"],
+    ["Maintien du système", ["RFP-T-020"], "Quelle règle demeure en vigueur?", "Quel aspect du réseau scolaire Greenway tient-il à préserver?"],
   ],
   "question:relations-federales-provinciales:document-interpretation-007": [
     ["Différence fiscale", ["RFP-S-001", "RFP-T-009"], "Quelle recette distingue les deux gouvernements?", "Repère une ressource disponible pour un ordre de gouvernement et précise lequel."],

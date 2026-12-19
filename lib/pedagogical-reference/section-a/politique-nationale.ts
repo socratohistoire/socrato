@@ -26,7 +26,7 @@ export default {
     ["Effet sur le marché intérieur", ["PN-T-006", "PN-T-007"], "Qui vend à qui dans le pays?", "Suis une marchandise entre les régions pour expliquer comment les échanges augmentent."],
   ],
   "question:politique-nationale:document-interpretation-007": [
-    ["Fonction économique et appui", ["PN-T-006"], "Que transporte le train entre les régions?", "Quel avantage en tirent les producteurs ou les acheteurs?"],
+    ["Fonction économique", ["PN-T-006"], "Que transporte le train entre les régions?", "Quel avantage en tirent les producteurs ou les acheteurs?"],
     ["Fonction territoriale et distinction", ["PN-T-008"], "Que change le rail pour l’unité du pays?", "Distingue l’effet du lien entre les régions de la vente des produits."],
   ],
   "question:politique-nationale:document-interpretation-008": [
