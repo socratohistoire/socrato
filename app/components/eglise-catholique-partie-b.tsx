@@ -118,7 +118,7 @@ export function EgliseCatholiquePartieB({ teacherMode = false, storageScope = "p
 
       <section className="partieb-dossier" aria-labelledby="eglise-catholique-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="eglise-catholique-dossier-title">Dossier documentaire</h2><a href="#eglise-catholique-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="eglise-catholique" documents={EGLISE_CATHOLIQUE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="eglise-catholique" complete={validation.complete} documents={EGLISE_CATHOLIQUE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
     </div>

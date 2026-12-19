@@ -21,6 +21,7 @@ import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQu
 import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
 import { applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
+import { checkChoice, checkPlacements, unverifiableAnswer } from "@/lib/student-learning-session/closed-answer-check";
 import { matchesCausalChainAnswer } from "@/lib/student-learning-session/causal-chain-answers";
 import { OperationHelp } from "@/app/components/operation-help";
 import { QuestionTextHighlighter } from "@/app/components/question-text-highlighter";
@@ -152,8 +153,9 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
   const [phase, setPhase] = useState<"review" | "analyzing" | "feedback">("review");
   const [feedback, setFeedback] = useState<ARPRevisionResult | null>(null);
   const [showCards, setShowCards] = useState(true);
+  const [showFinal, setShowFinal] = useState(false);
   const feedbackRef = useRef<HTMLDivElement>(null);
-  const allComplete = review.elements.length > 0 && review.elements.every((element) => element.coherence.status === "sound" && ARP_ROLES.every((role) => element[role].status === "present"));
+  const allComplete = review.elements.length === 2 && review.elements.every((element) => element.coherence.status === "sound" && ARP_ROLES.every((role) => element[role].status === "present"));
   const congratulations = "Bravo ! 🎉 Tu as bien ciblé les affirmations, les raisons et les preuves nécessaires pour répondre à la question.";
   useEffect(() => {
     if (phase !== "feedback") return;
@@ -193,8 +195,9 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
   };
   return <section className="arp-text-review arp-correction-review" aria-label="Accompagnement ARP">
     {phase === "analyzing" ? <div className="arp-analysis-stage" role="status"><strong>Socrato</strong><AnalysisWaiting label="Je vérifie ta correction" /></div> : null}
-    {phase === "feedback" && feedback ? <div ref={feedbackRef} className={`arp-wide-feedback arp-wide-feedback--${feedback.allSucceeded || feedback.success ? "success" : "review"}`} role="status"><strong>Socrato</strong><p>{feedback.allSucceeded ? congratulations : feedback.success ? `${feedback.feedback} Tu peux maintenant compléter la prochaine case marquée d’un !.` : `Pas encore. ${feedback.feedback}`}</p></div> : null}
+    {phase === "feedback" && feedback ? <div ref={feedbackRef} className={`arp-wide-feedback arp-wide-feedback--${feedback.allSucceeded || feedback.success ? "success" : "review"}`} role="status"><strong>Socrato</strong><p>{feedback.allSucceeded ? congratulations : feedback.success ? `${feedback.feedback} Passe à la prochaine case marquée d’un point d’exclamation.` : `Pas encore. ${feedback.feedback}`}</p></div> : null}
     {phase === "review" && allComplete ? <div className="arp-wide-feedback arp-wide-feedback--success" role="status"><strong>Socrato</strong><p>{congratulations}</p></div> : null}
+    {phase !== "analyzing" && allComplete ? <div className="arp-final"><button type="button" className="arp-edit-button" aria-expanded={showFinal} onClick={() => setShowFinal(!showFinal)}>{showFinal ? "Masquer mon texte" : "Voir mon texte amélioré"}</button>{showFinal ? <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>{review.sourceText}</p> : null}</div> : null}
     {phase !== "analyzing" && showCards ? <div key={feedback ? `${review.sourceText}-${feedback.success}` : "initial"} className={`arp-checks${feedback ? " arp-checks--reappear" : ""}`}>
       <p className="arp-status-legend"><span className="arp-legend-success">✓ Repéré et juste</span><span>·</span><span className="arp-legend-error">! Manquant ou à corriger</span></p>
       {review.elements.map((element, index) => <div key={index} className="arp-element-check">
@@ -729,7 +732,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     setResponse("");
     try {
       let consolidationPersistenceError = "";
-      const transition = await withResponseAnalysisTimeout(submitStudentResponse(engineDefinition, engineState, content, analyzer));
+      const transition = await withResponseAnalysisTimeout(submitStudentResponse(engineDefinition, engineState, content, analyzer, undefined, override?.target));
       if (analysisFallbackRef.current) {
         await completeWithReferenceCorrection(content, true);
         return;
@@ -1040,8 +1043,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   }
 
   async function verifyMultipleChoiceAnswer() {
-    const selectedOption = question.answerOptions?.find(({ label }) => label === selectedAnswer);
-    const correct = Boolean(selectedOption?.correct);
+    const correct = checkChoice(question.answerOptions, selectedAnswer);
+    if (correct === undefined) return setChoiceFeedback(unverifiableAnswer);
     const nextAttempt = activeQuestionState.attemptNumber + 1;
     const exhausted = !correct && nextAttempt >= MAX_PEDAGOGICAL_ATTEMPTS;
     setChoiceFeedback(correct
@@ -1370,6 +1373,8 @@ function InteractiveCausalChainQuestion({ highlightScope, continuation, question
   const answered = interaction.steps.filter(({ id }) => answers[id]?.trim()).length;
 
   function verify() {
+    if (new Set(interaction.steps.map(step => step.id)).size !== interaction.steps.length
+      || interaction.steps.some(step => !answers[step.id]?.trim() || !step.expectedAnswer.trim())) return setFeedback(unverifiableAnswer);
     // Garder la formulation de l’élève dès qu’elle est acceptée.
     const expected = Object.fromEntries(interaction.steps.map(step => {
       const answer = answers[step.id];
@@ -1496,6 +1501,9 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
   function verify() {
     const expected = Object.fromEntries(interaction.targets.map(target => [target.id, target.correctItemId]));
     const expectedCauses = Object.fromEntries(causeTargets.map(target => [target.id, target.correctDocumentId]));
+    if (!checkPlacements(interaction.targets.map(t => t.id), interaction.items.map(item => item.id), expected, assignments)
+      || ((causeTargets.length || causeDocuments.length) && !checkPlacements(causeTargets.map(t => t.id),
+        causeDocuments.map(doc => doc.documentId), expectedCauses, causeAssignments))) return setFeedback(unverifiableAnswer);
     const correctMovementCount = check(expected);
     const correctCauseCount = causes.check(expectedCauses);
     const correctCount = correctMovementCount + correctCauseCount;
@@ -1626,7 +1634,10 @@ function InteractiveCompetencyCategorizationQuestion({ highlightScope, question,
   }
 
   function verify() {
-    const expected = Object.fromEntries(categories.flatMap(category => category.correctItemIds.map(id => [id, category.id])));
+    const keys = categories.flatMap(category => category.correctItemIds.map(id => [id, category.id]));
+    const expected = Object.fromEntries(keys);
+    if (keys.length !== interaction.items.length || !checkPlacements(interaction.items.map(item => item.id),
+      categories.map(category => category.id), expected, placements, true)) return setFeedback(unverifiableAnswer);
     const correctCount = check(expected);
     const nextAttempt = attempts + 1;
     setAttempts(nextAttempt);
@@ -1785,6 +1796,7 @@ function InteractiveTimelineQuestion({ highlightScope, question, continuation, o
 
   function verifyTimeline() {
     if (placedCount !== interaction.dates.length || completed) return;
+    if (!checkPlacements(interaction.dates, interaction.entries.map(entry => entry.id), expected, assignments)) return setFeedback(unverifiableAnswer);
     const correctCount = check(expected);
     const nextAttempt = attempts + 1;
     setAttempts(nextAttempt);

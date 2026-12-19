@@ -119,7 +119,7 @@ export function PolitiqueNationalePartieB({ teacherMode = false, storageScope = 
 
       <section className="partieb-dossier" aria-labelledby="politique-nationale-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="politique-nationale-dossier-title">Dossier documentaire</h2><a href="#politique-nationale-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="politique-nationale" documents={POLITIQUE_NATIONALE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="politique-nationale" complete={validation.complete} documents={POLITIQUE_NATIONALE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
     </div>

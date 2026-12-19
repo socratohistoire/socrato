@@ -214,6 +214,7 @@ export async function submitStudentResponse(
   content: string,
   analyzer: ResponseAnalyzer,
   clock: PedagogicalClock = systemClock,
+  revision?: { elementIndex: number; role: "affirmation" | "reason" | "evidence" },
 ): Promise<PedagogicalTransition> {
   const { question, runtime } = currentDefinition(definition, state);
   const attemptNumber = runtime.attemptNumber + 1;
@@ -227,6 +228,13 @@ export async function submitStudentResponse(
     hintLevel: runtime.hintLevel, content,
     priorTurn: runtime.lastAnalysis ? {
       pedagogicalOutcome: runtime.lastAnalysis.pedagogicalOutcome,
+      ...(question.writingMethod === "ARP" && revision && runtime.lastAnalysis.arpAnalysis ? {
+        writing: { index: revision.elementIndex, role: revision.role,
+          acquired: runtime.lastAnalysis.arpAnalysis.map(element => Object.fromEntries(
+            (["affirmation","reason","evidence"] as const).flatMap(role =>
+              element[role].status === "present" && element[role].quote ? [[role,element[role].quote]] : []))),
+        },
+      } : {}),
       ...(runtime.lastAnalysis.sectionA ? {
         sectionA: runtime.lastAnalysis.sectionA, usedDocumentIds: runtime.lastAnalysis.usedDocumentIds,
       } : {}),
@@ -253,7 +261,12 @@ export async function submitStudentResponse(
   const progressing = attemptNumber === attemptLimit && prior && review && review.target >= 0
     && review.items[prior.target]?.status === "accepted"
     && review.items.filter(i => i.status === "accepted").length > prior.items.filter(i => i.status === "accepted").length;
-  const recordedAttemptNumber = requestsHelp || analysisUnavailable || review?.clarify || progressing
+  // Valider une case à la fois ne doit pas épuiser les essais des autres cases.
+  const writingProgress = !!revision && question.writingMethod === "ARP" && analysis.pedagogicalOutcome !== "satisfactory"
+    && analysis.arpAnalysis?.[revision.elementIndex]?.[revision.role]?.status === "present"
+    && runtime.lastAnalysis?.arpAnalysis?.[revision.elementIndex]?.[revision.role]?.status !== "present";
+  const clarification = question.writingMethod === "ARP" && analysis.confidence === "low" && !!analysis.arpAnalysis?.length;
+  const recordedAttemptNumber = writingProgress || clarification || requestsHelp || analysisUnavailable || review?.clarify || progressing
     ? runtime.attemptNumber : attemptNumber;
   const nonExploitableCount = runtime.nonExploitableCount + (!requestsHelp && !analysisUnavailable && analysis.pedagogicalOutcome === "non_exploitable" ? 1 : 0);
   const offeredHintLevel = requestsHelp ? nextHintLevel(runtime) : null;

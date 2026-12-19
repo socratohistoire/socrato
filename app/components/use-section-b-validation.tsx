@@ -57,12 +57,12 @@ export function useSectionBValidation<T extends SectionBBatchDraft>(
 
   const label = draft.submitted ? "Valider mes corrections" : "Valider mes réponses";
   const actions = progress.complete
-    ? <p role="status" className="partieb-batch-result">{progress.selfCheck
+    ? <div role="status" className="partieb-batch-result">{progress.selfCheck
       ? "Compare tes réponses avec le corrigé. Les cases en autocorrection ne sont pas évaluées."
-      : progress.allCorrect ? "Bravo ! Toutes tes réponses sont justes." : "Correction terminée. Consulte les réponses proposées sous les cases à revoir."}</p>
+      : progress.allCorrect ? "Bravo ! Toutes tes réponses sont justes." : "Correction terminée. Consulte les réponses proposées sous les cases à revoir."} <a href="#b-classement">Voir mon classement des documents</a></div>
     : <div className="partieb-batch" aria-busy={busy}>
       {failed ? <p role="alert">Socrato n’a pas pu vérifier tes réponses. Cet essai ne compte pas. Voir le corrigé termine le schéma sans évaluer les cases restantes.</p>
-        : draft.submitted && !busy ? <p>Modifie toutes les cases signalées avant ton dernier envoi.</p> : null}
+        : draft.submitted && !busy ? <p>Modifie toutes les cases signalées avant de valider.</p> : null}
       <span aria-live="polite" aria-atomic="true" className="partieb-batch-target" onClick={disabled ? showMissing : undefined}>
         <button className="partieb-primary" type="button" disabled={disabled} onClick={submit}>
           {busy ? "Socrato vérifie…" : failed ? "Réessayer" : <>{label} <span>({progress.count}/{progress.pending.length})</span></>}
@@ -73,5 +73,5 @@ export function useSectionBValidation<T extends SectionBBatchDraft>(
         {draft.submitted ? "Repérer les corrections restantes" : "Repérer les cases vides"}
       </button>}
     </div>;
-  return { actions, busy };
+  return { actions, busy, complete: progress.complete };
 }

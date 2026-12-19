@@ -347,7 +347,7 @@ test("retire les grands cadres extérieurs et partage le style des titres", () =
 
 test("transmet la réponse au moteur sans afficher d’avertissement technique local", () => {
   assert.match(viewSource, /setMessages/);
-  assert.match(viewSource, /withResponseAnalysisTimeout\(submitStudentResponse\(engineDefinition, engineState, content, analyzer\)\)/);
+  assert.match(viewSource, /withResponseAnalysisTimeout\(submitStudentResponse\(engineDefinition, engineState, content, analyzer, undefined, override\?\.target\)\)/);
   assert.doesNotMatch(viewSource, /LOCAL_ANALYZER_NOTICE|session-demo-notice/);
   assert.doesNotMatch(viewSource, /Démonstration locale : ta réponse n’est pas réellement évaluée|local-analysis-notice|setAnalysisNotice/);
   assert.doesNotMatch(readFileSync("lib/pedagogical-session-engine/feedback.ts", "utf8"), /technicalNotice:/);
@@ -384,7 +384,7 @@ test("réserve Entrée au saut de ligne et conserve l’envoi par le formulaire"
   assert.doesNotMatch(responseTextarea, /onKeyDown|onKeyPress/);
   assert.doesNotMatch(viewSource, /function handleResponseKeyDown/);
   assert.match(viewSource, /function submitLocalResponse[\s\S]*void sendLocalResponse\(\)/);
-  assert.equal(viewSource.match(/submitStudentResponse\(engineDefinition, engineState, content, analyzer\)/g)?.length, 1);
+  assert.equal(viewSource.match(/submitStudentResponse\(engineDefinition, engineState, content, analyzer, undefined, override\?\.target\)/g)?.length, 1);
   assert.match(sharedSender, /const content = \(override\?\.content \?\? response\)\.trim\(\)/);
   assert.match(sharedSender, /!content \|\| submitting \|\| submissionLockRef\.current/);
   assert.match(sharedSender, /engineState\.status === "completed"/);

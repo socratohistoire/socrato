@@ -1,3 +1,6 @@
+import { beforeRefusal } from "./pedagogical-check.ts";
+import { writingGuides } from "../pedagogical-reference/section-c-proofs.ts";
+import { reviewWriting, writingContext, writingInstructions, writingSchema } from "./section-c-review.ts";
 import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
 import { asksForEvidence, minimumAnswer, operationGuidance, visibleInstruction } from "../pedagogical-reference/section-a/expectations.ts";
 import { validReview } from "./section-a-state.ts";
@@ -213,6 +216,7 @@ function extractOutputText(payload: unknown) {
 function pedagogicalContext(response: StudentResponse, question: PedagogicalQuestionDefinition) {
   const evaluation = question.evaluationContext;
   const parts = !question.writingMethod ? sectionAGuide(question.id) : undefined;
+  const writing = question.writingMethod === "ARP" && writingGuides[question.id];
   const instruction = evaluation?.instruction ?? question.instruction ?? "";
   const prompt = evaluation?.questionPrompt ?? question.questionPrompt ?? "";
   const minimum = parts && minimumAnswer[question.id];
@@ -228,6 +232,7 @@ function pedagogicalContext(response: StudentResponse, question: PedagogicalQues
         programPrecisions: evaluation?.referenceMonograph.programPrecisions,
         asksForEvidence: asksForEvidence(prompt),
       } : {}),
+      ...(writing ? { plan: writingContext(question), programPrecisions: evaluation?.referenceMonograph.programPrecisions } : {}),
       intellectualOperation: {
         id: question.primaryOperationId,
         label: evaluation?.primaryOperationLabel ?? question.primaryOperationId,
@@ -254,7 +259,7 @@ function pedagogicalContext(response: StudentResponse, question: PedagogicalQues
       },
       relevantCommonErrors: minimum ? errors.filter(error =>
         !/sans relever un argument|sans l’appuyer sur un indice|sans formuler explicitement leur différence/iu.test(error)) : errors,
-      associatedDocuments: parts ? evaluation?.approvedDocuments.map(doc => ({
+      associatedDocuments: writing ? evaluation?.approvedDocuments.map(doc => ({ ...doc, number: question.documentIds.indexOf(doc.id) + 1 })) : parts ? evaluation?.approvedDocuments.map(doc => ({
         ...doc, number: question.documentIds.indexOf(doc.id) + 1,
         criteria: parts.flatMap(([,ids],i) => ids.includes(doc.id) ? [i+1] : []),
       })) ?? [] : evaluation?.approvedDocuments ?? [],
@@ -401,7 +406,8 @@ ${SECTION_A_FEEDBACK_INSTRUCTIONS}
 
 LANGUE DES COMMENTAIRES : rédige tous tes commentaires, intitulés et pistes exclusivement en français. Ne mélange pas les langues ou les écritures dans un mot ou une phrase. Conserve toutefois exactement les citations de l’élève et les noms propres tirés des sources, quelle que soit leur langue.
 
-REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse contient une erreur historique ou une relation à corriger, renseigne correctionPassages avec au plus un objet. quote doit reproduire exactement, caractère pour caractère (accents, ponctuation et espaces compris), le plus petit passage permettant de comprendre la confusion. Choisis un extrait qui apparaît une seule fois dans studentResponse. explanation s’adresse directement à l’élève en une ou deux phrases : précise pourquoi ce passage pose problème et quelle date, quel fait ou quelle relation vérifier dans le dossier, sans fournir une réponse complète. Cette précision ne doit pas poser une autre question : la seule question d’aide reste dans missingElements. Ce repérage est distinct des formules de reconnaissance : ne recopie pas le texte dans observedStrengths ou missingElements. Pour une absence d’élément sans passage erroné, une simple précision facultative, une faute de langue, une réponse entièrement juste ou non exploitable, retourne correctionPassages=[]. Ne cite jamais un message précédent ou un document à la place de studentResponse. N’invente jamais un extrait à souligner.`;
+REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse contient une erreur historique ou une relation à corriger, renseigne correctionPassages avec au plus un objet. quote doit reproduire exactement, caractère pour caractère (accents, ponctuation et espaces compris), le plus petit passage permettant de comprendre la confusion. Choisis un extrait qui apparaît une seule fois dans studentResponse. explanation s’adresse directement à l’élève en une ou deux phrases : précise pourquoi ce passage pose problème et quelle date, quel fait ou quelle relation vérifier dans le dossier, sans fournir une réponse complète. Cette précision ne doit pas poser une autre question : la seule question d’aide reste dans missingElements. Ce repérage est distinct des formules de reconnaissance : ne recopie pas le texte dans observedStrengths ou missingElements. Pour une absence d’élément sans passage erroné, une simple précision facultative, une faute de langue, une réponse entièrement juste ou non exploitable, retourne correctionPassages=[]. Ne cite jamais un message précédent ou un document à la place de studentResponse. N’invente jamais un extrait à souligner.
+${beforeRefusal}`;
     this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     this.arpRequestTimeoutMs = options.requestTimeoutMs ?? 30_000;
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? 300;
@@ -463,6 +469,11 @@ REPÉRAGE DU PASSAGE À REVOIR : lorsqu’une affirmation de studentResponse con
       if (review !== undefined && !validReview(review, question.id)) throw new InvalidAnalysisError("Historique incohérent.");
       const result = await requestStructuredOutput(REVIEW_INSTRUCTIONS, REVIEW_SCHEMA, "socrato_section_a");
       return reviewSectionA(result, response, question, substantiallyCopiesApprovedDocument(response.content, question));
+    }
+
+    if (question.writingMethod === "ARP" && writingGuides[question.id]) {
+      const result = await requestStructuredOutput(writingInstructions, writingSchema, "socrato_section_c");
+      return reviewWriting(result, response, question, text => substantiallyCopiesApprovedDocument(text, question));
     }
 
     const analyzeOnce = async (instructions: string, forceSubstantive = false) => {

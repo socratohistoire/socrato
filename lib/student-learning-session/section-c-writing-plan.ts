@@ -11,6 +11,7 @@ export function sectionCOpeningMessage(format: string | undefined, original: str
 
 export function sectionCPlanColumns(questionId: string): readonly [string, string] {
   const columns: Record<string, readonly [string, string]> = {
+    "question:gouvernement-responsable:development-001": ["L’obtention du gouvernement responsable", "Les crises et la Grande Coalition"],
     "question:acte-union:development-001": ["Des Rébellions à l’Union", "Des réformistes au gouvernement responsable"],
     "question:acte-union:development-002": ["Une cause des Rébellions", "Les conséquences politiques et humaines"],
     "question:acte-union:development-003": ["Une similitude", "Une différence"],

@@ -1,3 +1,4 @@
+import { linkedAnswers } from "./section-b-guidance.ts";
 import type { SectionBCorrection, SectionBCorrections, SectionBReview } from "./section-b-correction.ts";
 import { reviewSectionBAnswer, SECTION_B_ACCEPTED_ANSWERS, type SectionBTemplate } from "./section-b-validation.ts";
 
@@ -39,13 +40,14 @@ export function sectionBProgress(template: SectionBTemplate, draft: SectionBBatc
 export function submissionFor(template: SectionBTemplate, draft: SectionBBatchDraft) {
   const progress = sectionBProgress(template, draft);
   if (!progress.canSubmit) return null;
+  const context = Object.fromEntries(linkedAnswers(template, progress.pending).flatMap(id => {
+    const entry = draft.corrections?.[id];
+    return entry?.review?.correct ? [[id,entry.answer]] : [];
+  }));
   return {
     template, round: draft.submitted ? 2 as const : 1 as const,
     answers: Object.fromEntries(progress.pending.map(id => [id, draft.answers[id]])),
-    context: template === "premiere-guerre-mondiale" && progress.pending.includes("participation") && draft.corrections?.finance?.review?.correct
-      ? { finance: draft.corrections.finance.answer } as Record<string, string>
-      : template === "migrations" && progress.pending.includes("famine") && draft.corrections?.transatlantic?.review?.correct
-        ? { transatlantic: draft.corrections.transatlantic.answer } as Record<string, string> : undefined,
+    context: Object.keys(context).length ? context : undefined,
   };
 }
 
@@ -53,8 +55,10 @@ export function finishSectionBBatch(draft: SectionBBatchDraft, ids: readonly str
   const corrections: SectionBCorrections = { ...draft.corrections };
   for (const id of ids) {
     if (reviews && !reviews[id]) throw new Error("Correction incomplète");
-    corrections[id] = { answer: draft.answers[id], retryUsed: draft.submitted,
-      ...(reviews ? { review: reviews[id] } : { selfCheck: true }) };
+    const review = reviews?.[id];
+    const retryUsed = draft.submitted && !review?.clarify && !draft.corrections?.[id]?.review?.clarify;
+    corrections[id] = { answer: draft.answers[id], retryUsed,
+      ...(review ? { review: retryUsed ? { ...review, message: "", elements: review.elements.map(e => ({ ...e, message: "" })) } : review } : { selfCheck: true }) };
   }
   return corrections;
 }

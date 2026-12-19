@@ -1,5 +1,6 @@
 "use client";
 
+import { explainCase } from "@/lib/section-b-guidance";
 import { checkedReview, objectPoints } from "@/lib/section-b-batch";
 import { sectionBExpectedAnswer, type SectionBTemplate } from "@/lib/section-b-validation";
 import type { SectionBCorrection } from "@/lib/section-b-correction";
@@ -27,12 +28,12 @@ export function SectionBAnswerBox({ inputId, fieldId, prompt, template, value, a
       aria-invalid={review && !review.correct ? true : undefined} aria-describedby={submitted ? feedbackId : undefined} />
     {selfCheck ? <div id={feedbackId} className="partieb-model-answer">
       <strong>Autocorrection · Réponse possible</strong>
-      <p>{sectionBExpectedAnswer(template, fieldId, allAnswers)}</p>
+      <p>{sectionBExpectedAnswer(template, fieldId, allAnswers)}</p><p>{explainCase(template, fieldId, allAnswers)}</p>
     </div> : null}
     {review ? <div id={feedbackId}>
       <div aria-live="polite" aria-atomic="true">
         <SectionBAnswerFeedback key={`${checked.answer}:${checked.retryUsed}`} review={review} revealed={revealed} points={objectPoints(fieldId, review)} />
-        {revealed ? <div className="partieb-model-answer"><strong>Socrato · Réponse attendue</strong><p>{review.verdict === "incomplet" ? "Il manque encore une précision." : "Ta correction contient encore une erreur."} Voici une réponse possible.</p><p>{sectionBExpectedAnswer(template, fieldId, allAnswers)}</p></div> : null}
+        {revealed ? <div className="partieb-model-answer"><strong>Socrato · Réponse possible</strong> <p>{sectionBExpectedAnswer(template, fieldId, allAnswers)}</p><p>{explainCase(template, fieldId, allAnswers)}</p></div> : null}
       </div>
     </div> : null}
   </div>;

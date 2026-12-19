@@ -1,5 +1,7 @@
 "use server";
 
+import { beforeRefusal } from "@/lib/pedagogical-session-engine/pedagogical-check";
+
 import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
 import { cookies } from "next/headers";
 import { getStudentAccessRuntime, STUDENT_SESSION_COOKIE } from "@/lib/student-access/local-runtime";
@@ -114,6 +116,13 @@ function validRequest(value: AnalysisRequest) {
 
 function validPriorTurn(value: AnalysisRequest["priorTurn"]) {
   if (value === undefined) return true;
+  const writing = value.writing;
+  if (writing !== undefined && (!writing || ![0,1].includes(writing.index)
+    || !["affirmation","reason","evidence"].includes(writing.role)
+    || !Array.isArray(writing.acquired) || writing.acquired.length !== 2
+    || writing.acquired.some(axis => !axis || typeof axis !== "object" || Array.isArray(axis)
+      || Object.entries(axis).some(([key,quote]) => !["affirmation","reason","evidence"].includes(key)
+        || typeof quote !== "string" || quote.length > 2000)))) return false;
   if (value.usedDocumentIds !== undefined && (!Array.isArray(value.usedDocumentIds) || value.usedDocumentIds.length > 12
     || value.usedDocumentIds.some(id => typeof id !== "string" || id.length > 200))) return false;
   return ["satisfactory", "partially_satisfactory", "insufficient", "non_exploitable"].includes(value.pedagogicalOutcome)
@@ -237,7 +246,7 @@ export async function analyzeAuthorizedConsolidationCoachTurn(request: Consolida
           body: JSON.stringify({
           model: process.env.SOCRATO_CONSOLIDATION_COACH_MODEL ?? "gpt-5.6-luna",
           store: false,
-          instructions: "Tu guides un élève dans une activité de consolidation en histoire. Évalue uniquement sa réponse à la petite question stratégique, pas sa réponse historique finale. Les passages de la monographie servent de référence historique pour vérifier et orienter ton accompagnement. Ne les cite pas et ne révèle jamais les faits historiques attendus à la place de l’élève. Accepte les synonymes et les formulations brèves. Règle absolue : confirme seulement l’information que l’élève vient lui-même de donner; ne révèle jamais dans ta confirmation la réponse à l’étape suivante. Pose exactement une seule question à la fois. Si la réponse est fausse, incomplète ou hors sujet, accepted=false et pose un nouvel indice sous forme de question sans donner la réponse. Si elle est juste, accepted=true : à step=0, si startsWithInterrogative=true, confirme seulement ce que la question demande de trouver ou d’identifier; sinon, confirme seulement le verbe d’action. Si hasExplicitQuantity=true, demande uniquement combien d’éléments sont exigés; sinon, demande uniquement quels faits, éléments ou situations doivent être traités ou mis en relation, sans inventer de nombre. À step=1, confirme seulement la structure trouvée, puis pose une question portant uniquement sur la façon dont la consigne exige d’appuyer, de relier ou de présenter ces éléments. À step=2, confirme la stratégie complète et invite l’élève à rédiger sa réponse historique, sans ajouter de nouvelle question. Ne nomme jamais toi-même un nombre, une partie de consigne ou une exigence que l’élève n’a pas encore formulé. Réponds en français, chaleureusement, en 70 mots maximum.",
+          instructions: "Tu guides un élève dans une activité de consolidation en histoire. Évalue uniquement sa réponse à la petite question stratégique, pas sa réponse historique finale. Les passages de la monographie servent de référence historique pour vérifier et orienter ton accompagnement. Ne les cite pas et ne révèle jamais les faits historiques attendus à la place de l’élève. Accepte les synonymes et les formulations brèves. Règle absolue : confirme seulement l’information que l’élève vient lui-même de donner; ne révèle jamais dans ta confirmation la réponse à l’étape suivante. Pose exactement une seule question à la fois. Si la réponse est fausse, incomplète ou hors sujet, accepted=false et pose un nouvel indice sous forme de question sans donner la réponse. Si elle est juste, accepted=true : à step=0, si startsWithInterrogative=true, confirme seulement ce que la question demande de trouver ou d’identifier; sinon, confirme seulement le verbe d’action. Si hasExplicitQuantity=true, demande uniquement combien d’éléments sont exigés; sinon, demande uniquement quels faits, éléments ou situations doivent être traités ou mis en relation, sans inventer de nombre. À step=1, confirme seulement la structure trouvée, puis pose une question portant uniquement sur la façon dont la consigne exige d’appuyer, de relier ou de présenter ces éléments. À step=2, confirme la stratégie complète et invite l’élève à rédiger sa réponse historique, sans ajouter de nouvelle question. Ne nomme jamais toi-même un nombre, une partie de consigne ou une exigence que l’élève n’a pas encore formulé. Réponds en français, chaleureusement, en 70 mots maximum." + "\n" + beforeRefusal,
           input: JSON.stringify({
             questionPrompt: question.prompt,
             intellectualOperation: request.operationLabel,

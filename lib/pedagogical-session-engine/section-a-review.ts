@@ -1,3 +1,4 @@
+import { consistentCheck, controlSchema, pedagogicalCheck } from "./pedagogical-check.ts";
 import { asksForEvidence } from "../pedagogical-reference/section-a/expectations.ts";
 import { coachingInstructions, coachingSchema, pinpointHint, type Coaching } from "./section-a-coaching.ts";
 import { alignQuoteToSource } from "./align-quote.ts";
@@ -19,7 +20,8 @@ recognition : une seule phrase française de 18 mots maximum, uniquement sur le 
 - Progrès incomplet : commence par « Tu as bien » et résume seulement les NOUVELLES idées justes attestées par evidence, distinctes des erreurs. Distingue nommer et expliquer.
 - Idée liée au sujet mais qui répond à autre chose : commence par « Tu évoques » et nomme brièvement cette idée de façon neutre, sans la valider, la contredire ni lui attribuer une valeur historique non établie. Le site enchaîne sur le critère manquant.
 - Répétition, doute, réussite complète ou erreur seule : retourne "".
-${coachingInstructions}`;
+${coachingInstructions}
+${pedagogicalCheck}`;
 
 export const REVIEW_SCHEMA = {
   type: "object", additionalProperties: false,
@@ -29,9 +31,10 @@ export const REVIEW_SCHEMA = {
     confidence: { type: "string", enum: ["high","medium","low"] },
     usedDocumentIds: { type: "array", items: { type: "string" } },
     items: { type: "array", maxItems: 4, items: {
-      type: "object", additionalProperties: false, required: ["number","status","evidence","error","revised"],
+      type: "object", additionalProperties: false, required: ["number","controle","status","evidence","error","revised"],
       properties: {
         number: { type: "integer", minimum: 1, maximum: 4 },
+        controle: controlSchema,
         status: { type: "string", enum: [...statuses,"unchanged","unsure"] },
         evidence: { type: "string", maxLength: 350 }, error: { type: "string", maxLength: 350 },
         revised: { type: "boolean" },
@@ -42,7 +45,7 @@ export const REVIEW_SCHEMA = {
   },
 } as const;
 
-type Finding = { number: number; status: Status | "unchanged" | "unsure"; evidence: string; error: string; revised: boolean };
+type Finding = { controle: string; number: number; status: Status | "unchanged" | "unsure"; evidence: string; error: string; revised: boolean };
 type Result = Pick<StructuredResponseAnalysis, "responseDisposition" | "confidence" | "usedDocumentIds"> & {items: Finding[]; recognition?: string; coaching?: Coaching};
 
 function exactQuote(source: string, value: string) {
@@ -101,6 +104,7 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
     ? answer.match(/^\s*(?:c['’]est\s+)?(?:(?:le |un |l['’])?(?:recrutement|enr[oô]lement|service militaire)\s+(?:uniquement\s+)?(volontaire)|(?:le )?(volontariat))\s*[.!]?\s*$/iu)
     : null;
   let uncertain = -1;
+  let disputed = false;
   const changed = new Set<number>();
   const items = parts.map((_, i) => {
     const old = previous?.items[i] ?? emptyItem();
@@ -116,6 +120,11 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
       return { status: "accepted" as const, evidence: answer.trim(), error: "", level: old.level };
     }
     const { status } = part;
+    if (!consistentCheck(part.controle, status)) {
+      disputed = true;
+      if (uncertain < 0) uncertain = i;
+      return old;
+    }
     const error = exactQuote(answer, part.error);
     const evidence = exactQuote(answer, part.evidence);
     if (old.error && part.error.trim() === old.error && !error && !evidence) return old;
@@ -158,7 +167,7 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
   const corrections: NonNullable<StructuredResponseAnalysis["correctionPassages"]> = [];
   const missing: string[] = [];
   const hintLevel = current?.level ? 2 : 1;
-  const personalized = pinpointHint(result.coaching, review, question, response, hintLevel);
+  const personalized = disputed ? undefined : pinpointHint(result.coaching, review, question, response, hintLevel);
   if (clarify) {
     review.difficulty = "unclear";
     missing.push(personalized?.text ?? "Je veux être sûr de bien te comprendre. Comment pourrais-tu reformuler cette idée en quelques mots?");

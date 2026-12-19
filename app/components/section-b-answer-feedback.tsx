@@ -2,7 +2,7 @@ import type { SectionBReview } from "@/lib/section-b-correction";
 
 export function SectionBAnswerFeedback({ review, revealed = false, points = null }: { review: SectionBReview; revealed?: boolean; points?: number | null }) {
   const partial = review.verdict === "incomplet";
-  const label = partial ? (revealed ? "Réponse incomplète" : "À compléter") : (revealed ? "Tentative terminée" : "À corriger");
+  const label = review.clarify ? "À préciser · essai conservé" : partial ? (revealed ? "Réponse incomplète" : "À compléter") : (revealed ? "Tentative terminée" : "À corriger");
   return <section className={`partieb-answer-feedback partieb-answer-feedback--${review.correct ? "correct" : "review"}`} aria-label="Correction de cette réponse">
     <ul className="partieb-element-reviews" aria-label="Éléments de ta réponse">
       {review.elements.map((element, index) => <li key={`${index}-${element.quote}`} className={`partieb-element-review partieb-element-review--${element.correct ? "correct" : "review"}`}>

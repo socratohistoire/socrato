@@ -1,6 +1,6 @@
 import type { SectionBAnswerReview } from "./section-b-validation.ts";
 export type SectionBVerdict = "juste" | "incomplet" | "errone";
-export type SectionBReview = Omit<SectionBAnswerReview, "answers"> & { verdict?: SectionBVerdict };
+export type SectionBReview = Omit<SectionBAnswerReview, "answers"> & { verdict?: SectionBVerdict; clarify?: boolean };
 export type SectionBCorrection = { answer: string; retryUsed: boolean; review?: SectionBReview; selfCheck?: boolean };
 export type SectionBCorrections = Record<string, SectionBCorrection>;
 

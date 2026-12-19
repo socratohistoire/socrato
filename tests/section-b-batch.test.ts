@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { branches, explainCase } from "../lib/section-b-guidance.ts";
+import { readingResult } from "../lib/section-b-reading.ts";
+import { POLITIQUE_NATIONALE_DOCUMENTS } from "../lib/politique-nationale-partie-b.ts";
+import { sectionBReadingOrder } from "../lib/section-b-documents.ts";
 import { SECTION_B_ACCEPTED_ANSWERS, type SectionBTemplate } from "../lib/section-b-validation.ts";
 import { restoreSectionBCorrectionProgress } from "../lib/section-b-correction.ts";
 import { checkedReview, objectPoints, finishSectionBBatch, sectionBProgress, submissionFor } from "../lib/section-b-batch.ts";
@@ -8,7 +12,7 @@ import { SECTION_B_RUBRICS } from "../lib/server/section-b-guides.ts";
 
 const env = { ...process.env, SOCRATO_PEDAGOGICAL_ANALYZER: "openai", OPENAI_API_KEY: "unit-test" };
 const response = (cells: object) => Response.json({ status: "completed", output: [{ content: [{type: "output_text", text: JSON.stringify(cells)}] }] });
-const cell = (correct: boolean) => ({ verdict: correct ? "juste" : "errone", indice: correct ? "" : "Quelle information te manque ?", juste: "", erreur: "" });
+const cell = (correct: boolean, quote = "") => ({ controle: correct ? "explicite" : "contradiction", verdict: correct ? "juste" : "errone", indice: correct ? "" : "Quelle information te manque ?", juste: correct ? quote : "", erreur: "" });
 
 for (const template of Object.keys(SECTION_B_ACCEPTED_ANSWERS) as SectionBTemplate[]) {
   test(template + " — sept cases, une reprise groupée et conservation des verdicts", async () => {
@@ -27,15 +31,22 @@ for (const template of Object.keys(SECTION_B_ACCEPTED_ANSWERS) as SectionBTempla
     const mock: typeof fetch = async (_, init) => {
       calls++;
       const payload = JSON.parse(String(init?.body));
+      assert.match(payload.instructions,/VÉRIFICATION PÉDAGOGIQUE/);
       const input = JSON.parse(payload.input);
       assert.equal(input.documents.length, 10);
+      assert.ok(input.programme.precisions.length);
+      assert.equal(input.documents.filter((d: {lecture:{useful:boolean}}) => d.lecture.useful).length,
+        template === "industrialisation" ? 7 : template === "migrations" ? 5 : 6);
+      for (const doc of input.documents) assert.ok(doc.lecture.explanation);
+      for (const item of input.cases) assert.ok(input.copieEleve[item.id] && !item.reponse && explainCase(template,item.id,answers));
+      assert.deepEqual(new Set(branches[template].flat()), new Set(ids.filter(id=>id!=="object")));
       assert.equal(input.cases.length, calls === 1 ? 7 : 2);
       for (const item of input.cases) {
         assert.ok(item.exempleIncomplet && item.exempleErrone && item.facultatif && item.minimum && item.piste.includes("?") && item.question && item.variantes.length && item.exemples.length);
         assert.ok(item.documents.length && item.documents.every((n: number) => input.documents[n - 1].numero === n));
       }
       return response(Object.fromEntries(payload.text.format.schema.required.map((id: string) =>
-        [id, cell(id !== ids[1] && (calls === 2 || id !== ids[0]))])));
+        [id, cell(id !== ids[1] && (calls === 2 || id !== ids[0]),input.copieEleve[id])])));
     };
     const reviews = await analyzeSectionBBatch(initial, "test", env, mock);
     const corrections = finishSectionBBatch(draft, ids, reviews);
@@ -97,7 +108,7 @@ test("une précision corrigée garde le contexte de sa case centrale sans la rec
     await analyzeSectionBBatch(retry, "test", env, async (_, init) => {
       const input = JSON.parse(JSON.parse(String(init?.body)).input);
       assert.match(input.cases[0].piste, hint);
-      return response({ [detail]: cell(true) });
+      return response({ [detail]: cell(true, "essai") });
     });
   }
 });
@@ -105,7 +116,7 @@ test("une précision corrigée garde le contexte de sa case centrale sans la rec
 test("les indices ne demandent pas de lire un nom absent de la carte et gardent le bon élément", async () => {
   const answers = Object.fromEntries(Object.keys(SECTION_B_ACCEPTED_ANSWERS.migrations).map(id => [id, "exemple"]));
   answers.us_causes = "Des dettes et le manque de neige";
-  const cells = Object.fromEntries(Object.keys(answers).map(id => [id, cell(true)]));
+  const cells = Object.fromEntries(Object.keys(answers).map(id => [id, cell(true,answers[id])]));
   cells.us_destination = { ...cell(false), indice: "Lis la légende du document 2 ?" };
   cells.us_causes = { ...cell(false), indice: "Que dit le document 9 ?", juste: "Des dettes", erreur: "le manque de neige" };
   const reviews = await analyzeSectionBBatch({ template: "migrations", answers, round: 1 }, "test", env, async () => response(cells));
@@ -122,9 +133,9 @@ test("une idée à conserver ne valide pas une case incomplète et seul l’obje
   answers.tension = "Ça crée des conflits au Canada.";
   answers.recruitment = "La conscription est volontaire.";
   const draft = { submitted: false, answers };
-  const cells = Object.fromEntries(ids.map(id => [id, cell(true)]));
-  cells.object = { ...cell(false), verdict: "incomplet", juste: "" };
-  cells.tension = { ...cell(false), verdict: "incomplet", juste: "des conflits", erreur: "au Canada" };
+  const cells = Object.fromEntries(ids.map(id => [id, cell(true,answers[id])]));
+  cells.object = { ...cell(false), controle: "manque", verdict: "incomplet", juste: "" };
+  cells.tension = { ...cell(false), controle: "manque", verdict: "incomplet", juste: "des conflits", erreur: "au Canada" };
   cells.recruitment = { ...cell(false), erreur: answers.recruitment };
   const reviews = await analyzeSectionBBatch(submissionFor(template, draft)!, "test", env, async () => response(cells));
   assert.equal(reviews.tension.correct, false);
@@ -146,7 +157,7 @@ test("une idée à conserver ne valide pas une case incomplète et seul l’obje
   answers.tension = "Les tensions s’accentuent entre les Canadiens français et les Canadiens anglais.";
   answers.recruitment = "Le service militaire obligatoire";
   const retry = submissionFor(template, second)!;
-  const final = await analyzeSectionBBatch(retry, "test", env, async () => response({object: cell(true), tension: cell(true), recruitment: cell(true)}));
+  const final = await analyzeSectionBBatch(retry, "test", env, async () => response({object: cell(true,answers.object), tension: cell(true,answers.tension), recruitment: cell(true,answers.recruitment)}));
   assert.equal(objectPoints("object", final.object), 2);
   assert.equal(sectionBProgress(template, { ...second, corrections: finishSectionBBatch(second, Object.keys(retry.answers), final) }).allCorrect, true);
 });
@@ -155,10 +166,65 @@ test("une réponse incomplète au deuxième tour reste incomplète et épuise la
   const template = "boers";
   const answers = { ideologies: "L’impérialisme" };
   const result = await analyzeSectionBBatch({ template, round: 2, answers }, "test", env, async () =>
-    response({ ideologies: { ...cell(false), verdict: "incomplet", juste: "L’impérialisme", indice: "Quel autre courant ?" } }));
+    response({ ideologies: { ...cell(false), controle: "manque", verdict: "incomplet", juste: "L’impérialisme", indice: "Quel autre courant ?" } }));
   const entry = finishSectionBBatch({ submitted: true, answers }, ["ideologies"], result).ideologies;
   assert.equal(entry.retryUsed, true);
   assert.equal(entry.review?.correct, false);
   assert.equal(entry.review?.message, "");
   assert.equal(entry.review?.verdict, "incomplet");
+});
+
+test("une ambiguïté conserve l’essai, un indice fermé ou un numéro inventé ne passe pas", async () => {
+  const answers = { tension: "Eux et les autres" };
+  const result = await analyzeSectionBBatch({ template: "premiere-guerre-mondiale", round: 2, answers }, "test", env, async () =>
+    response({ tension: { ...cell(false), controle: "doute", verdict: "ambigu", indice: "Est-ce le document 32 ?" } }));
+  const entry = finishSectionBBatch({ submitted: true, answers }, ["tension"], result).tension;
+  assert.equal(entry.retryUsed, false);
+  assert.equal(entry.review?.clarify, true);
+  assert.match(entry.review!.message, /document 4/);
+  assert.equal(objectPoints("object",entry.review!),null);
+});
+
+test("classement séparé des réponses, selon les numéros visibles du dossier", () => {
+  const ordered = sectionBReadingOrder("politique-nationale",POLITIQUE_NATIONALE_DOCUMENTS);
+  const r = readingResult("politique-nationale",ordered,{1:"direct",3:"exclude",9:"direct"});
+  assert.deepEqual([r.correct,r.skipped],[1,7]);
+  assert.deepEqual(r.errors.map(e=>[e.number,e.label]),[[3,"À écarter"],[9,"Utile"]]);
+});
+
+test("une proposition du corrigé ne remplace jamais la copie de l’élève", async()=>{
+  const req = { template:"deuxieme-industrialisation",round:2,answers:{metal:"l’or",market:"Le Royaume-Uni"} } as const;
+  await assert.rejects(analyzeSectionBBatch(req,"test",env,async()=>response({metal:cell(true,"aluminium"),market:cell(true,"États-Unis")})),/invalid_cell/);
+  const result=await analyzeSectionBBatch(req,"test",env,async()=>response({metal:cell(true,"l’or"),market:cell(true,"Le Royaume-Uni")}));
+  assert.equal(result.metal.verdict,"errone");
+  assert.equal(result.market.verdict,"errone");
+});
+
+test("un indice sur le métal ne révèle pas son nom",async()=>{
+  const result=await analyzeSectionBBatch({template:"deuxieme-industrialisation",round:2,answers:{metal:"fer"}},"test",env,
+    async()=>response({metal:{...cell(false),indice:"Document 8 — Quel métal est obtenu à partir de l’oxyde d’aluminium ?"}}));
+  assert.doesNotMatch(result.metal.message,/aluminium/i);
+  assert.match(result.metal.message,/document 8/);
+});
+
+test("un refus incohérent préserve la reprise sans deuxième appel", async () => {
+  const answers = { tension: "Ça les divise" };
+  let calls = 0;
+  const result = await analyzeSectionBBatch({ template: "premiere-guerre-mondiale", round: 2, answers }, "test", env, async () => {
+    calls++;
+    return response({ tension: { ...cell(false), controle: "equivalent", indice: "Quel autre conflit ?" } });
+  });
+  const entry = finishSectionBBatch({submitted:true, answers}, ["tension"], result).tension;
+  assert.equal(calls, 1);
+  assert.equal(entry.retryUsed, false);
+  assert.equal(entry.review?.clarify, true);
+  assert.doesNotMatch(entry.review!.message, /autre conflit/);
+});
+
+test("une variante complète du corrigé ne peut pas être refusée sur la forme", async () => {
+  const answers = { metal: "Ils fabriquent de l’alu." };
+  const result = await analyzeSectionBBatch({ template: "deuxieme-industrialisation", round: 2, answers }, "test", env, async () =>
+    response({metal: cell(false)}));
+  assert.equal(result.metal.correct,true);
+  assert.equal(result.metal.message,"");
 });

@@ -60,19 +60,26 @@ test("l’API reçoit les passages, la provenance, le corrigé et les documents 
   for (const id of ids) {
     const definition = definitionFor(id);
     let input = "";
+    let calls = 0;
     const analyzer = new OpenAIPedagogicalResponseAnalyzer({apiKey: "test", model: "test", fetch: async (_url, init) => {
-      input = JSON.parse(String(init?.body)).input;
+      calls++;
+      const body = JSON.parse(String(init?.body));
+      assert.match(body.instructions,/VÉRIFICATION PÉDAGOGIQUE/);
+      input = body.input;
       const analysis = {responseDisposition: "substantive", pedagogicalOutcome: "partially_satisfactory", historicalAccuracy: "partial", documentUse: "partial", justificationQuality: "partial", primaryOperationPerformance: "partial", demonstratedKnowledgeIds: [], observedOperationIds: [definition.primaryOperationId], usedDocumentIds: [], observedStrengths: ["Une idée pertinente."], missingElements: ["Quel fait du document appuie ton idée ?"], nextAction: "request_revision", confidence: "medium"};
-      const arp = definition.writingMethod === "ARP" ? {arpAnalysis: ["Le retour à la vie civile", "La place du Canada dans le monde"].map((label) => ({label, affirmation: {quote: "", status: "missing", comment: "Quel élément peux-tu expliquer avec le dossier ?"}, reason: {quote: "", status: "missing", comment: "Pourquoi ce changement se produit-il ?"}, evidence: {quote: "", status: "missing", comment: "Quel fait du dossier appuie ton idée ?"}, coherence: {status: "incomplete", comment: "Les deux éléments restent à développer."}}))} : {};
-      const structured = JSON.parse(String(init?.body)).text.format.name !== "socrato_section_a" ? {...analysis, ...arp} : {
+      const missing = { controle: "manque", status: "missing", quote: "", comment: "Quel fait du dossier appuie ton idée ?", contradiction: false };
+      const structured = JSON.parse(String(init?.body)).text.format.name === "socrato_section_c" ? {
+        substantive: true, axes: [1,2].map(document => ({document, affirmation: missing, reason: missing, evidence: missing})),
+      } : JSON.parse(String(init?.body)).text.format.name !== "socrato_section_a" ? analysis : {
         responseDisposition: "substantive", confidence: "medium", usedDocumentIds: [],
         items: JSON.parse(input).question.elements.map(({number}: {number: number}) => ({
-          number, status: "missing", evidence: "", error: "", revised: false,
+          number, controle: "manque", status: "missing", evidence: "", error: "", revised: false,
         })),
       };
       return new Response(JSON.stringify({output: [{content: [{type: "output_text", text: JSON.stringify(structured)}]}]}), {status: 200});
     }});
     await analyzer.analyze({sessionId: "private-session", activityId: "test", questionId: id, notionId: definition.notionId, primaryOperationId: definition.primaryOperationId, operationIds: definition.operationIds, historicalKnowledgeIds: definition.historicalKnowledgeIds, documentIds: definition.documentIds, attemptNumber: 1, hintLevel: 0, content: "Je propose une explication historique à vérifier."}, definition);
+    assert.equal(calls,1);
     const payload = JSON.parse(input);
     if (definition.writingMethod === "ARP") { assert.equal(payload.question.writingMethod, "ARP"); assert.equal(payload.question.monographReference.linkedSectionIds.length, 2); }
     assert.equal(payload.question.monographReference.id, definition.evaluationContext!.referenceMonograph.id);

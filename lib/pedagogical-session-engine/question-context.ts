@@ -1,3 +1,4 @@
+import { writingGuides } from "../pedagogical-reference/section-c-proofs.ts";
 import { sectionAReferences } from "../pedagogical-reference/section-a/references.ts";
 import { visualReading } from "../pedagogical-reference/section-a/visual-reading.ts";
 import { introductoryHints, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
@@ -126,7 +127,7 @@ function referenceMonograph(notionId: string, questionId: string) {
   // A mixed activity’s notion must not override the question’s canonical reference.
   const canonicalNotion = PEDAGOGICAL_QUESTION_CATALOG.find(({id}) => id === questionId)?.knowledgeHeadingId;
   // L’entrée en guerre comparée utilise le passage sur l’autonomie diplomatique en 1939.
-  const guided = sectionAGuide(questionId);
+  const guided = sectionAGuide(questionId) ?? writingGuides[questionId];
   const referenceId = !guided ? notionId : questionId === "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939"
     ? "statut-du-canada-dans-l-empire-britannique" : canonicalNotion ?? notionId;
   const canadaRecord = CANADA_1896_1945_HISTORICAL_RECORDS.find(({knowledgeHeadingId}) => knowledgeHeadingId === (guided ? referenceId : canonicalNotion ?? notionId));
@@ -163,7 +164,7 @@ function referenceMonograph(notionId: string, questionId: string) {
         ? FORESTRY_HISTORICAL_RECORD
       : undefined);
   if (!record) throw new Error("Aucune monographie pédagogique n’est configurée pour cette notion.");
-  const link = sectionAReferences[questionId];
+  const link = sectionAReferences[questionId] ?? writingGuides[questionId];
   const programPrecisions = link?.precisions.flatMap(order =>
     record.knowledgePrecisions.filter(p => p.officialOrder === order).map(p => p.officialLabel));
   return {
@@ -212,7 +213,7 @@ export function createPedagogicalQuestionDefinition(question: LearningSessionQue
           id: document.id, title: document.title, typeLabel: document.typeLabel,
           attribution: [document.authorLabel, document.institutionLabel, document.dateLabel, document.sourceLabel].filter(Boolean).join(" · "),
           content: documentText(document),
-          ...(sectionAGuide(question.id) ? { reading: readingGuide(document) } : {}),
+          ...(sectionAGuide(question.id) || writingGuides[question.id] ? { reading: readingGuide(document) } : {}),
         }] : [];
       }),
     },

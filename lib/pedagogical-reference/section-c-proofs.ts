@@ -1,0 +1,166 @@
+// Exemples internes par document, jamais une liste fermée de formulations.
+type Axis = { hint: string; facts: Record<string, string> };
+export type WritingGuide = { precisions: number[]; sections: string[]; axes: [Axis, Axis] };
+export const writingGuides: Partial<Record<string, WritingGuide>> = {
+  "question:acte-union:development-001": {
+    precisions: [1,2], sections: ["mono-secondary-three-bridge","mono-durham","mono-structure"],
+    axes: [
+      { hint: "Que recommande Durham après les soulèvements et que décide Londres ensuite ?", facts: {
+        "AU-D-002": "Rébellions, enquête de Durham, recommandation de 1839, loi de 1840 appliquée en 1841. Distinguer adoption et entrée en vigueur.",
+      } },
+      { hint: "Comment la majorité obtenue par les réformistes change-t-elle le choix des ministres ?", facts: {
+        "AU-D-002": "La Fontaine et Baldwin réunissent les réformistes des deux sections. En 1848 le ministère doit garder la confiance des élus.",
+      } },
+    ],
+  },
+  "question:acte-union:development-002": {
+    precisions: [1], sections: ["mono-secondary-three-bridge","mono-before-union"],
+    axes: [
+      { hint: "Quelle demande des élus se heurte au refus de Londres et comment ce refus nourrit-il la révolte ?", facts: {
+        "PAT-T-002": "Les élus réclament un conseil législatif électif ou une influence sur l’exécutif.",
+        "PAT-T-003": "Les résolutions Russell refusent ces demandes. Relier cette impasse au recours aux armes.",
+      } },
+      { hint: "Que changent les événements pour les élus et pour les personnes arrêtées ?", facts: {
+        "AU-T-006": "La suspension du régime représentatif prive les élus de leur rôle.",
+        "AU-T-009": "512 Patriotes emprisonnés à Montréal. Attendre deux effets distincts, institutionnel et humain. La privation de liberté est une déduction légitime.",
+      } },
+    ],
+  },
+  "question:acte-union:development-003": {
+    precisions: [1,2], sections: ["mono-durham","mono-adoption","mono-structure"],
+    axes: [
+      { hint: "Quelle organisation commune est proposée puis adoptée ?", facts: {
+        "historical-presentation:acte-union:durham-union-legislative": "Durham veut réunir les gouvernements.",
+        "AU-T-001": "La loi crée une seule province et une seule législature.",
+      } },
+      { hint: "De qui dépendent les conseillers dans le projet puis dans la loi ?", facts: {
+        "historical-presentation:acte-union:durham-responsabilite": "Durham préconise la responsabilité devant le Parlement.",
+        "AU-T-013": "Le gouverneur garde le contrôle de l’exécutif. Ne pas anticiper 1848.",
+      } },
+    ],
+  },
+  "question:acte-union:development-004": {
+    precisions: [1,2,3], sections: ["mono-administration","mono-representation","mono-reactions"],
+    axes: [
+      { hint: "Quelle colonie doit assumer une dette qu’elle a peu contribué à créer ?", facts: {
+        "AU-G-001": "Dette du Bas-Canada d’environ 133 000 £ contre 1 540 000 £ au Haut-Canada. La charge commune suscite l’opposition.",
+        "AU-G-002": "Poids de la population du Bas-Canada dans le partage.",
+      } },
+      { hint: "Comment le nombre de sièges se compare-t-il au nombre d’habitants ?", facts: {
+        "AU-D-001": "Chaque section élit 42 députés.",
+        "AU-G-002": "650 000 habitants contre 450 000, donc sous-représentation de la plus peuplée.",
+      } },
+    ],
+  },
+  "question:acte-union:development-005": {
+    precisions: [1,2,3], sections: ["mono-durham","mono-reactions","mono-language-territory","mono-structure"],
+    axes: [
+      { hint: "Comment le projet de Durham modifierait-il le poids des francophones ?", facts: {
+        "historical-presentation:acte-union:durham-anglicisation": "Diffusion souhaitée des habitudes et de la langue anglaises.",
+        "historical-presentation:acte-union:durham-union-legislative": "L’union doit placer les francophones en minorité. Ne pas confondre visée et résultat.",
+        "AU-T-001": "Un parlement commun est un moyen, pas une preuve d’assimilation réussie.",
+      } },
+      { hint: "Quelle condition de l’Union La Fontaine dénonce-t-il et pourquoi ?", facts: {
+        "AU-T-001": "Confronter le texte de la loi au reproche de La Fontaine.",
+        "historical-document:acte-union:lafontaine-terrebonne-1840": "La Fontaine dénonce une représentation insuffisante, une union imposée, la langue ou les dettes. Une objection expliquée suffit. Connaissance exacte pour A ou R : autant de sièges malgré une population plus nombreuse au Bas-Canada. Pour P, accepter la dénonciation du nombre insuffisant de députés dans l’adresse, sans exiger de chiffres.",
+      } },
+    ],
+  },
+  "question:gouvernement-responsable:development-001": {
+    precisions: [1,2,3], sections: ["gr-mono-alliance","gr-mono-1848","gr-mono-instability"],
+    axes: [
+      { hint: "Comment les réformistes utilisent-ils la nouvelle Assemblée pour former le gouvernement ?", facts: {
+        "GR-D-001": "Union en 1841, alliance dans les deux sections, majorité en 1848 et ministère responsable.",
+      } },
+      { hint: "Pourquoi les changements de ministère amènent-ils des adversaires à s’unir ?", facts: {
+        "GR-D-001": "Sanction de la loi en 1849 et contestation, puis gouvernements fragiles en 1854-1864 et Grande Coalition. Ne pas attribuer toutes les crises à l’incendie.",
+      } },
+    ],
+  },
+  "question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development": {
+    precisions: [1,2,3], sections: ["aanb-mono-context","aanb-mono-coalition","aanb-mono-conferences"],
+    axes: [
+      { hint: "Quel fait du dossier montre la difficulté politique que l’union pourrait résoudre ?", facts: {
+        "AANB-S-002": "Deux ministères formés les 2 et 6 août 1858 ou succession rapide illustrée par le tableau. Une répétition de « instabilité » ne suffit pas.",
+        "AANB-T-002": "Cartier veut protéger les intérêts locaux, les droits civils et religieux par les pouvoirs provinciaux.",
+        "AANB-I-002": "La rencontre de Charlottetown montre la recherche d’une union, pas à elle seule sa cause.",
+        "AANB-T-012": "La menace américaine encourage une défense commune.",
+      } },
+      { hint: "Quel obstacle aux échanges l’union aiderait-elle à surmonter ?", facts: {
+        "AANB-T-015": "Brown envisage la fin de la réciprocité et de nouveaux débouchés entre colonies. Pas une interdiction totale du commerce.",
+        "AANB-T-016": "L’étude d’une liaison ferroviaire intercoloniale illustre un besoin de transport pour les échanges, pas son achèvement.",
+      } },
+    ],
+  },
+  "question:premiere-phase-d-industrialisation:developpement-economie": {
+    precisions: [3,4,5,7], sections: ["ind-production","ind-division","ind-city"],
+    axes: [
+      { hint: "Comment la fabrication d’une chaussure est-elle répartie entre les machines et les travailleurs ?", facts: {
+        "IND-ECO-MACHINES": "Machines à vapeur distinctes pour coudre et découper les semelles.",
+        "IND-ECO-CENSUS": "171 établissements de chaussures à Montréal. Une donnée seule ne démontre pas la mécanisation.",
+      } },
+      { hint: "Comment les besoins des manufactures changent-ils le travail des familles ?", facts: {
+        "IND-ECO-CENSUS": "5 439 personnes employées et salaires versés.",
+        "MIG-T-004": "Les familles quittent les champs à la recherche de revenus.",
+        "IND-ECO-MAGOG": "À Magog, recrutement au-delà du village. Le travail salarié se développe.",
+      } },
+    ],
+  },
+  "question:deuxieme-phase-d-industrialisation:developpement-consequences": {
+    precisions: [1,2], sections: ["mono:deuxieme-phase-d-industrialisation:ressources","mono:deuxieme-phase-d-industrialisation:production"],
+    axes: [
+      { hint: "Quel exemple permet de relier les moyens de fabrication aux quantités ou aux types de biens produits ?", facts: {
+        "IND2-C-PAPETERIE": "Défibreurs de la papetière de Shawinigan, sans quantité déductible de la photo.",
+        "IND2-C-PATE": "Pâte de bois de 1 170 314 à 2 174 805 tonnes courtes de 1924 à 1929.",
+        "IND2-C-COURANT": "Courant des génératrices exploité par les usines, dont l’aluminerie.",
+      } },
+      { hint: "Quelle trace permet de relier l’installation des usines à la croissance d’une ville ?", facts: {
+        "IND2-C-POPULATION": "Shawinigan Falls passe de 4 265 habitants en 1911 à 10 625 en 1921. La hausse ne prouve pas seule la cause.",
+        "IND2-C-HABITATIONS": "La compagnie réserve des terrains aux usines et organise les environs.",
+        "IND2-C-ARVIDA": "Maisons en chantier à Arvida au moment de l’implantation industrielle.",
+      } },
+    ],
+  },
+  "question:migrations:developpement-causes-migrations": {
+    precisions: [2,4], sections: ["mig-mono-immigration","mig-mono-emigration"],
+    axes: [
+      { hint: "Quel événement en Irlande explique le départ, avant même la traversée ?", facts: {
+        "MIG-I-001": "Funérailles à Skibbereen pendant la Grande Famine en 1847. Relier la crise alimentaire au départ.",
+        "MIG-T-VOYAGE-1847": "La quarantaine et les malades à Grosse-Île montrent le voyage et ses conséquences, pas à eux seuls la cause en Irlande.",
+      } },
+      { hint: "Quel travail attire ces familles et comment ce revenu améliore-t-il leur situation ?", facts: {
+        "MIG-T-003": "Endettement, mauvaises récoltes et vente des terres éclairent la recherche de revenu. Il faut aussi identifier le travail offert aux États-Unis.",
+        "MIG-T-LEMAY": "Les salaires des filatures attirent les familles en Nouvelle-Angleterre.",
+      } },
+    ],
+  },
+  "question:politique-nationale:developpement-manufactures-peuplement": {
+    precisions: [2,3,4], sections: ["pn-mono-tariff","pn-mono-railway","pn-mono-settlement"],
+    axes: [
+      { hint: "Comment la mesure change-t-elle la concurrence entre produits canadiens et importés ?", facts: {
+        "PN-T-001": "Compétition des wagons américains, marché des machines agricoles dans l’Ouest.",
+        "PN-T-002": "Le fardeau dénoncé par Laurier pour les acheteurs éclaire la protection des fabricants.",
+      } },
+      { hint: "Comment la mesure liée au transport facilite-t-elle l’installation des familles dans l’Ouest ?", facts: {
+        "PN-T-003": "Subvention de 25 millions pour le chemin de fer, qui facilite l’accès.",
+        "PN-T-004": "Offre de 160 acres aux colons.",
+        "PN-I-001": "Publicité pour les terres gratuites. Une offre ne prouve pas le nombre de familles établies.",
+      } },
+    ],
+  },
+  "question:premiere-guerre-mondiale:developpement-consequences": {
+    precisions: [5,6], sections: ["mono:premiere-guerre-mondiale:retablissement","mono:premiere-guerre-mondiale:sdn"],
+    axes: [
+      { hint: "Quel obstacle au retour au travail explique le service offert aux anciens soldats ?", facts: {
+        "PGM-C-RETOUR-1920": "Retrouver un emploi après les soins.",
+        "PGM-C-FORMATION-1918": "Apprentissage en atelier pour se reconvertir. Ne pas déduire une blessure précise de la photo.",
+        "PGM-C-SERVICES-1918": "Ministère du Rétablissement civil en 1918, soins ou formation.",
+      } },
+      { hint: "Quelle action montre le rôle que le Canada exerce désormais à l’étranger ?", facts: {
+        "PGM-C-BORDEN-1919": "Borden défend la place des dominions à la Conférence de la paix.",
+        "PGM-C-ORPEN-1919": "Participation canadienne à la signature à Versailles. Le tableau seul ne prouve pas la pleine indépendance.",
+        "PGM-C-SDN-1919": "Canada membre d’origine de la SDN et voix à l’Assemblée.",
+      } },
+    ],
+  },
+};

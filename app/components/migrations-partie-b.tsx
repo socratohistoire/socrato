@@ -120,7 +120,7 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
 
       <section className="partieb-dossier" aria-labelledby="migrations-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="migrations-dossier-title">Dossier documentaire</h2><a href="#migrations-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="migrations" documents={MIGRATIONS_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="migrations" complete={validation.complete} documents={MIGRATIONS_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
 

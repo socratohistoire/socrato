@@ -35,6 +35,7 @@ export type StudentResponse = PedagogicalIdentifiers & {
   hintLevel: HintLevel;
   content: string;
   priorTurn?: {
+    writing?: { index: number; role: "affirmation" | "reason" | "evidence"; acquired: Partial<Record<"affirmation" | "reason" | "evidence", string>>[] };
     sectionA?: SectionAReview;
     usedDocumentIds?: string[];
     pedagogicalOutcome: PedagogicalOutcome;

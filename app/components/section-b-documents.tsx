@@ -1,5 +1,6 @@
 "use client";
 
+import { readingResult } from "@/lib/section-b-reading";
 import { DocumentDossier } from "./document-dossier";
 import { sectionBReadingOrder, sectionBReference } from "@/lib/section-b-documents";
 import type { SectionBTemplate } from "@/lib/section-b-validation";
@@ -26,13 +27,15 @@ type Props = {
   template: SectionBTemplate;
   scope: string;
   teacherMode?: boolean;
+  complete: boolean;
   ready: boolean;
   choices: Record<number, Choice>;
   onChoice: (number: number, value: Choice) => void;
 };
 
-export function SectionBDocuments({ documents, template, scope, teacherMode, ready, choices, onChoice }: Props) {
+export function SectionBDocuments({ documents, template, scope, teacherMode, complete, ready, choices, onChoice }: Props) {
   const ordered = sectionBReadingOrder(template, documents);
+  const result = complete ? readingResult(template, ordered, choices) : null;
   const items = ordered.map((doc, index) => {
     const position = index + 1;
     const urls = doc.urls ?? doc.links?.map(link => link.url) ?? [];
@@ -83,6 +86,15 @@ export function SectionBDocuments({ documents, template, scope, teacherMode, rea
   });
   return <>
     <p className="partieb-document-note">Consulte les {documents.length} documents et sélectionne ceux qui éclairent les éléments demandés. Tous ne sont pas nécessaires et un document peut parfois servir à plusieurs cases.</p>
+    {result && <section id="b-classement" className={styles.reading} aria-label="Mon classement des documents">
+      <strong>Mon classement des documents · hors note</strong>
+      <p aria-live="polite">{result.correct + result.errors.length
+        ? `${result.correct} bon${result.correct > 1 ? "s" : ""} choix sur ${documents.length - result.skipped}.`
+        : "Tu peux maintenant t’exercer à classer les documents."} {result.skipped > 0 && `${result.skipped} sans réponse.`}</p>
+      {result.errors.length > 0 && <ul>{result.errors.map(item => <li key={item.number}>
+        <strong>Document {item.number} · {item.label}</strong> — {item.reason}
+      </li>)}</ul>}
+    </section>}
     <DocumentDossier section="B" items={items} />
   </>;
 }

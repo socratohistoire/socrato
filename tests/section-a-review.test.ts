@@ -1,3 +1,5 @@
+import { checkChoice, checkPlacements } from "../lib/student-learning-session/closed-answer-check.ts";
+import { matchesCausalChainAnswer } from "../lib/student-learning-session/causal-chain-answers.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LocalActivityCreatorProvider } from "../lib/teacher-activity-creator/local-provider.ts";
@@ -28,7 +30,8 @@ function questionFor(id: string) {
   return def;
 }
 function observation(number: number, status: string, evidence = "", error = "", revised = false) {
-  return { number, status, evidence, error, revised };
+  const checks: Record<string,string> = { accepted:"explicite", partial:"manque", missing:"manque", incorrect:"contradiction", unchanged:"inchange", unsure:"doute" };
+  return { number, controle: checks[status], status, evidence, error, revised };
 }
 const raw = (...items: ReturnType<typeof observation>[]) => ({
   responseDisposition: "substantive", confidence: "high", items, usedDocumentIds: ["document-inventé"],
@@ -163,6 +166,8 @@ test("deux erreurs, une demande d’aide, puis deux corrections successives sans
   const analyzer=new OpenAIPedagogicalResponseAnalyzer({apiKey:"test",model:"test",fetch:async(_,init)=>{
     const payload=JSON.parse(String(init?.body));
     assert.equal(payload.text.format.name,"socrato_section_a");
+    assert.match(payload.instructions,/VÉRIFICATION PÉDAGOGIQUE/);
+    assert.ok(payload.text.format.schema.properties.items.items.required.includes("controle"));
     const input=JSON.parse(payload.input);
     assert.equal(input.question.elements.length,2);
     if(calls===2) assert.equal(input.priorTurn.sectionA.items[0].status,"accepted");
@@ -188,6 +193,8 @@ test("un doute, une citation inventée ou une contradiction ambiguë ne coûtent
     {...raw(observation(1,"accepted","vrai"),observation(2,"missing")),confidence:"low"},
     raw(observation(1,"incorrect","","passage inventé"),observation(2,"missing")),
     raw(observation(1,"unsure"),observation(2,"missing")),
+    raw({...observation(1,"incorrect","","vrai"),controle:"equivalent"},observation(2,"missing")),
+    raw({...observation(1,"partial","vrai"),controle:""},observation(2,"missing")),
   ]){
     const step=await submitStudentResponse(flow,createPedagogicalSession(flow),"vrai",{async analyze(r,q){return reviewSectionA(candidate,r,q);}});
     assert.equal(step.state.questionStates[0].attemptNumber,0);
@@ -491,4 +498,38 @@ test("1917 — ne pas féliciter pour le thème répété sous une caractéristi
   const answer = "Le recrutement volontaire ne suffit plus, le service devient obligatoire.";
   const corrected = reviewSectionA(raw(observation(1, "accepted", answer)), attempt(q, answer), q);
   assert.equal(corrected.pedagogicalOutcome, "satisfactory");
+});
+
+test("les corrigés fermés de la section A sont réalisables avec les éléments proposés", () => {
+  for (const q of eligible.filter(q => q.format === "multiple-choice" || q.format.startsWith("interactive") || q.causalChainInteraction)) {
+    const {questions:[live]} = createCatalogLearningSessionQuestions([q.id]);
+    const a = live.associationInteraction, t = live.timelineInteraction;
+    if (live.answerOptions) {
+      for (const opt of live.answerOptions) assert.equal(checkChoice(live.answerOptions,opt.label),opt.correct,q.id);
+      assert.equal(checkChoice(live.answerOptions,null),undefined);
+    } else if (t) {
+      const key = Object.fromEntries(t.entries.map(e=>[e.date,e.id]));
+      assert.ok(checkPlacements(t.dates,t.entries.map(e=>e.id),key,key),q.id);
+    } else if (a?.categories?.length) {
+      const pairs = a.categories.flatMap(c=>c.correctItemIds.map(id=>[id,c.id]));
+      assert.equal(pairs.length,a.items.length);
+      const key = Object.fromEntries(pairs);
+      assert.ok(checkPlacements(a.items.map(v=>v.id),a.categories.map(c=>c.id),key,key,true),q.id);
+    } else if (a) {
+      const key = Object.fromEntries(a.targets.map(v=>[v.id,v.correctItemId]));
+      assert.ok(checkPlacements(a.targets.map(v=>v.id),a.items.map(v=>v.id),key,key),q.id);
+      if (a.causeTargets?.length) {
+        const causes = Object.fromEntries(a.causeTargets.map(v=>[v.id,v.correctDocumentId]));
+        assert.ok(checkPlacements(a.causeTargets.map(v=>v.id),a.causeDocuments!.map(v=>v.documentId),causes,causes),q.id);
+      }
+    } else {
+      assert.ok(live.causalChainInteraction,q.id);
+      for (const step of live.causalChainInteraction.steps) assert.ok(matchesCausalChainAnswer(step,step.expectedAnswer));
+    }
+  }
+  assert.equal(checkPlacements(["a"],["x"],{a:"z"},{a:"x"}),false);
+  assert.equal(checkPlacements(["a","b"],["x","y"],{a:"x",b:"y"},{a:"x",b:"x"}),false);
+  const step={id:"gr-chain-cause",acceptedAnswers:[]};
+  assert.ok(matchesCausalChainAnswer(step,"Les partis ont du mal à garder une majorité."));
+  assert.equal(matchesCausalChainAnswer(step,"Les partis ont une majorité stable."),false);
 });

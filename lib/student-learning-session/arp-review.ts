@@ -41,10 +41,13 @@ export function applyARPRevision(review: ARPReview, elementIndex: number, role: 
     const start = review.sourceText.indexOf(text);
     return start >= 0 && review.sourceText.indexOf(text, start + 1) === -1 ? start : -1;
   };
+  if (!quote && element[role].status === "partial" && uniquePosition(replacement) >= 0) return review.sourceText;
   if (quote) {
     const start = uniquePosition(quote);
     if (start < 0) throw new Error("Ce passage ne peut pas être remplacé avec certitude. Ta correction reste dans la case.");
-    return review.sourceText.slice(0, start) + replacement + review.sourceText.slice(start + quote.length);
+    const tail = review.sourceText.slice(start + quote.length);
+    const end = /[.!?]$/u.test(replacement) && tail.startsWith(".") ? tail.slice(1) : tail;
+    return review.sourceText.slice(0, start) + replacement + end;
   }
   let position = -1;
   const roleIndex = ARP_ROLES.indexOf(role);
@@ -65,6 +68,7 @@ export function applyARPRevision(review: ARPReview, elementIndex: number, role: 
     }
   }
   if (position < 0) position = review.sourceText.length;
+  if (/[.!?]/u.test(review.sourceText[position] ?? "")) position++;
   const before = review.sourceText.slice(0, position);
   const after = review.sourceText.slice(position);
   return before + (before && !/\s$/.test(before) ? " " : "") + replacement + (after && !/^\s/.test(after) ? " " : "") + after;

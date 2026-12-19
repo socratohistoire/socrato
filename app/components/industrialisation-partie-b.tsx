@@ -78,7 +78,7 @@ export function IndustrialisationPartieB({ teacherMode = false, storageScope = "
         </div>
       </section>
       <section className="partieb-dossier" aria-labelledby="partieb-dossier-title"><div className="partieb-dossier-heading"><h2 id="partieb-dossier-title">Dossier documentaire</h2><a href="#partieb-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="industrialisation" documents={INDUSTRIALISATION_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="industrialisation" complete={validation.complete} documents={INDUSTRIALISATION_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
     </div>
