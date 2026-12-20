@@ -12,7 +12,7 @@ import { SECTION_B_RUBRICS } from "../lib/server/section-b-guides.ts";
 
 const env = { ...process.env, SOCRATO_PEDAGOGICAL_ANALYZER: "openai", OPENAI_API_KEY: "unit-test" };
 const response = (cells: object) => Response.json({ status: "completed", output: [{ content: [{type: "output_text", text: JSON.stringify(cells)}] }] });
-const cell = (correct: boolean, quote = "") => ({ controle: correct ? "explicite" : "contradiction", verdict: correct ? "juste" : "errone", indice: correct ? "" : "Quelle information te manque ?", juste: correct ? quote : "", erreur: "" });
+const cell = (correct: boolean, quote = "") => ({ donnees: [], controle: correct ? "explicite" : "contradiction", verdict: correct ? "juste" : "errone", indice: correct ? "" : "Quelle information te manque ?", juste: correct ? quote : "", erreur: "" });
 
 for (const template of Object.keys(SECTION_B_ACCEPTED_ANSWERS) as SectionBTemplate[]) {
   test(template + " — sept cases, une reprise groupée et conservation des verdicts", async () => {
@@ -34,6 +34,7 @@ for (const template of Object.keys(SECTION_B_ACCEPTED_ANSWERS) as SectionBTempla
       assert.match(payload.instructions,/VÉRIFICATION PÉDAGOGIQUE/);
       const input = JSON.parse(payload.input);
       assert.equal(input.documents.length, 10);
+      for (const id of payload.text.format.schema.required) assert.ok(payload.text.format.schema.properties[id].required.includes("donnees"));
       assert.ok(input.programme.precisions.length);
       assert.equal(input.documents.filter((d: {lecture:{useful:boolean}}) => d.lecture.useful).length,
         template === "industrialisation" ? 7 : template === "migrations" ? 5 : 6);
@@ -227,4 +228,48 @@ test("une variante complète du corrigé ne peut pas être refusée sur la forme
     response({metal: cell(false)}));
   assert.equal(result.metal.correct,true);
   assert.equal(result.metal.message,"");
+});
+
+test("B — une seule requête pour plusieurs cases, sans confondre les montants de la même source", async()=>{
+  const answers={finance:"Les emprunts de la Victoire totalisent 756 milliards de dollars.",fundingUse:"L’entretien des troupes, parmi les 875 millions de dollars dépensés."};
+  let calls=0;
+  const reviews=await analyzeSectionBBatch({template:"premiere-guerre-mondiale",round:2,answers},"test",env,async()=>{
+    calls++;
+    return response({
+      finance:{...cell(true,"Les emprunts de la Victoire"),donnees:[{document:5,nature:"montant",eleve:"756 milliards de dollars",source:"756 millions de dollars"}]},
+      fundingUse:{...cell(true,answers.fundingUse),donnees:[{document:5,nature:"montant",eleve:"875 millions de dollars",source:"875 millions de dollars"}]},
+    });
+  });
+  assert.equal(calls,1);
+  assert.equal(reviews.fundingUse.correct,true);
+  assert.deepEqual(reviews.finance.elements.map(e=>[e.correct,e.quote]),[[true,"Les emprunts de la Victoire"],[false,"milliards"]]);
+  assert.match(reviews.finance.message,/Document 5.*grandeur/);
+  assert.doesNotMatch(reviews.finance.message,/millions|756/);
+});
+
+test("B — vérifier les tableaux et les pourcentages uniquement dans le document autorisé",async()=>{
+  const graded=async(template:SectionBTemplate,id:string,answer:string,document:number,nature:string,eleve:string,source:string)=>{
+    const result=await analyzeSectionBBatch({template,round:2,answers:{[id]:answer}},"test",env,async()=>response({
+      [id]:{...cell(true,answer),donnees:[{document,nature,eleve,source}]}
+    }));
+    return result[id];
+  };
+  const tariff=await graded("politique-nationale","tariff","Des droits de douane de 70 % sur les meubles",2,"pourcentage","70 %","35 %");
+  assert.match(tariff.message,/Document 2.*pourcentage/);
+  assert.equal(tariff.elements[0].quote,"70 %");
+  const market=await graded("deuxieme-industrialisation","market","États-Unis, 174 800 tonnes",9,"quantite","174 800 tonnes","1 748 000");
+  assert.match(market.message,/Document 9.*quantité/);
+  for(const [doc,source] of [[6,"25 %"],[5,"30 %"]] as const){
+    const review=await graded("premiere-guerre-mondiale","finance","L’impôt sur le revenu à 1 %",doc,"pourcentage","1 %",source);
+    assert.equal(review.correct,true);
+  }
+});
+
+test("B — le dossier permet de repérer une échelle fausse même sans paire renvoyée",async()=>{
+  for (const [amount,correct] of [["756 milliards de dollars",false],["756 millions de dollars",true],["0,756 milliard de dollars",true]] as const) {
+    const answers = { finance:"Le gouvernement emprunte "+amount+" à la population." };
+    const result=await analyzeSectionBBatch({template:"premiere-guerre-mondiale",round:2,answers},"test",env,
+      async()=>response({finance:cell(true,answers.finance)}));
+    assert.equal(result.finance.correct,correct);
+  }
 });

@@ -1,4 +1,4 @@
-type CausalStep = { id: string; expectedAnswer?: string; acceptedAnswers: readonly string[] };
+type CausalStep = { id: string; date?: string; expectedAnswer?: string; acceptedAnswers: readonly string[] };
 
 function normalize(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -9,6 +9,13 @@ function normalize(value: string) {
 export function matchesCausalChainAnswer(step: CausalStep, content: string): boolean {
   const answer = normalize(content);
   if (!answer) return false;
+  // Pour cet exercice local, vérifier l'année rattachée directement à
+  // l'événement, sans confondre le nom d'une loi avec la date des rébellions.
+  const period = step.date?.match(/\b\d{4}\b/g);
+  const year = answer.match(/(?:^| )(?:en|de|des|depuis) (\d{4})$/)?.[1]
+    ?? answer.match(/^(?:en )?(\d{4}) /)?.[1];
+  if (period?.length && year && !/\b(rebellions?|pertes|victimes|apres|avant|entre|plutot|non)\b/.test(answer)
+      && (+year < +period[0] || +year > +period[period.length-1])) return false;
   if (step.expectedAnswer && normalize(step.expectedAnswer) === answer) return true;
   if (step.id === "gr-chain-cause") {
     if (/^(?:(?:les partis|les gouvernements) (?:ont du mal|n arrivent pas)|(?:le gouvernement|le ministere) (?:a du mal|n arrive pas)) a (?:obtenir|garder|conserver) (?:la|une) majorite(?: stable| durable)?(?: a l assemblee)?$/.test(answer)) return true;

@@ -43,3 +43,9 @@ test("chaîne en mode élève — distinguer absence et maintien de la majorité
     assert.equal(matchesCausalChainAnswer(cause, answer), false, answer);
   }
 });
+
+test("une date erronée associée directement au maillon est refusée, une date facultative peut être omise",()=>{
+  assert.equal(matchesCausalChainAnswer(step("gr-chain-1864"),"La Grande Coalition de 1964."),false);
+  assert.equal(matchesCausalChainAnswer(step("gr-chain-1864"),"La Grande Coalition."),true);
+  assert.equal(matchesCausalChainAnswer(step("gr-chain-1849-law"),"La loi d’indemnisation des victimes des rébellions de 1837."),true);
+});

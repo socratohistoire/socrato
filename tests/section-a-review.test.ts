@@ -31,7 +31,7 @@ function questionFor(id: string) {
 }
 function observation(number: number, status: string, evidence = "", error = "", revised = false) {
   const checks: Record<string,string> = { accepted:"explicite", partial:"manque", missing:"manque", incorrect:"contradiction", unchanged:"inchange", unsure:"doute" };
-  return { number, controle: checks[status], status, evidence, error, revised };
+  return { number, donnees: [], controle: checks[status], status, evidence, error, revised };
 }
 const raw = (...items: ReturnType<typeof observation>[]) => ({
   responseDisposition: "substantive", confidence: "high", items, usedDocumentIds: ["document-inventé"],
@@ -532,4 +532,35 @@ test("les corrigés fermés de la section A sont réalisables avec les élément
   const step={id:"gr-chain-cause",acceptedAnswers:[]};
   assert.ok(matchesCausalChainAnswer(step,"Les partis ont du mal à garder une majorité."));
   assert.equal(matchesCausalChainAnswer(step,"Les partis ont une majorité stable."),false);
+});
+
+test("A — vérifier l’échelle du tableau et cibler seulement le montant avant de valider la reprise",()=>{
+  const q=questionFor("question:deuxieme-phase-d-industrialisation:provenance-investissements-etrangers");
+  const grade=(eleve:string, document=2)=>{
+    const text="Le Royaume-Uni domine en 1900. Les États-Unis le dépassent en 1929 avec "+eleve+".";
+    const items=raw(observation(1,"accepted","Le Royaume-Uni domine en 1900"),observation(2,"accepted","Les États-Unis le dépassent en 1929"));
+    return reviewSectionA({...items,items:[items.items[0], {...items.items[1],donnees:[{nature:"montant",document,eleve,source:"3 609"}]}]},attempt(q,text),q);
+  };
+  const error=grade("3 609 milliards de dollars");
+  assert.equal(error.sectionA!.items[0].status,"accepted");
+  assert.equal(error.sectionA!.items[1].status,"incorrect");
+  assert.equal(error.correctionPassages![0].quote,"milliards");
+  assert.match(error.missingElements[0],/Document 2.*grandeur/);
+  assert.doesNotMatch(error.missingElements[0],/millions|3 609/);
+  for (const ok of ["3 609","3 609 millions de dollars","3,609 milliards de dollars","3 609 000 000 $"]) {
+    assert.equal(grade(ok).pedagogicalOutcome,"satisfactory",ok);
+  }
+  const r=attempt(q,"3 609 millions de dollars");
+  r.priorTurn={sectionA:error.sectionA,observedStrengths:[],missingElements:error.missingElements,pedagogicalOutcome:"partially_satisfactory"};
+  assert.equal(reviewSectionA(raw(observation(1,"unchanged"),observation(2,"accepted",r.content,"",true)),r,q).pedagogicalOutcome,"satisfactory");
+});
+
+test("A — une date du critère sans document ne crée pas de renvoi fictif",()=>{
+  const q=questionFor("question:acte-union:short-answer-005");
+  const r=attempt(q,"Adoption en 1830 et entrée en vigueur en 1841.");
+  const data=raw(observation(1,"accepted","Adoption en 1830"),observation(2,"accepted","entrée en vigueur en 1841"));
+  const result=reviewSectionA({...data,items:[{...data.items[0],donnees:[{nature:"date",document:0,eleve:"1830",source:"1840"}]},data.items[1]]},r,q);
+  assert.equal(result.correctionPassages![0].quote,"1830");
+  assert.doesNotMatch(result.missingElements[0],/document|1840/i);
+  assert.equal(result.sectionA!.items[1].status,"accepted");
 });

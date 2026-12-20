@@ -1,5 +1,7 @@
+import { findNumericError, numberedNumericSchema, numericInstructions, type NumberedPair } from "./numeric-evidence.ts";
 import { consistentCheck, controlSchema, pedagogicalCheck } from "./pedagogical-check.ts";
-import { asksForEvidence } from "../pedagogical-reference/section-a/expectations.ts";
+import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
+import { asksForEvidence, minimumAnswer } from "../pedagogical-reference/section-a/expectations.ts";
 import { coachingInstructions, coachingSchema, pinpointHint, type Coaching } from "./section-a-coaching.ts";
 import { alignQuoteToSource } from "./align-quote.ts";
 import { validReview, statuses, type SectionAReview, type Status } from "./section-a-state.ts";
@@ -21,7 +23,8 @@ recognition : une seule phrase française de 18 mots maximum, uniquement sur le 
 - Idée liée au sujet mais qui répond à autre chose : commence par « Tu évoques » et nomme brièvement cette idée de façon neutre, sans la valider, la contredire ni lui attribuer une valeur historique non établie. Le site enchaîne sur le critère manquant.
 - Répétition, doute, réussite complète ou erreur seule : retourne "".
 ${coachingInstructions}
-${pedagogicalCheck}`;
+${pedagogicalCheck}
+${numericInstructions} Pour chaque item, utilise les documents associés au critère par leur numéro dans associatedDocuments. Sans document associé, utilise document=0 seulement pour une valeur directement confirmée par le critère ou expectedAnswer. Utilise status=incorrect et error pour la donnée contredite. Une correction ciblée du nombre suffit si le reste était acquis.`;
 
 export const REVIEW_SCHEMA = {
   type: "object", additionalProperties: false,
@@ -31,9 +34,10 @@ export const REVIEW_SCHEMA = {
     confidence: { type: "string", enum: ["high","medium","low"] },
     usedDocumentIds: { type: "array", items: { type: "string" } },
     items: { type: "array", maxItems: 4, items: {
-      type: "object", additionalProperties: false, required: ["number","controle","status","evidence","error","revised"],
+      type: "object", additionalProperties: false, required: ["number","donnees","controle","status","evidence","error","revised"],
       properties: {
         number: { type: "integer", minimum: 1, maximum: 4 },
+        donnees: numberedNumericSchema(true),
         controle: controlSchema,
         status: { type: "string", enum: [...statuses,"unchanged","unsure"] },
         evidence: { type: "string", maxLength: 350 }, error: { type: "string", maxLength: 350 },
@@ -45,7 +49,7 @@ export const REVIEW_SCHEMA = {
   },
 } as const;
 
-type Finding = { controle: string; number: number; status: Status | "unchanged" | "unsure"; evidence: string; error: string; revised: boolean };
+type Finding = { donnees?: NumberedPair[]; controle: string; number: number; status: Status | "unchanged" | "unsure"; evidence: string; error: string; revised: boolean };
 type Result = Pick<StructuredResponseAnalysis, "responseDisposition" | "confidence" | "usedDocumentIds"> & {items: Finding[]; recognition?: string; coaching?: Coaching};
 
 function exactQuote(source: string, value: string) {
@@ -104,6 +108,7 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
     ? answer.match(/^\s*(?:c['’]est\s+)?(?:(?:le |un |l['’])?(?:recrutement|enr[oô]lement|service militaire)\s+(?:uniquement\s+)?(volontaire)|(?:le )?(volontariat))\s*[.!]?\s*$/iu)
     : null;
   let uncertain = -1;
+  const numericHints = new Map<number,string>();
   let disputed = false;
   const changed = new Set<number>();
   const items = parts.map((_, i) => {
@@ -120,6 +125,25 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
       return { status: "accepted" as const, evidence: answer.trim(), error: "", level: old.level };
     }
     const { status } = part;
+    if ((part.donnees?.length || /milli(?:on|ard)/i.test(answer)) && status !== "unchanged" && (old.status !== "accepted" || part.revised)) {
+      const sources = (question.evaluationContext?.approvedDocuments ?? [])
+        .filter(doc => parts[i][1].includes(doc.id) && question.documentIds.includes(doc.id))
+        .map(doc => ({ number: question.documentIds.indexOf(doc.id) + 1, content: doc.content }));
+      if (!parts[i][1].length) {
+        const expected = minimumAnswer[question.id] && sectionAExamples[question.id]
+          ? sectionAExamples[question.id].example : question.evaluationContext?.evaluationGuide?.expectedAnswer;
+        sources.push({ number: 0, content: [parts[i][0], expected].filter(Boolean).join("\n") });
+      }
+      const passage = parts.length === 1 ? answer : exactQuote(answer, part.error) || exactQuote(answer, part.evidence);
+      const issue = findNumericError(answer, sources, part.donnees, passage);
+      if (issue) {
+        changed.add(i);
+        numericHints.set(i, issue.message);
+        const keep = exactQuote(answer, part.evidence);
+        const evidence = keep.length <= 350 && !keep.includes(issue.quote) && !issue.quote.includes(keep) ? keep : "";
+        return { status: "incorrect" as const, error: issue.quote, evidence, level: old.level };
+      }
+    }
     if (!consistentCheck(part.controle, status)) {
       disputed = true;
       if (uncertain < 0) uncertain = i;
@@ -162,22 +186,23 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
       : "Tu peux garder « " + quote.replace(/[.]+$/u, "") + " ».";
   });
   const current = items[target];
-  const followUp = !clarify && current?.status === "incorrect" && !current.level && changed.has(target)
+  const numericHint = numericHints.get(target);
+  const followUp = !numericHint && !clarify && current?.status === "incorrect" && !current.level && changed.has(target)
     ? foreignCapitalFollowUp(question.id, positive.map(i => items[i].evidence), current.error) : undefined;
   const corrections: NonNullable<StructuredResponseAnalysis["correctionPassages"]> = [];
   const missing: string[] = [];
   const hintLevel = current?.level ? 2 : 1;
-  const personalized = disputed ? undefined : pinpointHint(result.coaching, review, question, response, hintLevel);
+  const personalized = disputed || numericHint ? undefined : pinpointHint(result.coaching, review, question, response, hintLevel);
   if (clarify) {
     review.difficulty = "unclear";
     missing.push(personalized?.text ?? "Je veux être sûr de bien te comprendre. Comment pourrais-tu reformuler cette idée en quelques mots?");
   } else if (current) {
-    review.difficulty = personalized?.difficulty ?? (current.error ? "fact" : "missing");
+    review.difficulty = numericHint ? "source" : personalized?.difficulty ?? (current.error ? "fact" : "missing");
     items[target] = { ...current, level: hintLevel };
     const hint = partHint(question.id, question.documentIds, target, hintLevel)!;
-    const prompt = followUp?.prompt ?? personalized?.text ?? hint.text;
+    const prompt = numericHint ?? followUp?.prompt ?? personalized?.text ?? hint.text;
     const sameHint = response.priorTurn?.missingElements.some(previous => comparisonKey(previous) === comparisonKey(prompt));
-    missing.push(sameHint ? partHint(question.id, question.documentIds, target, 1)!.text : prompt);
+    missing.push(sameHint && !numericHint ? partHint(question.id, question.documentIds, target, 1)!.text : prompt);
     if (current.error && changed.has(target) && answer.indexOf(current.error) === answer.lastIndexOf(current.error)
       && !positive.some(i => items[i].evidence.includes(current.error))) {
       corrections.push({ quote: current.error, explanation: "Ce passage ne concorde pas avec les faits. Corrige uniquement cette partie." });
@@ -198,7 +223,7 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
     comparisonKey(items[i].evidence) !== comparisonKey(previous?.items[i]?.evidence)
     || (items[i].status === "accepted" && previous?.items[i]?.status !== "accepted")
   ));
-  const opening = !success && !clarify && !copied
+  const opening = !success && !clarify && !copied && !numericHint
     ? followUp?.recognition ?? briefRecognition(result.recognition, items, answer) : undefined;
   const repeated = opening && (response.priorTurn?.observedStrengths.some(text => comparisonKey(text) === comparisonKey(opening))
     || comparisonKey(previous?.refocus) === comparisonKey(opening));

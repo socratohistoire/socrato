@@ -64,7 +64,7 @@ for (const id of Object.keys(studentCases)) {
             : index && !i && parts.length > 1 ? "unchanged" : "accepted";
           const controle = status === "incorrect" ? "contradiction" : status === "unchanged" ? "inchange"
             : status === "accepted" ? profile === "modèle" ? "explicite" : "equivalent" : "manque";
-          return { number: i + 1, controle, status, revised: false,
+          return { number: i + 1, donnees: [], controle, status, revised: false,
             evidence: ["accepted", "partial"].includes(status) ? content.slice(0,120) : "", error: i ? "" : error };
         });
         let calls = 0;
@@ -76,6 +76,7 @@ for (const id of Object.keys(studentCases)) {
             const body = JSON.parse(String(init?.body));
             assert.match(body.instructions,/VÉRIFICATION PÉDAGOGIQUE/);
             assert.ok(body.text.format.schema.properties.items.items.required.includes("controle"));
+            assert.ok(body.text.format.schema.properties.items.items.required.includes("donnees"));
             payload = JSON.parse(body.input);
             const result = { responseDisposition: "substantive", confidence: "high", recognition: "", items,
               usedDocumentIds: [], coaching: { difficulty: "none", target: 0, question: "", anchor: "", document: 0 } };

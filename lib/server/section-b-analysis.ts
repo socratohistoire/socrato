@@ -1,3 +1,4 @@
+import { findNumericError, numberedNumericSchema, numericInstructions, type NumberedPair } from "../pedagogical-session-engine/numeric-evidence.ts";
 import { consistentCheck, controlSchema, pedagogicalCheck } from "../pedagogical-session-engine/pedagogical-check.ts";
 import { branches, linkedAnswers, guidance } from "../section-b-guidance.ts";
 import { readDocument } from "../section-b-reading.ts";
@@ -47,7 +48,7 @@ type Dossier = {
   fields: readonly { id: string; prompt: string }[];
   documents: readonly {
     number: number; title: string; date: string; excerpt?: string; note?: string | null;
-    image?: { caption?: string; alt: string }; table?: unknown;
+    image?: { caption?: string; alt: string }; table?: { headers: readonly string[]; rows: readonly (readonly (string | number)[])[] };
   }[];
 };
 const dossiers: Record<SectionBTemplate, Dossier> = {
@@ -91,11 +92,13 @@ Attribue un seul verdict par case. Les exemples illustrent des sens, jamais des 
 Aucun verdict incomplet ne valide la case. Pour object, distinguer un phénomène partiellement identifié d’une réponse hors sujet. Ne donne aucun point dans le texte de rétroaction.
 Pour incomplet, juste doit obligatoirement contenir le passage pertinent, mot pour mot. Pour une contradiction, sépare les deux passages. Par exemple, dans « La conscription est volontaire », juste vaut « conscription » et erreur vaut « volontaire ». Dans erreur, recopie uniquement le passage exact qui est faux. Ne cite jamais comme faux un passage simplement incomplet. Pour chaque verdict juste, juste DOIT contenir l’extrait décisif de copieEleve[id] mot pour mot, erreur est vide. Ne corrige jamais la langue dans ces citations. Si une idée n’est pas écrite, ne la valide pas.
 Au premier tour, pour une réponse incomplète, guide uniquement sur ce qui manque. Pour une erreur, invite à revoir seulement l’idée fausse. Dans indice, pose une question brève en français, au tutoiement, orientée vers un détail précis d’un document pertinent quand c’est utile. Ne livre pas la solution, même dans un indice comme le nom du composé qui contient celui du métal demandé. Ne répète pas la citation déjà affichée. Utilise seulement les numéros de documents fournis pour cette case. Ne demande ni de refaire le schéma ni de citer les documents. Si un autre moyen ou groupe recevable est choisi, évite de renvoyer à un document sur un autre cas. Même au deuxième tour, formule un indice en cas de difficulté. Une seule question ouverte, jamais oui/non. Si tu utilises un document, commence par « Document 2 — » avec son numéro visible. Indique un détail à observer plutôt que la réponse. Laisse indice vide pour une réponse juste.
-${pedagogicalCheck}`;
+${pedagogicalCheck}
+${numericInstructions} Chaque case se limite aux documents autorisés par cases[].documents, selon numero. Utilise le texte, la légende ou le tableau. Un chiffre contredit donne verdict=errone. Ne mélange jamais copieEleve et contexteDejaValide.`;
 
 const cellSchema = {
-  type: "object", additionalProperties: false, required: ["controle", "verdict", "indice", "juste", "erreur"],
+  type: "object", additionalProperties: false, required: ["donnees", "controle", "verdict", "indice", "juste", "erreur"],
   properties: {
+    donnees: numberedNumericSchema(),
     controle: controlSchema,
     verdict: { type: "string", enum: ["juste", "incomplet", "errone", "ambigu"] },
     indice: { type: "string" }, juste: { type: "string" }, erreur: { type: "string" },
@@ -142,7 +145,7 @@ function givesAnswer(template: SectionBTemplate, id: string, hint: string, answe
   });
 }
 
-function parseReviews(payload: unknown, request: BatchRequest): Record<string, SectionBReview> {
+function parseReviews(payload: unknown, request: BatchRequest, documents: { number: number; content: string }[]): Record<string, SectionBReview> {
   const response = payload as { status?: string; output?: { content?: { type: string; text?: string }[] }[] };
   const text = response.output?.flatMap(item => item.content ?? []).find(c => c.type === "output_text")?.text;
   if (!text || (response.status && response.status !== "completed")) throw new Error("invalid_batch");
@@ -150,7 +153,7 @@ function parseReviews(payload: unknown, request: BatchRequest): Record<string, S
   const keys = Object.keys(request.answers);
   if (!results || Object.keys(results).length !== keys.length) throw new Error("incomplete_batch");
   return Object.fromEntries(keys.map(id => {
-    const cell: { controle: string; verdict: SectionBVerdict | "ambigu"; juste: string; erreur: string; indice: string } = results[id];
+    const cell: { donnees?: NumberedPair[]; controle: string; verdict: SectionBVerdict | "ambigu"; juste: string; erreur: string; indice: string } = results[id];
     if (!cellSchema.properties.verdict.enum.includes(cell?.verdict) || ![cell.indice, cell.juste, cell.erreur].every(s => typeof s === "string")) throw new Error("invalid_cell");
     const answer = request.answers[id];
     // Comparaison de la réponse entière seulement. Les cases liées dépendent aussi du choix précédent.
@@ -162,6 +165,16 @@ function parseReviews(payload: unknown, request: BatchRequest): Record<string, S
     if (cell.verdict !== "juste" && !linked && normalized && !checkMinimum(request,id)
       && variants.some(text => normalizeSectionBAnswer(text) === normalized)) {
       Object.assign(cell, { controle: "equivalent", verdict: "juste", juste: answer, erreur: "", indice: "" });
+    }
+    const allowed = sectionBCriterion(request.template, id).documents;
+    const issue = findNumericError(answer, documents.filter(doc => allowed.includes(doc.number)), cell.donnees, answer);
+    if (issue) {
+      const keep = alignQuoteToSource(answer, cell.juste.trim()) ?? "";
+      const elements = [{ correct: false, quote: issue.quote, message: issue.message }];
+      if (keep && !keep.includes(issue.quote) && !issue.quote.includes(keep)) {
+        elements.unshift({ correct: true, quote: keep, message: "" });
+      }
+      return [id, { verdict: "errone" as const, correct: false, elements, message: issue.message }];
     }
     const disputed = !consistentCheck(cell.controle, cell.verdict);
     if (disputed) Object.assign(cell, { verdict: "ambigu", juste: "", erreur: "", indice: "" });
@@ -177,7 +190,6 @@ function parseReviews(payload: unknown, request: BatchRequest): Record<string, S
     const correct = verdict === "juste";
     const hint = cell.indice.trim();
     const fallback = fieldHint(request, id);
-    const allowed = sectionBCriterion(request.template, id).documents;
     const useFallback = !safeQuestion(hint, allowed) || givesAnswer(request.template, id, hint, answer);
     // Les cartes ne portent pas les noms recherchés. Éviter aussi de suggérer la
     // réponse sur les tensions lorsque les deux groupes manquent.
@@ -242,6 +254,11 @@ export async function analyzeSectionBBatch(request: BatchRequest, activityId: st
         text: { format: { type: "json_schema", name: "section_b", strict: true, schema } } }),
     });
     if (!response.ok) throw new Error("section_b_http_" + response.status);
-    return parseReviews(await response.json(), request);
+    const sources = input.documents.map(doc => ({
+      number: doc.numero,
+      content: [doc.texte, doc.legende, doc.image, doc.note, doc.tableau?.headers.join(" — "),
+        ...(doc.tableau?.rows.map(row => row.join(" — ")) ?? [])].filter(Boolean).join("\n"),
+    }));
+    return parseReviews(await response.json(), request, sources);
   });
 }
