@@ -32,7 +32,8 @@
 .teacher-sidebar .sidebar-create-action:disabled{opacity:1}
 .teacher-groups-menu{position:relative;min-width:0}
 .teacher-sidebar .groups-disclosure[aria-expanded="true"]{border-color:#d6a5528a;background:#ffffff14;box-shadow:none}
-.disclosure-chevron{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.teacher-sidebar .groups-disclosure{grid-template-columns:36px minmax(max-content,1fr) 18px}
+.groups-disclosure .disclosure-chevron{justify-self:end;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
 .groups-disclosure[aria-expanded="true"] .disclosure-chevron{transform:rotate(180deg)}
 .teacher-groups-submenu{min-width:0;margin:7px 0 0 17px;padding:4px 4px 4px 12px;border:0;border-left:2px solid #d6a55266;border-radius:0 10px 10px 0;background:#ffffff08}
 .sidebar-groups-scroll .scroll-region-viewport{max-height:240px;padding-right:5px;scrollbar-color:#ffffff70 transparent}

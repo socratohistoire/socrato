@@ -679,7 +679,7 @@ test("centre un en-tête contextuel compact et responsive", () => {
   assert.match(cssSource, /\.teacher-dashboard-body\{grid-row:2;min-width:0;display:grid;gap:28px;padding-bottom:48px\}/);
   assert.match(viewSource, /className="socrato-observation-card" aria-label="Accueil de Socrato"/);
   assert.match(viewSource, /<span>Créer une activité<\/span>/);
-  assert.match(groupsMenuSource, /<span>Groupes et élèves<\/span>/);
+  assert.match(groupsMenuSource, /<span>Groupe<\/span>/);
   assert.doesNotMatch(cssSource, /\.teacher-sidebar nav\{[^}]*(?:position:absolute|translateY|margin:-|(?:width|inline-size):(?:fit-content|min-content|max-content)|align-self:(?:start|center|end))/);
   assert.match(cssSource, /@media \(max-width:980px\)[\s\S]*\.teacher-sidebar\{grid-column:1;grid-row:auto[^}]*display:flex[^}]*flex-direction:column[^}]*flex-wrap:nowrap[^}]*align-items:stretch/);
   assert.match(cssSource, /@media \(max-width:980px\)[\s\S]*\.teacher-content\{grid-column:1;grid-row:auto[^}]*display:block/);

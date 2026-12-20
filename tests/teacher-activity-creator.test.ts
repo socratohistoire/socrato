@@ -47,7 +47,7 @@ test("rend les trois cartes dans l’ordre et aucune étape numérotée", () => 
   assert.match(viewSource, /Espace enseignant[\s\S]*Créer une activité/);
   assert.match(cssSource, /\.creator-brand\{display:grid;grid-template-columns:38px minmax\(0,1fr\);grid-template-rows:auto auto/);
   assert.match(cssSource, /\.creator-brand img\{grid-column:1;grid-row:1\/3/);
-  assert.match(viewSource, /href="\/teacher#groupes"><Icon name="groups"\/>Groupes et élèves/);
+  assert.match(viewSource, /href="\/teacher#groupes"><Icon name="groups"\/>Groupe<\/Link>/);
 });
 
 test("offre un mode classe projetable sans assignation aux élèves", () => {
