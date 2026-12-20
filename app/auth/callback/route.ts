@@ -2,7 +2,7 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSocratoSupabaseServerClient } from "@/lib/supabase/server";
 
-function safeReturnPath(value: string | null) { return value?.startsWith("/") && !value.startsWith("//") ? value : "/teacher"; }
+function safeReturnPath(value: string | null) { return value && /^\/(?:teacher|admin)(?:\/|$)/.test(value) && !value.includes("\\") ? value : "/teacher"; }
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);

@@ -1,3 +1,4 @@
+import { TeacherSessionMonitor } from "../teacher-session-monitor";
 import { requireAdminActor } from "@/lib/authentication/teacher-access";
 import { redirect } from "next/navigation";
 
@@ -12,5 +13,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     }
     throw error;
   }
-  return children;
+  return <><TeacherSessionMonitor />{children}</>;
 }

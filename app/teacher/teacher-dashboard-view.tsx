@@ -202,6 +202,7 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
           <div className="teacher-profile-details">
             <p><strong>{authenticatedTeacher.displayName}</strong><small>{authenticatedTeacher.email ?? "Compte enseignant local"}</small></p>
             <button type="button" className="teacher-profile-welcome-button" onClick={() => window.dispatchEvent(new Event("socrato:reopen-teacher-welcome"))}>Revoir l’accueil</button>
+            {authenticatedTeacher.role === "admin" && <Link className="teacher-profile-welcome-button" href="/admin/teachers">Accès des enseignants</Link>}
             <form action={signOutTeacher}><button type="submit">Se déconnecter</button></form>
           </div>
         </div>

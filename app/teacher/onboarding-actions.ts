@@ -24,6 +24,7 @@ export async function createTeacherGroupWithCodes(setup: Setup) {
 }
 
 export async function completeTeacherOnboarding(displayName: string) {
+  await requireTeacherActor();
   const supabase=await createSocratoSupabaseServerClient(); const completedAt=new Date().toISOString();
   const {error}=await supabase.auth.updateUser({data:{full_name:displayName.trim(),socrato_onboarding_completed_at:completedAt}});
   return error ? {ok:false as const,error:"La configuration du compte n’a pas pu être terminée."} : {ok:true as const,completedAt};

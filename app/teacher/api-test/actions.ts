@@ -39,8 +39,7 @@ const TEST_NOTIONS = {
 
 export async function analyzeTeacherTestResponse(request: TestRequest) {
   try {
-    if (process.env.NODE_ENV === "production") await requireTeacherActor();
-    else await requireTeacherActor().catch(() => undefined);
+    await requireTeacherActor();
     if (process.env.SOCRATO_PEDAGOGICAL_ANALYZER !== "openai") {
       return { ok: false as const, error: "Socrato n’est pas activé dans la configuration actuelle." };
     }

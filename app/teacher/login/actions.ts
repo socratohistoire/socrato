@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSocratoSupabaseServerClient } from "@/lib/supabase/server";
-import { getTeacherAccessRole } from "@/lib/authentication/teacher-access";
+import { getTeacherAccessRole } from "@/lib/authentication/teacher-policy";
 
 const pendingEmailCookie = "socrato_teacher_pending_email";
 const pendingEmailOptions = {
@@ -45,14 +45,15 @@ export async function sendTeacherMagicLink(formData: FormData) {
 
 export async function verifyTeacherEmailCode(formData: FormData) {
   const { email, cookieStore, returnTo, loginUrl } = await readLoginFields(formData);
+  const retryUrl = loginUrl + (formData.get("invitation") === "1" ? "&invitation=1" : "&sent=1");
   const token = String(formData.get("token") ?? "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`${loginUrl}&sent=1&error=invalid-email`);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`${retryUrl}&error=invalid-email`);
   if (!/^\d{6,10}$/.test(token) || !await getTeacherAccessRole(email)) {
-    redirect(`${loginUrl}&sent=1&error=invalid-code`);
+    redirect(`${retryUrl}&error=invalid-code`);
   }
   const supabase = await createSocratoSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-  if (error) redirect(`${loginUrl}&sent=1&error=${error.status === 429 ? "try-later" : "invalid-code"}`);
+  if (error) redirect(`${retryUrl}&error=${error.status === 429 ? "try-later" : "invalid-code"}`);
   cookieStore.set(pendingEmailCookie, "", { ...pendingEmailOptions, maxAge: 0 });
   redirect(returnTo);
 }

@@ -22,3 +22,25 @@ Après déploiement de l’écran de saisie, adaptez les modèles concernés dan
 ```
 
 Vérifiez le parcours avec un compte enseignant existant et un compte autorisé qui se connecte pour la première fois. Les deux cas doivent permettre d’ouvrir la destination Socrato après la saisie du code.
+
+## Invitations des enseignants
+
+Appliquer les migrations 20260813100000 et 20261220100000 dans cet ordre. Définir SOCRATO_TEACHER_AUTH_ENABLED à enabled, NEXT_PUBLIC_SITE_URL avec l’adresse du site et SOCRATO_ADMIN_EMAIL_ALLOWLIST avec les adresses des administrateurs. Utiliser un expéditeur SMTP autorisé pour les destinataires externes.
+
+Dans les URL de redirection Supabase, autoriser l’adresse exacte du site suivie de /teacher/login?invitation=1. Le courriel utilise le même code que la connexion ordinaire. Pour inclure un bouton d’accueil, utiliser ce modèle dans **Confirm signup** et **Magic Link**. Remplacer https://socrato.example par l’origine réelle du site dans la comparaison et dans le lien. Garder le lien fixe pour ne jamais inclure de code, de jeton ni d’adresse personnelle dans l’URL.
+
+~~~html
+{{ if eq .RedirectTo "https://socrato.example/teacher/login?invitation=1" }}
+<h2>Vous êtes invité à utiliser Socrato</h2>
+<p>Ouvrez votre espace enseignant pour créer vos groupes et préparer vos activités.</p>
+<p><a href="https://socrato.example/teacher/login?invitation=1">Accéder à Socrato</a></p>
+<p>Saisissez votre adresse courriel et ce code à usage unique.</p>
+{{ else }}
+<h2>Connexion à Socrato</h2>
+<p>Saisissez ce code dans la fenêtre de connexion.</p>
+{{ end }}
+<p><strong>{{ .Token }}</strong></p>
+<p>Ne partagez jamais ce code. Si vous ne vous attendiez pas à ce courriel, ignorez-le.</p>
+~~~
+
+Un renvoi demande un nouveau code. Le retrait prend effet dès la prochaine requête protégée. Le contrôle de l’onglet visible se fait toutes les 30 secondes et au retour sur l’onglet. Le délai de 30 jours s’applique par session. Pour les sessions sans activité enregistrée avant l’installation, le point de départ est la création de la session.
