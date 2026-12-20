@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { treveSlides } from "./treve-noel-1914/descriptions";
 import { winnieSlides } from "./winnie-ourson/descriptions";
 import { useRef, useState } from "react";
 import { HistoricalPeriodPicker } from "../historical-period-picker";
@@ -24,6 +25,12 @@ const anecdotes: Partial<Record<SecondaryFourPeriodId, Anecdote[]>> = {
       notion: "Première Guerre mondiale",
       powerpoint: "/teacher/anecdotes/winnie-ourson",
       slides: winnieSlides,
+    },
+    {
+      title: "La trêve de Noël de 1914",
+      notion: "Première Guerre mondiale",
+      powerpoint: "/teacher/anecdotes/treve-noel-1914",
+      slides: treveSlides,
     },
   ],
 };
@@ -86,7 +93,7 @@ function AnecdoteCard({ title, notion, powerpoint, slides }: Anecdote) {
     dialog.current?.showModal();
   }
 
-  return <article>
+  return <article aria-label={title}>
     <div className="anecdote-action">
       <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M2 5h28M4 5v17h24V5M16 22v6m-5 1 5-4 5 4M9 17l5-5 4 3 5-6" />
