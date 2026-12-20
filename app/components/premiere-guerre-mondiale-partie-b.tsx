@@ -59,7 +59,7 @@ export function SectionBSchemaActivity({ activity, storageScope = "evaluation", 
   return <main className="partieb-page pgm-evaluation">
     <header className="partieb-site-header">
       <div className="partieb-site-header-top">
-        <Link className="partieb-site-brand" href={backHref} aria-label="Retour au tableau de bord Socrato">
+        <Link className="partieb-site-brand" href={backHref} aria-label={backHref === "/eleve/tableau-de-bord" ? "Retour au tableau de bord Socrato" : "Retour à la sélection"}>
           <Image src="/logos/socrato-logo-blanc-recadre.png" alt="" width={38} height={38} priority unoptimized />
           <span><strong>SOCRATO</strong><small>SÉANCE D’APPRENTISSAGE</small></span>
         </Link>

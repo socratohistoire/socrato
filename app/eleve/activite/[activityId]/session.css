@@ -2670,3 +2670,81 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 .schema-session-nav{position:fixed;z-index:9;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:#102944;color:#fff;box-shadow:0 5px 20px #0004;font-weight:600;max-width:calc(100vw - 32px);flex-wrap:wrap}
 .schema-session-nav :is(button,a){background:#edc27a;color:#142039;border:none;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
 .partieb-page:has(+ .schema-session-nav){padding-bottom:100px}
+
+.classroom-session .session-nav-row{flex-wrap:wrap}
+.classroom-session .classroom-skip{background:none;cursor:pointer;margin-right:auto;color:var(--ink);font-weight:600}
+.classroom-session .classroom-skip:disabled{opacity:.55;cursor:wait}
+.schema-session-nav:has(.classroom-skip),.schema-session-nav:has(a:first-child){max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
+
+/* Projection en classe : le dossier reste monté pour conserver les annotations. */
+.classroom-session .question-card-meta { padding-inline-end:0; }
+.classroom-session .question-card:has(.classroom-expand) { container-type:inline-size; }
+.classroom-session .question-card-meta:has(.classroom-expand) {
+  display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:6px 10px;
+}
+.classroom-session .question-card-meta .operation-chip { justify-self:start; max-width:100%; }
+.classroom-session .question-card-meta .classroom-expand { grid-column:3; grid-row:1; justify-self:end; }
+@container (max-width:400px) {
+  .classroom-session .question-card-meta:has(.classroom-expand) .operation-chip { grid-row:2; grid-column:1 / -1; }
+}
+.classroom-session .classroom-expand {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  flex:none; min-height:29px; padding:3px 10px; margin-inline-start:auto;
+  background:#fff9ed; color:#102c45; border:1px solid #977039;
+  border-radius:8px; font-size:13px; font-weight:750; cursor:pointer;
+}
+.classroom-session .classroom-expand:hover,
+.classroom-session .classroom-expand[aria-expanded=true] { background:#edc27a; color:#102c45; }
+.learning-session.classroom-session[data-writing-expanded] {
+  display:flex; flex-direction:column; height:100dvh; min-height:0; overflow:hidden;
+  --projection-text:clamp(20px, 1.85vw, 32px);
+}
+.classroom-session[data-writing-expanded] .session-header { padding:6px 2vw; }
+.classroom-session[data-writing-expanded] .session-nav-row { max-width:none; margin:0; gap:10px; }
+.classroom-session[data-writing-expanded] .session-header-top,
+.classroom-session[data-writing-expanded] .session-layout > :not(.question-pane),
+.classroom-session[data-writing-expanded] .documentary-dossier-toolbar { display:none !important; }
+.learning-session.classroom-session[data-writing-expanded] .session-layout {
+  flex:1; display:flex; flex-direction:column; width:100%; max-width:none; min-height:0 !important; height:auto !important;
+  overflow:hidden; margin:0; padding:clamp(8px,1.5dvh,24px) 2vw;
+}
+.learning-session.classroom-session[data-writing-expanded] .session-layout .question-pane,
+.learning-session.classroom-session[data-writing-expanded] .session-layout .question-module,
+.learning-session.classroom-session[data-writing-expanded] .session-layout .conversation-frame,
+.learning-session.classroom-session[data-writing-expanded] .session-layout .conversation {
+  display:flex; flex-direction:column; flex:1; width:100%; max-width:none; min-height:0; height:auto; align-self:stretch;
+}
+.classroom-session[data-writing-expanded] .question-card {
+  flex:none; margin-top:0; max-height:42dvh; overflow-y:auto; padding:12px 2vw;
+}
+.classroom-session[data-writing-expanded] .question-card-heading-row h3 {
+  max-width:none; padding:0; font-size:clamp(21px,2.2vw,40px); line-height:1.28;
+}
+.classroom-session[data-writing-expanded] .question-card :is(p, li) { font-size:clamp(16px,1.4vw,26px); }
+.learning-session.classroom-session[data-writing-expanded] .session-layout .conversation {
+  padding:clamp(8px,1.5dvh,20px) 2vw; overflow:hidden;
+}
+.learning-session.classroom-session[data-writing-expanded] .session-layout .conversation .message-list {
+  flex:1; min-height:0; max-height:none; overflow:auto; padding-block:8px;
+}
+.classroom-session[data-writing-expanded] .message { flex:none; }
+.classroom-session[data-writing-expanded] .message > strong,
+.classroom-session[data-writing-expanded] .message-content p,
+.classroom-session[data-writing-expanded] .message-student > p,
+.classroom-session[data-writing-expanded] .message .arp-card-answer,
+.classroom-session[data-writing-expanded] .message .arp-card-guidance p,
+.classroom-session[data-writing-expanded] .response-composer textarea {
+  font-size:var(--projection-text); line-height:1.45;
+}
+.classroom-session[data-writing-expanded] .response-composer-slot { flex:none; }
+.classroom-session[data-writing-expanded] .session-layout .response-composer textarea {
+  min-height:clamp(64px,13dvh,160px); max-height:27dvh; overflow-y:auto;
+}
+
+[data-classroom-document],
+[data-classroom-document] :where(blockquote, .document-content-compact, .document-content-group, figcaption, .document-identification, .question-student-highlight) {
+  cursor:zoom-in;
+  -webkit-user-select:none !important;
+  user-select:none !important;
+}
+[data-classroom-document] :is(button, label, input, summary, a) { cursor:pointer; }

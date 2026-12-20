@@ -16,15 +16,18 @@ export default async function StudentActivityPreviewPage({ searchParams }: { sea
   const data = createDemoStudentLearningSession("demo-activity-acte-union", notion, "teacher-assigned");
   if (!data) notFound();
   const requestedIds = questionIds?.split(",").filter(Boolean) ?? [];
-  if (individual === "1" || individual === "group") {
+  const isClassroom = individual === "classroom";
+  if (isClassroom || individual === "1" || individual === "group") {
     await requireTeacherActor();
     const bank = individualQuestions(await new LocalActivityCreatorProvider().getCatalog());
     const selection = individualSelection(bank, requestedIds, individual === "group" ? "Révision" : undefined);
     if (!selection) notFound();
     const session = createCatalogLearningSessionQuestions(requestedIds, true);
     const id = "preview-individual-" + crypto.randomUUID();
-    return <StudentLearningSessionView teacherApiTest teacherPreview persistProgress={false} data={{
-      ...data, id, activityId: id, activityTitle: (individual === "group" && title?.trim()) || selection.title, sectionBScope: id,
+    return <StudentLearningSessionView key={id} teacherApiTest classroomMode={isClassroom} teacherPreview={!isClassroom} persistProgress={false} data={{
+      ...data, id, activityId: id,
+      dashboardHref: isClassroom ? "/teacher/activities/new?mode=classroom" : data.dashboardHref,
+      activityTitle: isClassroom ? "Mode classe" : (individual === "group" && title?.trim()) || selection.title, sectionBScope: id,
       notionId: selection.notionIds[0], notionTitle: session.questions[0].individualContext!.title,
       questions: session.questions, documentCatalog: session.documents,
     }} />;

@@ -14,7 +14,7 @@ import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
 import { INDUSTRIALISATION_ACTIVITY_ID, INDUSTRIALISATION_DOCUMENTS, INDUSTRIALISATION_INSTRUCTION, INDUSTRIALISATION_TITLE, SCHEMA_FIELDS, emptyIndustrialisationDraft, restoreIndustrialisationDraft, type IndustrialisationDraft, type SchemaFieldId } from "@/lib/industrialisation-partie-b";
 import "./industrialisation-partie-b.css";
 
-export function IndustrialisationPartieB({ teacherMode = false, storageScope = "practice" }: { teacherMode?: boolean; storageScope?: string }) {
+export function IndustrialisationPartieB({ teacherMode = false, backHref, storageScope = "practice" }: { teacherMode?: boolean; backHref?: string; storageScope?: string }) {
   const [draft, setDraft] = useState<IndustrialisationDraft>(emptyIndustrialisationDraft);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
@@ -54,14 +54,14 @@ export function IndustrialisationPartieB({ teacherMode = false, storageScope = "
   return <main className="partieb-page">
     <header className="partieb-site-header">
       <div className="partieb-site-header-top">
-        <Link href={teacherMode ? "/teacher" : "/eleve/tableau-de-bord"} className="partieb-site-brand" aria-label="Retour au tableau de bord Socrato">
+        <Link href={backHref ?? (teacherMode ? "/teacher" : "/eleve/tableau-de-bord")} className="partieb-site-brand" aria-label={backHref ? "Retour à la sélection" : "Retour au tableau de bord Socrato"}>
           <Image src="/logos/socrato-logo-blanc-recadre.png" alt="" width={38} height={38} priority unoptimized />
           <span><strong>SOCRATO</strong><small>{teacherMode ? "ESPACE ENSEIGNANT" : "SÉANCE D’APPRENTISSAGE"}</small></span>
         </Link>
         <div className="partieb-site-title"><h1>{INDUSTRIALISATION_TITLE}</h1><strong>Partie B · Décrire une période historique</strong><span>Période historique · 1840-1896</span></div>
         <div className="partieb-site-tools"><ThemeToggle /><button className="partieb-print" type="button" onClick={() => window.print()}>Imprimer</button></div>
       </div>
-      <nav className="partieb-site-nav" aria-label="Navigation de l’activité"><Link href={teacherMode ? "/teacher/activities/new" : "/eleve/tableau-de-bord"}>← {teacherMode ? "Retour au créateur" : "Retour au tableau de bord"}</Link>{teacherMode ? <Link href="/activites/industrialisation-partie-b" target="_blank">Ouvrir la version élève ↗</Link> : <span>Schéma de réponse · Dossier documentaire</span>}</nav>
+      <nav className="partieb-site-nav" aria-label="Navigation de l’activité"><Link href={backHref ?? (teacherMode ? "/teacher/activities/new" : "/eleve/tableau-de-bord")}>← {backHref ? "Retour à la sélection" : teacherMode ? "Retour au créateur" : "Retour au tableau de bord"}</Link>{teacherMode ? <Link href="/activites/industrialisation-partie-b" target="_blank">Ouvrir la version élève ↗</Link> : <span>Schéma de réponse · Dossier documentaire</span>}</nav>
     </header>
     <div className="partieb-content">
       <header className="partieb-intro"><p><strong>{highlightText(INDUSTRIALISATION_INSTRUCTION.split(/(?<=\.)\s/)[0],"prompt")}</strong></p><p>{highlightText(INDUSTRIALISATION_INSTRUCTION.split(/(?<=\.)\s/).slice(1).join(" "),"instruction")}</p>

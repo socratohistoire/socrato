@@ -23,15 +23,16 @@ const schemas = {
   "eglise-catholique": EgliseCatholiquePartieB,
 };
 
-export default function SectionBSession({ template, scope, onComplete, children }: {
+export default function SectionBSession({ template, scope, backHref, onComplete, children }: {
   template: typeof SECTION_B_ACTIVITIES[number]["id"];
   scope: string;
+  backHref?: string;
   onComplete: (correct: boolean | null, attempts: number) => void;
   children: ReactNode;
 }) {
   const Schema = schemas[template];
   return <SectionBCompletion.Provider value={onComplete}>
-    <Schema storageScope={scope} />
+    <Schema storageScope={scope} backHref={backHref} />
     {children}
   </SectionBCompletion.Provider>;
 }

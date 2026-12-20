@@ -26,7 +26,7 @@ import "./industrialisation-partie-b.css";
 import "./migrations-partie-b.css";
 
 
-export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluation", children }: { teacherMode?: boolean; storageScope?: string; children?: ReactNode }) {
+export function MigrationsPartieB({ teacherMode = false, backHref, storageScope = "evaluation", children }: { teacherMode?: boolean; backHref?: string; storageScope?: string; children?: ReactNode }) {
   const [draft, setDraft] = useState<MigrationsDraft>(emptyMigrationsDraft);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
@@ -79,7 +79,7 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
   return <main className="partieb-page migrations-evaluation">
     <header className="partieb-site-header">
       <div className="partieb-site-header-top">
-        <Link href={teacherMode ? "/teacher" : "/eleve/tableau-de-bord"} className="partieb-site-brand" aria-label="Retour au tableau de bord Socrato">
+        <Link href={backHref ?? (teacherMode ? "/teacher" : "/eleve/tableau-de-bord")} className="partieb-site-brand" aria-label={backHref ? "Retour à la sélection" : "Retour au tableau de bord Socrato"}>
           <Image src="/logos/socrato-logo-blanc-recadre.png" alt="" width={38} height={38} priority unoptimized />
           <span><strong>SOCRATO</strong><small>{teacherMode ? "ESPACE ENSEIGNANT" : "SÉANCE D’APPRENTISSAGE"}</small></span>
         </Link>
@@ -91,7 +91,7 @@ export function MigrationsPartieB({ teacherMode = false, storageScope = "evaluat
         <div className="partieb-site-tools"><ThemeToggle /><button className="partieb-print" type="button" onClick={() => window.print()}>Imprimer</button></div>
       </div>
       <nav className="partieb-site-nav" aria-label="Navigation de l’activité">
-        <Link href={teacherMode ? "/teacher/activities/new" : "/eleve/tableau-de-bord"}>← {teacherMode ? "Retour au créateur" : "Retour au tableau de bord"}</Link>
+        <Link href={backHref ?? (teacherMode ? "/teacher/activities/new" : "/eleve/tableau-de-bord")}>← {backHref ? "Retour à la sélection" : teacherMode ? "Retour au créateur" : "Retour au tableau de bord"}</Link>
         {teacherMode ? <Link href="/activites/migrations-partie-b" target="_blank">Ouvrir la version élève ↗</Link> : <span>Schéma de réponse · Dossier documentaire</span>}
       </nav>
     </header>

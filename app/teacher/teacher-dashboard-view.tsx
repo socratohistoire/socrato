@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "../eleve/tableau-de-bord/theme-toggle";
 import { composeTeacherPedagogicalSummary, formatGlobalCompletionMessage, formatTeacherGreeting, getGroupsEligibleForSynthesis, LocalTeacherPedagogicalSummaryProvider, selectHighPriorityStudents, type TeacherDashboardViewModel } from "@/lib/teacher-dashboard";
 import { ScrollRegion } from "./scroll-region";
+import { TeacherClassroomLink } from "@/app/teacher/teacher-classroom-link";
 import { TeacherGroupsDisclosure } from "./teacher-groups-disclosure";
 import { TypewriterMessage } from "./typewriter-message";
 import { createLocalTeacherActivitySummaries, type LocalActivityPublicationStatus, type LocalPublishedActivity } from "@/lib/local-published-activities";
@@ -196,6 +197,7 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
             <span className="sidebar-create-divider" aria-hidden="true" />
             <span className="sidebar-create-arrow" aria-hidden="true">→</span>
           </Link>
+          <TeacherClassroomLink />
           {authenticatedTeacher.role === "admin" && <Link className="sidebar-nav-tile" href="/admin">
             <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18L12 3zM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span>
             <span>Administration</span><span aria-hidden="true">→</span>

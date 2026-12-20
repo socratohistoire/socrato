@@ -26,7 +26,7 @@ import {
 import "./industrialisation-partie-b.css";
 import "./politique-nationale-partie-b.css";
 
-export function PolitiqueNationalePartieB({ teacherMode = false, storageScope = "evaluation" }: { teacherMode?: boolean; storageScope?: string }) {
+export function PolitiqueNationalePartieB({ teacherMode = false, backHref, storageScope = "evaluation" }: { teacherMode?: boolean; backHref?: string; storageScope?: string }) {
   const [draft, setDraft] = useState<PolitiqueNationaleDraft>(emptyPolitiqueNationaleDraft);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
@@ -79,7 +79,7 @@ export function PolitiqueNationalePartieB({ teacherMode = false, storageScope = 
   return <main className="partieb-page pn-evaluation">
     <header className="partieb-site-header">
       <div className="partieb-site-header-top">
-        <Link href={teacherMode ? "/teacher" : "/eleve/tableau-de-bord"} className="partieb-site-brand" aria-label="Retour au tableau de bord Socrato">
+        <Link href={backHref ?? (teacherMode ? "/teacher" : "/eleve/tableau-de-bord")} className="partieb-site-brand" aria-label={backHref ? "Retour à la sélection" : "Retour au tableau de bord Socrato"}>
           <Image src="/logos/socrato-logo-blanc-recadre.png" alt="" width={38} height={38} priority unoptimized />
           <span><strong>SOCRATO</strong><small>{teacherMode ? "ESPACE ENSEIGNANT" : "SÉANCE D’APPRENTISSAGE"}</small></span>
         </Link>
@@ -91,7 +91,7 @@ export function PolitiqueNationalePartieB({ teacherMode = false, storageScope = 
         <div className="partieb-site-tools"><ThemeToggle /><button className="partieb-print" type="button" onClick={() => window.print()}>Imprimer</button></div>
       </div>
       <nav className="partieb-site-nav" aria-label="Navigation de l’activité">
-        <Link href={teacherMode ? "/teacher/activities/new" : "/eleve/tableau-de-bord"}>← {teacherMode ? "Retour au créateur" : "Retour au tableau de bord"}</Link>
+        <Link href={backHref ?? (teacherMode ? "/teacher/activities/new" : "/eleve/tableau-de-bord")}>← {backHref ? "Retour à la sélection" : teacherMode ? "Retour au créateur" : "Retour au tableau de bord"}</Link>
         {teacherMode ? <Link href="/activites/politique-nationale-partie-b" target="_blank">Ouvrir la version élève ↗</Link> : <span>Schéma de réponse · Dossier documentaire</span>}
       </nav>
     </header>

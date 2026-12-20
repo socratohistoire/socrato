@@ -205,7 +205,7 @@ test("rend la zone de réponse compacte dans un encadré intégré", () => {
   assert.match(cssSource, /\.response-composer-shell \{[^}]*grid-template-columns:minmax\(0,1fr\) auto[^}]*border-radius:20px/);
   assert.match(viewSource, /textarea\.style\.height = compact \? "0px" : "auto"/);
   assert.match(viewSource, /Math\.min\(Math\.max\(textarea\.scrollHeight, minimumHeight\), maximumHeight\)/);
-  assert.match(viewSource, /textarea\.style\.overflowY = textarea\.scrollHeight > maximumHeight \? "auto" : "hidden"/);
+  assert.match(viewSource, /textarea\.style\.overflowY = textarea\.scrollHeight > \(conversationEnlarged \? textarea\.clientHeight : maximumHeight\) \? "auto" : "hidden"/);
   assert.match(viewSource, /rows=\{3\}/);
   assert.match(cssSource, /\.response-composer-shell:focus-within \{[^}]*border-color:var\(--gold\)[^}]*box-shadow:/);
   assert.match(cssSource, /\.learning-session \.response-composer textarea:focus,\.learning-session \.response-composer textarea:focus-visible \{ border:0; outline:0; box-shadow:none; \}/);
@@ -952,4 +952,13 @@ test("le dossier développé de section C laisse la molette et le toucher faire 
   assert.match(rule, /overflow: visible;/);
   assert.match(css, /\.session-layout--development \.message-list \{ overscroll-behavior-y: auto;/);
   assert.match(rule, /max-height: none;/);
+});
+
+test("la projection de la question et de la conversation reste propre au mode classe et à la question active", () => {
+  assert.match(viewSource, /canExpandConversation = classroomMode && !isInteractive && !isMultipleChoice/);
+  assert.match(viewSource, /conversationEnlarged = canExpandConversation && expandedQuestionId === question\?\.id/);
+  assert.match(viewSource, /className="question-card-meta">[\s\S]*canExpandConversation && <button[^>]*className="classroom-expand"[\s\S]*!classroomMode && <button type="button" className="question-highlight-indicator"/);
+  assert.match(viewSource, /event\.key !== "Escape"[\s\S]*setExpandedQuestionId\(null\)/);
+  assert.match(cssSource, /\.classroom-session \.question-card-meta \.classroom-expand \{ grid-column:3; grid-row:1; justify-self:end/);
+  assert.match(cssSource, /\.classroom-session\[data-writing-expanded\] \.session-layout > :not\(\.question-pane\)[^{]*\{ display:none/);
 });

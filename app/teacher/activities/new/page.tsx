@@ -16,6 +16,10 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
   if (!isLocalActivityCreatorEnabled()) notFound();
   const teacher = await requireTeacherActor();
   const requested = await searchParams;
+  if (requested.mode === "classroom") {
+    const catalog = await new LocalActivityCreatorProvider().getCatalog();
+    return <ActivityPicker key="classroom" classroomMode questions={individualQuestions(catalog)} />;
+  }
   const requestedEdit = requested.edit;
   const editId = typeof requestedEdit === "string" ? requestedEdit : requestedEdit?.[0];
   if (editId?.startsWith("activity-personal-")) notFound();
@@ -43,7 +47,7 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
   const requestedGroupIds = (Array.isArray(requested.groups) ? requested.groups : requested.groups ? [requested.groups] : []).filter((id) => storedGroups.some((group) => group.id === id));
   const groupEdit = editId?.startsWith("activity-group-");
   if (editId && !editingActivity) notFound();
-  if (groupEdit || (!editId && !initialUnderstandingOperationId && requested.mode !== "classroom" && requested.mode !== "advanced")) {
+  if (groupEdit || (!editId && !initialUnderstandingOperationId && requested.mode !== "advanced")) {
     if (requested.groups !== undefined && !requestedGroupIds.length) notFound();
     const initialGroups = editingActivity?.targeted_group_ids ?? requestedGroupIds;
     return <ActivityPicker key={editId ?? "groups:" + initialGroups.join(",") + ":" + (initialQuestionId ?? "")}
@@ -51,7 +55,7 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
       editing={editingActivity ? { id: editingActivity.id, title: editingActivity.title, ids: editingActivity.question_ids } : undefined}
       questions={individualQuestions(catalog)} />;
   }
-  return <TeacherActivityCreatorView initialQuestionId={initialQuestionId} initialTargetGroupIds={initialUnderstandingOperationId ? requestedGroupIds : null} initialUnderstandingOperationId={initialUnderstandingOperationId} classroomMode={requested.mode === "classroom"} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
+  return <TeacherActivityCreatorView initialQuestionId={initialQuestionId} initialTargetGroupIds={initialUnderstandingOperationId ? requestedGroupIds : null} initialUnderstandingOperationId={initialUnderstandingOperationId} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
     ...catalog,
     groups: storedGroups.map(({ id, name }) => ({ id, name })),
   }} />;

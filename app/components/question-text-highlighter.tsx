@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
+import { createContext, useContext, Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { questionHighlightSegments, restoreQuestionHighlights, toggleQuestionHighlight, type QuestionHighlight } from "@/lib/student-learning-session/question-highlights";
 
 type Props = { text: string; storageKey: string };
+export const ReadOnlyHighlights = createContext(false);
 const HIGHLIGHT_CHANGE_EVENT = "socrato:text-highlights-changed";
 const HELP = "Sélectionne un passage pour le surligner. Double-clique sur un surlignage pour l’effacer.";
 
@@ -12,6 +13,7 @@ export function QuestionTextHighlighter(props: Props) {
 }
 
 function HighlightableText({ text, storageKey }: Props) {
+  const readOnly = useContext(ReadOnlyHighlights);
   const root = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<{ ready:boolean; ranges:QuestionHighlight[] }>({ready:false,ranges:[]});
   useEffect(() => {
@@ -74,9 +76,11 @@ function HighlightableText({ text, storageKey }: Props) {
     updateHighlights(next);
   }
 
-  return <span ref={root} className="question-selectable-text" title={HELP} onMouseUp={handleMouseUp} onPointerUp={event => { if (event.pointerType !== "mouse") highlightSelection(); }} onKeyUp={event => { if (event.key === "Shift") highlightSelection(); }}>
-    {questionHighlightSegments(text,state.ranges).map(segment => segment.highlighted
+  const content = questionHighlightSegments(text,state.ranges).map(segment => segment.highlighted
       ? <mark key={segment.start} className="question-student-highlight" data-highlight-start={segment.start} data-highlight-end={segment.start+segment.text.length}>{segment.text}</mark>
-      : <Fragment key={segment.start}>{segment.text}</Fragment>)}
+      : <Fragment key={segment.start}>{segment.text}</Fragment>);
+  if (readOnly) return <span>{content}</span>;
+  return <span ref={root} className="question-selectable-text" title={HELP} onMouseUp={handleMouseUp} onPointerUp={event => { if (event.pointerType !== "mouse") highlightSelection(); }} onKeyUp={event => { if (event.key === "Shift") highlightSelection(); }}>
+    {content}
   </span>;
 }

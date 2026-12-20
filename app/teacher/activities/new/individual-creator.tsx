@@ -38,12 +38,21 @@ type PickerProps = {
   questions: IndividualQuestion[];
   initialId?: string;
 } & ({
+  classroomMode: true;
+  target?: never;
+  groupName?: never;
+  groups?: never;
+  initialGroups?: never;
+  editing?: never;
+} | {
+  classroomMode?: false;
   target: { studentId: string; groupId: string; displayLabel: string };
   groupName: string;
   groups?: never;
   initialGroups?: never;
   editing?: never;
 } | {
+  classroomMode?: false;
   target?: never;
   groupName?: never;
   groups: { id: string; name: string; studentCount: number }[];
@@ -51,7 +60,7 @@ type PickerProps = {
   editing?: { id: string; title: string; ids: string[] };
 });
 
-export function ActivityPicker({ target, groupName, groups, initialGroups, questions, initialId, editing }: PickerProps) {
+export function ActivityPicker({ classroomMode, target, groupName, groups, initialGroups, questions, initialId, editing }: PickerProps) {
   const router = useRouter();
   const initial = questions.find(q => q.id === initialId);
   const [light, setLight] = useState(false);
@@ -68,7 +77,7 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
   const groupUrl = initialGroups?.length === 1 && !editing ? "/teacher/groups/" + initialGroups[0] : null;
   const [preview, setPreview] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const canConfirm = !!selected.length && (!!target || !!groupIds.length) && !busy;
+  const canConfirm = !classroomMode && !!selected.length && (!!target || !!groupIds.length) && !busy;
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -117,6 +126,14 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
     setError("");
     dialog.current?.showModal();
   }
+  function launchClassroom() {
+    if (!classroomMode || !selected.length) return;
+    const params = new URLSearchParams({
+      individual: "classroom",
+      questionIds: selected.map(q => q.id).join(","),
+    });
+    router.push("/teacher/activities/new/student-preview?" + params);
+  }
   async function confirm() {
     if (!canConfirm) return;
     setBusy(true);
@@ -139,8 +156,8 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
   return <main className="individual" data-audience={target ? "student" : "groups"} data-theme={light ? "light" : "dark"}>
     <header className="ind-banner">
       <Link href={studentUrl ?? groupUrl ?? "/teacher"}>← {target ? "Fiche de l’élève" : groupUrl ? "Retour au groupe" : "Espace enseignant"}</Link>
-      <div><h1>{editing ? "Modifier une activité" : "Créer une activité"}{target && <> pour <strong>{target.displayLabel}</strong></>}</h1>
-        <p>{target ? "Assignation individuelle" + (groupName ? " · " + groupName : "") : "Activité de groupe"}</p></div>
+      <div><h1>{classroomMode ? "Mode classe" : editing ? "Modifier une activité" : "Créer une activité"}{target && <> pour <strong>{target.displayLabel}</strong></>}</h1>
+        <p>{classroomMode ? "Animez une activité avec Socrato sans l’assigner aux élèves." : target ? "Assignation individuelle" + (groupName ? " · " + groupName : "") : "Activité de groupe"}</p></div>
       <button onClick={() => setLight(!light)} aria-label={light ? "Thème sombre" : "Thème clair"}>{light ? "☾" : "☀"}</button>
     </header>
     <div className="ind-body" data-selected={!!selected.length}>
@@ -197,9 +214,9 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
             <small>{selected.some(q => q.section === key) ? countLabel(selected.filter(q => q.section === key).length) + " dans l’activité" : "Choisir la période"} <span aria-hidden>→</span></small>
           </button>)}
         </div>
-        <div className="ind-exams">{["Épreuve par période historique", "Simulation d’épreuve ministérielle"].map(label =>
-          <button key={label} disabled>{label}<small>À venir</small></button>)}</div>
-        {!target && !editing && !selected.length && <Link className="ind-advanced" href="/teacher/activities/new?mode=advanced">Création avancée et sélection aléatoire →</Link>}
+        {!classroomMode && <div className="ind-exams">{["Épreuve par période historique", "Simulation d’épreuve ministérielle"].map(label =>
+          <button key={label} disabled>{label}<small>À venir</small></button>)}</div>}
+        {!classroomMode && !target && !editing && !selected.length && <Link className="ind-advanced" href="/teacher/activities/new?mode=advanced">Création avancée et sélection aléatoire →</Link>}
       </> : !period ? <div className="ind-choices ind-periods">
         {SECONDARY_FOUR_PERIODS.map(p => {
           const count = available.filter(q => q.periodId === p.id).length;
@@ -227,13 +244,18 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
     </div>
     {selected.length > 0 && <aside className="ind-dock" aria-label="Actions de l’activité">
       <strong aria-live="polite">{countLabel(selected.length)}</strong>
-      <button disabled={!section} onClick={() => navigate(null)}>Assigner des questions d’une autre section</button>
-      <button onClick={() => open(0)}>Voir l’activité</button>
-      <button className="ind-primary" onClick={() => open(null)}>{editing ? "Vérifier les modifications" : "Assigner l’activité"}</button>
+      <button disabled={!section} onClick={() => navigate(null)}>{classroomMode ? "Ajouter une autre section" : "Assigner des questions d’une autre section"}</button>
+      {classroomMode ? <>
+        <button onClick={() => open(null)}>Voir la sélection</button>
+        <button className="ind-primary" onClick={launchClassroom}>Lancer en classe →</button>
+      </> : <>
+        <button onClick={() => open(0)}>Voir l’activité</button>
+        <button className="ind-primary" onClick={() => open(null)}>{editing ? "Vérifier les modifications" : "Assigner l’activité"}</button>
+      </>}
     </aside>}
     <dialog ref={dialog} aria-labelledby="ind-dialog-title" className={current ? "ind-preview" : ""}
       onCancel={event => { if (busy) event.preventDefault(); }} onClose={() => setPreview(null)}>
-      <header><h2 id="ind-dialog-title">{current ? "Aperçu élève" : editing ? "Confirmer les modifications" : "Confirmer l’assignation"}</h2>
+      <header><h2 id="ind-dialog-title">{classroomMode ? "Votre sélection" : current ? "Aperçu élève" : editing ? "Confirmer les modifications" : "Confirmer l’assignation"}</h2>
         {current && <select aria-label="Question à afficher" value="" onChange={e => setPreview(Number(e.target.value))}>
           <option disabled value="">Aperçu à partir de la question {(preview ?? 0) + 1}</option>
           {selected.map((q, i) => <option key={q.id} value={i}>{i+1} · Section {q.section} · {q.notion}</option>)}
@@ -243,7 +265,7 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
         ...(target ? { individual: "1" } : { individual: "group", title: title.trim() }),
         questionIds: selected.slice(preview ?? 0).map(q => q.id).join(","),
       })} /> : <>
-        {target ? <p><strong>{target.displayLabel}</strong> {groupName && " · " + groupName} · {countLabel(selected.length)}</p> : <>
+        {classroomMode ? null : target ? <p><strong>{target.displayLabel}</strong> {groupName && " · " + groupName} · {countLabel(selected.length)}</p> : <>
           <fieldset className="ind-recipients" disabled={busy}>
             <legend>À quels groupes souhaitez-vous assigner l’activité ?</legend>
             {groups.length ? <div>{groups.map(group => <label key={group.id}>
@@ -265,8 +287,11 @@ export function ActivityPicker({ target, groupName, groups, initialGroups, quest
           <button disabled={busy} aria-label={"Retirer " + q.prompt} onClick={() => { toggle(q); if (selected.length === 1) dialog.current?.close(); }}>Retirer</button>
         </li>)}</ol>
         {error && <p role="alert">{error}</p>}
-        <footer><button disabled={busy} onClick={() => dialog.current?.close()}>Annuler</button>
-        <button className="ind-primary" disabled={!canConfirm} onClick={confirm}>{busy ? "Envoi en cours…" : editing ? "Enregistrer les modifications" : "Confirmer l’assignation"}</button></footer>
+        {classroomMode ? <footer>
+          <button onClick={() => dialog.current?.close()}>Modifier la sélection</button>
+          <button className="ind-primary" onClick={launchClassroom}>Lancer en classe →</button>
+        </footer> : <footer><button disabled={busy} onClick={() => dialog.current?.close()}>Annuler</button>
+        <button className="ind-primary" disabled={!canConfirm} onClick={confirm}>{busy ? "Envoi en cours…" : editing ? "Enregistrer les modifications" : "Confirmer l’assignation"}</button></footer>}
       </>}
     </dialog>
   </main>;

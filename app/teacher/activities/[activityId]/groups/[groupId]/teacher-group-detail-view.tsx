@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
+import { TeacherClassroomLink } from "@/app/teacher/teacher-classroom-link";
 import { TeacherGroupsDisclosure } from "@/app/teacher/teacher-groups-disclosure";
 import { filterTeacherGroupStudents, TEACHER_GROUP_STATE_LABELS, type TeacherGroupDetailViewModel, type TeacherGroupPriorityFilter, type TeacherGroupStateFilter, type TeacherGroupStudent } from "@/lib/teacher-group-detail";
 import { applyLocalActivityToGroupDetail } from "@/lib/local-published-activities";
@@ -94,6 +95,7 @@ export function TeacherGroupDetailView({ data }: { data: TeacherGroupDetailViewM
         <Link className="sidebar-nav-tile teacher-space-link" href={displayData.returnHref}><span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 19V8l8-5 8 5v11M9 19v-6h6v6" /></svg></span><span>Tableau de bord</span><span aria-hidden="true">→</span></Link>
         <TeacherGroupsDisclosure groups={displayData.groups.map((group) => ({ ...group, detailsHref: displayData.source === "server" ? `/teacher/groups/${encodeURIComponent(group.id)}` : undefined }))} />
         <Link className="sidebar-create-action" href={groupCreatorHref} aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link>
+        <TeacherClassroomLink />
       </nav>
       <div className="teacher-profile"><span aria-hidden="true">{displayData.teacher.initials}</span><p><strong>{displayData.teacher.displayLabel}</strong><small>{displayData.teacher.roleLabel}</small></p></div>
     </aside>

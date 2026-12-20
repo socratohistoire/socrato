@@ -51,7 +51,21 @@ test("rend les trois cartes dans l’ordre et aucune étape numérotée", () => 
 });
 
 test("offre un mode classe projetable sans assignation aux élèves", () => {
-  assert.match(routeSource, /classroomMode=\{requested\.mode === "classroom"\}/);
+  const picker = readFileSync("app/teacher/activities/new/individual-creator.tsx", "utf8");
+  const dashboard = readFileSync("app/teacher/teacher-dashboard-view.tsx", "utf8");
+  const link = readFileSync("app/teacher/teacher-classroom-link.tsx", "utf8");
+  assert.match(dashboard, /<TeacherClassroomLink \/>/);
+  assert.ok(link.includes('href="/teacher/activities/new?mode=classroom"'));
+  assert.ok(sessionViewSource.includes('backHref={classroomMode ? classroomHref : undefined}'));
+  const classroom = routeSource.indexOf('if (requested.mode === "classroom")');
+  assert.ok(classroom > routeSource.indexOf("await requireTeacherActor()") && classroom < routeSource.indexOf("listStoredTeacherGroups(teacher.id)"));
+  assert.match(routeSource, /<ActivityPicker key="classroom" classroomMode questions=\{individualQuestions\(catalog\)\}/);
+  assert.match(picker, /const canConfirm = !classroomMode &&/);
+  assert.match(picker, /individual: "classroom",\s*questionIds: selected\.map/);
+  assert.match(picker, /onClick=\{launchClassroom\}>Lancer en classe/);
+  assert.match(studentPreviewSource, /isClassroom \|\| individual[\s\S]*await requireTeacherActor\(\)[\s\S]*individualSelection\(bank, requestedIds[\s\S]*teacherApiTest classroomMode=\{isClassroom\} teacherPreview=\{!isClassroom\} persistProgress=\{false\}/);
+  assert.match(sessionViewSource, /classroomMode && <Link href=\{classroomHref\}>← Autres questions/);
+  assert.match(sessionViewSource, /classroomMode \? classroomReturn/);
   assert.match(viewSource, /Activité animée en classe — non assignée/);
   assert.match(viewSource, /Aucune assignation aux comptes élèves/);
   assert.match(viewSource, /Lancer en classe →/);

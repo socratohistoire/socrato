@@ -23,6 +23,7 @@ export default async function IntellectualOperationsPage({ searchParams }: { sea
         <Link href="/teacher">Tableau de bord <span>→</span></Link>
         <Link href="/teacher#groupes">Groupes et élèves <span>→</span></Link>
         <Link href="/teacher/activities/new">Créer une activité <span>→</span></Link>
+        <Link href="/teacher/activities/new?mode=classroom">Mode classe <span aria-hidden="true">→</span></Link>
       </nav>
     </aside>
     <section className="operation-learning-content">

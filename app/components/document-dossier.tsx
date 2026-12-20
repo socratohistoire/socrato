@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { DocumentCard } from "./document-card";
 import { DocumentPhoto, ZoomableDocumentImage } from "./zoomable-document-image";
 import styles from "./document-dossier.module.css";
 
@@ -21,7 +22,7 @@ export function DocumentDossier({ items, section }: { items: DossierItem[]; sect
       {items.map(({ id, label, text, image, notes, controls }, index) => {
         const position = index + 1;
         const open = () => setActive(index);
-        return <article key={id} data-dossier-document="" data-document-number={position}
+        return <DocumentCard key={id} onOpen={open} data-dossier-document="" data-document-number={position}
           className={`${styles.card} ${section === "B" ? "partieb-document" : ""}`}>
           <header><span>Document {position}</span>{label && <small>{label}</small>}</header>
           {text}
@@ -37,7 +38,7 @@ export function DocumentDossier({ items, section }: { items: DossierItem[]; sect
               <span aria-hidden="true">⤢</span> Agrandir
             </button>
           </footer>
-        </article>;
+        </DocumentCard>;
       })}
     </div>
     {active !== null && items[active] && <ExpandedDocument item={items[active]} position={active + 1} close={() => setActive(null)} />}
