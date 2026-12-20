@@ -33,7 +33,7 @@ export default async function PedagogicalReferenceNotionPage({ params, searchPar
   if (economicRecord) return <ReferenceValidationView record={economicRecord} initialSection={section} />;
   const notionLabel = heading?.officialLabel ?? notionId;
   return <main className="reference-admin">
-    <header className="reference-admin__header"><div><p>Administration · Référentiel pédagogique</p><h1>{notionLabel}</h1><span>{period ? `${period.officialPeriodLabel} · ${period.officialSocialReality}` : "Notion historique"}</span></div><div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div></header>
+    <header className="reference-admin__header"><div><p>Administration · Référentiel pédagogique</p><h1>{notionLabel}</h1><span>{period ? `${period.officialPeriodLabel} · ${period.officialSocialReality}` : "Notion historique"}</span></div><div className="reference-admin__header-actions"><Link href="/admin">← Administration</Link><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div></header>
     <NotionTabs notionId={notionId} activeSection={section} />
     <section className="review-section reference-empty"><p>Dossier de la notion</p><h2>{NOTION_SECTIONS.find(([id]) => id === section)?.[1]}</h2><span>Cette section est prête à recevoir le contenu pédagogique de la notion « {notionLabel} ».</span></section>
   </main>;

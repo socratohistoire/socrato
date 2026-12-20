@@ -14,3 +14,6 @@
 .teacher-access-list strong { overflow-wrap:anywhere }
 .teachers-admin footer { margin-top:26px }
 @media(max-width:850px){.teacher-access-form{grid-template-columns:1fr}.teachers-admin header{flex-wrap:wrap}.teachers-admin{padding:18px}}
+
+.teachers-admin nav { flex-wrap:wrap; flex-shrink:1; justify-content:flex-end }
+@media(max-width:850px){.teachers-admin nav{justify-content:flex-start}}

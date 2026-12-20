@@ -131,7 +131,7 @@ export function HistoricalDocumentsNotionPage({ notionId }: { notionId: string }
   return <main className="reference-admin document-bank">
     <header className="reference-admin__header">
       <div><p>Administration · Référentiel pédagogique</p><h1>{notionLabel}</h1><span>{officialHeading ? `${SECONDARY_FOUR_PERIODS.find(({ id }) => id === officialHeading.periodId)?.officialPeriodLabel} · Dossier de la notion` : "Notion historique"}</span></div>
-      <div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
+      <div className="reference-admin__header-actions"><Link href="/admin">← Administration</Link><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
     </header>
     <NotionTabs notionId={notionId} activeSection="documents" />
     <section className="document-bank__notion-title" aria-labelledby="pilot-title"><div className="document-bank__section-title"><p>Section de la notion</p><h2 id="pilot-title">Banque de documents historiques</h2><span>Documents originaux, notices de Socrato et usages pédagogiques approuvés</span></div></section>
@@ -543,7 +543,7 @@ export function HistoricalDocumentsNotionPage({ notionId }: { notionId: string }
 
 export default function HistoricalDocumentsAdministrationPage() {
   return <main className="reference-admin document-bank">
-    <header className="reference-admin__header"><div><p>Administration · Référentiel pédagogique</p><h1>Banque de documents historiques</h1><span>Choisir une période, puis une notion historique</span></div><div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference">Retour au référentiel</Link><Link href="/teacher">Espace enseignant</Link></div></header>
+    <header className="reference-admin__header"><div><p>Administration · Référentiel pédagogique</p><h1>Banque de documents historiques</h1><span>Choisir une période, puis une notion historique</span></div><div className="reference-admin__header-actions"><Link href="/admin">← Administration</Link><Link href="/admin/pedagogical-reference">Retour au référentiel</Link><Link href="/teacher">Espace enseignant</Link></div></header>
     <section className="document-bank__periods" aria-labelledby="periods-title"><div className="document-bank__section-title"><p>Classement principal</p><h2 id="periods-title">Par période et par notion</h2></div><div className="document-period-grid">{SECONDARY_FOUR_PERIODS.map((period) => <details className="document-period" key={period.id}><summary><span>{period.officialOrder}</span><div><h3>{period.officialPeriodLabel}</h3><p>{period.officialSocialReality}</p></div><span className="document-period__toggle" aria-hidden="true" /></summary><div className="document-period__notions">{period.knowledgeHeadings.map((heading) => <Link className={heading.id === "acte-union" || heading.id === "gouvernement-responsable" ? "is-active" : ""} href={`/admin/pedagogical-reference/documents/${heading.id}`} key={heading.id}>{heading.officialLabel}</Link>)}</div></details>)}</div></section>
     <section className="document-bank__additional-notions"><div className="document-bank__section-title"><p>Corpus complémentaire</p><h2>Autres notions documentées</h2></div><Link className="document-notion-link" href="/admin/pedagogical-reference/documents/rebellions-1837-1838"><strong>Rébellions de 1837-1838</strong><span>3 documents iconographiques →</span></Link></section>
   </main>;

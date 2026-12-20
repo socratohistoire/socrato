@@ -178,7 +178,7 @@ export function ReferenceValidationView({ record, initialSection = "lecture" }: 
   return <main id="reference-top" className="reference-admin">
     <header className="reference-admin__header">
       <div><p>Administration · Référentiel pédagogique</p><h1>{knowledgeHeadingLabel}</h1><span>{period ? `${period.officialPeriodLabel} · ${period.officialSocialReality}` : record.scope}</span></div>
-      <div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
+      <div className="reference-admin__header-actions"><Link href="/admin">← Administration</Link><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
     </header>
 
     <section className="review-overview" aria-label="État de la validation">

@@ -196,6 +196,10 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
             <span className="sidebar-create-divider" aria-hidden="true" />
             <span className="sidebar-create-arrow" aria-hidden="true">→</span>
           </Link>
+          {authenticatedTeacher.role === "admin" && <Link className="sidebar-nav-tile" href="/admin">
+            <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18L12 3zM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span>
+            <span>Administration</span><span aria-hidden="true">→</span>
+          </Link>}
         </nav>
         <div className="teacher-profile">
           <span aria-hidden="true">{teacherInitials(authenticatedTeacher.displayName)}</span>

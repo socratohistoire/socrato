@@ -114,7 +114,7 @@ export default function Home() {
             </span>
           </Link>
 
-          <Link href="/admin/pedagogical-reference" className="group flex shrink-0 flex-col items-center gap-1 text-sm text-slate-600 transition hover:text-[#0d2945]">
+          <Link href="/admin" className="group flex shrink-0 flex-col items-center gap-1 text-sm text-slate-600 transition hover:text-[#0d2945]">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-6 w-6" stroke="currentColor" strokeWidth="1.7"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 13h6M9 16h6" /></svg>
             <span className="underline decoration-slate-400 underline-offset-4 group-hover:decoration-[#0d2945]">Administration</span>
           </Link>

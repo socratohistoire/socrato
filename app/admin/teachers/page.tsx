@@ -35,7 +35,7 @@ export default async function TeachersAdminPage({ searchParams }: { searchParams
   return <main className="teachers-admin"><section>
     <header><div><p>Administration Socrato</p><h1>Accès des enseignants</h1>
       <span>Chaque personne invitée reçoit un code par courriel. Après 30 jours d’inactivité, un nouveau code est nécessaire.</span>
-    </div><nav><Link href="/teacher">Mon espace enseignant</Link></nav></header>
+    </div><nav><Link href="/admin">← Administration</Link><Link href="/teacher">Mon espace enseignant</Link></nav></header>
     <form className="teacher-access-form" action={saveTeacherAccess}>
       <label>Adresse courriel<input name="email" type="email" required maxLength={254} placeholder="prenom.nom@ecole.ca" /></label>
       <label>Rôle<select name="role" defaultValue="teacher"><option value="teacher">Enseignant</option><option value="admin">Administrateur</option></select></label>

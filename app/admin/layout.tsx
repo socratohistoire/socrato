@@ -9,7 +9,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     await requireAdminActor();
   } catch (error) {
     if (error instanceof Error && error.message === "Une connexion enseignante valide est requise.") {
-      redirect(`/teacher/login?returnTo=${encodeURIComponent("/admin/pedagogical-reference")}`);
+      redirect(`/teacher/login?returnTo=${encodeURIComponent("/admin")}`);
     }
     throw error;
   }

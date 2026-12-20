@@ -6,7 +6,7 @@ export default function PedagogicalReferenceAdministrationPage() {
   return <main className="reference-admin reference-home">
     <header className="reference-admin__header">
       <div><p>Administration</p><h1>Référentiel pédagogique</h1><span>Choisir une période, puis une notion historique</span></div>
-      <div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference/questions">Banque de questions</Link><Link href="/admin/teachers">Accès des enseignants</Link><Link href="/teacher">Espace enseignant</Link></div>
+      <div className="reference-admin__header-actions"><Link href="/admin">← Administration</Link><Link href="/admin/pedagogical-reference/questions">Banque de questions</Link><Link href="/admin/teachers">Accès des enseignants</Link><Link href="/teacher">Espace enseignant</Link></div>
     </header>
     <section className="reference-periods" aria-labelledby="reference-periods-title">
       <div className="reference-periods__intro"><p>Histoire du Québec et du Canada · 4e secondaire</p><h2 id="reference-periods-title">Les quatre périodes historiques</h2><span>Chaque notion ouvre un dossier structuré de la même façon.</span></div>

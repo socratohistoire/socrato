@@ -57,7 +57,7 @@ export default async function PedagogicalQuestionBankPage({ searchParams }: { se
   return <main className="reference-admin question-bank-page">
     <header className="reference-admin__header">
       <div><p>Administration · Référentiel pédagogique</p><h1>Banque de questions</h1><span>Un seul catalogue, organisé selon les quatre périodes et toutes les notions du programme</span></div>
-      <div className="reference-admin__header-actions"><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
+      <div className="reference-admin__header-actions"><Link href="/admin">← Administration</Link><Link href="/admin/pedagogical-reference">Toutes les périodes</Link><Link href="/teacher">Espace enseignant</Link></div>
     </header>
     <section className="question-bank-summary" aria-label="État de la banque">
       <div><strong>{PEDAGOGICAL_QUESTION_CATALOG.length}</strong><span>questions au total</span></div><div><strong>{notionalCount}</strong><span>notionnelles</span></div><div><strong>{transversalCount}</strong><span>transversales</span></div><div><strong>{approvedCount}</strong><span>approuvées</span></div>
