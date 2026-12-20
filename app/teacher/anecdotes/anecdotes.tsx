@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { magogSlides, magogTitle } from "./conscrits-magog/descriptions";
 import { treveSlides } from "./treve-noel-1914/descriptions";
 import { winnieSlides } from "./winnie-ourson/descriptions";
 import { useRef, useState } from "react";
@@ -31,6 +32,12 @@ const anecdotes: Partial<Record<SecondaryFourPeriodId, Anecdote[]>> = {
       notion: "Première Guerre mondiale",
       powerpoint: "/teacher/anecdotes/treve-noel-1914",
       slides: treveSlides,
+    },
+    {
+      title: magogTitle,
+      notion: "Première Guerre mondiale",
+      powerpoint: "/teacher/anecdotes/conscrits-magog",
+      slides: magogSlides,
     },
   ],
 };

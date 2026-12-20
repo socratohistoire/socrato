@@ -5,7 +5,7 @@ type Presentation = {
   fallbackName: string;
   slides: readonly string[];
   readSlide: (number: number) => Promise<Uint8Array<ArrayBuffer>>;
-  readPresentation: () => Promise<Uint8Array<ArrayBuffer>>;
+  readPresentation: () => Promise<Uint8Array<ArrayBuffer>> | ReadableStream<Uint8Array>;
 };
 
 export async function presentationResponse(request: Request, deck: Presentation) {
