@@ -20,6 +20,7 @@
 .sidebar-create-arrow{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--teacher-gold);color:#3b1935;font-size:.72rem;box-shadow:0 0 9px #d6a55288}
 .teacher-sidebar .sidebar-create-action--welcome-attention{animation:sidebar-create-welcome-attention 2s ease-out 1}
 @keyframes sidebar-create-welcome-attention{0%,100%{box-shadow:0 0 14px #d6a55255,0 10px 20px #1708134d,inset 0 1px #ffffff24}45%{box-shadow:0 0 30px #d6a552b8,0 10px 22px #1708135c,inset 0 1px #ffffff35}}
+.teacher-sidebar-body{grid-column:1;grid-row:2;order:2;width:100%;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .teacher-sidebar nav{box-sizing:border-box;grid-column:1;grid-row:2;width:100%;min-width:0;align-items:stretch;display:flex;flex-direction:column;justify-content:flex-start;gap:20px}
 .teacher-sidebar nav .teacher-groups-menu{width:100%;min-width:0}
 .teacher-sidebar nav .groups-disclosure>span:nth-child(2),.teacher-sidebar nav .sidebar-create-action>span:first-of-type{white-space:nowrap}
@@ -49,7 +50,7 @@
 .sidebar-group-entry>span:last-child{min-width:0;display:flex;flex-direction:column}
 .sidebar-groups-list strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem}
 .sidebar-groups-list small{color:#ffffffb8;font-size:.67rem}
-.teacher-profile{grid-column:1;grid-row:2;align-self:end;display:flex;align-items:center;gap:10px}
+.teacher-profile{display:flex;align-items:center;gap:10px}
 .teacher-profile>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff2}
 .teacher-profile p{margin:0}
 .teacher-profile-details{min-width:0;display:grid;gap:6px}

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
+import { TeacherAnecdotesLink } from "@/app/teacher/teacher-anecdotes-link";
 import { TeacherClassroomLink } from "@/app/teacher/teacher-classroom-link";
 import { TeacherGroupsDisclosure } from "@/app/teacher/teacher-groups-disclosure";
 import { requireTeacherActor } from "@/lib/authentication/teacher-session";
@@ -51,9 +52,12 @@ export default async function StoredTeacherStudentPage({ params, searchParams }:
   return <main className="teacher-dashboard teacher-group-detail-page stored-student-detail-page">
     <aside className="teacher-sidebar" aria-label="Navigation enseignante">
       <Link className="teacher-brand" href="/teacher" aria-label="Retour à l’espace enseignant"><span className="teacher-brand-lockup"><span className="teacher-brand-symbol"><Image className="socrato-brand-logo" src="/logos/socrato-logo-blanc-recadre.png" width={486} height={696} alt="Logo Socrato" priority unoptimized /></span><span className="teacher-brand-copy"><strong className="teacher-brand-name">SOCRATO</strong><small className="teacher-brand-subtitle">Espace enseignant</small></span></span></Link>
-      <nav aria-label="Navigation principale"><Link className="sidebar-nav-tile teacher-space-link" href="/teacher"><span>Tableau de bord</span><span aria-hidden="true">→</span></Link><TeacherGroupsDisclosure groups={student.groups.map((group) => ({ ...group, detailsHref: `/teacher/groups/${encodeURIComponent(group.id)}` }))} /><Link className="sidebar-create-action" href="/teacher/activities/new" aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link>
-        <TeacherClassroomLink /></nav>
-      <div className="teacher-profile"><span aria-hidden="true">{initials}</span><p><strong>{teacher.displayName}</strong><small>{teacher.email ?? "Compte enseignant"}</small></p></div>
+      <div className="teacher-sidebar-body">
+        <nav aria-label="Navigation principale"><Link className="sidebar-nav-tile teacher-space-link" href="/teacher"><span>Tableau de bord</span><span aria-hidden="true">→</span></Link><TeacherGroupsDisclosure groups={student.groups.map((group) => ({ ...group, detailsHref: `/teacher/groups/${encodeURIComponent(group.id)}` }))} /><Link className="sidebar-create-action" href="/teacher/activities/new" aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link>
+          <TeacherClassroomLink />
+          <TeacherAnecdotesLink /></nav>
+        <div className="teacher-profile"><span aria-hidden="true">{initials}</span><p><strong>{teacher.displayName}</strong><small>{teacher.email ?? "Compte enseignant"}</small></p></div>
+      </div>
     </aside>
     <section className="teacher-content group-detail-content" aria-labelledby="stored-student-title">
       <header className="group-detail-topbar"><Link href={groupHref}>← Retour à {student.groupName}</Link><div className="group-detail-heading"><h1 id="stored-student-title">{student.displayLabel}</h1><p>{student.groupName}</p></div><ThemeToggle /></header>

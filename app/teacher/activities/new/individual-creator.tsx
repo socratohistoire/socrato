@@ -7,6 +7,7 @@ import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-fo
 import type { IndividualQuestion, PracticeSection } from "@/lib/teacher-activity-creator/individual";
 import { drawQuestions, filterIndividualQuestions } from "@/lib/teacher-activity-creator/question-search";
 import { assignGroupActivity, assignIndividualActivity } from "./actions";
+import { HistoricalPeriodPicker } from "@/app/teacher/historical-period-picker";
 import "./individual-creator.css";
 
 const sections = [
@@ -217,15 +218,13 @@ export function ActivityPicker({ classroomMode, target, groupName, groups, initi
         {!classroomMode && <div className="ind-exams">{["Épreuve par période historique", "Simulation d’épreuve ministérielle"].map(label =>
           <button key={label} disabled>{label}<small>À venir</small></button>)}</div>}
         {!classroomMode && !target && !editing && !selected.length && <Link className="ind-advanced" href="/teacher/activities/new?mode=advanced">Création avancée et sélection aléatoire →</Link>}
-      </> : !period ? <div className="ind-choices ind-periods">
-        {SECONDARY_FOUR_PERIODS.map(p => {
-          const count = available.filter(q => q.periodId === p.id).length;
-          return <button key={p.id} disabled={!count} onClick={() => navigate(section, p.id)}>
-            <span>{p.officialPeriodLabel.replace("-", "–")}</span><strong>{p.officialSocialReality}</strong>
-            <small>{count ? countLabel(count) : "À venir"}{count > 0 && <span aria-hidden>→</span>}</small>
-          </button>;
-        })}
-      </div> : <div className="ind-notions">{[...new Set(visible.map(q => q.notionId))].map(notion => {
+      </> : !period ? <HistoricalPeriodPicker
+        availableLabel={id => {
+          const count = available.filter(q => q.periodId === id).length;
+          return count ? countLabel(count) : null;
+        }}
+        onSelect={id => navigate(section, id)}
+      /> : <div className="ind-notions">{[...new Set(visible.map(q => q.notionId))].map(notion => {
         const items = visible.filter(q => q.notionId === notion);
         return <section key={notion} className="ind-notion">
           <h3>{items[0].notion}</h3>

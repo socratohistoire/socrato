@@ -1,0 +1,63 @@
+.anecdote-list { display:grid; gap:24px; }
+.anecdote-action {
+  position:relative;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:18px;
+  padding:clamp(18px,2.4vw,32px);
+  border:1px solid var(--edge);
+  border-radius:18px;
+  background:linear-gradient(135deg,var(--raised),var(--surface));
+}
+.anecdote-action > svg { width:38px; color:var(--accent); }
+.anecdote-action strong { font-size:clamp(1.2rem,2vw,1.65rem); line-height:1.25; text-wrap:balance; }
+.anecdote-list article > p { margin:10px 0 0 8px; color:var(--muted); font-weight:600; }
+.anecdote-controls { display:flex; flex-wrap:wrap; gap:10px; }
+.individual .anecdote-controls :is(a,button) {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  font-size:.93rem;
+  font-weight:600;
+  background:var(--surface);
+  color:var(--accent);
+  border:1px solid var(--edge);
+  border-radius:12px;
+  text-decoration:none;
+}
+.individual .anecdote-controls button { position:relative; z-index:1; background:var(--accent); color:var(--page); border-color:var(--accent); }
+.individual .anecdote-controls button:hover { background:var(--accent); color:var(--page); filter:brightness(1.1); }
+.anecdote-controls svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.anecdote-controls a::after { position:absolute; inset:0; content:""; border-radius:18px; }
+.individual .anecdote-controls a:hover { border-color:var(--accent); }
+.individual dialog.anecdote-preview {
+  width:min(96vw, calc(160dvh - 184px));
+  max-width:96vw;
+  max-height:96dvh;
+  padding:12px 16px;
+  gap:10px;
+}
+.individual .anecdote-preview h2 { font-size:clamp(1rem,2.4vw,1.2rem); line-height:1.2; }
+.anecdote-stage { display:grid; place-items:center; aspect-ratio:16/9; background:var(--page); border-radius:6px; overflow:hidden; }
+.anecdote-stage img { width:100%; height:100%; object-fit:contain; }
+.anecdote-stage a { text-decoration:underline; color:var(--accent); }
+.individual dialog.anecdote-preview footer { justify-content:center; gap:clamp(12px,3vw,32px); }
+.anecdote-preview footer > span { font-variant-numeric:tabular-nums; font-weight:700; }
+.individual .anecdote-preview footer button { min-width:135px; padding:8px; }
+.individual .anecdote-preview footer button:disabled { opacity:.48; }
+@media (max-width:1050px) {
+  .anecdote-action { grid-template-columns:auto 1fr; gap:14px; }
+  .anecdote-controls { grid-column:2; }
+}
+@media (max-width:650px) {
+  .anecdote-controls { grid-column:1/-1; }
+  .anecdote-controls > * { flex:auto; }
+}
+@media (max-width:520px), (max-height:430px) {
+  .individual dialog.anecdote-preview { padding:8px; gap:6px; }
+  .individual .anecdote-preview footer button { min-width:52px; }
+  .anecdote-preview footer button span { display:none; }
+}

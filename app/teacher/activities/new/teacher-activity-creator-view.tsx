@@ -407,6 +407,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
         <Link href="/teacher#groupes"><Icon name="groups"/>Groupe</Link>
         <Link className="creator-create-link" onClick={() => { if (!classroomMode) { setCreationStage("sections"); setDemoMessage(""); } }} href={classroomMode ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new"} aria-current="page"><span className="creator-create-icon"><Icon name="edit"/></span><span>Créer une activité</span><span className="creator-create-arrow" aria-hidden="true">→</span></Link>
         <Link href="/teacher/activities/new?mode=classroom">Mode classe <span aria-hidden="true">→</span></Link>
+        <Link href="/teacher/anecdotes">Anecdotes historiques <span aria-hidden="true">→</span></Link>
       </nav>
     </aside>
 

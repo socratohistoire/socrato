@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "../eleve/tableau-de-bord/theme-toggle";
 import { composeTeacherPedagogicalSummary, formatGlobalCompletionMessage, formatTeacherGreeting, getGroupsEligibleForSynthesis, LocalTeacherPedagogicalSummaryProvider, selectHighPriorityStudents, type TeacherDashboardViewModel } from "@/lib/teacher-dashboard";
 import { ScrollRegion } from "./scroll-region";
+import { TeacherAnecdotesLink } from "@/app/teacher/teacher-anecdotes-link";
 import { TeacherClassroomLink } from "@/app/teacher/teacher-classroom-link";
 import { TeacherGroupsDisclosure } from "./teacher-groups-disclosure";
 import { TypewriterMessage } from "./typewriter-message";
@@ -188,28 +189,31 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
             </span>
           </span>
         </Link>
-        <nav aria-label="Navigation principale">
-          <Link className="sidebar-nav-tile teacher-home-link" href="/teacher" aria-current="page"><span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V8l8-5 8 5v11M9 19v-6h6v6" /></svg></span><span>Tableau de bord</span><span aria-hidden="true">→</span></Link>
-          <TeacherGroupsDisclosure groups={sidebarGroups} />
-          <Link className={`sidebar-create-action${highlightCreationAction ? " sidebar-create-action--welcome-attention" : ""}`} href="/teacher/activities/new" aria-label="Créer une activité">
-            <svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg>
-            <span>Créer une activité</span>
-            <span className="sidebar-create-divider" aria-hidden="true" />
-            <span className="sidebar-create-arrow" aria-hidden="true">→</span>
-          </Link>
-          <TeacherClassroomLink />
-          {authenticatedTeacher.role === "admin" && <Link className="sidebar-nav-tile" href="/admin">
-            <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18L12 3zM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span>
-            <span>Administration</span><span aria-hidden="true">→</span>
-          </Link>}
-        </nav>
-        <div className="teacher-profile">
-          <span aria-hidden="true">{teacherInitials(authenticatedTeacher.displayName)}</span>
-          <div className="teacher-profile-details">
-            <p><strong>{authenticatedTeacher.displayName}</strong><small>{authenticatedTeacher.email ?? "Compte enseignant local"}</small></p>
-            <button type="button" className="teacher-profile-welcome-button" onClick={() => window.dispatchEvent(new Event("socrato:reopen-teacher-welcome"))}>Revoir l’accueil</button>
-            {authenticatedTeacher.role === "admin" && <Link className="teacher-profile-welcome-button" href="/admin/teachers">Accès des enseignants</Link>}
-            <form action={signOutTeacher}><button type="submit">Se déconnecter</button></form>
+        <div className="teacher-sidebar-body">
+          <nav aria-label="Navigation principale">
+            <Link className="sidebar-nav-tile teacher-home-link" href="/teacher" aria-current="page"><span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V8l8-5 8 5v11M9 19v-6h6v6" /></svg></span><span>Tableau de bord</span><span aria-hidden="true">→</span></Link>
+            <TeacherGroupsDisclosure groups={sidebarGroups} />
+            <Link className={`sidebar-create-action${highlightCreationAction ? " sidebar-create-action--welcome-attention" : ""}`} href="/teacher/activities/new" aria-label="Créer une activité">
+              <svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg>
+              <span>Créer une activité</span>
+              <span className="sidebar-create-divider" aria-hidden="true" />
+              <span className="sidebar-create-arrow" aria-hidden="true">→</span>
+            </Link>
+            <TeacherClassroomLink />
+            <TeacherAnecdotesLink />
+            {authenticatedTeacher.role === "admin" && <Link className="sidebar-nav-tile" href="/admin">
+              <span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18L12 3zM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span>
+              <span>Administration</span><span aria-hidden="true">→</span>
+            </Link>}
+          </nav>
+          <div className="teacher-profile">
+            <span aria-hidden="true">{teacherInitials(authenticatedTeacher.displayName)}</span>
+            <div className="teacher-profile-details">
+              <p><strong>{authenticatedTeacher.displayName}</strong><small>{authenticatedTeacher.email ?? "Compte enseignant local"}</small></p>
+              <button type="button" className="teacher-profile-welcome-button" onClick={() => window.dispatchEvent(new Event("socrato:reopen-teacher-welcome"))}>Revoir l’accueil</button>
+              {authenticatedTeacher.role === "admin" && <Link className="teacher-profile-welcome-button" href="/admin/teachers">Accès des enseignants</Link>}
+              <form action={signOutTeacher}><button type="submit">Se déconnecter</button></form>
+            </div>
           </div>
         </div>
       </aside>
