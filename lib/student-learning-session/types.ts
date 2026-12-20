@@ -62,6 +62,7 @@ export type LearningSessionMessage = {
 };
 
 export type LearningSessionQuestion = {
+  individualContext?: { notionId: string; title: string; periodLabel: string };
   id: string;
   type: "question_with_documents" | "question_without_documents" | "multiple_choice" | "interactive_timeline" | "interactive_association" | "interactive_causal_chain";
   format?: "multiple-choice" | "short-answer" | "document-interpretation" | "interactive-timeline" | "interactive-association" | "development-150";
@@ -120,6 +121,7 @@ export type StudentLearningSessionData = {
   id: string;
   activityId: string;
   activityTitle: string;
+  sectionBScope?: string;
   consolidationStrategyLabel?: string;
   consolidationStrategyAdvice?: string;
   consolidationContext?: {

@@ -260,7 +260,7 @@ test("réserve le banc d’essai à l’enseignant et ne touche pas à la progre
   assert.match(page, /"acte-de-l-amerique-du-nord-britannique"/);
   assert.match(page, /"relations-federales-provinciales"/);
   assert.match(page, /getQuestionsForKnowledgeHeading\(notionId\)/);
-  assert.match(studentView, /notionId: data\.notionId/);
+  assert.match(studentView, /notionId: data\.questions\.find\(q => q\.id === response\.questionId\)\?\.individualContext\?\.notionId \?\? data\.notionId/);
   assert.match(action, /getQuestionsForKnowledgeHeading\(notionId\)/);
   assert.match(action, /createPedagogicalQuestionDefinition\(question, notionId, notionTitle/);
   assert.match(action, /analyzeWithFallback\(response, definition, analyzer, new LocalDeterministicResponseAnalyzer\(\)\)/);

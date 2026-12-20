@@ -63,7 +63,9 @@ test("raccorde uniquement les boutons Détails autorisés de Liam", () => {
   assert.match(groupProviderSource, new RegExp(`student-demo-a17[^\\n]+${href.replaceAll("/", "\\/")}`));
   assert.match(dashboardProviderSource, new RegExp(`student-demo-a17[^\\n]+${href.replaceAll("/", "\\/")}`));
   assert.match(groupViewSource, /if \(student\.studentDetailHref\) return <Link/);
-  assert.match(groupViewSource, /className="sidebar-create-action" href="\/teacher\/activities\/new"/);
+  assert.match(groupViewSource, /className="sidebar-create-action" href=\{groupCreatorHref\}/);
+  assert.match(groupViewSource, /href=\{groupCreatorHref\}>Assigner au groupe/);
+  assert.match(groupViewSource, /"\/teacher\/activities\/new\?groups=" \+ encodeURIComponent\(displayData.groupId\)/);
   assert.doesNotMatch(viewSource + groupProviderSource + dashboardProviderSource, /href="#"/);
 });
 

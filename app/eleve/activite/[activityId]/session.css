@@ -2666,3 +2666,7 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
     font-size: clamp(18px, 2vw, 24px);
   }
 }
+
+.schema-session-nav{position:fixed;z-index:9;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:#102944;color:#fff;box-shadow:0 5px 20px #0004;font-weight:600;max-width:calc(100vw - 32px);flex-wrap:wrap}
+.schema-session-nav :is(button,a){background:#edc27a;color:#142039;border:none;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+.partieb-page:has(+ .schema-session-nav){padding-bottom:100px}

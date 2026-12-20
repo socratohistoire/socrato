@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { getSectionBActivity } from "@/lib/section-b-activities";
 import { usePathname } from "next/navigation";
 import { DragEvent as ReactDragEvent, FormEvent, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "../../tableau-de-bord/theme-toggle";
@@ -246,6 +247,8 @@ function referenceCorrectionMessage(question: LearningSessionQuestion) {
   return `Réponse essentielle attendue\n${expectedAnswer}\n\nÀ comparer avec ta réponse\nVérifie si tu as présenté l’idée principale et réalisé l’opération intellectuelle demandée. Les précisions supplémentaires ne sont pas obligatoires.\n\nImportant\nJe n’ai pas évalué personnellement ta formulation, car le service d’analyse est indisponible. Cette réponse essentielle te sert à faire ta propre comparaison.`;
 }
 
+const SectionBSession = dynamic(() => import("@/app/components/section-b-session"));
+
 export function StudentLearningSessionView({ data, teacherPreview = false, classroomMode = false, persistProgress = true, teacherApiTest = false, forceReferenceCorrection = false, teacherPreviewExitHref = "/teacher/activities/new" }: { data: StudentLearningSessionData; teacherPreview?: boolean; classroomMode?: boolean; persistProgress?: boolean; teacherApiTest?: boolean; forceReferenceCorrection?: boolean; teacherPreviewExitHref?: string }) {
   const [interactiveEnhancementsReady, setInteractiveEnhancementsReady] = useState(false);
   useEffect(() => setInteractiveEnhancementsReady(true), []);
@@ -257,7 +260,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     async analyze(response) {
       teacherAnalysisErrorRef.current = "";
       const result = await analyzeTeacherTestResponse({
-        notionId: data.notionId,
+        notionId: data.questions.find(q => q.id === response.questionId)?.individualContext?.notionId ?? data.notionId,
         questionId: response.questionId,
         attemptNumber: response.attemptNumber,
         content: response.content,
@@ -288,7 +291,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     async analyze() {
       throw new Error("L’analyse locale de démonstration n’est pas disponible en production.");
     },
-  } : new LocalDeterministicResponseAnalyzer(), [data.consolidationContext?.parentActivityId, data.source, teacherApiTest, teacherPreview]);
+  } : new LocalDeterministicResponseAnalyzer(), [data.consolidationContext?.parentActivityId, data.notionId, data.questions, data.source, teacherApiTest, teacherPreview]);
   const [engineState, setEngineState] = useState(initialEngineState);
   const [progressReady, setProgressReady] = useState(!persistProgress || data.source === "server");
   const [persistenceMessage, setPersistenceMessage] = useState("");
@@ -332,7 +335,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   }
   const previewOpen = temporaryDashboard && completionReady && showPreview;
   const completionHref = `${data.dashboardHref.replace(/#.*$/, "")}${data.dashboardHref.includes("?") ? "&" : "?"}reveal=bilan#bilan`;
-  const heading = getLearningSessionHeading(data);
+  const heading = getLearningSessionHeading(question?.individualContext ? { ...data, notionTitle: question.individualContext.title } : data);
   const primaryOperation = question?.intellectualOperations.find(({ id }) => id === question.primaryOperationId);
   const initialDocumentId = getInitialQuestionDocument(activeData)?.id ?? null;
   const [arpWriting, setArpWriting] = useState<{ sourceText: string; parts: string[] } | null>(null);
@@ -523,7 +526,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     const observer = new ResizeObserver(updateHeaderHeight);
     observer.observe(header);
     return () => observer.disconnect();
-  }, []);
+  }, [question?.id]);
 
   useLayoutEffect(() => {
     renderedMessageCountRef.current = messages.length;
@@ -924,7 +927,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const useStackedDocuments = questionDocuments.length > 0 && !isInteractiveTimeline && !isInteractiveAssociation;
   const isShortAnswerWithoutDocuments = question.format === "short-answer" && questionDocuments.length === 0;
 
-  async function completeObjectiveQuestion(satisfactory: boolean, recordedAttemptNumber?: number) {
+  async function completeObjectiveQuestion(satisfactory: boolean | null, recordedAttemptNumber?: number) {
     const questionState = engineState.questionStates[engineState.currentQuestionIndex];
     if (!questionState || questionState.status === "completed") return;
     const completedAt = new Date().toISOString();
@@ -942,15 +945,18 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       attemptNumber: Math.max(1, questionState.attemptNumber, recordedAttemptNumber ?? 0),
       hintLevel: questionState.hintLevel,
       status,
-      advancedMastery: satisfactory && !receivedHelp,
+      advancedMastery: satisfactory === true && !receivedHelp,
       demonstratedKnowledgeIds: satisfactory ? [...questionState.historicalKnowledgeIds] : [],
       demonstratedOperationIds: satisfactory ? [...questionState.operationIds] : [],
       observedStrengths: satisfactory ? ["Tu as correctement mobilisé les connaissances et la démarche demandées."] : [],
-      consolidationTargets: satisfactory ? [] : ["Revois les associations attendues avant de poursuivre."],
+      consolidationTargets: satisfactory ? [] : [getSectionBActivity(question.id) ? "Revois les cases à corriger dans ton schéma." : "Revois les associations attendues avant de poursuivre."],
       questionPrompt: question.prompt,
       completedAt,
     };
-    const questionStates = engineState.questionStates.with(engineState.currentQuestionIndex, { ...questionState, attemptNumber: result.attemptNumber, status: "completed" as const, result });
+    const questionStates = engineState.questionStates.with(engineState.currentQuestionIndex, {
+      ...questionState, attemptNumber: result.attemptNumber, status: "completed" as const,
+      ...(satisfactory === null ? { skippedWithoutEvaluation: true } : { result }),
+    });
     const isLastQuestion = engineState.currentQuestionIndex === data.questions.length - 1;
     let nextState: PedagogicalSessionState = { ...engineState, status: isLastQuestion ? "completed" : "active", questionStates };
     if (isLastQuestion) {
@@ -1111,6 +1117,19 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     },
   };
 
+  const schema = getSectionBActivity(question.id);
+  if (schema && data.sectionBScope) {
+    if (previewOpen && engineState.summary) return <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} />;
+    return <SectionBSession key={question.id} template={schema.id} scope={data.sectionBScope}
+      onComplete={(correct, attempts) => { setTimelineCompleted(true); void completeObjectiveQuestion(correct, attempts); }}>
+      <aside className="schema-session-nav" aria-label="Progression de l’activité">
+        Question {progress.current} sur {progress.total}
+        {persistenceMessage && <span role="alert">{persistenceMessage}</span>}
+        {activeQuestionState.status === "completed" && progress.current < progress.total ? nextQuestionButton : continuation}
+      </aside>
+    </SectionBSession>;
+  }
+
   return (
     <>
     {previewOpen && engineState.summary ? <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} /> : null}
@@ -1129,7 +1148,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
             <h1>{heading.primaryTitle}</h1>
             {question.id === "question:transversal:industrialisation:comparaison-deux-phases" ? <span>Québec · 1840–1945</span> : <>
               {heading.contextualNotion ? <strong>{heading.contextualNotion}</strong> : null}
-              <span>Période historique · {getHistoricalPeriodLabel(data.historicalPeriod)}</span>
+              <span>Période historique · {question.individualContext?.periodLabel ?? getHistoricalPeriodLabel(data.historicalPeriod)}</span>
             </>}
           </div>
           <div className="session-header-actions"><ThemeToggle />{teacherPreview || classroomMode ? null : <StudentLogoutButton />}</div>

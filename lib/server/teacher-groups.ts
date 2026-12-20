@@ -271,7 +271,8 @@ export async function getStoredTeacherStudentDetail(teacher: TeacherActor, group
     `;
     const student = rows[0];
     if (!student || (activityId && student.activity_id !== activityId)) return null;
-    const operationLabels = new Map(INTELLECTUAL_OPERATIONS.map(({ id, officialLabel }) => [id, officialLabel]));
+    const operationLabels = new Map<string, string>(INTELLECTUAL_OPERATIONS.map(({ id, officialLabel }) => [id, officialLabel]));
+    operationLabels.set("characterize_period", "Caractériser une période");
     const knowledgeLabels = new Map((student.activity_notion_ids ?? []).flatMap((notionId) => HISTORICAL_KNOWLEDGE_CATALOG[notionId] ?? []).map(({ id, label }) => [id, label]));
     const knowledge = new Map<string, StoredStudentResult>();
     for (const item of student.question_runtime?.length ? [] : storedResults(student.historical_knowledge_results, knowledgeLabels)) {

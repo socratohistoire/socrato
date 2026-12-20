@@ -431,7 +431,7 @@ test("présente une action de création compacte après la liste Groupes", () =>
   assert.match(cssSource, /\.teacher-sidebar \.sidebar-create-action\{[^}]*width:100%[^}]*height:54px[^}]*min-height:54px[^}]*flex:0 0 auto[^}]*align-self:stretch[^}]*display:grid[^}]*grid-template-columns:36px minmax\(0,1fr\) 18px[^}]*border:2px solid var\(--teacher-gold\)[^}]*border-radius:16px[^}]*linear-gradient[^}]*box-shadow:/);
   assert.match(cssSource, /\.sidebar-create-icon\{[^}]*width:34px[^}]*height:34px/);
   assert.match(cssSource, /\.sidebar-create-arrow\{[^}]*width:18px[^}]*height:18px[^}]*border-radius:50%/);
-  assert.equal((viewSource.match(/href="\/teacher\/activities\/new"/g) ?? []).length, 2);
+  assert.equal((viewSource.match(/href="\/teacher\/activities\/new"/g) ?? []).length, 1);
   const groupsIndex = viewSource.indexOf("<TeacherGroupsDisclosure");
   const createIndex = viewSource.indexOf("sidebar-create-action");
   assert.ok(groupsIndex < createIndex);
@@ -760,7 +760,7 @@ test("présente toutes les activités de la plus récente à la plus ancienne", 
 test("présente le brouillon avec les actions continuer et supprimer", () => {
   assert.match(viewSource, /repository\.readActiveDraftSummary\(\)/);
   assert.match(viewSource, /className="teacher-card activity-draft-card"/);
-  assert.match(viewSource, /href="\/teacher\/activities\/new">Continuer/);
+  assert.match(viewSource, /href="\/teacher\/activities\/new\?mode=advanced">Continuer/);
   assert.match(viewSource, /window\.confirm\("Supprimer ce brouillon d’activité\?/);
   assert.match(viewSource, /\.clearActiveDraft\(\)/);
   assert.match(viewSource, /setActivityDraft\(null\)/);

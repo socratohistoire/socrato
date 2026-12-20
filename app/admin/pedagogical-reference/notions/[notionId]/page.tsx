@@ -1,5 +1,3 @@
-import { URBAN_AREAS_HISTORICAL_RECORD } from "@/lib/pedagogical-reference/records/milieux-urbains";
-import { SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD } from "@/lib/pedagogical-reference/records/second-industrialization";
 import { CANADA_1896_1945_HISTORICAL_RECORDS } from "@/lib/pedagogical-reference/records/canada-1896-1945";
 import { AGRICULTURE_HISTORICAL_RECORD, FORESTRY_HISTORICAL_RECORD, INDUSTRIALIZATION_HISTORICAL_RECORD } from "@/lib/pedagogical-reference/records/economic-transformations";
 import Link from "next/link";
@@ -28,8 +26,6 @@ export default async function PedagogicalReferenceNotionPage({ params, searchPar
   if (notionId === "presence-de-l-eglise-catholique") return <ReferenceValidationView record={CATHOLIC_CHURCH_PRESENCE_HISTORICAL_RECORD} initialSection={section} />;
   if (notionId === "role-des-femmes") return <ReferenceValidationView record={WOMEN_ROLE_HISTORICAL_RECORD} initialSection={section} />;
   if (notionId === "manifestations-socioculturelles") return <ReferenceValidationView record={SOCIOCULTURAL_MANIFESTATIONS_HISTORICAL_RECORD} initialSection={section} />;
-  if (notionId === URBAN_AREAS_HISTORICAL_RECORD.knowledgeHeadingId) return <ReferenceValidationView record={URBAN_AREAS_HISTORICAL_RECORD} initialSection={section} />;
-  if (notionId === "deuxieme-phase-d-industrialisation") return <ReferenceValidationView record={SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD} initialSection={section} />;
   const canadaRecord = CANADA_1896_1945_HISTORICAL_RECORDS.find((record) => record.knowledgeHeadingId === notionId);
   if (canadaRecord) return <ReferenceValidationView record={canadaRecord} initialSection={section} />;
   const economicRecord = [INDUSTRIALIZATION_HISTORICAL_RECORD, FORESTRY_HISTORICAL_RECORD, AGRICULTURE_HISTORICAL_RECORD]

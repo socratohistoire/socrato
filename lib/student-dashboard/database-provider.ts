@@ -30,6 +30,7 @@ type ActivityRow = {
 
 const notionTitles: Record<string, string> = { "acte-union": "Acte d’union", industrialisation: "Industrialisation" };
 const operationTitles: Record<string, string> = {
+  characterize_period: "Caractériser une période",
   time_and_space: "Situer dans le temps et dans l’espace",
   establish_facts: "Établir des faits",
   differences_and_similarities: "Dégager des différences et des similitudes",

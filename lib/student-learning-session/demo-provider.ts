@@ -1,3 +1,5 @@
+import { getSectionBActivity } from "../section-b-activities.ts";
+import { SECONDARY_FOUR_KNOWLEDGE_HEADINGS, SECONDARY_FOUR_PERIODS } from "../pedagogical-reference/secondary-four.ts";
 import { domesticPolicyGuide } from "../pedagogical-reference/domestic-policy-evaluation.ts";
 import { firstWorldWarAccompaniment, firstWorldWarRequiredDocuments } from "../pedagogical-reference/first-world-war-evaluation.ts";
 import { britishEmpireAccompaniment, britishEmpireRequiredDocuments } from "../pedagogical-reference/british-empire-evaluation.ts";
@@ -73,7 +75,7 @@ const PUBLISHED_TEST_QUESTION_IDS = [
   "question:acte-union:short-answer-007",
 ] as const;
 
-export function createCatalogLearningSessionQuestions(questionIds: readonly string[]) {
+export function createCatalogLearningSessionQuestions(questionIds: readonly string[], mixed = false) {
   const catalog = [...ACTE_UNION_CAUSAL_PILOT_DOCUMENTS, ...ACTE_UNION_DOCUMENTS, ...INTELLECTUAL_OPERATION_LEARNING_DOCUMENTS];
   const approvedQuestions = questionIds.flatMap((id) => {
     const question: ApprovedQuestion | undefined = id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID
@@ -121,6 +123,26 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
       causalChainInteraction: question.causalChainInteraction,
     };
   });
+  if (mixed) {
+    // L’ordre choisi par l’enseignant inclut les schémas, qui possèdent leur propre dossier.
+    const byId = new Map(questions.map((question, i) => [question.id, { question, notionId: approvedQuestions[i].knowledgeHeadingId }]));
+    questions.length = 0;
+    for (const id of questionIds) {
+      const schema = getSectionBActivity(id);
+      const item = byId.get(id);
+      const notion = SECONDARY_FOUR_KNOWLEDGE_HEADINGS.find(h => h.id === (schema?.notionId ?? item?.notionId));
+      const period = SECONDARY_FOUR_PERIODS.find(p => p.id === notion?.periodId);
+      if (!notion || !period) throw new Error("Question indisponible.");
+      const individualContext = { notionId: notion.id, title: notion.officialLabel, periodLabel: period.officialPeriodLabel.replace("-", "–") };
+      const number = questions.length + 1;
+      if (schema) {
+        questions.push({ id, number, individualContext, type: "question_with_documents", prompt: schema.title,
+          instruction: "Remplis le schéma.", primaryOperationId: "characterize_period",
+          intellectualOperations: [{ id: "characterize_period", label: "Caractériser une période" }],
+          historicalKnowledgeIds: [schema.notionId], documentRelations: [], localHint: "", initialMessages: [] });
+      } else if (item) questions.push({ ...item.question, number, individualContext });
+    }
+  }
   const documentIds = new Set(questions.flatMap((question) => question.documentRelations.map(({ documentId }) => documentId)));
   return { questions, documents: catalog.filter(({ id }) => documentIds.has(id)) };
 }

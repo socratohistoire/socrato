@@ -64,6 +64,9 @@ export function TeacherGroupDetailView({ data }: { data: TeacherGroupDetailViewM
   const overview = displayData.source === "server";
   const hasGroupActivity = displayData.activityId !== "no-activity";
   const groupActivity = displayData.activityTitle;
+  const groupCreatorHref = displayData.source === "server"
+    ? "/teacher/activities/new?groups=" + encodeURIComponent(displayData.groupId)
+    : "/teacher/activities/new";
   const groupStateLabel = overview ? (hasGroupActivity ? `État de « ${groupActivity} »` : "Activité du groupe") : "État de l’activité";
   const activeCount = displayData.students.filter(student => student.ongoingActivities?.length).length;
   const [priorityFilter, setPriorityFilter] = useState<TeacherGroupPriorityFilter>("all");
@@ -90,7 +93,7 @@ export function TeacherGroupDetailView({ data }: { data: TeacherGroupDetailViewM
       <nav aria-label="Navigation principale">
         <Link className="sidebar-nav-tile teacher-space-link" href={displayData.returnHref}><span className="sidebar-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 19V8l8-5 8 5v11M9 19v-6h6v6" /></svg></span><span>Tableau de bord</span><span aria-hidden="true">→</span></Link>
         <TeacherGroupsDisclosure groups={displayData.groups.map((group) => ({ ...group, detailsHref: displayData.source === "server" ? `/teacher/groups/${encodeURIComponent(group.id)}` : undefined }))} />
-        <Link className="sidebar-create-action" href="/teacher/activities/new" aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link>
+        <Link className="sidebar-create-action" href={groupCreatorHref} aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link>
       </nav>
       <div className="teacher-profile"><span aria-hidden="true">{displayData.teacher.initials}</span><p><strong>{displayData.teacher.displayLabel}</strong><small>{displayData.teacher.roleLabel}</small></p></div>
     </aside>
@@ -107,7 +110,7 @@ export function TeacherGroupDetailView({ data }: { data: TeacherGroupDetailViewM
           <div className="group-students-heading"><div><h2 id="group-students-title">Élèves du groupe</h2><p>{overview
             ? activeCount === 0 ? "Aucune activité en cours." : `${activeCount} élève${activeCount > 1 ? "s ont" : " a"} au moins une activité en cours.`
             : "Suivi synthétique pour cette activité."}</p></div><div className="group-filters" aria-label="Filtres des élèves">
-            {displayData.source === "server" ? <><Link className="group-access-codes-link" href={`/teacher/groups/${encodeURIComponent(displayData.groupId)}/codes`}>+ Ajouter un élève</Link><Link className="group-access-codes-link" href={`/teacher/groups/${encodeURIComponent(displayData.groupId)}/codes`}>Voir les codes d’accès</Link></> : null}
+            {displayData.source === "server" ? <><Link className="group-access-codes-link" href={groupCreatorHref}>Assigner au groupe</Link><Link className="group-access-codes-link" href={`/teacher/groups/${encodeURIComponent(displayData.groupId)}/codes`}>+ Ajouter un élève</Link><Link className="group-access-codes-link" href={`/teacher/groups/${encodeURIComponent(displayData.groupId)}/codes`}>Voir les codes d’accès</Link></> : null}
             <div className="priority-filter" role="group" aria-label="Filtrer selon la priorité"><button type="button" aria-pressed={priorityFilter === "all"} onClick={() => setPriorityFilter("all")}>Tous</button><button type="button" aria-pressed={priorityFilter === "medium"} onClick={() => setPriorityFilter("medium")}>À surveiller</button><button type="button" aria-pressed={priorityFilter === "high"} onClick={() => setPriorityFilter("high")}>Prioritaires</button></div>
             <label><span className="sr-only">Filtrer selon l’état de l’activité</span><select value={stateFilter} onChange={(event) => setStateFilter(event.target.value as TeacherGroupStateFilter)} aria-label="Tous les états"><option value="all">Tous les états</option><option value="in_progress">En cours</option>
               {hasGroupActivity && <optgroup label={groupActivity}>

@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { correctSectionB } from "@/app/eleve/activite/section-b-actions";
 import { finishSectionBBatch, sectionBProgress, submissionFor, type SectionBBatchDraft } from "@/lib/section-b-batch";
 import type { SectionBTemplate } from "@/lib/section-b-validation";
+
+export const SectionBCompletion = createContext<((correct: boolean | null, attempts: number) => void) | null>(null);
 
 export function useSectionBValidation<T extends SectionBBatchDraft>(
   template: SectionBTemplate, scope: string, draft: T, setDraft: Dispatch<SetStateAction<T>>, ready: boolean,
@@ -12,6 +14,14 @@ export function useSectionBValidation<T extends SectionBBatchDraft>(
   const [failedAnswers, setFailedAnswers] = useState<T["answers"] | null>(null);
   const inFlight = useRef(false);
   const progress = sectionBProgress(template, draft);
+  const onComplete = useContext(SectionBCompletion);
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!ready || !onComplete || reported.current || !progress.complete) return;
+    reported.current = true;
+    const retried = Object.values(draft.corrections ?? {}).some(c => c?.retryUsed);
+    onComplete(progress.selfCheck ? null : progress.allCorrect, retried ? 2 : 1);
+  }, [ready, onComplete, progress.complete, progress.selfCheck, progress.allCorrect, draft.corrections]);
   const failed = failedAnswers === draft.answers;
   const disabled = !ready || busy || !progress.canSubmit;
 

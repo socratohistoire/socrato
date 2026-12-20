@@ -19,8 +19,6 @@ import { indianAffairsAccompaniment, INDIAN_AFFAIRS_ACCEPTANCE_RULES } from "../
 import { colonialEconomyAccompaniment, COLONIAL_ECONOMY_ACCEPTANCE_RULES } from "../pedagogical-reference/colonial-economy-evaluation.ts";
 import { responsibleGovernmentAccompaniment, RESPONSIBLE_GOVERNMENT_ACCEPTANCE_RULES } from "../pedagogical-reference/responsible-government-evaluation.ts";
 import { acteUnionAccompaniment, ACTE_UNION_ACCEPTANCE_RULES } from "../pedagogical-reference/acte-union-evaluation.ts";
-import { URBAN_AREAS_HISTORICAL_RECORD } from "../pedagogical-reference/records/milieux-urbains.ts";
-import { SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD } from "../pedagogical-reference/records/second-industrialization.ts";
 import { CANADA_1896_1945_HISTORICAL_RECORDS, CANADA_1896_1945_QUESTION_TOPICS } from "../pedagogical-reference/records/canada-1896-1945.ts";
 import { PEDAGOGICAL_QUESTION_CATALOG } from "../pedagogical-reference/question-catalog.ts";
 import { AGRICULTURE_HISTORICAL_RECORD, FORESTRY_HISTORICAL_RECORD, INDUSTRIALIZATION_HISTORICAL_RECORD } from "../pedagogical-reference/records/economic-transformations.ts";
@@ -126,17 +124,13 @@ function successCriteria(question: LearningSessionQuestion) {
 function referenceMonograph(notionId: string, questionId: string) {
   // A mixed activity’s notion must not override the question’s canonical reference.
   const canonicalNotion = PEDAGOGICAL_QUESTION_CATALOG.find(({id}) => id === questionId)?.knowledgeHeadingId;
-  // L’entrée en guerre comparée utilise le passage sur l’autonomie diplomatique en 1939.
   const guided = sectionAGuide(questionId) ?? writingGuides[questionId];
-  const referenceId = !guided ? notionId : questionId === "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939"
-    ? "statut-du-canada-dans-l-empire-britannique" : canonicalNotion ?? notionId;
-  const canadaRecord = CANADA_1896_1945_HISTORICAL_RECORDS.find(({knowledgeHeadingId}) => knowledgeHeadingId === (guided ? referenceId : canonicalNotion ?? notionId));
-  const urbanRecord = (canonicalNotion ?? notionId) === URBAN_AREAS_HISTORICAL_RECORD.knowledgeHeadingId ? URBAN_AREAS_HISTORICAL_RECORD : undefined;
-  const secondIndustrializationRecord = (canonicalNotion ?? notionId) === "deuxieme-phase-d-industrialisation" ? SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD : undefined;
+  const referenceId = guided ? canonicalNotion ?? notionId : notionId;
+  const canadaRecord = CANADA_1896_1945_HISTORICAL_RECORDS.find(({knowledgeHeadingId}) => knowledgeHeadingId === (canonicalNotion ?? notionId));
   const firstIndustrializationRecord = (canonicalNotion ?? notionId) === "premiere-phase-d-industrialisation" ? INDUSTRIALIZATION_HISTORICAL_RECORD : undefined;
   const forestryRecord = (canonicalNotion ?? notionId) === "industrie-forestiere" ? FORESTRY_HISTORICAL_RECORD : undefined;
   const agricultureRecord = (canonicalNotion ?? notionId) === "exploitations-agricoles" ? AGRICULTURE_HISTORICAL_RECORD : undefined;
-  const record = agricultureRecord ?? forestryRecord ?? firstIndustrializationRecord ?? urbanRecord ?? secondIndustrializationRecord ?? canadaRecord ?? (referenceId === "acte-union"
+  const record = agricultureRecord ?? forestryRecord ?? firstIndustrializationRecord ?? canadaRecord ?? (referenceId === "acte-union"
     ? ACTE_UNION_HISTORICAL_RECORD
     : referenceId === "economie-coloniale"
       ? COLONIAL_ECONOMY_HISTORICAL_RECORD

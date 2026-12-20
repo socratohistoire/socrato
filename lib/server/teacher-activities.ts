@@ -75,6 +75,7 @@ export async function listStoredTeacherActivities(teacherId: string): Promise<Te
       join socrato.activity_group_assignments aga on aga.activity_id = a.id
       join socrato.groups g on g.id = aga.group_id and g.teacher_id = ${teacherId} and g.archived_at is null
       left join socrato.group_memberships gm on gm.group_id = g.id and gm.active = true
+        and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || gm.student_id)
       left join socrato.student_progress sp on sp.activity_id = a.id and sp.group_id = g.id and sp.student_id = gm.student_id
       where a.teacher_id = ${teacherId}
       group by a.id, a.title, a.work_type, a.published_at, a.updated_at, a.publication_status
@@ -89,6 +90,7 @@ export async function listStoredTeacherActivities(teacherId: string): Promise<Te
       join socrato.activity_group_assignments aga on aga.activity_id = a.id
       join socrato.groups g on g.id = aga.group_id and g.teacher_id = ${teacherId} and g.archived_at is null
       left join socrato.group_memberships gm on gm.group_id = g.id and gm.active = true
+        and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || gm.student_id)
       left join socrato.student_progress sp on sp.activity_id = a.id and sp.group_id = g.id and sp.student_id = gm.student_id
       where a.teacher_id = ${teacherId}
       group by a.id, g.id, g.display_name
@@ -100,6 +102,7 @@ export async function listStoredTeacherActivities(teacherId: string): Promise<Te
       join socrato.activity_group_assignments aga on aga.activity_id = a.id
       join socrato.groups g on g.id = aga.group_id and g.teacher_id = ${teacherId} and g.archived_at is null
       join socrato.group_memberships gm on gm.group_id = g.id and gm.active = true
+        and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || gm.student_id)
       join socrato.students s on s.id = gm.student_id and s.archived_at is null
       join lateral (
         select sp.session_id, sp.operation_results, sp.historical_knowledge_results

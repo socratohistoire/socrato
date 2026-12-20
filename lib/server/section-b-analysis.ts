@@ -7,7 +7,6 @@ import { SECTION_B_ACTIVITIES } from "../section-b-activities.ts";
 import { CATHOLIC_CHURCH_PRESENCE_HISTORICAL_RECORD, MIGRATIONS_HISTORICAL_RECORD, NATIONAL_POLICY_HISTORICAL_RECORD } from "../pedagogical-reference/index.ts";
 import { CANADA_1896_1945_HISTORICAL_RECORDS } from "../pedagogical-reference/records/canada-1896-1945.ts";
 import { INDUSTRIALIZATION_HISTORICAL_RECORD } from "../pedagogical-reference/records/economic-transformations.ts";
-import { SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD } from "../pedagogical-reference/records/second-industrialization.ts";
 
 import { alignQuoteToSource } from "../pedagogical-session-engine/align-quote.ts";
 import { normalizeSectionBAnswer, SECTION_B_ACCEPTED_ANSWERS, SECTION_B_HINTS, reviewSectionBAnswer, type SectionBTemplate } from "../section-b-validation.ts";
@@ -24,19 +23,15 @@ import { WOMEN_B_ACTIVITY } from "../revendications-femmes-partie-b.ts";
 import { SECOND_INDUSTRIALIZATION_B_ACTIVITY } from "../deuxieme-industrialisation-partie-b.ts";
 import { runQueuedAnalysis } from "../pedagogical-session-engine/analysis-queue.ts";
 import { recordAICall } from "../pedagogical-session-engine/ai-call-tracking.ts";
-const records = [INDUSTRIALIZATION_HISTORICAL_RECORD, SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD,
+const records = [INDUSTRIALIZATION_HISTORICAL_RECORD,
   MIGRATIONS_HISTORICAL_RECORD, NATIONAL_POLICY_HISTORICAL_RECORD, CATHOLIC_CHURCH_PRESENCE_HISTORICAL_RECORD,
   ...CANADA_1896_1945_HISTORICAL_RECORDS];
 
 function historicalContext(template: SectionBTemplate) {
   const activity = SECTION_B_ACTIVITIES.find(a => a.id === template)!;
-  if (template === "revendications-femmes") return {
-    notion: activity.notionId, periode: activity.periodId, precisions: ["Reconnaissance juridique", "Droit de vote et d’éligibilité"],
-    repere: "Au Québec, distinguer l’action des militantes, les droits politiques au provincial et les droits civils des épouses. Gérer ses revenus en 1931 n’équivaut pas à la pleine capacité juridique.",
-  };
   const record = records.find(r => r.id === "historical-record:" + activity.notionId)!;
   const relevant: Partial<Record<SectionBTemplate, number[]>> = {
-    "deuxieme-industrialisation": [1,2,7], boers: [1,2,3], "premiere-guerre-mondiale": [2,3,4], migrations: [2,3,4],
+    "revendications-femmes": [3,4], "deuxieme-industrialisation": [1,2,7], boers: [1,2,3], "premiere-guerre-mondiale": [2,3,4], migrations: [2,3,4],
   };
   return { notion: activity.notionId, periode: activity.periodId, monographie: record.id,
     precisions: record.knowledgePrecisions.filter(p => relevant[template]?.includes(p.officialOrder) ?? true)

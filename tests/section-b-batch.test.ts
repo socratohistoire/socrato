@@ -36,6 +36,12 @@ for (const template of Object.keys(SECTION_B_ACCEPTED_ANSWERS) as SectionBTempla
       assert.equal(input.documents.length, 10);
       for (const id of payload.text.format.schema.required) assert.ok(payload.text.format.schema.properties[id].required.includes("donnees"));
       assert.ok(input.programme.precisions.length);
+      if (template === "revendications-femmes") {
+        assert.equal(input.programme.monographie, "historical-record:luttes-des-femmes");
+        assert.deepEqual(input.programme.precisions.map((p: {titre:string}) => p.titre), ["Reconnaissance juridique", "Droit de vote et d’éligibilité"]);
+        assert.match(input.programme.precisions[0].repere, /1931.*travail personnel/);
+        assert.match(input.programme.precisions[1].repere, /1940.*candidates/);
+      }
       assert.equal(input.documents.filter((d: {lecture:{useful:boolean}}) => d.lecture.useful).length,
         template === "industrialisation" ? 7 : template === "migrations" ? 5 : 6);
       for (const doc of input.documents) assert.ok(doc.lecture.explanation);

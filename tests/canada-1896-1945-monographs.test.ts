@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CANADA_1896_1945_HISTORICAL_RECORDS, CANADA_1896_1945_QUESTION_TOPICS } from "../lib/pedagogical-reference/records/canada-1896-1945.ts";
+import { DOMESTIC_POLICY_HISTORICAL_RECORD, BRITISH_EMPIRE_STATUS_HISTORICAL_RECORD, FIRST_WORLD_WAR_HISTORICAL_RECORD, CANADA_1896_1945_HISTORICAL_RECORDS, CANADA_1896_1945_QUESTION_TOPICS } from "../lib/pedagogical-reference/records/canada-1896-1945.ts";
 import { validateHistoricalRecord } from "../lib/pedagogical-reference/historical-record.ts";
 import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
 import { createCatalogLearningSessionQuestions } from "../lib/student-learning-session/demo-provider.ts";
 import { createPedagogicalQuestionDefinition } from "../lib/pedagogical-session-engine/question-context.ts";
 import { OpenAIPedagogicalResponseAnalyzer, selectRelevantMonographPassages } from "../lib/pedagogical-session-engine/openai-analyzer.ts";
 
+const originalRecords = [DOMESTIC_POLICY_HISTORICAL_RECORD, BRITISH_EMPIRE_STATUS_HISTORICAL_RECORD, FIRST_WORLD_WAR_HISTORICAL_RECORD];
 const expectedPrecisions = [
   ["Ère libérale", "Pouvoirs fiscaux", "Minorité franco-catholique", "Gouverne des populations des Premières Nations et de la nation inuite", "Territoire canadien"],
   ["Impérialisme", "Nationalisme canadien-français", "Soutien militaire canadien", "Statut de Westminster"],
@@ -14,7 +15,7 @@ const expectedPrecisions = [
 ];
 
 test("les trois monographies couvrent chaque précision officielle et chaque paragraphe possède une source", () => {
-  for (const [index, record] of CANADA_1896_1945_HISTORICAL_RECORDS.entries()) {
+  for (const [index, record] of originalRecords.entries()) {
     assert.deepEqual(validateHistoricalRecord(record), {});
     assert.deepEqual(record.knowledgePrecisions.map(({officialLabel}) => officialLabel), expectedPrecisions[index]);
     assert.equal(record.status, "ready-for-review");
@@ -30,7 +31,7 @@ test("les trois monographies couvrent chaque précision officielle et chaque par
   }
 });
 
-const notions = new Set(CANADA_1896_1945_HISTORICAL_RECORDS.map(({knowledgeHeadingId}) => knowledgeHeadingId));
+const notions = new Set(originalRecords.map(({knowledgeHeadingId}) => knowledgeHeadingId));
 const approved = PEDAGOGICAL_QUESTION_CATALOG.filter(({knowledgeHeadingId}) => notions.has(knowledgeHeadingId));
 function definitionFor(id: string) {
   const catalog = createCatalogLearningSessionQuestions([id]);

@@ -1,3 +1,7 @@
+import { CLERICAL_NATIONALISM, MASS_CULTURE, WOMENS_STRUGGLES, LABOUR_MOVEMENT, CATHOLIC_CHURCH } from "./canada-1896-society.ts";
+import { EDUCATION, MIGRATION_FLOWS, DEPRESSION, CAPITALISM_DEBATES, SECOND_WORLD_WAR } from "./canada-1896-transitions.ts";
+import { SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD } from "./second-industrialization.ts";
+import { URBAN_AREAS_HISTORICAL_RECORD } from "./milieux-urbains.ts";
 import type { HistoricalRecord, ReferenceSource } from "../types.ts";
 
 // Original syntheses. Source locators and official precision-to-paragraph links are retained.
@@ -604,11 +608,16 @@ export const FIRST_WORLD_WAR_HISTORICAL_RECORD = buildRecord("premiere-guerre-mo
   }
 ]);
 
-export const CANADA_1896_1945_HISTORICAL_RECORDS = [DOMESTIC_POLICY_HISTORICAL_RECORD, BRITISH_EMPIRE_STATUS_HISTORICAL_RECORD, FIRST_WORLD_WAR_HISTORICAL_RECORD] as const;
+export const CANADA_1896_1945_HISTORICAL_RECORDS = [
+  BRITISH_EMPIRE_STATUS_HISTORICAL_RECORD, CLERICAL_NATIONALISM, DOMESTIC_POLICY_HISTORICAL_RECORD,
+  SECOND_INDUSTRIALIZATION_HISTORICAL_RECORD, URBAN_AREAS_HISTORICAL_RECORD, MASS_CULTURE,
+  WOMENS_STRUGGLES, LABOUR_MOVEMENT, CATHOLIC_CHURCH, EDUCATION, MIGRATION_FLOWS,
+  FIRST_WORLD_WAR_HISTORICAL_RECORD, DEPRESSION, CAPITALISM_DEBATES, SECOND_WORLD_WAR,
+] as const;
 
 /** Explicit topics supplement lexical passage selection, including transversal IDs. */
 export const CANADA_1896_1945_QUESTION_TOPICS: Readonly<Record<string, readonly string[]>> = {
-  "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939": ["westminster"],
+  "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939": ["gouvernement"],
   "question:premiere-guerre-mondiale:causalite-creation-sdn": ["sdn"],
   "question:premiere-guerre-mondiale:difficulte-retour-vie-civile": ["retablissement"],
   "question:premiere-guerre-mondiale:contributions-civiles-effort-guerre": ["effort"],

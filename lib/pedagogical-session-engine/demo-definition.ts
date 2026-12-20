@@ -46,6 +46,6 @@ export function createDemoPedagogicalDefinition(data: StudentLearningSessionData
     activityId: data.activityId,
     notionId: data.notionId,
     dashboardHref: data.dashboardHref,
-    questions: data.questions.map((question) => questionDefinition(question, data.notionId)),
+    questions: data.questions.map((question) => questionDefinition(question, question.individualContext?.notionId ?? data.notionId)),
   };
 }

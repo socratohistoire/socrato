@@ -1,3 +1,4 @@
+import { isMixedActivity } from "../section-b-activities.ts";
 import { getSocratoDatabase } from "../server/database.ts";
 import { getActivityDashboardUrl } from "../student-dashboard/selection.ts";
 import type { DashboardMode } from "../student-dashboard/types.ts";
@@ -66,7 +67,8 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
     `;
     const activity = rows[0];
     if (!activity || !activity.question_ids.length) return null;
-    const catalogSession = createCatalogLearningSessionQuestions(activity.question_ids);
+    const mixed = isMixedActivity(activityId);
+    const catalogSession = createCatalogLearningSessionQuestions(activity.question_ids, mixed);
     if (!catalogSession.questions.length) return null;
     const notionId = requestedNotionId && activity.notion_ids.includes(requestedNotionId) ? requestedNotionId : activity.notion_ids[0] ?? "acte-union";
     const mode: DashboardMode = requestedMode === "notion-review" ? "notion-review" : "teacher-assigned";
@@ -91,6 +93,7 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
     return {
       id: `session-${anonymousStudentId}-${activityId}`,
       activityId,
+      sectionBScope: mixed ? activityId + "-" + anonymousStudentId : undefined,
       activityTitle: activityTitleWithoutStudentIdentity(activity.title),
       origin: mode === "notion-review" ? "student_selected" : "teacher_assigned",
       notionId,

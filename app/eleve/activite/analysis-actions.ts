@@ -150,7 +150,7 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
     );
     const question = learningSession?.questions.find(({ id }) => id === request.questionId);
     if (!learningSession || !question) return { ok: false as const, error: "Cette question n’appartient pas à l’activité assignée." };
-    const definition = createPedagogicalQuestionDefinition(question, learningSession.notionId, learningSession.notionTitle, learningSession.documentCatalog);
+    const definition = createPedagogicalQuestionDefinition(question, question.individualContext?.notionId ?? learningSession.notionId, question.individualContext?.title ?? learningSession.notionTitle, learningSession.documentCatalog);
     const response: StudentResponse = {
       sessionId: learningSession.id,
       activityId: learningSession.activityId,
@@ -216,8 +216,8 @@ export async function analyzeAuthorizedConsolidationCoachTurn(request: Consolida
     if (!learningSession || !question) return { ok: false as const, error: "Cette question n’appartient pas à l’activité assignée." };
     const definition = createPedagogicalQuestionDefinition(
       question,
-      learningSession.notionId,
-      learningSession.notionTitle,
+      question.individualContext?.notionId ?? learningSession.notionId,
+      question.individualContext?.title ?? learningSession.notionTitle,
       learningSession.documentCatalog,
     );
     const relevantMonographPassages = selectRelevantMonographPassages(definition);

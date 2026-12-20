@@ -158,7 +158,7 @@ export const sectionAReferences: Readonly<Record<string, Link>> = {
   "question:statut-du-canada-dans-l-empire-britannique:marine-canadienne-desaccords-1910": { precisions: [1, 2, 3] },
   "question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931": { precisions: [4] },
   // seconde-guerre-mondiale
-  "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939": { precisions: [3, 4] },
+  "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939": { precisions: [2] },
   // premiere-guerre-mondiale
   "question:premiere-guerre-mondiale:causes-declenchement-1914": { precisions: [1] },
   "question:premiere-guerre-mondiale:consequences-conscription-travail-femmes": { precisions: [3, 4] },

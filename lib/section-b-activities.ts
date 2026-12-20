@@ -11,3 +11,8 @@ export const SECTION_B_ACTIVITIES = [
 export function getSectionBActivity(questionId: string) {
   return SECTION_B_ACTIVITIES.find(({ id }) => questionId === `section-b:${id}`) ?? null;
 }
+
+// Une même séance peut alterner des questions ordinaires et des schémas.
+export function isMixedActivity(id: string) {
+  return id.startsWith("activity-personal-") || id.startsWith("activity-group-");
+}

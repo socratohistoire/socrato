@@ -1,3 +1,5 @@
+import { requireTeacherActor } from "@/lib/authentication/teacher-session";
+import { individualQuestions, individualSelection } from "@/lib/teacher-activity-creator/individual";
 import { domesticPolicyGuide } from "@/lib/pedagogical-reference/domestic-policy-evaluation";
 import { acteUnionAccompaniment, acteUnionRequiredDocuments } from "@/lib/pedagogical-reference/acte-union-evaluation";
 import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-four";
@@ -9,11 +11,24 @@ import { createLocalActivityPreview, getEligibleActivityQuestions, LocalActivity
 import "../../../../eleve/activite/[activityId]/session.css";
 import "./student-preview.css";
 
-export default async function StudentActivityPreviewPage({ searchParams }: { searchParams: Promise<{ notion?: string; notions?: string; title?: string; variant?: string; workType?: string; operation?: string; questionIds?: string; questionNumber?: string; published?: string; embedded?: string; activityId?: string; publishedActivityId?: string; classroom?: string; apiUnavailable?: string }> }) {
-  const { notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
+export default async function StudentActivityPreviewPage({ searchParams }: { searchParams: Promise<{ individual?: string; notion?: string; notions?: string; title?: string; variant?: string; workType?: string; operation?: string; questionIds?: string; questionNumber?: string; published?: string; embedded?: string; activityId?: string; publishedActivityId?: string; classroom?: string; apiUnavailable?: string }> }) {
+  const { individual, notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
   const data = createDemoStudentLearningSession("demo-activity-acte-union", notion, "teacher-assigned");
   if (!data) notFound();
   const requestedIds = questionIds?.split(",").filter(Boolean) ?? [];
+  if (individual === "1" || individual === "group") {
+    await requireTeacherActor();
+    const bank = individualQuestions(await new LocalActivityCreatorProvider().getCatalog());
+    const selection = individualSelection(bank, requestedIds, individual === "group" ? "Révision" : undefined);
+    if (!selection) notFound();
+    const session = createCatalogLearningSessionQuestions(requestedIds, true);
+    const id = "preview-individual-" + crypto.randomUUID();
+    return <StudentLearningSessionView teacherApiTest teacherPreview persistProgress={false} data={{
+      ...data, id, activityId: id, activityTitle: (individual === "group" && title?.trim()) || selection.title, sectionBScope: id,
+      notionId: selection.notionIds[0], notionTitle: session.questions[0].individualContext!.title,
+      questions: session.questions, documentCatalog: session.documents,
+    }} />;
+  }
   const catalog = await new LocalActivityCreatorProvider().getCatalog(requestedIds);
   const selectedWorkType: WorkType = workType === "enrichment" || workType === "development" ? workType : "revision";
   const config: ActivityConfiguration = {

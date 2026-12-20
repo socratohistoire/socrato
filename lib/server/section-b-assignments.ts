@@ -1,9 +1,10 @@
-import { getSectionBActivity } from "../section-b-activities.ts";
+import { getSectionBActivity, isMixedActivity } from "../section-b-activities.ts";
 import { getStudentAccessRuntime } from "../student-access/local-runtime.ts";
 import { getSocratoDatabase } from "./database.ts";
 
-export async function loadAssignedSectionBActivity(token: string | undefined, activityId: string) {
-  if (!token || !activityId.startsWith("activity-section-b-")) return null;
+export async function loadAssignedSectionBActivity(token: string | undefined, activityId: string, templateId?: string) {
+  const mixed = isMixedActivity(activityId);
+  if (!token || (!mixed && !activityId.startsWith("activity-section-b-"))) return null;
   const session = await getStudentAccessRuntime().sessions.findActiveByToken(token);
   if (!session) return null;
   const sql = getSocratoDatabase();
@@ -18,6 +19,8 @@ export async function loadAssignedSectionBActivity(token: string | undefined, ac
     limit 1
   `;
   const row = rows[0];
-  const template = row?.question_ids.length === 1 ? getSectionBActivity(row.question_ids[0]) : null;
+  const template = mixed
+    ? row?.question_ids.includes("section-b:" + templateId) ? getSectionBActivity("section-b:" + templateId) : null
+    : row?.question_ids.length === 1 ? getSectionBActivity(row.question_ids[0]) : null;
   return template ? { template, storageScope: `${activityId}-${session.anonymousStudentId}` } : null;
 }
