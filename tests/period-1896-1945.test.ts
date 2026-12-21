@@ -45,13 +45,13 @@ for (const [id, labels] of Object.entries(precisions)) {
   });
 }
 
-test("en révision mixte, la comparaison 1914-1939 utilise la décision canadienne et ses deux documents", () => {
+test("en révision mixte, la comparaison 1914-1939 utilise la décision canadienne et ses trois documents", () => {
   const { questions, documents } = createCatalogLearningSessionQuestions(["question:seconde-guerre-mondiale:entree-en-guerre-1914-1939"]);
   const def = createPedagogicalQuestionDefinition(questions[0], "migrations", "Révision", documents);
   const mono = def.evaluationContext!.referenceMonograph;
   assert.equal(mono.knowledgeHeadingId, "seconde-guerre-mondiale");
   assert.deepEqual(mono.programPrecisions, ["Gouvernement de guerre"]);
-  assert.equal(def.documentIds.length, 2);
+  assert.deepEqual(def.documentIds, ["GM-ENTREE-GAZETTE-1914", "GM-ENTREE-LAURIER-1914", "GM-ENTREE-KING-1939"]);
   const passages = selectRelevantMonographPassages(def);
   assert.ok(passages.some(p => /1914.*automatiquement.*1939.*Parlement/.test(p.text)));
   assert.ok(passages.every(p => p.sources.length && !/rationnement|plébiscite/i.test(p.text)));

@@ -23,6 +23,15 @@ const sources = [
     verificationStatus: "verified",
   },
   {
+    id: "source:guerre-entree-laurier-1914", kind: "government",
+    title: "Débat sur l’adresse en réponse au discours du Trône, 19 août 1914",
+    creator: "Wilfrid Laurier", publisher: "Chambre des communes du Canada", publicationYear: 1914,
+    url: "https://www.canada.ca/content/dam/themes/defence/caf/militaryhistory/dhh/official/book-1938-great-war-1-1-en.pdf#page=65",
+    locator: "Wilfrid Laurier, chef de l’opposition, Chambre des communes, 19 août 1914. Discours reproduit par A. F. Duguid, Official History of the Canadian Forces in the Great War, 1914–1919, vol. I, 1938, p. 37, note 75 (page 65 du PDF).",
+    rightsNote: "Discours parlementaire de 1914 du domaine public au Canada. Traduction adaptée, avec une coupure signalée par […].",
+    verificationStatus: "verified",
+  },
+  {
     id: "source:guerre-entree-validation", kind: "museum-or-archive",
     title: "Canada at War — Canada and the First World War", creator: "Musée canadien de la guerre", publisher: "Musée canadien de la guerre",
     url: "https://www.warmuseum.ca/firstworldwar/history/going-to-war/canada-enters-the-war/canada-at-war/",
@@ -32,19 +41,32 @@ const sources = [
 ] as const satisfies readonly ReferenceSource[];
 
 const tags = { historicalKnowledgeIds: [knowledgeHeadingId], intellectualOperationIds: [operationId] };
+export const GAZETTE_NOTICE_1914 = {
+  ...tags, id: "GM-ENTREE-GAZETTE-1914", title: "Une annonce transmise par Londres",
+  typeLabel: "Avis officiel de la Gazette du Canada", dateLabel: "4 août 1914 · publié le 5 août", authorLabel: "Gouvernement du Canada",
+  sourceLabel: sources[0].locator, sourceUrls: [sources[0].url], rightsLabel: sources[0].rightsNote,
+  content: { kind: "historical_excerpt", adapted: true, excerpt: "Le gouverneur général a reçu ce soir, à 20 h 45, une dépêche télégraphique du secrétaire d’État [britannique] aux Colonies. Cette dépêche annonce que la guerre a éclaté avec l’Allemagne." },
+} satisfies LearningSessionDocument;
+
+const LAURIER_SPEECH_1914 = {
+  ...tags, id: "GM-ENTREE-LAURIER-1914", title: "Wilfrid Laurier à la Chambre des communes",
+  typeLabel: "Discours à la Chambre des communes", dateLabel: "19 août 1914",
+  authorLabel: "Wilfrid Laurier, chef de l’opposition",
+  sourceLabel: sources[2].locator, sourceUrls: [sources[2].url], rightsLabel: sources[2].rightsNote,
+  content: { kind: "historical_excerpt", adapted: true, excerpt: "Nous sommes des sujets britanniques. […] Nous disons depuis longtemps que lorsque la Grande-Bretagne est en guerre, nous le sommes aussi." },
+} satisfies LearningSessionDocument;
+
+export const KING_ADDRESS_1939 = {
+  ...tags, id: "GM-ENTREE-KING-1939", title: "Le Parlement canadien doit se prononcer",
+  typeLabel: "Allocution de Mackenzie King", dateLabel: "3 septembre 1939", authorLabel: "William Lyon Mackenzie King, premier ministre du Canada",
+  sourceLabel: sources[1].locator, sourceUrls: [sources[1].url], rightsLabel: sources[1].rightsNote,
+  content: { kind: "historical_excerpt", adapted: true, excerpt: "Le Royaume-Uni est aujourd’hui entré en guerre pour respecter ses engagements. […] Notre gouvernement demandera au Parlement, dès sa réunion, l’autorisation de coopérer efficacement aux côtés de la Grande-Bretagne. […] C’est au Parlement lui-même de décider de quelle manière et dans quelle mesure le Canada participera à la cause commune. Le Canada, nation libre du Commonwealth britannique, apporte volontairement sa coopération." },
+} satisfies LearningSessionDocument;
+
 export const WAR_ENTRY_COMPARISON_DOCUMENTS: LearningSessionDocument[] = [
-  {
-    ...tags, id: "GM-ENTREE-GAZETTE-1914", title: "Une annonce transmise par Londres",
-    typeLabel: "Avis officiel de la Gazette du Canada", dateLabel: "4 août 1914 · publié le 5 août", authorLabel: "Gouvernement du Canada",
-    sourceLabel: sources[0].locator, sourceUrls: [sources[0].url], rightsLabel: sources[0].rightsNote,
-    content: { kind: "historical_excerpt", adapted: true, excerpt: "Le gouverneur général a reçu ce soir, à 20 h 45, une dépêche télégraphique du secrétaire d’État [britannique] aux Colonies. Cette dépêche annonce que la guerre a éclaté avec l’Allemagne." },
-  },
-  {
-    ...tags, id: "GM-ENTREE-KING-1939", title: "Le Parlement canadien doit se prononcer",
-    typeLabel: "Allocution de Mackenzie King", dateLabel: "3 septembre 1939", authorLabel: "William Lyon Mackenzie King, premier ministre du Canada",
-    sourceLabel: sources[1].locator, sourceUrls: [sources[1].url], rightsLabel: sources[1].rightsNote,
-    content: { kind: "historical_excerpt", adapted: true, excerpt: "Le Royaume-Uni est aujourd’hui entré en guerre pour respecter ses engagements. […] Notre gouvernement demandera au Parlement, dès sa réunion, l’autorisation de coopérer efficacement aux côtés de la Grande-Bretagne. […] C’est au Parlement lui-même de décider de quelle manière et dans quelle mesure le Canada participera à la cause commune. Le Canada, nation libre du Commonwealth britannique, apporte volontairement sa coopération." },
-  },
+  GAZETTE_NOTICE_1914,
+  LAURIER_SPEECH_1914,
+  KING_ADDRESS_1939,
 ];
 
 export const WAR_ENTRY_COMPARISON_QUESTION = {
@@ -54,10 +76,10 @@ export const WAR_ENTRY_COMPARISON_QUESTION = {
   status: "ready-for-review", format: "document-interpretation",
   prompt: "Compare la manière dont le Canada entre en guerre en 1914 et en 1939.",
   instruction: "Fais ressortir la différence entre les deux entrées en guerre.",
-  expectedAnswer: "En 1914, le Canada entre automatiquement en guerre lorsque le Royaume-Uni déclare la guerre à l’Allemagne, le 4 août, en raison de son statut dans l’Empire britannique. En 1939, le Canada prend sa propre décision : le gouvernement consulte le Parlement avant de recommander la déclaration de guerre, proclamée le 10 septembre, une semaine après l’entrée en guerre britannique. La différence essentielle oppose une entrée découlant de la décision britannique à une décision canadienne autonome. Correction indulgente : une seule phrase comparant clairement les deux situations suffit. Exemple : En 1914, le Canada suit automatiquement le Royaume-Uni, tandis qu’en 1939 il décide lui-même d’entrer en guerre. Accepter le choix du Parlement ou du gouvernement canadien en 1939, sans exiger le détail de la proclamation royale. Ne pas exiger les dates exactes, le délai d’une semaine, le nom des premiers ministres, Westminster, une citation, une similitude supplémentaire ou des preuves distinctes. Tolérer les fautes de langue. Si une seule année est expliquée, la reconnaître et demander seulement la situation de l’autre année. Les deux guerres opposent notamment le Canada à l’Allemagne et le placent aux côtés du Royaume-Uni, mais cette similitude seule ne répond pas à la consigne sur la manière d’entrer en guerre. Ne pas prétendre que le Canada n’a aucun pouvoir en 1914 : il décide déjà de la nature et de l’ampleur de son effort militaire. Ne pas confondre décision nationale d’entrer en guerre, volontariat individuel et conscription. Le texte de King date du 3 septembre 1939 et annonce le rôle du Parlement avant la déclaration du 10 septembre; ne pas lui faire dire que le Canada est déjà juridiquement en guerre ce jour-là. La comparaison mobilise le statut politique du Canada : ce contexte connu de l’élève complète la très courte annonce de 1914. Section A, sans ARP ni exigence de 150 mots.",
+  expectedAnswer: "En 1914, le Canada entre automatiquement en guerre lorsque le Royaume-Uni déclare la guerre à l’Allemagne, le 4 août, en raison de son statut dans l’Empire britannique. En 1939, le Canada prend sa propre décision : le gouvernement consulte le Parlement avant de recommander la déclaration de guerre, proclamée le 10 septembre, une semaine après l’entrée en guerre britannique. La différence essentielle oppose une entrée découlant de la décision britannique à une décision canadienne autonome. Correction indulgente : une seule phrase comparant clairement les deux situations suffit. Exemple : En 1914, le Canada suit automatiquement le Royaume-Uni, tandis qu’en 1939 il décide lui-même d’entrer en guerre. Accepter le choix du Parlement ou du gouvernement canadien en 1939, sans exiger le détail de la proclamation royale. Ne pas exiger les dates exactes, le délai d’une semaine, le nom des premiers ministres, Westminster, une citation, une similitude supplémentaire ou des preuves distinctes. Tolérer les fautes de langue. Si une seule année est expliquée, la reconnaître et demander seulement la situation de l’autre année. Les deux guerres opposent notamment le Canada à l’Allemagne et le placent aux côtés du Royaume-Uni, mais cette similitude seule ne répond pas à la consigne sur la manière d’entrer en guerre. Ne pas prétendre que le Canada n’a aucun pouvoir en 1914 : il décide déjà de la nature et de l’ampleur de son effort militaire. Ne pas confondre décision nationale d’entrer en guerre, volontariat individuel et conscription. Le texte de King date du 3 septembre 1939 et annonce le rôle du Parlement avant la déclaration du 10 septembre; ne pas lui faire dire que le Canada est déjà juridiquement en guerre ce jour-là. Pour 1914, la Gazette (document 1) annonce la guerre. Si l’élève hésite, demande-lui qui Laurier désigne par « nous » dans le document 2 et ce que la décision britannique implique pour le Canada. Pour 1939, oriente-le vers le rôle du Parlement dans le document 3. Section A, sans ARP ni exigence de 150 mots.",
   historicalDocumentIds: WAR_ENTRY_COMPARISON_DOCUMENTS.map(({ id }) => id),
   commonErrors: ["Présenter seulement une des deux années.", "Affirmer que l’entrée en guerre est automatique dans les deux cas.", "Confondre entrée en guerre et conscription.", "Dire que le Canada n’avait aucun pouvoir sur son effort militaire en 1914."],
   distractors: [], operationId, sourceIds: sources.map(({ id }) => id), sourceCatalog: sources,
-  rationale: "Question de section A classée uniquement dans Seconde Guerre mondiale, période 1896–1945, conformément à la demande. Comparaison du statut et de la décision d’entrer en guerre, à partir d’un avis officiel de 1914 et d’une allocution de 1939. Les deux documents sont des textes d’époque; les reproductions et adaptations sont identifiées dans les références. Le caractère automatique en 1914 est validé par le Musée canadien de la guerre et mobilise les connaissances historiques de l’élève. Une différence suffit, sans demander une similitude supplémentaire. Aucun document du RÉCIT.",
+  rationale: "Question de section A classée uniquement dans Seconde Guerre mondiale, période 1896–1945, conformément à la demande. Comparaison du statut et de la décision d’entrer en guerre, à partir de l’avis officiel et des propos de Laurier en 1914, puis de l’allocution de King en 1939. Les trois documents sont des textes d’époque. Les reproductions et adaptations sont identifiées dans les références. Le caractère automatique en 1914 est validé par le Musée canadien de la guerre et mobilise les connaissances historiques de l’élève. Une différence suffit, sans demander une similitude supplémentaire. Aucun document du RÉCIT.",
   review: { documented: true, historicallyVerified: true, pedagogicallyVerified: false, biasAndLanguageReviewed: true, approvedBy: null, approvedVersion: null, approvedAt: null },
 } as const satisfies ApprovedQuestion;
