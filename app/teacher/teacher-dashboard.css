@@ -57,13 +57,12 @@
 .sidebar-groups-scroll .scroll-hint{color:#fff;background:linear-gradient(to bottom,#ffffff0d,transparent);font-size:.64rem}
 .sidebar-groups-list{list-style:none;padding:0;margin:0;display:grid;gap:2px}
 .sidebar-groups-list li{min-width:0;border-radius:8px;color:#fff}
-.sidebar-group-entry{min-width:0;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px;padding:7px 6px;border-radius:8px;color:inherit;text-decoration:none;outline:none;transition:background-color .15s ease,color .15s ease}
+.sidebar-group-entry{min-width:0;display:block;padding:7px 6px;border-radius:8px;color:inherit;text-decoration:none;outline:none;transition:background-color .15s ease,color .15s ease}
 .sidebar-group-entry-button{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}.sidebar-group-entry-editing input{width:100%;min-height:30px;border:1px solid var(--teacher-gold);border-radius:6px;padding:3px 7px;background:var(--teacher-card);color:var(--teacher-text);font:inherit;font-weight:750}.sidebar-group-entry-editing small{color:var(--teacher-gold);white-space:normal}
 .sidebar-group-entry:hover,.sidebar-group-entry:focus-visible{background:#ffffff12}
 .sidebar-group-entry:focus-visible{outline:2px solid #d6a552;outline-offset:1px}
 .sidebar-groups-list li+li{border-top:1px solid #ffffff12}
-.sidebar-group-dot{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff2;color:#f2d39b;font-size:.72rem;font-weight:800}
-.sidebar-group-entry>span:last-child{min-width:0;display:flex;flex-direction:column}
+.sidebar-group-entry>span{min-width:0;display:flex;flex-direction:column}
 .sidebar-groups-list strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem}
 .sidebar-groups-list small{color:#ffffffb8;font-size:.67rem}
 .teacher-profile{display:flex;align-items:center;gap:10px}

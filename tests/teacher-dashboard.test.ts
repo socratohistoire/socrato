@@ -480,6 +480,8 @@ test("alimente la liste latérale depuis le fournisseur et borne les longues lis
   assert.match(groupsMenuSource, /groups\.map\(\(group\)/);
   assert.match(groupsMenuSource, /group\.name/);
   assert.match(groupsMenuSource, /group\.studentCount/);
+  assert.doesNotMatch(groupsMenuSource, /sidebar-group-dot|displayedName\.match/);
+  assert.match(groupsMenuSource, /<strong>\{displayedName\}<\/strong><small>\{group\.studentCount\} élèves<\/small>/);
   assert.match(groupsMenuSource, /data-long-list=\{groups\.length >= 8 \|\| undefined\}/);
   assert.match(groupsMenuSource, /className="sidebar-groups-scroll"/);
   assert.match(cssSource, /\.sidebar-groups-scroll \.scroll-region-viewport\{[^}]*max-height:240px/);
