@@ -125,7 +125,7 @@ test("reprend la barre latérale, les thèmes, le responsive et l’accessibilit
   assert.match(viewSource, /socrato-logo-blanc-recadre\.png/);
   assert.match(viewSource, /className="sidebar-create-action" href="\/teacher\/activities\/new" aria-label="Créer une activité"/);
   assert.match(viewSource, /<span>Créer une activité<\/span>/);
-  assert.match(viewSource, /<nav aria-label="Navigation principale">[\s\S]*teacher-space-link[\s\S]*<TeacherGroupsDisclosure[\s\S]*sidebar-create-action[\s\S]*<\/nav>/);
+  assert.match(viewSource, /<nav aria-label="Navigation principale">[\s\S]*sidebar-create-action[\s\S]*<TeacherGroupsDisclosure[\s\S]*<\/nav>/);
   assert.match(viewSource, /<ThemeToggle \/>/);
   assert.match(viewSource, /aria-labelledby="student-detail-title"/);
   assert.match(viewSource, /aria-labelledby="student-operations-title"/);

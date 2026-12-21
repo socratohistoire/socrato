@@ -8,8 +8,6 @@
 .group-access-codes-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--teacher-gold) 72%,var(--teacher-border));border-radius:999px;padding:0 14px;color:var(--teacher-text);background:var(--group-detail-soft);font-family:Arial,sans-serif;font-size:.72rem;font-weight:800;text-decoration:none;white-space:nowrap}.group-access-codes-link:hover{border-color:var(--teacher-gold);color:var(--teacher-gold)}
 .group-detail-topbar>.theme-switch{justify-self:end}
 .group-detail-topbar>.theme-switch{border-color:#d6a55270;background:#211b2073;color:#e8dce3}.group-detail-topbar>.theme-switch button{color:#e8dce3}.group-detail-topbar>.theme-switch button[aria-pressed="true"]{background:#d6a55229;color:#e2b765}
-.teacher-space-link{grid-template-columns:36px minmax(0,1fr) 18px}
-.teacher-space-link>span:last-child{text-align:center;color:var(--teacher-gold)}
 .group-detail-main{grid-row:2;min-width:0;padding-bottom:48px;display:grid;align-content:start;gap:22px}
 .group-detail-hero{min-width:0;display:grid;grid-template-columns:minmax(250px,.85fr) minmax(360px,1.5fr);align-items:center;gap:0;border:1px solid var(--teacher-analysis-card-border);border-radius:18px;padding:18px 24px;background:var(--teacher-card);box-shadow:var(--teacher-analysis-card-shadow)}
 .group-participation-summary{min-width:0;display:flex;align-items:center;gap:18px;padding-right:24px;color:var(--teacher-text)}

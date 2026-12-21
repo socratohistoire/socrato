@@ -423,18 +423,18 @@ test("présente le portrait pleine largeur en quatre colonnes", () => {
   assert.doesNotMatch(cssSource, /overflow-x:auto/);
 });
 
-test("présente une action de création compacte après la liste Groupes", () => {
+test("présente une action de création compacte avant la liste Groupes", () => {
   assert.match(viewSource, /<Link className=\{`sidebar-create-action[^\n]*href="\/teacher\/activities\/new" aria-label="Créer une activité"/);
   assert.match(viewSource, /<svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">/);
   assert.match(viewSource, /<span>Créer une activité<\/span>/);
   assert.match(viewSource, /className="sidebar-create-divider"/);
-  assert.match(cssSource, /\.teacher-sidebar \.sidebar-create-action\{[^}]*width:100%[^}]*height:54px[^}]*min-height:54px[^}]*flex:0 0 auto[^}]*align-self:stretch[^}]*display:grid[^}]*grid-template-columns:36px minmax\(0,1fr\) 18px[^}]*border:2px solid var\(--teacher-gold\)[^}]*border-radius:16px[^}]*linear-gradient[^}]*box-shadow:/);
+  assert.match(cssSource, /\.teacher-sidebar \.sidebar-create-action\{[^}]*width:100%[^}]*height:54px[^}]*min-height:54px[^}]*flex:0 0 auto[^}]*align-self:stretch[^}]*display:grid[^}]*grid-template-columns:36px minmax\(0,1fr\) 18px[^}]*border:2px solid var\(--teacher-gold\)[^}]*border-radius:16px[^}]*--nav-gold:/);
   assert.match(cssSource, /\.sidebar-create-icon\{[^}]*width:34px[^}]*height:34px/);
   assert.match(cssSource, /\.sidebar-create-arrow\{[^}]*width:18px[^}]*height:18px[^}]*border-radius:50%/);
   assert.equal((viewSource.match(/href="\/teacher\/activities\/new"/g) ?? []).length, 1);
   const groupsIndex = viewSource.indexOf("<TeacherGroupsDisclosure");
   const createIndex = viewSource.indexOf("sidebar-create-action");
-  assert.ok(groupsIndex < createIndex);
+  assert.ok(createIndex >= 0 && createIndex < groupsIndex);
   assert.doesNotMatch(viewSource, /context-create-action|context-create-icon|context-create-arrow/);
   assert.doesNotMatch(cssSource, /context-create-action|context-create-icon|context-create-arrow|teacher-create-area/);
   assert.doesNotMatch(viewSource, /hero-create-card|revision-visual|revision-copy|create-title|primary-action/);
@@ -467,11 +467,12 @@ test("ouvre et ferme le sous-menu Groupes avec une divulgation accessible", () =
   assert.match(groupsMenuSource, /className="sidebar-nav-icon"[\s\S]*<svg viewBox="0 0 24 24" focusable="false">/);
   assert.match(groupsMenuSource, /className="disclosure-chevron"/);
   assert.match(cssSource, /groups-disclosure\[aria-expanded="true"\] \.disclosure-chevron\{transform:rotate\(180deg\)\}/);
-  assert.match(cssSource, /\.teacher-sidebar \.groups-disclosure\[aria-expanded="true"\]\{[^}]*border-color:[^}]*background:/);
-  assert.match(cssSource, /\.teacher-sidebar \.sidebar-nav-tile\{[^}]*border:1px solid #d6a55266[^}]*box-shadow:none/);
-  assert.match(cssSource, /\.teacher-sidebar \.groups-disclosure\[aria-expanded="true"\]\{[^}]*box-shadow:none/);
+  assert.match(cssSource, /\.teacher-sidebar \.groups-disclosure\[aria-expanded="true"\]\{[^}]*border-color:[^}]*background-color:/);
+  assert.match(cssSource, /\.teacher-sidebar :is\(\.sidebar-nav-tile,\.sidebar-create-action\)\{[^}]*background-color:var\(--nav-gold,#dfb56e\)[^}]*box-shadow:[^}]*transition:translate/);
+  assert.match(cssSource, /\.teacher-sidebar \.groups-disclosure\[aria-expanded="true"\]\{[^}]*box-shadow:inset/);
   assert.match(cssSource, /\.teacher-dashboard button:focus-visible[^}]*outline:3px solid var\(--teacher-gold\)[^}]*outline-offset:3px/);
-  assert.match(cssSource, /\.teacher-sidebar \.sidebar-nav-tile:hover\{[^}]*border-color:[^}]*background:/);
+  assert.match(cssSource, /\.teacher-sidebar :is\(\.sidebar-nav-tile,\.sidebar-create-action\):hover\{[^}]*border-color:[^}]*background-color:/);
+  assert.match(cssSource, /@media \(hover:hover\) and \(prefers-reduced-motion:no-preference\)\{\s*\.teacher-sidebar :is\(\.sidebar-nav-tile,\.sidebar-create-action\):hover:not\(:active\)\{translate:0 -2px/);
   assert.doesNotMatch(cssSource, /\.teacher-sidebar (?:nav|\.sidebar-nav-tile)[^{]*\{[^}]*(?:position:absolute|transform:|margin:-|width:fit-content)/);
 });
 
@@ -639,6 +640,27 @@ test("supprime entièrement l’ancienne rangée supérieure", () => {
   assert.doesNotMatch(viewSource, /teacher-top-overview|hero-welcome-card|hero-activity-card|hero-create-card|Bonjour, Mme Dupont/);
   assert.doesNotMatch(cssSource, /teacher-top-overview|hero-welcome-card|hero-activity-card|hero-create-card|grid-area:create/);
   assert.doesNotMatch(cssSource, /grid-template-areas:[^}]*create/);
+});
+
+test("le logo Socrato ramène au tableau de bord sans bouton en double dans les barres latérales enseignantes", () => {
+  const sidebars = [
+    ["app/teacher/activities/[activityId]/groups/[groupId]/students/[studentId]/teacher-student-detail-view.tsx", 'href={data.teacherReturnHref}'],
+    ["app/teacher/activities/[activityId]/groups/[groupId]/teacher-group-detail-view.tsx", 'href={displayData.returnHref}'],
+    ["app/teacher/activities/intellectual-operations/page.tsx", 'href="/teacher"'],
+    ["app/teacher/activities/new/teacher-activity-creator-view.tsx", 'href="/teacher"'],
+    ["app/teacher/activities/section-c/page.tsx", 'href="/teacher"'],
+    ["app/teacher/groups/[groupId]/students/[studentId]/page.tsx", 'href="/teacher"'],
+    ["app/teacher/teacher-dashboard-view.tsx", 'href="/teacher"'],
+  ] as const;
+  for (const [path, href] of sidebars) {
+    const source = readFileSync(path, "utf8");
+    const brand = source.match(/<Link [^>]*className="(?:teacher|creator|operation-learning)-brand"[^>]*>/)?.[0] ?? "";
+    assert.ok(brand.includes(href), path);
+    assert.match(brand, /aria-label="Socrato – Retour au tableau de bord"/, path);
+    assert.doesNotMatch(source, />Tableau de bord[ <]/, path);
+    const menu = source.match(/<nav aria-label="Navigation principale">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    assert.match(menu, /^\s*<Link [\s\S]*?Créer une activité[\s\S]*?<\/Link>\s*(?:<TeacherGroupsDisclosure|<Link href="\/teacher#groupes")/, path);
+  }
 });
 
 test("centre un en-tête contextuel compact et responsive", () => {

@@ -398,14 +398,13 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
 
   return <main className="activity-creator" data-theme={theme}>
     <aside className="creator-sidebar" aria-label="Navigation enseignante">
-      <Link href="/teacher" className="creator-brand" aria-label="Retour à l’espace enseignant">
+      <Link href="/teacher" className="creator-brand" aria-label="Socrato – Retour au tableau de bord" title="Retour au tableau de bord">
         <Image src="/logos/socrato-logo-blanc-recadre.png" alt="Logo Socrato" width={38} height={38} unoptimized />
         <strong>SOCRATO</strong><small>Espace enseignant</small>
       </Link>
       <nav aria-label="Navigation principale">
-        <Link href="/teacher"><Icon name="school"/>Tableau de bord</Link>
-        <Link href="/teacher#groupes"><Icon name="groups"/>Groupes</Link>
         <Link className="creator-create-link" onClick={() => { if (!classroomMode) { setCreationStage("sections"); setDemoMessage(""); } }} href={classroomMode ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new"} aria-current="page"><span className="creator-create-icon"><Icon name="edit"/></span><span>Créer une activité</span><span className="creator-create-arrow" aria-hidden="true">→</span></Link>
+        <Link href="/teacher#groupes"><Icon name="groups"/>Groupes</Link>
         <Link href="/teacher/activities/new?mode=classroom">Mode classe <span aria-hidden="true">→</span></Link>
         <Link href="/teacher/anecdotes">Anecdotes historiques <span aria-hidden="true">→</span></Link>
       </nav>
