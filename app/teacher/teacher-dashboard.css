@@ -63,8 +63,8 @@
 .sidebar-group-entry:focus-visible{outline:2px solid #d6a552;outline-offset:1px}
 .sidebar-groups-list li+li{border-top:1px solid #ffffff12}
 .sidebar-group-entry>span{min-width:0;display:flex;flex-direction:column}
-.sidebar-groups-list strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem}
-.sidebar-groups-list small{color:#ffffffb8;font-size:.67rem}
+.sidebar-groups-list strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem;line-height:1.35}
+.sidebar-groups-list small{color:#ffffffb8;font-size:.8rem;line-height:1.35}
 .teacher-profile{display:flex;align-items:center;gap:10px}
 .teacher-profile>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff2}
 .teacher-profile p{margin:0}
