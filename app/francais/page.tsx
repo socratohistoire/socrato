@@ -28,6 +28,7 @@ export default async function FrenchPage() {
         codesAction={listCodes}
         addAction={addPupil}
         name={actor.displayName}
+        isAdmin={actor.role === "admin"}
         logout={
           <form action={signOutTeacher}>
             <button>Se déconnecter</button>

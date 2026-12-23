@@ -3,6 +3,31 @@ import Link from "next/link";
 import { ThemeToggle } from "../eleve/tableau-de-bord/theme-toggle";
 import styles from "./admin-home.module.css";
 
+const subjects = [
+  {
+    title: "Socrato Histoire",
+    description: "Histoire du Québec et du Canada",
+    href: "/histoire",
+    illustration: <>
+      <path d="M7 25 36 9l29 16v4H7zM13 25h46M10 59h52M6 64h60" />
+      <circle cx="36" cy="19" r="3" />
+      {[13, 26, 39, 52].map(x => <g key={x} transform={`translate(${x} 32)`}>
+        <path d="M-1 0h9M0 3h7M1 3v18m5-18v18M0 21h7m-8 3h9" />
+      </g>)}
+    </>,
+  },
+  {
+    title: "Socrato Français",
+    description: "Rédaction et correction de textes",
+    href: "/francais",
+    illustration: <>
+      <path d="M8 25q12-3 23 3m18-3q7-2 15 0v33q-15-4-28 3-13-7-28-3zM36 46v15" />
+      <path d="M14 33q7-1 13 1m-13 6q6-1 11 1m-11 6q7-1 14 2m15-2q7-3 15-2m-15 9q7-3 15-2" />
+      <path d="M29 36Q30 13 59 6l-5 12-8 4 6-1q-8 14-23 15ZM26 43q6-14 23-28" />
+    </>,
+  },
+];
+
 const sections = [
   {
     title: "Accès des enseignants",
@@ -56,6 +81,21 @@ export default function AdminHome() {
     </header>
     <div className={styles.content}>
       <h1>Administration</h1>
+      <nav aria-label="Espaces enseignants par matière" className={styles.subjects}>
+        {subjects.map(subject => <Link key={subject.href} href={subject.href} prefetch={false} className={styles.subject}>
+          <svg className={styles.illustration} aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            {subject.illustration}
+          </svg>
+          <span>
+            <strong>{subject.title}</strong>
+            <span className={styles.subtitle}>{subject.description}</span>
+          </span>
+          <svg className={styles.enter} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
+        </Link>)}
+      </nav>
+      <h2>Gestion et ressources</h2>
       <nav aria-label="Sections de l’administration" className={styles.grid}>
         {sections.map(section => <Link key={section.href} href={section.href} className={styles.tile} prefetch={false}>
           <span className={styles.icon} aria-hidden="true">

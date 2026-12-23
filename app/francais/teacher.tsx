@@ -140,6 +140,7 @@ export function Teacher({
   logout,
   api = service,
   preview = false,
+  isAdmin = false,
 }: {
   groups: Group[];
   tasks: Assignment[];
@@ -147,6 +148,7 @@ export function Teacher({
   logout?: ReactNode;
   api?: Service;
   preview?: boolean;
+  isAdmin?: boolean;
 } & Actions) {
   const [groups, setGroups] = useState(initialGroups);
   const [expanded, expand] = useState(false);
@@ -362,6 +364,7 @@ export function Teacher({
           <b>{name}</b>
           {!preview && (
             <>
+              {isAdmin && <a href="/admin">← Administration</a>}
               <a href="/histoire">Passer en histoire →</a>
               <button
                 onClick={() =>
