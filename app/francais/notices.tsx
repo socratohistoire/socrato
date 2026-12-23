@@ -109,6 +109,8 @@ function Welcome({ task }: { task: Notice }) {
 export function Invitations({ items, open }: { items: Notice[]; open?: Open }) {
   if (!items.length) return null;
   const { active, pending, done } = writingSections(items);
+  const fresh = active.filter((task) => writingStatus(task) === "new");
+  const drafts = active.filter((task) => writingStatus(task) === "draft");
   const latest = items.reduce((a, b) => (a.eventAt >= b.eventAt ? a : b));
   const row = (t: Notice) => <TaskLink task={t} open={open} key={t.id} />;
   return (
@@ -117,48 +119,58 @@ export function Invitations({ items, open }: { items: Notice[]; open?: Open }) {
         <Icon name="pencil" />
         Français <span>·</span> Mes tâches d’écriture
       </h2>
-      {active.length > 0 ? (
+      {fresh.length > 0 ? (
         <div className="fn-lead">
-          <Welcome task={active[0]} />
-          <TaskLink task={active[0]} open={open} featured />
+          <Welcome task={fresh[0]} />
+          <TaskLink task={fresh[0]} open={open} featured />
         </div>
       ) : (
-        <Welcome task={latest} />
+        <Welcome task={drafts[0] ?? latest} />
       )}
-      {active.slice(1).map(row)}
-      {!!pending.length && (
-        <section className="fn-list" aria-label="En attente de correction">
-          <h3>
-            <Icon name="clock" />
-            Textes remis <span>{pending.length}</span>
-          </h3>
-          {(active.length > 0 || !latest.submitted || latest.approved) && (
+      {fresh.slice(1).map(row)}
+      {drafts.length > 0 && (
+        <div className="fn-drafts" role="group" aria-label="Tâches en cours">
+          {drafts.map(row)}
+        </div>
+      )}
+      {(pending.length > 0 || done.length > 0) && (
+        <div className="fn-columns">
+          <section className="fn-list" aria-label="En attente de correction">
+            <h3>
+              <Icon name="clock" />
+              Textes remis <span>{pending.length}</span>
+            </h3>
             <p>
-              {pending.length === 1
-                ? "Ton texte a été envoyé à ton enseignant."
-                : "Tes textes ont été envoyés à ton enseignant."}
+              {pending.length === 0
+                ? "Aucun texte en attente de correction."
+                : pending.length === 1
+                  ? "Ton texte a été envoyé à ton enseignant."
+                  : "Tes textes ont été envoyés à ton enseignant."}
             </p>
-          )}
-          {pending.map(row)}
-        </section>
-      )}
-      {!!done.length && (
-        <section
-          className="fn-list"
-          aria-label="Historique des tâches terminées"
-        >
-          <h3>
-            <Icon name="archive" />
-            Tâches terminées <span>{done.length}</span>
-          </h3>
-          {done.slice(0, 3).map(row)}
-          {done.length > 3 && (
-            <details>
-              <summary>Voir tout l’historique ({done.length})</summary>
-              {done.slice(3).map(row)}
-            </details>
-          )}
-        </section>
+            {pending.map(row)}
+          </section>
+          <section
+            className="fn-list"
+            aria-label="Historique des tâches terminées"
+          >
+            <h3>
+              <Icon name="archive" />
+              Tâches terminées <span>{done.length}</span>
+            </h3>
+            <p>
+              {done.length
+                ? "Retrouve tes textes et tes grilles de correction."
+                : "Aucune tâche terminée pour le moment."}
+            </p>
+            {done.slice(0, 3).map(row)}
+            {done.length > 3 && (
+              <details>
+                <summary>Voir tout l’historique ({done.length})</summary>
+                {done.slice(3).map(row)}
+              </details>
+            )}
+          </section>
+        </div>
       )}
     </section>
   );
