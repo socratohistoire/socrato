@@ -1,3 +1,5 @@
+import { notices } from "@/lib/francais/store";
+import "../../francais/notices.css";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -37,5 +39,5 @@ export default async function StudentDashboardPage({
     redirect("/eleve");
   }
 
-  return <StudentDashboardView data={data} />;
+  return <StudentDashboardView data={data} writing={await notices()} />;
 }

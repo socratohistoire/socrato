@@ -23,9 +23,10 @@ export async function createTeacherGroupWithCodes(setup: Setup) {
   return {ok:true as const,generatedCodes};
 }
 
-export async function completeTeacherOnboarding(displayName: string) {
+export async function completeTeacherOnboarding(displayName: string, subjects:string[] = ["histoire"]) {
+  if (!Array.isArray(subjects)||!subjects.length||subjects.some(s=>s!=="histoire"&&s!=="francais")) return {ok:false as const,error:"Choisissez au moins une matière."};
   await requireTeacherActor();
   const supabase=await createSocratoSupabaseServerClient(); const completedAt=new Date().toISOString();
-  const {error}=await supabase.auth.updateUser({data:{full_name:displayName.trim(),socrato_onboarding_completed_at:completedAt}});
+  const {error}=await supabase.auth.updateUser({data:{socrato_subjects:[...new Set(subjects)],full_name:displayName.trim(),socrato_onboarding_completed_at:completedAt}});
   return error ? {ok:false as const,error:"La configuration du compte n’a pas pu être terminée."} : {ok:true as const,completedAt};
 }

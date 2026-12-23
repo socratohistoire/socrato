@@ -1,9 +1,11 @@
 "use client";
+import { Invitations } from "../../francais/notices";
+import type { Notice } from "@/lib/francais/model";
 
 import { SectionAReportView } from "./section-a-report";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { createConfiguredDataRepository } from "@/lib/data-repository";
 import { getHistoricalPeriodLabel } from "@/lib/student-dashboard/historical-period";
@@ -137,10 +139,20 @@ function operationFocusedEntry(entry: string, operation?: IntellectualOperation)
   return `${operation.label}\nDifficulté observée\n${difficulty}\nComment travailler cette opération\n${process}`;
 }
 
-export function StudentDashboardView({ data }: { data: StudentDashboardData }) {
+export function StudentDashboardView({ data, writing=[] }: { data: StudentDashboardData; writing?:Notice[] }) {
   const searchParams = useSearchParams();
   const testMode = searchParams.get("test") === "1";
   const [dashboardData, setDashboardData] = useState(data);
+  const router = useRouter();
+  const waitingForCorrection = writing.some((task) => task.submitted && !task.approved);
+  useEffect(() => {
+    if (!waitingForCorrection) return;
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    return () => document.removeEventListener("visibilitychange", refreshOnReturn);
+  }, [router, waitingForCorrection]);
   useEffect(() => {
     let active = true;
     if (data.source === "server") {
@@ -157,11 +169,13 @@ export function StudentDashboardView({ data }: { data: StudentDashboardData }) {
     });
     return () => { active = false; };
   }, [data, searchParams]);
+  if (!dashboardData.activities.length && writing.length) return <main className="student-dashboard min-h-screen"><DashboardHero/><Invitations items={writing}/></main>;
   if (!dashboardData.activities.length) return <main className="student-dashboard min-h-screen"><DashboardHero /><div className="dashboard-body"><section className="student-empty-dashboard"><Image src="/logos/socrato-logo-v2.png" width={86} height={86} alt="Portrait de Socrato" unoptimized /><h2>Aucune activité pour le moment</h2><p>Ton enseignant n’a pas encore assigné d’activité à ton groupe. Tu pourras revenir ici avec le même code lorsqu’une activité sera disponible.</p></section></div></main>;
-  return <DashboardContent dashboardData={dashboardData} testMode={testMode} reveal={searchParams.get("reveal") === "bilan"} />;
+  return <DashboardContent writing={writing} dashboardData={dashboardData} testMode={testMode} reveal={searchParams.get("reveal") === "bilan"} />;
 }
 
-export function DashboardContent({ dashboardData, testMode = false, reveal, preview = false }: {
+export function DashboardContent({ writing=[], dashboardData, testMode = false, reveal, preview = false }: {
+  writing?: Notice[];
   dashboardData: StudentDashboardData;
   testMode?: boolean;
   reveal: boolean;
@@ -171,6 +185,7 @@ export function DashboardContent({ dashboardData, testMode = false, reveal, prev
   return (
     <main className="student-dashboard min-h-screen">
       <DashboardHero preview={preview} />
+      <Invitations items={writing}/>
       <div className="dashboard-body">
         <section id="activite" className="activity-overview" aria-label="Activité sélectionnée">
           <SocratoWelcome activity={activity} />

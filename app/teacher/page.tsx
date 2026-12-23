@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { LOCAL_DEMO_TEACHER_ID, LocalDemoTeacherDashboardProvider, createStoredTeacherDashboardData, createTeacherDashboardViewModel, isLocalTeacherDashboardEnabled } from "@/lib/teacher-dashboard";
 import { TeacherDashboardView } from "./teacher-dashboard-view";
 import { requireTeacherActor } from "@/lib/authentication/teacher-session";
@@ -8,9 +8,11 @@ import "./teacher-dashboard.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherDashboardPage({ searchParams }: { searchParams: Promise<{ activity?: string | string[]; welcome?: string | string[]; demo?: string | string[] }> }) {
+export default async function TeacherDashboardPage({ searchParams }: { searchParams: Promise<{ matiere?:string; activity?: string | string[]; welcome?: string | string[]; demo?: string | string[] }> }) {
   if (!isLocalTeacherDashboardEnabled()) notFound();
   const authenticatedTeacher = await requireTeacherActor();
+  const params = await searchParams;
+  if(authenticatedTeacher.onboardingCompletedAt && !params.matiere && !params.activity && !params.demo && authenticatedTeacher.subjects?.length===1 && authenticatedTeacher.subjects[0]==="francais") redirect("/francais");
   const [storedTeacherGroups, storedTeacherActivities] = await Promise.all([
     listStoredTeacherGroups(authenticatedTeacher.id),
     listStoredTeacherActivities(authenticatedTeacher.id),

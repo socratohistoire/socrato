@@ -176,7 +176,7 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
 
   return (
     <main className="teacher-dashboard">
-      <TeacherWelcomeWizard initiallyOpen={!authenticatedTeacher.onboardingCompletedAt} teacherName={authenticatedTeacher.displayName.split(/\s+/)[0] || authenticatedTeacher.displayName} />
+      <TeacherWelcomeWizard initialSubjects={authenticatedTeacher.subjects} initiallyOpen={!authenticatedTeacher.onboardingCompletedAt} teacherName={authenticatedTeacher.displayName} />
       <aside className="teacher-sidebar" aria-label="Navigation enseignante">
         <Link className="teacher-brand" href="/teacher" aria-label="Socrato – Retour au tableau de bord" title="Retour au tableau de bord">
           <span className="teacher-brand-lockup">
@@ -190,6 +190,7 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
           </span>
         </Link>
         <div className="teacher-sidebar-body">
+          <Link className="fr-switch" href="/francais">Français →</Link>
           <nav aria-label="Navigation principale">
             <Link className={`sidebar-create-action${highlightCreationAction ? " sidebar-create-action--welcome-attention" : ""}`} href="/teacher/activities/new" aria-label="Créer une activité">
               <svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg>
