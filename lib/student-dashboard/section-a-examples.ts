@@ -644,8 +644,8 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Distingue ce que Laurier accepte de ce qu’il refuse."],
   },
   "question:statut-du-canada-dans-l-empire-britannique:marine-canadienne-desaccords-1910": {
-    example: "Les impérialistes veulent une contribution plus directe et plus efficace à la défense de l’Empire : Borden juge la flotte proposée insuffisante, critique la possibilité de retenir les navires canadiens lors d’une guerre et propose de financer des cuirassés britanniques. Les nationalistes canadiens-français comme Bourassa craignent au contraire que la marine soit mise au service du Royaume-Uni et entraîne le Canada dans des guerres qui ne concernent pas ses intérêts, aux dépens de son autonomie. Le même projet est donc critiqué parce qu’il ne soutient pas assez l’Empire selon les uns et risque de trop y engager le Canada selon les autres.",
-    focus: ["Indique pourquoi les impérialistes critiquent le projet.", "Explique la critique différente des nationalistes."],
+    example: "Borden juge que le projet n’aide pas assez la Grande-Bretagne à défendre l’Empire, tandis que Bourassa craint que le Canada soit entraîné dans les guerres britanniques.",
+    focus: ["Précise ce que Borden reproche au projet.", "Explique ce que Bourassa craint pour le Canada."],
   },
   "question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931": {
     example: "Le Parlement canadien peut désormais adopter des lois qui restent valides même si elles contredisent une loi britannique. Il ne peut toujours pas modifier seul l’ensemble de la Constitution canadienne.",

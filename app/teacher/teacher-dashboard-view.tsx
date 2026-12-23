@@ -283,9 +283,12 @@ export function TeacherDashboardView({ data, authenticatedTeacher, storedTeacher
                   const participationPercentage = percentOf(group.completedStudentCount, group.targetedStudentCount);
                   const participationLabel = group.targetedStudentCount === 0 ? "Aucune participation disponible" : `${group.completedStudentCount} élèves sur ${group.targetedStudentCount} ont terminé l’activité, soit ${participationPercentage} %.`;
                   return <article key={group.id} className="briefing-item">
-                    <div className="briefing-observation"><h3>{group.groupDetailHref ? <Link href={group.groupDetailHref}>{group.name}</Link> : group.name}</h3><p>{group.observation}</p></div>
-                    <div className="briefing-suggestion"><p>{group.suggestion.replace(/^Suggestion fictive :\s*/i, "")}</p></div>
+                    <div className="briefing-text">
+                      <div className="briefing-observation"><h3>{group.groupDetailHref ? <Link href={group.groupDetailHref}>{group.name}</Link> : group.name}</h3><p>{group.observation}</p></div>
+                      <div className="briefing-suggestion"><span className="briefing-inline-label">Suggestion de Socrato</span><p>{group.suggestion.replace(/^Suggestion fictive :\s*/i, "")}</p></div>
+                    </div>
                     <div className="briefing-participation" role="img" aria-label={participationLabel}>
+                      <span className="briefing-inline-label">Participation</span>
                       <div className="participation-ring" style={{ "--participation": `${participationPercentage}%` } as React.CSSProperties}><strong>{group.targetedStudentCount === 0 ? "—" : `${participationPercentage} %`}</strong></div>
                       <span>{group.targetedStudentCount === 0 ? "Aucune donnée" : `${group.completedStudentCount} sur ${group.targetedStudentCount}`}</span>
                     </div>

@@ -225,7 +225,7 @@ test("structure le portrait avec observation, suggestion et défilement interne"
   assert.match(cssSource, /\.briefing-columns\{[^}]*padding:10px 15px 8px 0[^}]*border-bottom:1px solid var\(--teacher-border\)[^}]*background:var\(--teacher-card\)/);
   assert.match(cssSource, /\.briefing-columns\{[^}]*font-size:\.74rem[^}]*font-weight:750/);
   assert.match(cssSource, /\.briefing-item\{[^}]*padding:8px 0[^}]*border-top:1px solid var\(--teacher-border\)/);
-  assert.match(cssSource, /@media\(max-width:1100px\)[\s\S]*\.briefing-item\{[^}]*padding:14px/);
+  assert.match(cssSource, /@container group-portrait \(max-width:35rem\)[\s\S]*\.briefing-item\{[^}]*padding:14px/);
   assert.match(cssSource, /scrollbar-color/);
   assert.match(cssSource, /\.scroll-hint\{[^}]*linear-gradient/);
   assert.doesNotMatch(viewSource, /Voir le rapport complet/);
@@ -600,7 +600,12 @@ test("préserve les cibles, le focus et une hiérarchie accessible", () => {
 });
 
 test("adapte les cartes de groupes et la grille prioritaire aux petits écrans", () => {
-  assert.match(cssSource, /@media\(max-width:1100px\)[\s\S]*\.briefing-item\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\) 100px/);
+  assert.match(cssSource, /\.portrait-card\{container:group-portrait \/ inline-size\}/);
+  assert.match(cssSource, /@container group-portrait \(max-width:35rem\)[\s\S]*\.briefing-columns\{display:none\}[\s\S]*\.briefing-item\{grid-template-columns:minmax\(0,1fr\) 6\.5rem/);
+  assert.match(cssSource, /\.briefing-participation\{grid-column:2;grid-row:1/);
+  assert.match(cssSource, /\.portrait-detail-action\{grid-column:2;grid-row:2/);
+  assert.match(cssSource, /@container group-portrait \(max-width:19rem\)[\s\S]*\.briefing-participation,\.portrait-detail-action\{grid-column:1;grid-row:auto/);
+  assert.match(viewSource, /briefing-inline-label">Suggestion de Socrato[\s\S]*briefing-inline-label">Participation/);
   assert.match(cssSource, /@media\(max-width:1100px\)[\s\S]*\.priority-list\{grid-template-columns:1fr\}/);
   assert.match(cssSource, /@media\(max-width:620px\)[\s\S]*\.priority-list\{grid-template-columns:1fr\}/);
   assert.match(cssSource, /min-width:0/);

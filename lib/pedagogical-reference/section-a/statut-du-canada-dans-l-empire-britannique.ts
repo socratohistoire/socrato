@@ -12,8 +12,8 @@ export default {
     ["Compromis de Laurier", ["EMPIRE-LAURIER-COMPROMIS-1900"], "Dans le discours de Laurier, qu’est-ce qui montre que l’aide au Royaume-Uni n’impose pas un départ à tous les Canadiens?", "Quel choix est laissé aux soldats à qui Laurier propose de participer?"],
   ],
   "question:statut-du-canada-dans-l-empire-britannique:marine-canadienne-desaccords-1910": [
-    ["Critique impérialiste", ["EMPIRE-BORDEN-MARINE-1910"], "Pourquoi Borden juge-t-il le projet insuffisant?", "Quelle forme d’aide souhaite-t-il pour défendre l’Empire?"],
-    ["Critique nationaliste et contraste", ["EMPIRE-BOURASSA-MARINE-1910"], "Quel risque les nationalistes associent-ils à cette marine?", "Compare leurs préoccupations pour le Canada aux attentes des impérialistes."],
+    ["Reproche de Borden", ["EMPIRE-BORDEN-MARINE-1910"], "Selon Borden, qu’est-ce qui pose problème dans l’aide prévue pour l’Empire?", "À la fin du texte, quelle aide Borden propose-t-il à la place?"],
+    ["Crainte de Bourassa", ["EMPIRE-BOURASSA-MARINE-1910"], "Selon Bourassa, que risquent de faire les navires canadiens en cas de guerre?", "D’après Bourassa, qui pourrait commander les navires et dans quel but?"],
   ],
   "question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931": [
     ["Nouveau pouvoir législatif", ["EMPIRE-WESTMINSTER-CITIZEN-1931", "EMPIRE-WESTMINSTER-LOI-1931"], "Que se passe-t-il si une loi canadienne contredit une loi britannique?", "En quoi la validité de cette loi montre-t-elle un changement d’autonomie?"],
