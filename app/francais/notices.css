@@ -85,6 +85,36 @@
     box-shadow 0.18s,
     border-color 0.18s;
 }
+.fn-task.new {
+  position: relative;
+  border-color: #6199ee;
+  background: linear-gradient(110deg, #4086ff12, #4086ff04), var(--fn-card);
+  box-shadow: 0 3px 16px #236ee51a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fn-task.new::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: fn-new-echo 4.2s ease-out infinite;
+  }
+  .fn-task.new:is(:hover, :focus-visible)::after {
+    animation: none;
+  }
+}
+@keyframes fn-new-echo {
+  0% {
+    box-shadow: 0 0 0 0 #387ef000;
+  }
+  20% {
+    box-shadow: 0 0 5px 2px #387ef033;
+  }
+  82%, 100% {
+    box-shadow: 0 0 10px 8px #387ef000;
+  }
+}
 .fn-task:hover,
 .fn-task:focus-visible {
   box-shadow: 0 5px 18px #12345721;
