@@ -58,7 +58,7 @@ async function run<T>(
 
 // A separate writer per tab avoids replacing an outstanding draft from a second tab.
 // Only the authenticated editor receives the key. It is never written to IndexedDB.
-export function deviceFor(paper: Paper): Device {
+export function deviceFor(paper: Pick<Paper, "id" | "student" | "deviceKey">): Device {
   const scope = JSON.stringify([paper.student, paper.id]);
   let secret: Promise<CryptoKey> | undefined;
   let writer = "";

@@ -93,6 +93,7 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
     return {
       id: `session-${anonymousStudentId}-${activityId}`,
       activityId,
+      draftPupil: anonymousStudentId,
       sectionBScope: mixed ? activityId + "-" + anonymousStudentId : undefined,
       activityTitle: activityTitleWithoutStudentIdentity(activity.title),
       origin: mode === "notion-review" ? "student_selected" : "teacher_assigned",

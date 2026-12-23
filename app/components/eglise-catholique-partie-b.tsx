@@ -100,6 +100,7 @@ export function EgliseCatholiquePartieB({ teacherMode = false, backHref, storage
         <SectionBHelp />
       </header>
 
+      {validation.backup}
       <section className="partieb-schema-section" aria-labelledby="eglise-catholique-schema-title">
         <SectionBDossierShortcut href="#eglise-catholique-dossier-title" count={EGLISE_CATHOLIQUE_DOCUMENTS.length} /><h2 id="eglise-catholique-schema-title">Schéma de réponse</h2>
         <div className="partieb-schema">
@@ -118,7 +119,7 @@ export function EgliseCatholiquePartieB({ teacherMode = false, backHref, storage
 
       <section className="partieb-dossier" aria-labelledby="eglise-catholique-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="eglise-catholique-dossier-title">Dossier documentaire</h2><a href="#eglise-catholique-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="eglise-catholique" complete={validation.complete} documents={EGLISE_CATHOLIQUE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="eglise-catholique" complete={validation.complete} documents={EGLISE_CATHOLIQUE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready && !validation.busy}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
     </div>

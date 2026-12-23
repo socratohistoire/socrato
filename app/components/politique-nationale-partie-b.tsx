@@ -102,6 +102,7 @@ export function PolitiqueNationalePartieB({ teacherMode = false, backHref, stora
         <SectionBHelp />
       </header>
 
+      {validation.backup}
       <section className="partieb-schema-section" aria-labelledby="politique-nationale-schema-title">
         <SectionBDossierShortcut href="#politique-nationale-dossier-title" count={POLITIQUE_NATIONALE_DOCUMENTS.length} /><h2 id="politique-nationale-schema-title">Schéma de réponse</h2>
         <div className="partieb-schema">
@@ -119,7 +120,7 @@ export function PolitiqueNationalePartieB({ teacherMode = false, backHref, stora
 
       <section className="partieb-dossier" aria-labelledby="politique-nationale-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="politique-nationale-dossier-title">Dossier documentaire</h2><a href="#politique-nationale-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="politique-nationale" complete={validation.complete} documents={POLITIQUE_NATIONALE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="politique-nationale" complete={validation.complete} documents={POLITIQUE_NATIONALE_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready && !validation.busy}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
     </div>

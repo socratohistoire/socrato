@@ -66,6 +66,7 @@ export function IndustrialisationPartieB({ teacherMode = false, backHref, storag
     <div className="partieb-content">
       <header className="partieb-intro"><p><strong>{highlightText(INDUSTRIALISATION_INSTRUCTION.split(/(?<=\.)\s/)[0],"prompt")}</strong></p><p>{highlightText(INDUSTRIALISATION_INSTRUCTION.split(/(?<=\.)\s/).slice(1).join(" "),"instruction")}</p>
         <SectionBHelp /></header>
+      {validation.backup}
       <section className="partieb-schema-section" aria-labelledby="partieb-schema-title"><SectionBDossierShortcut href="#partieb-dossier-title" count={INDUSTRIALISATION_DOCUMENTS.length} /><h2 id="partieb-schema-title">Schéma de réponse</h2>
         <div className="partieb-schema">
           <div className="partieb-object"><h3>Objet de la description</h3>{answerBox("object")}
@@ -78,7 +79,7 @@ export function IndustrialisationPartieB({ teacherMode = false, backHref, storag
         </div>
       </section>
       <section className="partieb-dossier" aria-labelledby="partieb-dossier-title"><div className="partieb-dossier-heading"><h2 id="partieb-dossier-title">Dossier documentaire</h2><a href="#partieb-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="industrialisation" complete={validation.complete} documents={INDUSTRIALISATION_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="industrialisation" complete={validation.complete} documents={INDUSTRIALISATION_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready && !validation.busy}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
     </div>

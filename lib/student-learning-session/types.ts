@@ -122,6 +122,7 @@ export type StudentLearningSessionData = {
   activityId: string;
   activityTitle: string;
   sectionBScope?: string;
+  draftPupil?: string;
   consolidationStrategyLabel?: string;
   consolidationStrategyAdvice?: string;
   consolidationContext?: {

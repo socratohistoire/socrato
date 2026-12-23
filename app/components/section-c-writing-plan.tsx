@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { parseSectionCPlan, sectionCPlanColumns, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
+import { parseSectionCPlan, sectionCPlanColumns, type SectionCPlan, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
 import "./section-c-writing-plan.css";
 
-export function SectionCWritingPlan({ questionId, storageKey }: { questionId: string; storageKey: string }) {
-  const [plan, setPlan] = useState(() => parseSectionCPlan(null));
+export function SectionCWritingPlan({ questionId, storageKey, backup }: { questionId: string; storageKey: string; backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void } }) {
+  const [localPlan, setPlan] = useState(() => parseSectionCPlan(null));
+  const plan = backup?.plan ?? localPlan;
   const [collapsed, setCollapsed] = useState(false);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [pinned, setPinned] = useState<{ left: number; width: number; height: number; top: number } | null>(null);
@@ -26,9 +27,9 @@ export function SectionCWritingPlan({ questionId, storageKey }: { questionId: st
     return () => window.cancelAnimationFrame(frame);
   }, [storageKey]);
   useEffect(() => {
-    if (loadedKey !== storageKey) return;
+    if (loadedKey !== storageKey || backup) return;
     try { window.sessionStorage.setItem(storageKey, JSON.stringify(plan)); } catch { /* Les notes restent dans la page. */ }
-  }, [loadedKey, plan, storageKey]);
+  }, [loadedKey, plan, storageKey, backup]);
 
   // Les notes grandissent avec leur contenu : aucun défilement dans les cases.
   useLayoutEffect(() => {
@@ -83,7 +84,7 @@ export function SectionCWritingPlan({ questionId, storageKey }: { questionId: st
     const placeholders = { affirmation: "Présente ton idée.", reason: "Explique pourquoi ou comment.", evidence: "Note un fait précis du dossier qui appuie ton explication." };
     return <td className={`arp-${kind}`}>
       <label htmlFor={`${questionId}-${field}`}>{labels[kind]}</label>
-      <textarea id={`${questionId}-${field}`} aria-label={`${columns[column]} — ${labels[kind]}`} rows={2} maxLength={2000} value={plan[field]} onChange={(event) => setPlan((current) => ({ ...current, [field]: event.target.value }))} placeholder={placeholders[kind]} />
+      <textarea id={`${questionId}-${field}`} aria-label={`${columns[column]} — ${labels[kind]}`} rows={2} maxLength={2000} value={plan[field]} disabled={backup?.disabled} onChange={(event) => (backup?.change ?? setPlan)({ ...plan, [field]: event.target.value })} placeholder={placeholders[kind]} />
     </td>;
   };
 

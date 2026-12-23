@@ -90,7 +90,7 @@ export class Autosave {
   private lastAttempt = 0;
   private lastPoint = 0;
   constructor(
-    p: Paper,
+    p: Pick<Paper, "id" | "student" | "version" | "submitted" | "savedAt">,
     initial: Draft,
     api: Channel,
     device: Device,
@@ -286,7 +286,8 @@ export class Autosave {
     if (!this.conflict && !this.dialog && !this.loadingHistory)
       void this.flush().catch(() => {});
   }
-  private async finish() {
+  // Also used after a separate progress endpoint confirms completion.
+  async finish() {
     this.closed = true;
     this.uncertain = false;
     this.failure = "";

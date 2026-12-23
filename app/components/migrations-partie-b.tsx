@@ -102,6 +102,7 @@ export function MigrationsPartieB({ teacherMode = false, backHref, storageScope 
         <SectionBHelp />
       </header>
 
+      {validation.backup}
       <section className="partieb-schema-section" aria-labelledby="migrations-schema-title">
         <SectionBDossierShortcut href="#migrations-dossier-title" count={MIGRATIONS_DOCUMENTS.length} /><h2 id="migrations-schema-title">Schéma de réponse</h2>
         <div className="partieb-schema">
@@ -120,7 +121,7 @@ export function MigrationsPartieB({ teacherMode = false, backHref, storageScope 
 
       <section className="partieb-dossier" aria-labelledby="migrations-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="migrations-dossier-title">Dossier documentaire</h2><a href="#migrations-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template="migrations" complete={validation.complete} documents={MIGRATIONS_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready}
+        <SectionBDocuments template="migrations" complete={validation.complete} documents={MIGRATIONS_DOCUMENTS} scope={storageKey} teacherMode={teacherMode} ready={ready && !validation.busy}
           choices={draft.choices} onChoice={(number, choice) => setDraft(current => ({ ...current, choices: { ...current.choices, [number]: choice } }))} />
       </section>
 

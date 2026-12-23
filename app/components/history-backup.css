@@ -1,0 +1,92 @@
+.hd-save {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  font: 500 13px/1.4 system-ui;
+  padding: 6px 12px;
+  color: inherit;
+  flex: 0 0 auto;
+}
+.hd-save > span:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #169870;
+  margin-right: 7px;
+}
+.hd-save[data-tone="busy"] > span:before {
+  background: #5d95da;
+}
+.hd-save[data-tone="offline"] > span:before,
+.hd-save[data-tone="error"] > span:before {
+  background: #e69721;
+}
+.hd-save > button,
+.hd-dialog button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 7px;
+  padding: 4px 9px;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.hd-save button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.hd-dialog {
+  margin: auto;
+  width: min(640px, 94vw);
+  max-height: 85dvh;
+  border: none;
+  box-shadow: 0 16px 60px #07193544;
+  padding: clamp(14px, 3vw, 26px);
+  background: white;
+  color: #162f50;
+  border-radius: 16px;
+  font: 15px/1.5 system-ui;
+  text-align: left;
+}
+.hd-dialog::backdrop {
+  background: #081c3e88;
+}
+.hd-dialog h2 {
+  font-size: 21px;
+  margin: 0 0 14px;
+}
+.hd-dialog h3 {
+  font-size: 15px;
+  margin: 12px 0 6px;
+}
+.hd-dialog section {
+  margin: 18px 0 0;
+  border-top: 1px solid #d2dfec;
+}
+.hd-dialog button {
+  background: #174785;
+  color: white;
+  padding: 7px 14px;
+}
+.hd-preview {
+  background: #f2f6fb;
+  padding: 12px;
+  border-radius: 8px;
+  max-height: 190px;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+.hd-preview p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 6px;
+}
+@media print {
+  .hd-save {
+    display: none;
+  }
+}

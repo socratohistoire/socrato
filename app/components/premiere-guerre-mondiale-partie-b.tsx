@@ -84,6 +84,7 @@ export function SectionBSchemaActivity({ activity, storageScope = "evaluation", 
       </header>
 
       <SectionBDossierShortcut href="#pgmb-dossier-title" count={activity.documents.length} />
+      {validation.backup}
       <section className="partieb-schema-section" aria-labelledby="pgmb-schema-title">
         <h2 id="pgmb-schema-title">Schéma de réponse</h2>
         <div className="partieb-schema">
@@ -101,7 +102,7 @@ export function SectionBSchemaActivity({ activity, storageScope = "evaluation", 
 
       <section className="partieb-dossier" aria-labelledby="pgmb-dossier-title">
         <div className="partieb-dossier-heading"><h2 id="pgmb-dossier-title">Dossier documentaire</h2><a href="#pgmb-schema-title">↑ Revenir au schéma</a></div>
-        <SectionBDocuments template={activity.template} complete={validation.complete} documents={activity.documents} scope={key} ready={ready} choices={draft.choices} onChoice={choose} />
+        <SectionBDocuments template={activity.template} complete={validation.complete} documents={activity.documents} scope={key} ready={ready && !validation.busy} choices={draft.choices} onChoice={choose} />
       </section>
 
 

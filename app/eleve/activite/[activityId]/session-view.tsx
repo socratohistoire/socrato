@@ -1,5 +1,8 @@
 "use client";
 
+import { useHistoryBackup } from "@/app/components/history-backup";
+import { parseSectionCPlan, type SectionCPlan } from "@/lib/student-learning-session/section-c-writing-plan";
+
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -148,7 +151,7 @@ function ARPStatusIcon({ success }: { success: boolean }) {
 
 type ARPRevisionResult = { success: boolean; feedback: string; allSucceeded: boolean };
 
-function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, onRevise }: { review: ARPReview; editable: boolean; busy: boolean; pausedParts: string[]; onStartWriting: (index: number, role: ARPRole) => void; onRevise: (elementIndex: number, role: ARPRole, value: string) => Promise<ARPRevisionResult | null> }) {
+function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, onDraft, onRevise }: { onDraft: (text: string) => void; review: ARPReview; editable: boolean; busy: boolean; pausedParts: string[]; onStartWriting: (index: number, role: ARPRole) => void; onRevise: (elementIndex: number, role: ARPRole, value: string) => Promise<ARPRevisionResult | null> }) {
   const [editing, setEditing] = useState<{ index: number; role: ARPRole } | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -215,9 +218,12 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
             {editable && needsWork ? <button type="button" className="arp-edit-button" disabled={busy} aria-expanded={isEditing} aria-controls={`arp-edit-${index}-${role}`} onClick={() => { if (isEditing) document.getElementById(`arp-edit-${index}-${role}`)?.focus(); else openEditor(index, role); }}>{part.status === "missing" ? "Ajouter ma réponse" : "Modifier ma réponse"}</button> : null}
             {isEditing ? <form className="arp-card-editor" onSubmit={sendRevision}>
               <label htmlFor={`arp-edit-${index}-${role}`}>{part.status === "missing" ? "Ajoute" : "Modifie"} seulement {role === "affirmation" ? "ton affirmation" : role === "reason" ? "ta raison" : "ta preuve"}</label>
-              <textarea id={`arp-edit-${index}-${role}`} aria-label={`${element.label} — ${ARP_LABELS[role]} — ma correction`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(event) => { setDraft(event.target.value); onStartWriting(index, role); }} disabled={busy} />
+              <textarea id={`arp-edit-${index}-${role}`} aria-label={`${element.label} — ${ARP_LABELS[role]} — ma correction`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(event) => { const value = event.target.value;
+                setDraft(value); onStartWriting(index, role);
+                try { onDraft(applyARPRevision(review, index, role, value)); }
+                catch { onDraft(value.trim() ? review.sourceText + "\n" + value : review.sourceText); } }} disabled={busy} />
               {error ? <p role="alert">{error}</p> : null}
-              <div className="arp-editor-actions"><button type="submit" disabled={busy || !draft.trim()}>{busy ? "Vérification…" : "Envoyer cet élément"}</button><button type="button" disabled={busy} onClick={() => setEditing(null)}>Annuler</button></div>
+              <div className="arp-editor-actions"><button type="submit" disabled={busy || !draft.trim()}>{busy ? "Vérification…" : "Envoyer cet élément"}</button><button type="button" disabled={busy} onClick={() => { setEditing(null); onDraft(review.sourceText); }}>Annuler</button></div>
             </form> : part.quote ? <blockquote className="arp-card-answer"><span>Ta réponse</span>{arpPartDisplayText(review, index, role)}</blockquote> : <p className="arp-card-answer arp-card-answer--empty">{part.status === "present" ? "Élément validé dans ta réponse précédente." : "Aucun élément ajouté pour le moment."}</p>}
             {needsWork ? <div className="arp-card-guidance"><p>{linkIssue ? element.coherence.comment : part.comment}</p></div> : null}
             {markerSuggestion ? <aside className="arp-marker-suggestion" aria-label={`Marqueurs de relation pour ${role === "reason" ? "la raison" : "la preuve"}`}><strong>{markerSuggestion.label}</strong><span>Marqueurs possibles — facultatif</span><ul>{markerSuggestion.examples.map((example) => <li key={example}>{example}</li>)}</ul></aside> : null}
@@ -378,6 +384,29 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const [currentHint, setCurrentHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const activeQuestionState = engineState.questionStates[engineState.currentQuestionIndex];
+  const [savedPlan, setSavedPlan] = useState<{ key: string; plan: SectionCPlan } | null>(null);
+  const planKey = `socrato:section-c-plan:${data.id}:${data.activityId}:${question?.id}`;
+  const assignedWriting = data.draftPupil && question && !schema && !isInteractive && !isMultipleChoice && !teacherPreview && !teacherApiTest && !classroomMode
+    && data.source === "server" && persistProgress && engineState.status !== "completed" && !pendingNextState && activeQuestionState.status !== "completed";
+  const backup = useHistoryBackup(assignedWriting ? {
+    activity: data.activityId, question: question.id, pupil: data.draftPupil!,
+  } : null, () => {
+    if (isDevelopment) {
+      try { return parseSectionCPlan(sessionStorage.getItem(planKey)); } catch { /* Optional legacy notes. */ }
+    }
+    return parseSectionCPlan(null);
+  }, fields => {
+    setResponse(fields.response ?? "");
+    setSavedPlan({ key: planKey, plan: parseSectionCPlan(JSON.stringify(fields)) });
+  }, submitting, { completed: activeQuestionState.status === "completed" });
+  const planBackup = isDevelopment && (assignedWriting || savedPlan?.key === planKey) ? {
+    plan: savedPlan?.key === planKey ? savedPlan.plan : parseSectionCPlan(null),
+    disabled: !assignedWriting || backup.blocked || submitting,
+    change(plan: SectionCPlan) {
+      setSavedPlan({ key: planKey, plan });
+      backup.update(plan);
+    },
+  } : undefined;
   const activeQuestionDefinition = engineDefinition.questions[engineState.currentQuestionIndex];
   const activeAttemptLimit = activeQuestionDefinition ? pedagogicalQuestionAttemptLimit(activeQuestionDefinition) : MAX_PEDAGOGICAL_ATTEMPTS;
   const maximumHelpReceived = activeQuestionState.hintLevel >= MAX_EXPLICIT_HINT_LEVEL;
@@ -703,6 +732,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   async function sendLocalResponse(override?: { content: string; displayContent: string; target?: { messageId: string; elementIndex: number; role: ARPRole; value: string } }) {
     const content = (override?.content ?? response).trim();
     if (!content || submitting || submissionLockRef.current || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit)) return;
+    if (backup.blocked) return;
+    backup.checkpoint();
     if (referenceCorrectionMode) {
       await completeWithReferenceCorrection(content);
       return;
@@ -934,7 +965,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     }
   }
 
-  const responseUnavailable = submitting || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit);
+  const responseUnavailable = backup.blocked || !!pendingNextState || submitting || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit);
   const sendUnavailable = !response.trim() || responseUnavailable;
   const latestARPReviewIndex = messages.findLastIndex((message) => Boolean(message.arpReview));
   const questionDocuments = getQuestionDocuments(activeData);
@@ -1274,11 +1305,11 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               {messages.map((message, index) => isDevelopment && message.author === "student" && message.arpAnnotation ? null : (
                 <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${message.id.startsWith("socrato-analysis-unavailable-") ? " message--analysis-error" : ""}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
                   <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>
-                  {isDevelopment && message.arpReview ? <ARPTextReview review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
+                  {isDevelopment && message.arpReview ? <ARPTextReview onDraft={text => backup.update({ response: text })} review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
                     const sourceText = message.arpReview!.sourceText;
                     const partKey = `${elementIndex}:${role}`;
                     setArpWriting((current) => current?.sourceText === sourceText && current.parts.includes(partKey) ? current : { sourceText, parts: [...(current?.sourceText === sourceText ? current.parts : []), partKey] });
-                  }} editable={index === latestARPReviewIndex && engineState.status !== "completed" && !pendingNextState} busy={submitting} onRevise={async (elementIndex, role, value) => {
+                  }} editable={index === latestARPReviewIndex && engineState.status !== "completed" && !pendingNextState} busy={submitting || backup.blocked} onRevise={async (elementIndex, role, value) => {
                     const updatedText = applyARPRevision(message.arpReview!, elementIndex, role, value);
                     const analysis = await sendLocalResponse({ content: updatedText, displayContent: value.trim(), target: { messageId: message.id, elementIndex, role, value } });
                     const element = analysis?.arpAnalysis?.[elementIndex];
@@ -1291,7 +1322,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                     return { success, allSucceeded, feedback: success ? successMessages[role] : (linkIssue ? element.coherence.comment : part.comment) };
                   }} /> : null}
                   {!message.arpReview && !message.arpAnnotation ? <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content) : message.content} revision={message.revision} /> : null}
-                  {isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={`socrato:section-c-plan:${data.id}:${data.activityId}:${question.id}`} /> : null}
+                  {isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={planKey} backup={planBackup} /> : null}
                   {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className={isDevelopment ? "socrato-next-question" : "socrato-next-question section-a-next"} onClick={continueAfterSocratoFeedback}>
                     {isDevelopment ? "Continuer avec la question suivante →" : "Question suivante →"}
                   </button> : null}
@@ -1304,10 +1335,11 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               {submitting && latestARPReviewIndex < 0 ? <AnalysisWaiting label="Socrato analyse ta réponse" /> : null}
               {completionAction}
             </div>
+            {backup.status}
             <div ref={composerSlotRef} className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
             <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
               <div className="response-composer-shell">
-                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => setResponse(event.target.value)} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
+                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => { setResponse(event.target.value); backup.update({ response: event.target.value }); }} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
                 <div className="composer-toolbar">
                 <button type="submit" className="composer-icon-button submit-button" disabled={sendUnavailable} aria-label="Envoyer ma réponse" title="Envoyer ma réponse">
                   <svg className="submit-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>

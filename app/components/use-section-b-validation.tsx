@@ -1,19 +1,36 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useHistoryBackup } from "./history-backup";
+import { restoreFields, schemaFields, sectionBScope, type Fields } from "@/lib/history-draft";
 import { correctSectionB } from "@/app/eleve/activite/section-b-actions";
 import { finishSectionBBatch, sectionBProgress, submissionFor, type SectionBBatchDraft } from "@/lib/section-b-batch";
 import type { SectionBTemplate } from "@/lib/section-b-validation";
 
 export const SectionBCompletion = createContext<((correct: boolean | null, attempts: number) => void) | null>(null);
 
-export function useSectionBValidation<T extends SectionBBatchDraft>(
+export function useSectionBValidation<T extends SectionBBatchDraft & { choices: Readonly<Fields> }>(
   template: SectionBTemplate, scope: string, draft: T, setDraft: Dispatch<SetStateAction<T>>, ready: boolean,
 ) {
-  const [busy, setBusy] = useState(false);
+  const [checking, setBusy] = useState(false);
   const [failedAnswers, setFailedAnswers] = useState<T["answers"] | null>(null);
   const inFlight = useRef(false);
   const progress = sectionBProgress(template, draft);
+  const backup = useHistoryBackup(ready ? sectionBScope(scope, template) : null,
+    () => schemaFields(draft.answers, draft.choices),
+    fields => setDraft(current => restoreFields(current, fields, sectionBProgress(template, current).pending)),
+    checking, {
+      order: Object.keys(draft.answers).map(id => "a:" + id),
+      normalize(fields) {
+        const next = restoreFields(draft, fields, progress.pending);
+        return schemaFields(next.answers, next.choices);
+      },
+    });
+  const busy = checking || backup.blocked;
+  const mirror = useEffectEvent(() => backup.update(schemaFields(draft.answers, draft.choices), true));
+  useEffect(() => {
+    if (ready && !backup.blocked) mirror();
+  }, [ready, draft, backup.blocked]);
   const onComplete = useContext(SectionBCompletion);
   const reported = useRef(false);
   useEffect(() => {
@@ -29,6 +46,7 @@ export function useSectionBValidation<T extends SectionBBatchDraft>(
     if (inFlight.current || disabled) return;
     const request = submissionFor(template, draft);
     if (!request) return;
+    backup.checkpoint();
     inFlight.current = true;
     setBusy(true);
     setFailedAnswers(null);
@@ -75,7 +93,7 @@ export function useSectionBValidation<T extends SectionBBatchDraft>(
         : draft.submitted && !busy ? <p>Modifie toutes les cases signalées avant de valider.</p> : null}
       <span aria-live="polite" aria-atomic="true" className="partieb-batch-target" onClick={disabled ? showMissing : undefined}>
         <button className="partieb-primary" type="button" disabled={disabled} onClick={submit}>
-          {busy ? "Socrato vérifie…" : failed ? "Réessayer" : <>{label} <span>({progress.count}/{progress.pending.length})</span></>}
+          {checking ? "Socrato vérifie…" : failed ? "Réessayer" : <>{label} <span>({progress.count}/{progress.pending.length})</span></>}
         </button>
       </span>
       {failed ? <button type="button" className="partieb-show-key" onClick={showKey}>Voir le corrigé</button> : null}
@@ -83,5 +101,5 @@ export function useSectionBValidation<T extends SectionBBatchDraft>(
         {draft.submitted ? "Repérer les corrections restantes" : "Repérer les cases vides"}
       </button>}
     </div>;
-  return { actions, busy, complete: progress.complete };
+  return { actions, backup: backup.status, busy, complete: progress.complete };
 }
