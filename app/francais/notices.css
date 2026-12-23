@@ -85,40 +85,66 @@
     box-shadow 0.18s,
     border-color 0.18s;
 }
+.fn-task:hover,
+.fn-task:focus-visible {
+  box-shadow: 0 5px 18px #12345721;
+  border-color: #4d8ded;
+}
 .fn-task.new {
   position: relative;
-  border-color: #6199ee;
-  background: linear-gradient(110deg, #4086ff12, #4086ff04), var(--fn-card);
-  box-shadow: 0 3px 16px #236ee51a;
+  --fn-ink: #162e4b;
+  --fn-muted: #61502b;
+  --fn-action: #10469b;
+  border-color: #d2a041;
+  background: linear-gradient(112deg, #fff6d9, #ffedb5 62%, #ffe097);
+  box-shadow:
+    inset 0 2px 0 #ffffffb3,
+    0 3px 0 #c49237,
+    0 7px 10px -3px #69450845,
+    0 13px 22px -9px #18294455;
+}
+.fn-task.new:hover,
+.fn-task.new:focus-visible {
+  border-color: #b47a14;
+  filter: brightness(1.025);
+}
+.fn-task.new .fn-badge {
+  color: #613c00;
+  background: #ffd46e;
+  box-shadow: inset 0 0 0 1px #daa333;
+}
+.fn-task.new .fn-icon {
+  color: #875707;
+  background: #fffaf0;
+  border: 1px solid #e8c576;
 }
 @media (prefers-reduced-motion: no-preference) {
   .fn-task.new::after {
     content: "";
     position: absolute;
-    inset: -1px;
-    border-radius: inherit;
+    border: 2px solid #e9a425;
+    box-shadow: 0 0 8px 2px #ffbc3e85;
     pointer-events: none;
-    animation: fn-new-echo 4.2s ease-out infinite;
+    animation: fn-new-echo 3.2s ease-out infinite;
   }
-  .fn-task.new:is(:hover, :focus-visible)::after {
-    animation: none;
+  .fn-task.new:focus-visible::after {
+    display: none;
   }
 }
 @keyframes fn-new-echo {
   0% {
-    box-shadow: 0 0 0 0 #387ef000;
+    inset: -1px;
+    border-radius: 18px;
+    opacity: 0;
   }
   20% {
-    box-shadow: 0 0 5px 2px #387ef033;
+    opacity: 0.72;
   }
-  82%, 100% {
-    box-shadow: 0 0 10px 8px #387ef000;
+  86%, 100% {
+    inset: -10px;
+    border-radius: 27px;
+    opacity: 0;
   }
-}
-.fn-task:hover,
-.fn-task:focus-visible {
-  box-shadow: 0 5px 18px #12345721;
-  border-color: #4d8ded;
 }
 .fn-task:focus-visible,
 .fn-list summary:focus-visible {
