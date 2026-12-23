@@ -9,7 +9,13 @@ export default async function StudentPage({
 }) {
   const student = await studentId();
   if (!student) redirect("/eleve");
-  const paper = await loadPaper((await params).id, student);
+  const paper = await loadPaper(
+    (await params).id,
+    student,
+    undefined,
+    false,
+    true,
+  );
   if (!paper) notFound();
   return <Atelier paper={paper} />;
 }

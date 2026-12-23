@@ -16,6 +16,9 @@ import {
   type Review,
 } from "../../lib/francais/model";
 import { illustrate } from "../../lib/francais/example";
+import { Autosave, starting } from "../../lib/francais/autosave";
+import { deviceFor } from "./device";
+import { Versions } from "./versions";
 import { service } from "./service";
 import { Icon } from "./icons";
 import { Rubric } from "./rubric";
@@ -149,6 +152,10 @@ export function Editor({
           }
         : null),
   );
+  const [saveView, showSave] = useState(starting);
+  const [simulate, setSimulate] = useState(false);
+  const backup = useRef<Autosave | null>(null);
+  const writing = !demo && !teacher && !paper.submitted;
   const [status, setStatus] = useState(
     demo ? "Exemple de classe" : paper.submitted ? "Texte remis" : "Enregistré",
   );
@@ -160,10 +167,12 @@ export function Editor({
     [attempt, count] = useState(paper.review ? 1 : 0);
   const editor = useRef<HTMLDivElement>(null),
     latest = useRef(initial),
-    saved = useRef(initial),
-    version = useRef(paper.version),
-    queue = useRef(Promise.resolve());
-  const editable = !sent && !teacher && !busy,
+    version = useRef(paper.version);
+  const editable =
+      !sent &&
+      !teacher &&
+      !busy &&
+      (!writing || (saveView.ready && !saveView.blocked && !saveView.dialog)),
     formative = paper.kind === "formative",
     grading = teacher && !paper.approved;
   useEffect(() => {
@@ -173,7 +182,67 @@ export function Editor({
   useEffect(() => {
     if (review) annotate(editor.current!, review.marks);
   }, [review?.marks, review]);
-  function change(next: Draft) {
+  // A controller belongs to one mounted pupil/task, never to the teacher's preview.
+  useEffect(() => {
+    if (demo || teacher) return;
+    let mounted = true;
+    const controller = new Autosave(
+      paper,
+      initial,
+      api,
+      deviceFor(paper),
+      (view) => {
+        if (!mounted) return;
+        showSave(view);
+        if (view.closed) {
+          send(true);
+          setStatus("Texte remis");
+        }
+      },
+    );
+    backup.current = controller;
+    void controller.start().then(() => {
+      if (mounted && !navigator.onLine) controller.connection(false);
+    });
+    const timer = setInterval(() => controller.tick(), 1000);
+    const online = () => controller.connection(true);
+    const offline = () => controller.connection(false);
+    const persist = () => {
+      if (controller.dirty) void controller.persist();
+    };
+    const visibility = () => {
+      if (document.visibilityState === "hidden") {
+        persist();
+        if (controller.dirty) void controller.flush().catch(() => {});
+      } else if (navigator.onLine && controller.dirty) online();
+    };
+    const guard = (e: BeforeUnloadEvent) => {
+      if (controller.dirty && !controller.submitted) {
+        persist();
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+    window.addEventListener("beforeunload", guard);
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", persist);
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+      persist();
+      window.removeEventListener("beforeunload", guard);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", persist);
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+    };
+    // Initial data is immutable for this editor. Changing paper requires a new key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function change(next: Draft, restoring = false) {
+    if (!restoring) backup.current?.edit(next);
     latest.current = next;
     setDraft(next);
     warn("");
@@ -192,56 +261,29 @@ export function Editor({
       html: clean(root).innerHTML,
     });
   }
-  function flush(submit = false) {
-    const current = latest.current;
-    const work = queue.current.then(async () => {
-      if (!submit && current === saved.current) return;
-      if (!demo) {
-        setStatus("Enregistrement…");
-        version.current = await api.save(
-          paper.id,
-          current,
-          version.current,
-          submit,
-        );
-        if (current === latest.current) setStatus("Enregistré");
-      }
-      saved.current = current;
-    });
-    queue.current = work.catch(() => {
-      setStatus("Non enregistré");
-    });
-    return work;
-  }
-  useEffect(() => {
-    if (demo || draft === initial) return;
-    const timer = setTimeout(() => {
-      void flush().catch((e) => warn(e.message));
-    }, 750);
-    const guard = (e: BeforeUnloadEvent) => {
-      if (latest.current !== saved.current) e.preventDefault();
-    };
-    window.addEventListener("beforeunload", guard);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("beforeunload", guard);
-    };
-    // flush serializes saves using refs and the paper is keyed by student and task.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft]);
   async function act(
-    action: "submit" | "check" | "approve" | "leave" | "save",
+    action: "submit" | "check" | "approve" | "leave" | "save" | "history",
   ) {
     if (busy) return;
     wait(true);
     warn("");
     ask(false);
     try {
-      if (!teacher) await flush(action === "submit");
+      const sync = backup.current;
+      if (action === "history") {
+        await sync?.history();
+        return;
+      }
+      if (sync && !sent) {
+        await sync.flush(action === "submit");
+        if (sync.dirty && !sync.submitted)
+          throw Error("La sauvegarde n’est pas terminée.");
+        version.current = sync.version;
+      }
       if (action === "leave") {
         onBack();
       }
-      if (action === "submit") {
+      if (action === "submit" && sync?.submitted) {
         rail.current?.scrollIntoView({ block: "nearest" });
         send(true);
         setStatus("Texte remis");
@@ -253,6 +295,7 @@ export function Editor({
               paper.id,
               teacher ? paper.student : "",
               version.current,
+              teacher ? undefined : paper.student,
             );
         setReview(result);
         count((v) => v + 1);
@@ -275,7 +318,11 @@ export function Editor({
       {((formative && !sent) || grading) && (
         <button
           className="fw-primary"
-          disabled={busy || !draft.text.trim()}
+          disabled={
+            busy ||
+            !draft.text.trim() ||
+            (writing && (!saveView.ready || saveView.blocked))
+          }
           onClick={() => act("check")}
         >
           ✦　{grading ? "Corriger avec Socrato" : "Vérifier mon texte"}
@@ -293,7 +340,11 @@ export function Editor({
       {!formative && !teacher && !sent && (
         <button
           className="fw-primary"
-          disabled={busy || !draft.text.trim()}
+          disabled={
+            busy ||
+            !draft.text.trim() ||
+            (writing && (!saveView.ready || saveView.blocked))
+          }
           onClick={() => ask(true)}
         >
           <Icon name="send" />
@@ -325,19 +376,61 @@ export function Editor({
                 : "Correction"
               : paper.kind}
         </b>
-        <div aria-live="polite">
-          {status === "Non enregistré" ? (
-            <button onClick={() => act("save")}>Réessayer</button>
-          ) : (
-            <Icon name="check" size={17} />
-          )}{" "}
-          {teacher ? "Copie remise" : status}
+        <div
+          aria-live="polite"
+          className={"fw-save " + (writing && !sent ? saveView.tone : "ok")}
+        >
+          <Icon
+            name={
+              !writing || sent || saveView.tone === "ok" ? "check" : "clock"
+            }
+            size={17}
+          />
+          <span>
+            {teacher
+              ? "Copie remise"
+              : writing && !sent
+                ? saveView.message
+                : status}
+          </span>
+          {writing && !sent && saveView.retry && (
+            <button disabled={busy} onClick={() => act("save")}>
+              Réessayer
+            </button>
+          )}
         </div>
+        {writing && !sent && (
+          <button
+            className="fw-show-history"
+            disabled={busy || !saveView.ready || saveView.blocked}
+            aria-label="Historique des versions"
+            title="Historique des versions"
+            onClick={() => act("history")}
+          >
+            <Icon name="clock" size={18} />
+            <span>Versions</span>
+          </button>
+        )}
         <button disabled={busy} onClick={() => act("leave")}>
           <Icon name="back" size={19} />
           Retour
         </button>
       </header>
+      {api.simulateOffline && writing && !sent && (
+        <div className="fw-test-network">
+          Démo locale · Serveur simulé{" "}
+          <button
+            onClick={() => {
+              warn("");
+              api.simulateOffline?.(!simulate);
+              setSimulate(!simulate);
+              backup.current?.connection(simulate);
+            }}
+          >
+            {simulate ? "Rétablir la connexion" : "Simuler une panne"}
+          </button>
+        </div>
+      )}
       <main className="fw-main">
         <section className="fw-task">
           <i>
@@ -538,6 +631,21 @@ export function Editor({
           )}
         </aside>
       </main>
+      {saveView.dialog && !sent && (
+        <Versions
+          dialog={saveView.dialog}
+          current={draft}
+          genre={paper.genre}
+          choose={(choice) => {
+            const next = backup.current!.choose(choice);
+            warn("");
+            if (choice) {
+              restore(editor.current!, next.html, next.text);
+              change(next, true);
+            }
+          }}
+        />
+      )}
       {confirm && (
         <div className="fw-overlay">
           <section role="dialog" aria-modal="true" aria-label="Confirmation">

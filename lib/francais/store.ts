@@ -61,12 +61,15 @@ export async function loadPaper(
   student: string,
   owner?: string,
   withPdf = false,
+  device = false,
 ) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const sql = getSocratoDatabase();
   const [row] = await sql<(Paper & { file?: Buffer })[]>`
  select t.id,t.title,t.instructions,t.genre,t.kind,t.dossier is not null as pdf,
  ${withPdf ? sql`t.dossier` : sql`null`} as file,c.student_id as student,c.version,
+ (extract(epoch from c.saved_at)*1000)::float8 as "savedAt",
+ ${device && !owner ? sql`case when c.submitted_at is null then c.device_key end` : sql`null`} as "deviceKey",
  c.submitted_at is not null as submitted,c.approved_at is not null as approved,c.draft,
  case when t.kind='formative' or c.approved_at is not null or ${!!owner} then c.review end as review,
  (c.review is not null and (t.kind='formative' or c.approved_at is not null or ${!!owner})) as reviewed

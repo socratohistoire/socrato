@@ -6,7 +6,7 @@ export function Atelier({ paper }: { paper: Paper }) {
   const router = useRouter();
   return (
     <Editor
-      key={paper.id}
+      key={JSON.stringify([paper.id, paper.student])}
       paper={paper}
       onBack={() => {
         router.push("/eleve/tableau-de-bord");

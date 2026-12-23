@@ -1,19 +1,34 @@
 import type { Service } from "../../lib/francais/model";
 async function request<T>(body: object): Promise<T> {
   const upload = body instanceof FormData;
-  const response = await fetch("/api/francais", {
-    method: "POST",
-    headers: upload
-      ? { "x-socrato-writing": "1" }
-      : { "x-socrato-writing": "1", "Content-Type": "application/json" },
-    body: upload ? body : JSON.stringify(body),
-  });
-  const result = await response.json().catch(() => null);
-  if (!response.ok || result === null)
-    throw new Error(
-      result?.error || "Impossible de joindre Socrato. Réessayez.",
-    );
-  return result;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(
+    () => controller.abort(),
+    upload
+      ? 60000
+      : "action" in body && body.action === "correct"
+        ? 90000
+        : 15000,
+  );
+  try {
+    const response = await fetch("/api/francais", {
+      signal: controller.signal,
+      method: "POST",
+      headers: upload
+        ? { "x-socrato-writing": "1" }
+        : { "x-socrato-writing": "1", "Content-Type": "application/json" },
+      body: upload ? body : JSON.stringify(body),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result === null)
+      throw Object.assign(
+        new Error(result?.error || "Impossible de joindre Socrato. Réessayez."),
+        { status: response.status },
+      );
+    return result;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 export const service: Service = {
   refresh: () => request({ action: "refresh" }),
@@ -24,10 +39,11 @@ export const service: Service = {
     return request(data);
   },
   read: (id, student) => request({ id, student, action: "read" }),
-  save: (id, draft, version, submit) =>
-    request({ id, draft, version, action: submit ? "submit" : "save" }),
-  correct: (id, student, version) =>
-    request({ id, student, version, action: "correct" }),
+  backups: (id, pupil) => request({ action: "backups", id, pupil }),
+  save: (id, draft, version, submit, pupil) =>
+    request({ id, draft, version, pupil, action: submit ? "submit" : "save" }),
+  correct: (id, student, version, pupil) =>
+    request({ id, student, version, pupil, action: "correct" }),
   approve: (id, student, version, review) =>
     request({ id, student, version, review, action: "approve" }),
   pdf: (id) => "/api/francais?pdf=" + encodeURIComponent(id),

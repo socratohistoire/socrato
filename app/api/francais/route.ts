@@ -113,6 +113,7 @@ type Data = {
   action: string;
   id: string;
   student?: string;
+  pupil?: string;
   version: number;
   draft: Draft;
   review: Review;
@@ -135,6 +136,7 @@ export async function POST(req: Request) {
       action,
       id,
       student: target,
+      pupil,
       version,
       draft,
       review,
@@ -147,17 +149,42 @@ export async function POST(req: Request) {
     if (target && !owner) return fail();
     const student = target || (await studentId());
     if (!student || typeof student !== "string") return fail();
+    // Never apply a delayed write to another pupil after a session switch.
+    if (!owner && pupil !== student)
+      return fail(
+        "Ta session a changé. Reconnecte-toi avec ton code pour synchroniser ce brouillon.",
+        403,
+      );
     const paper = await loadPaper(id, student, owner ?? undefined);
     if (!paper) return fail();
     if (action === "read" && owner) return ok(paper);
-    if (paper.version !== version) return conflict();
     const sql = getSocratoDatabase();
+    if (action === "backups" && !owner) {
+      const history = paper.submitted
+        ? []
+        : await sql`
+        select draft,(extract(epoch from saved_at)*1000)::float8 as at
+        from socrato.writing_versions where task_id=${id} and student_id=${student}
+        order by version desc limit 5`;
+      return ok({
+        draft: paper.draft,
+        version: paper.version,
+        submitted: paper.submitted,
+        savedAt: paper.savedAt,
+        history,
+      });
+    }
+    if (paper.version !== version) return conflict();
     if (action === "submit" || action === "save") {
       const submit = action === "submit";
+      if (!validDraft(draft))
+        return fail(
+          "Texte ou mise en forme trop volumineux pour le serveur.",
+          413,
+        );
       if (
         owner ||
         paper.submitted ||
-        !validDraft(draft) ||
         (submit && (paper.kind !== "sommative" || !draft.text.trim()))
       )
         return fail();

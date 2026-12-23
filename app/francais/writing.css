@@ -1043,3 +1043,193 @@
     min-width: 29px;
   }
 }
+
+/* Sauvegarde du brouillon */
+.fw-top .fw-save svg {
+  flex: none;
+}
+.fw-top .fw-save.offline,
+.fw-top .fw-save.error {
+  color: #ffe4a6;
+}
+.fw-top .fw-save button {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.fw-top .fw-show-history {
+  border: 1px solid #ffffff55;
+  border-radius: 10px;
+  padding: 7px 10px;
+  gap: 6px;
+  font-size: 14px;
+}
+.fw-show-history:hover,
+.fw-show-history:focus-visible {
+  background: #ffffff23;
+}
+.fw-history {
+  margin: auto;
+  padding: 24px;
+  width: min(915px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  border: 1px solid #cbdaeb;
+  border-radius: 20px;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 18px 55px #091a4166;
+  overflow: auto;
+}
+.fw-history::backdrop {
+  background: #071a3d88;
+}
+.fw-history h2,
+.fw-history footer,
+.fw-history label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fw-history h2 {
+  font-size: 23px;
+  line-height: 1.18;
+  font-weight: 700;
+}
+.fw-history p {
+  color: var(--muted);
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.fw-history select {
+  padding: 8px 10px;
+  max-width: 100%;
+  border-radius: 9px;
+  background: #eef5ff;
+  color: #15396a;
+  border: 1px solid #b7cce9;
+}
+.fw-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 18px;
+}
+.fw-compare section {
+  border-radius: 14px;
+  border: 1px solid #cddbec;
+  overflow: hidden;
+}
+.fw-compare section + section {
+  border-color: #99baf0;
+}
+.fw-compare h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #edf3fd;
+  margin: 0;
+  padding: 10px 15px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fw-compare h3 small {
+  font-size: 12px;
+  color: #4f6683;
+}
+.fw-compare-text {
+  white-space: pre-wrap;
+  padding: 14px;
+  max-height: 40vh;
+  overflow: auto;
+  font:
+    16px/1.6 Georgia,
+    serif;
+}
+.fw-page .fw-compare-text p {
+  color: inherit;
+  margin: 0 0 0.8em;
+}
+.fw-compare-text h2 {
+  display: block;
+}
+.fw-compare-text ul,
+.fw-compare-text ol {
+  padding-left: 1.6em;
+  list-style: revert;
+}
+.fw-compare details,
+.fw-compare section > p {
+  padding: 10px 15px;
+}
+.fw-compare summary {
+  cursor: pointer;
+  color: #104ea9;
+  font-weight: 600;
+}
+.fw-history footer {
+  justify-content: flex-end;
+}
+.fw-history footer button {
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+.fw-history footer .fw-primary {
+  background: #195cd9;
+  color: white;
+  width: auto;
+  margin: 0;
+}
+.fw-test-network {
+  background: #e2edff;
+  color: #274767;
+  font-size: 13px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.fw-test-network button {
+  color: #12448e;
+  text-decoration: underline;
+  font-weight: 700;
+}
+@media (max-width: 1180px) {
+  .fw-top > span {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .fw-top > b,
+  .fw-top .fw-show-history span {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .fw-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fw-history {
+    padding: 15px;
+  }
+  .fw-compare-text {
+    max-height: 23vh;
+  }
+  .fw-top {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .fw-top button:first-child {
+    height: 44px;
+    margin-right: auto;
+  }
+  .fw-top .fw-save {
+    order: 5;
+    width: 100%;
+    justify-content: center;
+    padding: 0 8px 7px;
+  }
+}

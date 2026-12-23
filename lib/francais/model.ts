@@ -13,6 +13,14 @@ export type Task = {
   pdf: boolean;
 };
 export type Draft = { plan: string[]; text: string; html: string };
+export type Snapshot = { draft: Draft; at: number };
+export type BackupState = {
+  version: number;
+  submitted: boolean;
+  draft: Draft | null;
+  savedAt: number;
+  history: Snapshot[];
+};
 export type Mark = {
   criterion: number;
   quote: string;
@@ -34,7 +42,12 @@ export type Copy = {
 };
 export type Assignment = Task & { group: string; copies: Copy[] };
 export type Paper = Task &
-  Copy & { draft: Draft | null; review: Review | null };
+  Copy & {
+    deviceKey?: string;
+    savedAt?: number;
+    draft: Draft | null;
+    review: Review | null;
+  };
 export type Notice = Pick<
   Paper,
   | "id"
@@ -73,16 +86,24 @@ export type Input = Omit<Task, "id" | "pdf"> & {
   file?: File;
 };
 export type Service = {
+  simulateOffline?: (offline: boolean) => void;
   refresh?: () => Promise<{ tasks: Assignment[] }>;
   assign: (input: Input) => Promise<Assignment[]>;
   read: (id: string, student: string) => Promise<Paper>;
+  backups: (id: string, pupil: string) => Promise<BackupState>;
   save: (
     id: string,
     draft: Draft,
     version: number,
     submit: boolean,
+    pupil: string,
   ) => Promise<number>;
-  correct: (id: string, student: string, version: number) => Promise<Review>;
+  correct: (
+    id: string,
+    student: string,
+    version: number,
+    pupil?: string,
+  ) => Promise<Review>;
   approve: (
     id: string,
     student: string,
@@ -151,16 +172,19 @@ export function languageScores(counts: number[], length: number) {
     [1, 3, 5, 7, 8, 10, 12, 14, 16, 18, 19, 21, 22, 23, Infinity],
   ].map((limits, i) => scales[i + 2][limits.findIndex((n) => counts[i] <= n)]);
 }
-export function validDraft(d: Draft) {
+export function validLocalDraft(d: Draft) {
   return (
     d &&
     typeof d.text === "string" &&
-    d.text.length <= 30000 &&
     typeof d.html === "string" &&
-    d.html.length <= 150000 &&
     Array.isArray(d.plan) &&
     d.plan.length === 8 &&
     d.plan.every((p) => typeof p === "string" && p.length <= 1500)
+  );
+}
+export function validDraft(d: Draft) {
+  return (
+    validLocalDraft(d) && d.text.length <= 30000 && d.html.length <= 150000
   );
 }
 export function validReview(r: Review, text: string) {
