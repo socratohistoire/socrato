@@ -26,7 +26,7 @@ export const guidance: Record<SectionBTemplate, Record<string, { why: string; va
     metal: { why: "Le courant permet de transformer l’oxyde en métal.", variant: "Ils fabriquent de l’alu." },
     sector: { why: "La pulperie transforme les billots en pâte destinée au papier.", variant: "Ils font de la pâte à papier." },
     transport: { why: "Le courant transporte les troncs jusqu’à l’usine.", variant: "Ils laissent descendre les billots sur la rivière." },
-    market: { why: "La valeur des ventes à ce pays dépasse celle des autres destinations.", variant: "Les USA." },
+    market: { why: "La quantité exportée vers ce pays est la plus élevée du tableau.", variant: "Les USA." },
   },
   "revendications-femmes": {
     object: { why: "Le droit de vote et les droits civils font partie d’un mouvement plus large.", variant: "La lutte pour les droits des femmes." },

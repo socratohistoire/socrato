@@ -279,3 +279,47 @@ test("B — le dossier permet de repérer une échelle fausse même sans paire r
     assert.equal(result.finance.correct,correct);
   }
 });
+
+test("B — distinguer absence de réponse, courant manquant et donnée secondaire inexacte", async () => {
+  const result = await analyzeSectionBBatch({ template:"boers", round:2, answers:{ object:"Je ne sais pas.", ideologies:"les impérialistes" } },
+    "test",env,async()=>response({
+      object:{...cell(false),controle:"manque"},
+      ideologies:{...cell(false),controle:"manque",verdict:"incomplet",juste:"les impérialistes"},
+    }));
+  assert.equal(result.object.verdict,"errone");
+  assert.match(result.object.message,/document 6/);
+  assert.match(result.ideologies.message,/document 8/);
+  assert.doesNotMatch(result.ideologies.message,/nationalis/i);
+  const answers={finance:"Les emprunts de la Victoire totalisent 756 milliards de dollars."};
+  const graded=await analyzeSectionBBatch({template:"premiere-guerre-mondiale",round:2,answers},"test",env,async()=>response({
+    finance:{...cell(true,"Les emprunts de la Victoire"),donnees:[{document:5,nature:"montant",eleve:"756 milliards de dollars",source:"756 millions de dollars"}]}
+  }));
+  assert.equal(graded.finance.verdict,"incomplet");
+  assert.equal(graded.finance.correct,false);
+});
+
+test("B — en reprise, un exemple de réponse ne doit pas contredire une précision acquise", async () => {
+  const result=await analyzeSectionBBatch({template:"premiere-guerre-mondiale",round:2,
+    answers:{finance:"Les emprunts de guerre."},context:{participation:"Payer son impôt sur le revenu."}},
+    "test",env,async()=>response({finance:{...cell(false),indice:"Quel financement correspond au geste déjà validé ?"}}));
+  assert.equal(result.finance.correct,false);
+});
+
+test("B — l’indice demande le conflit sans le nommer et cible seulement la quantité fausse", async () => {
+  const boers = await analyzeSectionBBatch({template:"boers",round:2,answers:{object:"Une guerre en Afrique"}},
+    "test",env,async()=>response({object:{...cell(false),indice:"Document 6 — Quel conflit oppose les Britanniques aux Boers ?"}}));
+  assert.doesNotMatch(boers.object.message,/Boer/i);
+  assert.match(boers.object.message,/document 6/);
+  const market = await analyzeSectionBBatch({template:"deuxieme-industrialisation",round:2,answers:{market:"États-Unis, 148 000 tonnes"}},
+    "test",env,async()=>response({market:{...cell(false),juste:"États-Unis",erreur:"148 000 tonnes",indice:"Quel pays est en tête ?"}}));
+  assert.match(market.market.message,/quantité.*document 9/);
+  assert.doesNotMatch(market.market.message,/Quel pays/);
+});
+
+test("B — même équivalence pour le clergé catholique dans la grille et dans le schéma", async () => {
+  const answers = {object:"le clergé catholique"};
+  const result=await analyzeSectionBBatch({template:"eglise-catholique",round:2,answers},"test",env,async()=>response({
+    object:{...cell(false),controle:"manque",verdict:"incomplet",juste:answers.object}
+  }));
+  assert.equal(result.object.verdict, "juste");
+});

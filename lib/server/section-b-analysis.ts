@@ -84,7 +84,8 @@ Attribue un seul verdict par case. Les exemples illustrent des sens, jamais des 
 - incomplet : une idée pertinente est juste, mais une précision obligatoire manque. Exemple : des tensions sans identifier les deux groupes dans la case sur l’unité du Canada. Une réponse imprécise sans idée pertinente ne suffit pas.
 - errone : contresens, contradiction, mauvaise période, hors sujet ou absence d’idée juste. Une affirmation fausse qui contredit la bonne idée prime sur le mot attendu. « La conscription est volontaire » est erroné. Distingue soigneusement ce que l’élève affirme de ce qu’il nie ou cite.
 - ambigu : uniquement si deux lectures plausibles changent le verdict. Pose une question ouverte qui les départage. Une omission claire reste incomplète et une erreur explicite reste erronée.
-Aucun verdict incomplet ne valide la case. Pour object, distinguer un phénomène partiellement identifié d’une réponse hors sujet. Ne donne aucun point dans le texte de rétroaction.
+Barème de section B. Pour object et chaque élément central, le sens attendu conservé avec une approximation, une inexactitude secondaire ou une omission donne incomplet. Un contresens sur le fond donne errone. Pour les précisions, seul juste compte. Aucun verdict incomplet ne valide la case. Une absence manifeste de contenu (« je ne sais pas », ponctuation seule, numéro de document seul) donne errone avec controle=manque et sans citation. Réserve ambigu aux véritables hésitations de sens.
+Ne demande jamais un but si la question demande seulement de décrire une mesure. Si un seul des deux courants est nommé, oriente vers le document de l'autre courant. Si le pays de départ est faux, évalue indépendamment un événement exact du pays illustré, sans lui imputer deux fois l'erreur. Ne donne aucun point dans le texte de rétroaction.
 Pour incomplet, juste doit obligatoirement contenir le passage pertinent, mot pour mot. Pour une contradiction, sépare les deux passages. Par exemple, dans « La conscription est volontaire », juste vaut « conscription » et erreur vaut « volontaire ». Dans erreur, recopie uniquement le passage exact qui est faux. Ne cite jamais comme faux un passage simplement incomplet. Pour chaque verdict juste, juste DOIT contenir l’extrait décisif de copieEleve[id] mot pour mot, erreur est vide. Ne corrige jamais la langue dans ces citations. Si une idée n’est pas écrite, ne la valide pas.
 Au premier tour, pour une réponse incomplète, guide uniquement sur ce qui manque. Pour une erreur, invite à revoir seulement l’idée fausse. Dans indice, pose une question brève en français, au tutoiement, orientée vers un détail précis d’un document pertinent quand c’est utile. Ne livre pas la solution, même dans un indice comme le nom du composé qui contient celui du métal demandé. Ne répète pas la citation déjà affichée. Utilise seulement les numéros de documents fournis pour cette case. Ne demande ni de refaire le schéma ni de citer les documents. Si un autre moyen ou groupe recevable est choisi, évite de renvoyer à un document sur un autre cas. Même au deuxième tour, formule un indice en cas de difficulté. Une seule question ouverte, jamais oui/non. Si tu utilises un document, commence par « Document 2 — » avec son numéro visible. Indique un détail à observer plutôt que la réponse. Laisse indice vide pour une réponse juste.
 ${pedagogicalCheck}
@@ -103,7 +104,7 @@ const cellSchema = {
 function fieldHint(request: BatchRequest, id: string) {
   const { template, answers, context } = request;
   if (template === "premiere-guerre-mondiale" && id === "participation" && /imp[oô]t|fiscal|taxe/i.test(answers.finance ?? context?.finance ?? ""))
-    return "Tu as choisi un moyen fiscal. Quel geste les contribuables doivent-ils faire pour participer à ce financement ?";
+    return "Comment les contribuables participent-ils au financement que tu as choisi ?";
   if (template === "migrations" && id === "famine" && !/irland/i.test(answers.transatlantic ?? context?.transatlantic ?? ""))
     return "Quel événement des années 1840 a pu pousser les habitants du pays que tu as nommé à partir ?";
   return (SECTION_B_HINTS[template] as Record<string, string>)[id];
@@ -140,6 +141,37 @@ function givesAnswer(template: SectionBTemplate, id: string, hint: string, answe
   });
 }
 
+// Certaines relances doivent demander exactement le renseignement de la case.
+// Ex. nommer la substance de départ ne répond pas à « Quel métal produit-on ? ».
+function selectHint(request: BatchRequest, id: string, allowed: number[], hint: string,
+  kept: string, wrong: string, verdict?: SectionBVerdict) {
+  const { template, answers } = request;
+  const fallback = fieldHint(request, id);
+  const known = normalizeSectionBAnswer(alignQuoteToSource(answers[id], kept.trim()) ?? "");
+  if (template === "boers" && id === "ideologies" && verdict === "incomplet") {
+    const doc = /imperiali/.test(known) ? 8 : /nationalis/.test(known) ? 1 : null;
+    if (doc) return "Quel autre courant d’idées reconnais-tu dans les propos de l’auteur du document " + doc + " ?";
+  }
+  if (template === "deuxieme-industrialisation" && id === "market" && /\d/.test(wrong)
+      && /etats unis|\busa\b/.test(known))
+    return "Quelle quantité en tonnes lis-tu sur la ligne de ce pays dans le document 9 ?";
+  if (template === "premiere-guerre-mondiale" && id === "tension") {
+    if (verdict === "incomplet" && /tension|conflit|divis|desaccord|chicane/.test(known) && !/franc|angl/.test(known))
+      return "Quels sont les deux groupes du document 4 entre lesquels ce désaccord se manifeste ?";
+    return fallback;
+  }
+  if (template === "politique-nationale" && id === "trade" && verdict === "incomplet"
+      && /ble|cereale|grain/.test(known) && !/\b(est|ouest)\b/.test(known))
+    return "De quelle région part cette marchandise dans le document 9 et où est-elle acheminée ?";
+  if (id === "object" || (template === "boers" && ["imperialists", "nationalists"].includes(id))
+    || (template === "deuxieme-industrialisation" && ["energy", "metal", "sector"].includes(id))
+    || (template === "migrations" && id === "us_destination")
+    || (template === "premiere-guerre-mondiale" && id === "recruitment")
+    || (template === "politique-nationale" && id === "railway")
+    || !safeQuestion(hint, allowed) || givesAnswer(template, id, hint, answers[id])) return fallback;
+  return hint;
+}
+
 function parseReviews(payload: unknown, request: BatchRequest, documents: { number: number; content: string }[]): Record<string, SectionBReview> {
   const response = payload as { status?: string; output?: { content?: { type: string; text?: string }[] }[] };
   const text = response.output?.flatMap(item => item.content ?? []).find(c => c.type === "output_text")?.text;
@@ -152,8 +184,8 @@ function parseReviews(payload: unknown, request: BatchRequest, documents: { numb
     if (!cellSchema.properties.verdict.enum.includes(cell?.verdict) || ![cell.indice, cell.juste, cell.erreur].every(s => typeof s === "string")) throw new Error("invalid_cell");
     const answer = request.answers[id];
     // Comparaison de la réponse entière seulement. Les cases liées dépendent aussi du choix précédent.
-    const linked = (request.template === "migrations" && id === "famine")
-      || (request.template === "premiere-guerre-mondiale" && id === "participation");
+    const linked = (request.template === "migrations" && (id === "famine" || (id === "transatlantic" && request.context?.famine)))
+      || (request.template === "premiere-guerre-mondiale" && (id === "participation" || (id === "finance" && request.context?.participation)));
     const variants = [...sectionBCriterion(request.template,id).variantes, guidance[request.template][id].variant,
       ...(SECTION_B_ACCEPTED_ANSWERS[request.template] as Record<string,readonly string[]>)[id]];
     const normalized = normalizeSectionBAnswer(answer);
@@ -162,6 +194,7 @@ function parseReviews(payload: unknown, request: BatchRequest, documents: { numb
       Object.assign(cell, { controle: "equivalent", verdict: "juste", juste: answer, erreur: "", indice: "" });
     }
     const allowed = sectionBCriterion(request.template, id).documents;
+    const primary = id === "object" || branches[request.template].some(([center]) => id === center);
     const issue = findNumericError(answer, documents.filter(doc => allowed.includes(doc.number)), cell.donnees, answer);
     if (issue) {
       const keep = alignQuoteToSource(answer, cell.juste.trim()) ?? "";
@@ -169,9 +202,14 @@ function parseReviews(payload: unknown, request: BatchRequest, documents: { numb
       if (keep && !keep.includes(issue.quote) && !issue.quote.includes(keep)) {
         elements.unshift({ correct: true, quote: keep, message: "" });
       }
-      return [id, { verdict: "errone" as const, numericMismatch: true, correct: false, elements, message: issue.message }];
+      // Une donnée secondaire fausse ne retire pas tout le crédit d'une idée centrale reconnue.
+      const partial = primary && elements.length === 2 && (cell.verdict === "juste" || cell.verdict === "incomplet");
+      return [id, { verdict: partial ? "incomplet" as const : "errone" as const, numericMismatch: true, correct: false, elements, message: issue.message }];
     }
-    const disputed = !consistentCheck(cell.controle, cell.verdict);
+    // Une case dépourvue de contenu ne présente pas deux interprétations plausibles.
+    const noContent = /^[\s.?!…—-]+$/u.test(answer) || /^(?:je (?:ne )?sais (?:pas|rien)|j ?sais pas|aucune idee|aucune reponse|(?:doc|document) [0-9]+|ok|tout ce qui est ecrit|on a vu ca en classe)$/.test(normalized);
+    if (noContent) Object.assign(cell, { verdict: "errone", controle: "manque", juste: "", erreur: "", indice: "" });
+    const disputed = !noContent && !consistentCheck(cell.controle, cell.verdict);
     if (disputed) Object.assign(cell, { verdict: "ambigu", juste: "", erreur: "", indice: "" });
     // Un exemple du corrigé ne peut pas servir de preuve dans la copie.
     const matched = alignQuoteToSource(answer, cell.juste.trim());
@@ -183,24 +221,18 @@ function parseReviews(payload: unknown, request: BatchRequest, documents: { numb
     const clarify = cell.verdict === "ambigu";
     const verdict = cell.verdict === "ambigu" ? undefined : cell.verdict;
     const correct = verdict === "juste";
-    const hint = cell.indice.trim();
-    const fallback = fieldHint(request, id);
-    const useFallback = !safeQuestion(hint, allowed) || givesAnswer(request.template, id, hint, answer);
-    // Les cartes ne portent pas les noms recherchés. Éviter aussi de suggérer la
-    // réponse sur les tensions lorsque les deux groupes manquent.
-    const needsMapRecall = (request.template === "migrations" && id === "us_destination")
-      || (request.template === "politique-nationale" && id === "railway");
-    const generalTension = request.template === "premiere-guerre-mondiale" && id === "tension"
-      && !/fran[çc]|angl/i.test(answer);
-    const message = correct ? "" : disputed ? "Comment préciserais-tu cette idée dans tes mots ?" : (needsMapRecall || generalTension || useFallback ? fallback : hint);
+    const message = correct ? "" : selectHint(request, id, allowed, disputed ? "" : cell.indice.trim(),
+      cell.juste, cell.erreur, verdict);
     // Les citations affichées doivent être des passages réellement écrits par l’élève.
     const keep = alignQuoteToSource(answer, cell.juste.trim()) ?? "";
     const wrong = alignQuoteToSource(answer, cell.erreur.trim()) ?? "";
     let elements = [{ correct, quote: correct ? answer : wrong, message }];
-    if (verdict === "incomplet") {
+    if (verdict === "incomplet" && primary && keep && wrong && !keep.includes(wrong) && !wrong.includes(keep)) {
+      elements = [{ correct: true, quote: keep, message: "" }, { correct: false, quote: wrong, message }];
+    } else if (verdict === "incomplet") {
       // Ici il manque une idée, sans contresens. Ne jamais citer le passage vrai comme erreur.
       elements = [{ correct: true, quote: keep || answer.trim(), message: "" }, { correct: false, quote: "", message }];
-    } else if (verdict === "errone") {
+    } else if (verdict === "errone" && !noContent) {
       if (keep && wrong && !keep.includes(wrong) && !wrong.includes(keep)) {
         elements = [{ correct: true, quote: keep, message: "" }, { correct: false, quote: wrong, message }];
       } else {

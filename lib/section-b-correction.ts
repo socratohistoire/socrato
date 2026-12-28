@@ -1,7 +1,7 @@
 import type { SectionBAnswerReview } from "./section-b-validation.ts";
 export type SectionBVerdict = "juste" | "incomplet" | "errone";
 export type SectionBReview = Omit<SectionBAnswerReview, "answers"> & { verdict?: SectionBVerdict; clarify?: boolean; numericMismatch?: boolean };
-export type SectionBCorrection = { answer: string; retryUsed: boolean; review?: SectionBReview; selfCheck?: boolean };
+export type SectionBCorrection = { answer: string; retryUsed: boolean; firstVerdict?: SectionBVerdict | null; retryPending?: boolean; review?: SectionBReview; selfCheck?: boolean };
 export type SectionBCorrections = Record<string, SectionBCorrection>;
 
 export function createSectionBCorrections(answers: Readonly<Record<string, string>>): SectionBCorrections {
@@ -26,6 +26,10 @@ export function restoreSectionBCorrectionProgress(raw: unknown, submitted: unkno
     const entry = candidate as Record<string, unknown>;
     if (typeof entry.answer !== "string" || !entry.answer.trim() || typeof entry.retryUsed !== "boolean") continue;
     const restored: SectionBCorrection = { answer: entry.answer.slice(0, maxLength), retryUsed: entry.retryUsed };
+    if (entry.firstVerdict === null || entry.firstVerdict === "juste" || entry.firstVerdict === "incomplet" || entry.firstVerdict === "errone") {
+      restored.firstVerdict = entry.firstVerdict;
+    }
+    if (entry.retryPending === true) restored.retryPending = true;
     const review = entry.review as SectionBReview | undefined;
     if (entry.selfCheck === true) restored.selfCheck = true;
     else if (review && typeof review.correct === "boolean" && typeof review.message === "string"

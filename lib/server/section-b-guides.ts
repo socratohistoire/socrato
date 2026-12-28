@@ -69,7 +69,7 @@ export const SECTION_B_RUBRICS: Rubrics = {
       exempleErrone: "Les manufactures disparaissent le long du canal de Lachine.",
       facultatif: "Chiffres ou explication du mécanisme douanier.",
     }, "Plus de manufactures le long du canal", "L’industrie textile prend de l’ampleur"),
-    tariff: accept([2], POLITIQUE_NATIONALE_ANSWERS.tariff, {
+    tariff: accept([2], "La hausse des tarifs sur les importations suffit. Les produits venus de l’étranger désignent les importations. Le but et les taux ne sont pas demandés.", {
       exempleIncomplet: "Des taxes.",
       exempleErrone: "Le gouvernement abolit les droits de douane pour encourager les importations.",
       facultatif: "Taux précis et produits cités si la mesure est claire.",
@@ -127,7 +127,7 @@ export const SECTION_B_RUBRICS: Rubrics = {
       exempleIncomplet: "Les religieuses.",
       exempleErrone: "Le gouvernement fédéral.",
       facultatif: "Nom d’un évêque ou d’une communauté.",
-    }, "L’Église catholique romaine", "L’Église du Québec"),
+    }, "L’Église catholique romaine", "L’Église du Québec", "Le clergé catholique", "Clergé catholique"),
     ultramontanism: accept([1], "Identifier l’ultramontanisme ou décrire correctement la primauté religieuse sans exiger le terme savant.", {
       exempleIncomplet: "L’Église a une grande influence.",
       exempleErrone: "Selon ce courant, l’État dirige l’Église et commande au pape.",
@@ -148,7 +148,7 @@ export const SECTION_B_RUBRICS: Rubrics = {
       exempleErrone: "Les institutions se divisent uniquement selon la langue.",
       facultatif: "Nom du conseil ou des deux confessions si la séparation religieuse est claire.",
     }, "Chaque confession a ses propres écoles", "Les écoles sont séparées selon la religion"),
-    education: accept([10], "Une responsabilité concrète dans l’enseignement ou l’encadrement des écoles.", {
+    education: accept([10], "Une responsabilité concrète dans l’enseignement ou l’encadrement des écoles. Donner des cours suffit. Si le mot « enseignement » seul peut désigner le domaine ou l’action, demander une précision sans décompter un essai.", {
       exempleIncomplet: "Elle est présente dans les écoles.",
       exempleErrone: "L’Église interdit l’enseignement religieux dans les écoles catholiques.",
       facultatif: "Noms d’établissements et autres responsabilités.",
@@ -291,7 +291,7 @@ export const SECTION_B_RUBRICS: Rubrics = {
       exempleErrone: "L’or extrait de la mine Siscoe.",
       facultatif: "Formule chimique, nom de la compagnie ou procédé.",
     }, "Aluminium", "Al", "Aluminum"),
-    sector: accept([2, 4, 9], "Secteur de la pâte à papier ou de la fabrication de papier. Une scierie seule ne convient pas.", {
+    sector: accept([2, 4, 9], "Secteur de la pâte à papier ou du papier. Le bois seul identifie la bonne ressource sans préciser le secteur (incomplet). Une scierie seule est incorrecte.", {
       exempleIncomplet: "L’industrie forestière.",
       exempleErrone: "La seule industrie visée est le sciage des planches.",
       facultatif: "Nom d’entreprise et énumération des produits.",
@@ -301,7 +301,7 @@ export const SECTION_B_RUBRICS: Rubrics = {
       exempleErrone: "On achemine ces billots par avion à la Belgo.",
       facultatif: "Nom drave si le transport par le courant est décrit, nom du cours d’eau.",
     }, "La drave", "Le flottage du bois", "Les billots descendent la rivière jusqu’à l’usine"),
-    market: accept([9], "Nom du pays en tête du tableau. Le montant seul ou le continent sont insuffisants.", {
+    market: accept([9], "Pays dont le tonnage est le plus élevé. Si seul le nombre est faux, conserve le pays juste et demande uniquement de relire la quantité en tonnes.", {
       exempleIncomplet: "L’Amérique du Nord.",
       exempleErrone: "Le Royaume-Uni.",
       facultatif: "Quantité, calcul du pourcentage ou rang des autres pays.",

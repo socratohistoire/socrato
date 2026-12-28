@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { SectionBScore } from "./section-b-score";
 import { useHistoryBackup } from "./history-backup";
 import { restoreFields, schemaFields, sectionBScope, type Fields } from "@/lib/history-draft";
 import { correctSectionB } from "@/app/eleve/activite/section-b-actions";
@@ -104,5 +105,6 @@ export function useSectionBValidation<T extends SectionBBatchDraft & { choices: 
         {draft.submitted ? "Repérer les corrections restantes" : "Repérer les cases vides"}
       </button>}
     </div>;
-  return { actions, backup: backup.status, busy, complete: progress.complete };
+  return { actions: <>{actions}{draft.submitted && !progress.selfCheck && <SectionBScore template={template} draft={draft} />}</>,
+    backup: backup.status, busy, complete: progress.complete };
 }

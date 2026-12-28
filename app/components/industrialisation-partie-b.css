@@ -307,3 +307,17 @@
   .partieb-batch[aria-busy=true] button:before{content:"";display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;margin-right:6px;vertical-align:middle;animation:partieb-spin 1s linear infinite}
   @keyframes partieb-spin{to{transform:rotate(360deg)}}
 }
+
+/* Résultat des dernières réponses validées, sous le bouton du schéma. */
+.partieb-score{width:100%;min-width:0;margin-top:12px;padding:12px;border:1px solid var(--pb-border);border-radius:12px;background:var(--pb-paper);color:var(--pb-text);text-align:left;line-height:1.35;font-size:14px;font-variant-numeric:tabular-nums}
+.partieb-score header{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px}
+.partieb-score header b{font-size:1.1em}
+.partieb-score dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 6px;margin:9px 0;padding-block:9px;border-block:1px solid var(--pb-border)}
+.partieb-actions .partieb-score dl>div{display:contents}
+.partieb-score dd{margin:0;font-weight:800}
+.partieb-score small{display:block;font-size:13px;color:var(--pb-muted)}
+.partieb-score summary{cursor:pointer;font-weight:650;font-size:13px}
+.partieb-score table{width:100%;font-size:13px;border-collapse:collapse}
+.partieb-score th,.partieb-score td{padding:4px;text-align:center;border:1px solid var(--pb-border)}
+.partieb-score th:first-child{text-align:left}
+.partieb-score caption{padding-bottom:6px}
