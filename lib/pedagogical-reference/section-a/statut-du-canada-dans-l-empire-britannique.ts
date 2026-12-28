@@ -6,7 +6,7 @@ export default {
   ],
   "question:statut-du-canada-dans-l-empire-britannique:positions-imperialistes-nationalistes": [
     ["Position impérialiste", ["EMPIRE-DENISON-LIENS-1909"], "Quelle aide Denison souhaite-t-il apporter au Royaume-Uni?", "Quelle participation attend-il des soldats canadiens?"],
-    ["Position nationaliste et opposition", ["EMPIRE-BOURASSA-LIENS-1903"], "Quels intérêts Bourassa veut-il défendre?", "Distingue la défense du territoire canadien de la participation aux conflits britanniques."],
+    ["Position nationaliste et opposition", ["EMPIRE-BOURASSA-LIENS-1903"], "Quels intérêts Bourassa veut-il défendre?", "Quelle différence fait-il entre défendre le territoire canadien et participer aux conflits britanniques ?"],
   ],
   "question:statut-du-canada-dans-l-empire-britannique:laurier-compromis-guerre-boers": [
     ["Compromis de Laurier", ["EMPIRE-LAURIER-COMPROMIS-1900"], "Dans le discours de Laurier, qu’est-ce qui montre que l’aide au Royaume-Uni n’impose pas un départ à tous les Canadiens?", "Quel choix est laissé aux soldats à qui Laurier propose de participer?"],

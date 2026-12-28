@@ -1,8 +1,9 @@
+import type { SectionCScore } from "../pedagogical-session-engine/section-c-score.ts";
 import type { ARPElement, ARPPart } from "../pedagogical-session-engine/types.ts";
 
 export const ARP_ROLES = ["affirmation", "reason", "evidence"] as const;
 export type ARPRole = typeof ARP_ROLES[number];
-export type ARPReview = { sourceText: string; elements: ARPElement[]; correctionQuote?: string };
+export type ARPReview = { sourceText: string; elements: ARPElement[]; score?: SectionCScore; initial?: number; previous?: SectionCScore; correctionQuote?: string };
 export type ARPSegment = { text: string; roles: ARPRole[]; needsReview: boolean };
 export const ARP_LABELS = { affirmation: "A — Affirmation", reason: "R — Raison", evidence: "P — Preuve (fait)" };
 export const ARP_SYMBOLS: Record<ARPPart["status"], string> = { present: "✓", missing: "!", incorrect: "!", partial: "!" };

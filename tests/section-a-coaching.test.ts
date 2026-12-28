@@ -1,3 +1,5 @@
+import { operationRetries } from "../lib/pedagogical-reference/section-a/operation-retries.ts";
+import { OPERATION_HELP } from "../lib/student-learning-session/operation-help.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LocalActivityCreatorProvider } from "../lib/teacher-activity-creator/local-provider.ts";
@@ -78,8 +80,14 @@ for (const id of Object.keys(studentCases)) {
             assert.ok(body.text.format.schema.properties.items.items.required.includes("controle"));
             assert.ok(body.text.format.schema.properties.items.items.required.includes("donnees"));
             payload = JSON.parse(body.input);
+            const strategies = operationRetries(session.questions[0].primaryOperationId);
+            const coaching = body.text.format.schema.properties.coaching;
+            assert.ok(coaching.required.includes("strategy"));
+            assert.equal(Object.keys(strategies).length, 3);
+            assert.deepEqual(coaching.properties.strategy.enum, ["none", ...Object.keys(strategies)]);
+            assert.deepEqual(JSON.parse(body.input).question.operationRetries, strategies);
             const result = { responseDisposition: "substantive", confidence: "high", recognition: "", items,
-              usedDocumentIds: [], coaching: { difficulty: "none", target: 0, question: "", anchor: "", document: 0 } };
+              usedDocumentIds: [], coaching: { difficulty: "none", strategy: "none", target: 0, question: "", anchor: "", document: 0 } };
             return Response.json({ output: [{ content: [{type: "output_text", text: JSON.stringify(result)}] }] });
           },
         });
@@ -87,9 +95,11 @@ for (const id of Object.keys(studentCases)) {
         state = step.state;
         assert.equal(calls, 1);
         assert.ok(payload);
-        const sent = payload as { studentResponse: string; question: { programPrecisions: string[]; operationGuidance: string; elements: unknown[] }; priorTurn?: { sectionA: unknown } };
+        const sent = payload as { studentResponse: string; question: { programPrecisions: string[]; operationGuidance: string; operationTip: string; elements: unknown[] }; priorTurn?: { sectionA: unknown } };
         assert.equal(sent.studentResponse, content);
         assert.ok(sent.question.programPrecisions.length && sent.question.operationGuidance);
+        const operation = session.questions[0].primaryOperationId as keyof typeof OPERATION_HELP;
+        assert.equal(sent.question.operationTip, OPERATION_HELP[operation].tip);
         assert.equal(sent.question.elements.length, parts.length);
         if (index) assert.ok(validReview(sent.priorTurn?.sectionA, id));
         assert.ok(!step.feedback?.technicalNotice);

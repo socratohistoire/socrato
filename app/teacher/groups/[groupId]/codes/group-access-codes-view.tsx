@@ -5,11 +5,11 @@ import { useState } from "react";
 import { addStudentToGroup, regenerateGroupAccessCodes, type AddedStudentCode, type RegeneratedStudentCode } from "../../access-code-actions";
 import "./group-access-codes.css";
 
-export function GroupAccessCodesView({ groupId, groupName, students }: { groupId: string; groupName: string; students: { alias: string; code: string | null }[] }) {
+export function GroupAccessCodesView({ groupId, groupName, students, startAdding = false }: { startAdding?: boolean; groupId: string; groupName: string; students: { alias: string; code: string | null }[] }) {
   const [printing, setPrinting] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding);
   const [firstName, setFirstName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [addedStudent, setAddedStudent] = useState<AddedStudentCode | null>(null);

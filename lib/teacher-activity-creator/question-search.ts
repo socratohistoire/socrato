@@ -37,3 +37,21 @@ export function drawQuestions(available: readonly IndividualQuestion[], count: n
   }
   return pool.slice(0, count);
 }
+
+export function groupByNotion(questions: IndividualQuestion[]) {
+  const groups = new Map<string, IndividualQuestion[]>();
+  for (const q of questions) {
+    const group = groups.get(q.notionId);
+    if (group) group.push(q);
+    else groups.set(q.notionId, [q]);
+  }
+  return [...groups.values()];
+}
+
+export function moveQuestion(questions: IndividualQuestion[], index: number, direction: -1 | 1) {
+  const destination = index + direction;
+  if (!questions[index] || !questions[destination]) return questions;
+  const result = [...questions];
+  result.splice(destination, 0, ...result.splice(index, 1));
+  return result;
+}

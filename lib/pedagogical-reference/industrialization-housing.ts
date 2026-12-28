@@ -82,10 +82,10 @@ export const INDUSTRIALIZATION_HOUSING_QUESTION = {
   format: "document-interpretation",
   prompt: "Compare les conditions de logement des familles bourgeoises et des familles ouvrières à Montréal vers 1895–1896.",
   instruction: "Compare un même aspect du logement dans les deux documents.",
-  expectedAnswer: "Une comparaison claire sur un même aspect, appuyée par un détail de chaque document, suffit. La résidence bourgeoise photographiée possède un salon aménagé pour la détente ou les réceptions, tandis que dans le secteur ouvrier le plus exigu, plusieurs familles disposent de seulement deux ou trois pièces pour tout le logement. On peut opposer l’espace consacré à une fonction au peu de pièces partagées par une famille. Accepter toute autre différence réellement étayée par les deux documents, sans réclamer tous les meubles, les chiffres exacts ou les installations sanitaires. La photographie ne prouve ni le nombre total de pièces ni la présence de toilettes modernes; ne pas généraliser les cas les plus exigus à tous les logements ouvriers.",
+  expectedAnswer: "Un contraste précis et compatible avec les deux documents suffit, même en une phrase sans citer les documents. Par exemple, les familles bourgeoises disposent de plus d’espace que les familles ouvrières. La résidence bourgeoise photographiée possède un salon aménagé pour la détente ou les réceptions, tandis que dans le secteur ouvrier le plus exigu, plusieurs familles disposent de seulement deux ou trois pièces pour tout le logement. On peut opposer l’espace consacré à une fonction au peu de pièces partagées par une famille. Accepter toute autre différence réellement étayée par les deux documents, sans réclamer tous les meubles, les chiffres exacts ou les installations sanitaires. La photographie ne prouve ni le nombre total de pièces ni la présence de toilettes modernes; ne pas généraliser les cas les plus exigus à tous les logements ouvriers.",
   historicalDocumentIds: INDUSTRIALIZATION_HOUSING_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
-    "Décrire un seul groupe ou citer un seul document.",
+    "Décrire un seul groupe ou juxtaposer deux aspects différents sans les comparer.",
     "Affirmer que tous les logements ouvriers comptent deux ou trois pièces.",
     "Supposer que la photographie montre les installations sanitaires de la résidence.",
   ],

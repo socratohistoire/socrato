@@ -9,7 +9,7 @@ const base: PedagogicalSummary = {
   activityId: "activity-1",
   notionId: "acte-union",
   encouragement: "Bravo, tu as terminé l’activité.",
-  strengths: ["Tu établis correctement la différence entre 1840 et 1841."],
+  strengths: ["Tu distingues les points de vue de Russell et de La Fontaine."],
   consolidationTargets: ["Relie plus clairement la population à la représentation politique."],
   operationResults: [{ id: "differences_and_similarities", status: "mastered" }],
   historicalKnowledgeResults: [{ id: "acte-union", status: "to_consolidate" }],

@@ -15,9 +15,9 @@ function definition(suffix: string) {
   return createPedagogicalQuestionDefinition(question, "acte-union", "Acte d’Union", session.documents);
 }
 
-test("les 24 questions ouvertes transmettent un seuil propre à la consigne et un indice distinct", () => {
+test("les 23 questions ouvertes transmettent un seuil propre à la consigne et un indice distinct", () => {
   const open = session.questions.filter(q => ["short-answer", "document-interpretation", "development-150"].includes(q.format!));
-  assert.equal(open.length, 24);
+  assert.equal(open.length, 23);
   for (const q of open) {
     const guide = acteUnionAccompaniment(q.id);
     assert.ok(guide, q.id);
@@ -66,10 +66,10 @@ test("une réponse insuffisante ne reçoit pas une formule de réussite ajoutée
     responseDisposition: "substantive", pedagogicalOutcome: "insufficient",
     historicalAccuracy: "not_demonstrated", documentUse: "not_assessed", justificationQuality: "not_demonstrated", primaryOperationPerformance: "not_demonstrated",
     demonstratedKnowledgeIds: [], observedOperationIds: [], usedDocumentIds: [],
-    observedStrengths: ["Les deux étapes sont inversées."], missingElements: ["Quelle année correspond à l’adoption de la loi?"], nextAction: "offer_hint", confidence: "high",
+    observedStrengths: ["Les deux positions sont inversées."], missingElements: ["Quel auteur appuie le projet d’Union ?"], nextAction: "offer_hint", confidence: "high",
   };
-  const feedback = createPedagogicalFeedback(analysis, definition("short-answer-005"), 0);
-  assert.equal(feedback.acknowledgement, "Les deux étapes sont inversées.");
+  const feedback = createPedagogicalFeedback(analysis, definition("document-interpretation-003"), 0);
+  assert.equal(feedback.acknowledgement, "Les deux positions sont inversées.");
   assert.doesNotMatch(feedback.studentFacingText, /Cette observation est juste|Bonne piste|Une partie est juste/);
 });
 

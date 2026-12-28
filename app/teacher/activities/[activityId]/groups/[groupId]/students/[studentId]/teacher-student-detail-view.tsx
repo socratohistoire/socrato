@@ -1,12 +1,10 @@
 "use client";
 
+import { HistorySidebar } from "@/app/teacher/history-sidebar";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
-import { TeacherAnecdotesLink } from "@/app/teacher/teacher-anecdotes-link";
-import { TeacherClassroomLink } from "@/app/teacher/teacher-classroom-link";
-import { TeacherGroupsDisclosure } from "@/app/teacher/teacher-groups-disclosure";
 import { TEACHER_STUDENT_RESULT_LABELS, type TeacherStudentDetailViewModel, type TeacherStudentWorkedResult } from "@/lib/teacher-student-detail";
 import { applyLocalActivityToStudentDetail } from "@/lib/local-published-activities";
 import { createTeacherStudentDetailViewModel } from "@/lib/teacher-student-detail";
@@ -45,15 +43,8 @@ export function TeacherStudentDetailView({ data }: { data: TeacherStudentDetailV
 function TeacherStudentDetailContent({ data }: { data: TeacherStudentDetailViewModel }) {
   const consolidationSource = data.consolidationProgress.source === "teacher_assigned" ? "Assignée par l’enseignant" : "Proposée par Socrato";
   return <main className="teacher-dashboard teacher-group-detail-page teacher-student-detail-page">
-    <aside className="teacher-sidebar" aria-label="Navigation enseignante">
-      <Link className="teacher-brand" href={data.teacherReturnHref} aria-label="Socrato – Retour au tableau de bord" title="Retour au tableau de bord"><span className="teacher-brand-lockup"><span className="teacher-brand-symbol"><Image className="socrato-brand-logo" src="/logos/socrato-logo-blanc-recadre.png" width={486} height={696} alt="Logo Socrato" priority unoptimized /></span><span className="teacher-brand-copy"><strong className="teacher-brand-name">SOCRATO</strong><small className="teacher-brand-subtitle">Espace enseignant</small></span></span></Link>
-      <div className="teacher-sidebar-body">
-        <nav aria-label="Navigation principale"><Link className="sidebar-create-action" href="/teacher/activities/new" aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link><TeacherGroupsDisclosure groups={data.groups} />
-          <TeacherClassroomLink />
-          <TeacherAnecdotesLink /></nav>
-        <div className="teacher-profile"><span aria-hidden="true">{data.teacher.initials}</span><p><strong>{data.teacher.displayLabel}</strong><small>{data.teacher.roleLabel}</small></p></div>
-      </div>
-    </aside>
+    <HistorySidebar section="groups" home={data.teacherReturnHref} groups={data.groups}
+      name={data.teacher.displayLabel} detail={data.teacher.roleLabel} />
 
     <section className="teacher-content group-detail-content" aria-labelledby="student-detail-title">
       <header className="group-detail-topbar"><Link href={data.groupReturnHref}>← Retour au groupe fictif 401</Link><div className="group-detail-heading"><h1 id="student-detail-title">{data.studentDisplayLabel}</h1><p>{data.activityTitle}</p></div><ThemeToggle /></header>

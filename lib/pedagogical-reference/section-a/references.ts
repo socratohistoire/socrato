@@ -32,7 +32,6 @@ export const sectionAReferences: Readonly<Record<string, Link>> = {
   "question:acte-union:short-answer-002": { precisions: [2], sections: ["mono-structure", "mono-consequences"] },
   "question:acte-union:short-answer-003": { precisions: [1, 3], sections: ["mono-administration", "mono-representation"] },
   "question:acte-union:short-answer-004": { precisions: [1, 3], sections: ["mono-reactions", "mono-language-territory"] },
-  "question:acte-union:short-answer-005": { precisions: [1], sections: ["mono-introduction", "mono-adoption"] },
   "question:acte-union:document-interpretation-002": { precisions: [2], sections: ["mono-structure", "mono-introduction"] },
   "question:acte-union:document-interpretation-003": { precisions: [1], sections: ["mono-reactions", "mono-adoption"] },
   "question:acte-union:document-interpretation-004": { precisions: [1, 2], sections: ["mono-durham", "mono-introduction", "mono-structure"] },

@@ -108,11 +108,6 @@ export const studentCases: Readonly<Record<string, readonly [start: string, fini
     "Le Bas-Canada a trop peu de députés pour sa population.",
     "La Fontaine réclame moins de sièges pour le Bas-Canada.",
   ],
-  "question:acte-union:short-answer-005": [
-    "Adoption en 1840.",
-    "Application en 1841.",
-    "La loi s’applique dès 1840 et est votée en 1841.",
-  ],
   "question:acte-union:document-interpretation-002": [
     "Il y avait deux législatures.",
     "Un seul parlement fait maintenant les lois.",
@@ -705,7 +700,7 @@ export const studentCases: Readonly<Record<string, readonly [start: string, fini
   ],
   "question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec": [
     "Les opposants manifestent contre la conscription à Québec.",
-    "Des soldats tirent sur la foule et tuent des civils.",
+    "Les tirs des soldats sur la foule tuent des civils et blessent d’autres personnes.",
     "Les manifestations restent sans victimes.",
   ],
   "question:premiere-guerre-mondiale:pouvoirs-mesures-guerre-1914": [
@@ -747,6 +742,12 @@ export function scenarios(id: string): Record<Profile, string[]> {
   const short = start + " " + finish;
   // Autres faits ou formulations à vérifier sur les cas déjà rencontrés en classe.
   const alternatives: Record<string, string> = {
+    "question:premiere-phase-d-industrialisation:capitalisme-industriel": "Les patrons avancent les sous pour que les ouvriers fabriquent des choses et les revendent plus cher que le coût de production.",
+    "question:premiere-phase-d-industrialisation:conditions-de-logement": "Les familles ouvrières ont moins de place que les familles bourgeoises.",
+    "question:premiere-phase-d-industrialisation:organisation-des-ouvriers": "Ils veulent éviter les accidents et à plusieurs ils ont plus de poids face aux patrons.",
+    "question:premiere-phase-d-industrialisation:canal-lachine-manufactures": "Le courant entraîne les machines des usines et les bateaux livrent leurs produits aux clients.",
+    "question:premiere-phase-d-industrialisation:urbanisation-logement-ouvrier": "Surpeuplement.",
+
     "question:gouvernement-responsable:document-interpretation-002": "On lance des œufs sur Elgin et la foule détruit les meubles du Parlement.",
     "question:premiere-guerre-mondiale:identifier-conscription-1917": "Le service militaire devient obligatoire.",
     "question:acte-union:short-answer-003": "La colonie qui doit le plus, le Haut-Canada, est moins peuplée. Elle profite des nombreux contribuables du Bas-Canada pour payer ses dettes.",

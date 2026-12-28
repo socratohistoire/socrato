@@ -14,8 +14,8 @@ import {
 import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
 import { createDemoStudentLearningSession } from "../lib/student-learning-session/demo-provider.ts";
 
-test("documente la famine, l’arrivée massive, l’inspection sanitaire et l’accès à la terre avec quatre sources", () => {
-  assert.deepEqual(MIGRATIONS_FAMINE_GROSSE_ILE_DOCUMENTS.map(({ id }) => id), ["MIG-I-002", "MIG-S-002", "MIG-T-006", "MIG-T-007"]);
+test("documente la famine, les arrivées et l’inspection avec trois sources, sans annonce foncière", () => {
+  assert.deepEqual(MIGRATIONS_FAMINE_GROSSE_ILE_DOCUMENTS.map(({ id }) => id), ["MIG-I-002", "MIG-S-002", "MIG-T-006"]);
   for (const document of MIGRATIONS_FAMINE_GROSSE_ILE_DOCUMENTS) {
     assert.deepEqual(validateHistoricalDocument(document), {});
   }
@@ -42,11 +42,11 @@ test("fait construire la chaîne famine, immigration transatlantique et quaranta
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.id));
 });
 
-test("publie un aperçu avec la gravure, les données et les deux extraits", () => {
+test("publie un aperçu avec la gravure, les données et le témoignage", () => {
   const session = createDemoStudentLearningSession("demo-activity-migrations-famine-grosse-ile", "migrations");
   assert.ok(session);
   assert.equal(session.questions[0]?.id, MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.id);
   assert.equal(session.questions[0]?.intellectualOperations[0]?.label, "Établir des liens de causalité");
-  assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["MIG-I-002", "MIG-S-002", "MIG-T-006", "MIG-T-007"]);
-  assert.deepEqual(session.questions[0]?.documentRelations.map(({ displayOrder }) => displayOrder), [1, 2, 3, 4]);
+  assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["MIG-I-002", "MIG-S-002", "MIG-T-006"]);
+  assert.deepEqual(session.questions[0]?.documentRelations.map(({ displayOrder }) => displayOrder), [1, 2, 3]);
 });

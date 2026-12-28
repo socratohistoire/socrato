@@ -23,7 +23,7 @@ import type { StudentLearningSessionProvider } from "./provider.ts";
 import { isLocalStudentDemoEnabled } from "../student-access/local-runtime.ts";
 import type { LearningSessionQuestion, StudentLearningSessionData } from "./types.ts";
 import { ACTE_UNION_CAUSAL_PILOT_DOCUMENTS, ACTE_UNION_DOCUMENTS } from "./document-catalog.ts";
-import { ACTE_UNION_CAUSAL_PILOT_QUESTION, ACTE_UNION_POLITICAL_INSTITUTIONS_ASSOCIATION_QUESTION, ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION, FEDERAL_PROVINCIAL_RELATIONS_COMPETENCIES_ASSOCIATION_QUESTION, PEDAGOGICAL_QUESTION_CATALOG, RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION, RESPONSIBLE_GOVERNMENT_TIMELINE_SHORT_ANSWER_QUESTION } from "../pedagogical-reference/question-catalog.ts";
+import { ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, ACTE_UNION_CAUSAL_PILOT_QUESTION, ACTE_UNION_POLITICAL_INSTITUTIONS_ASSOCIATION_QUESTION, ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION, FEDERAL_PROVINCIAL_RELATIONS_COMPETENCIES_ASSOCIATION_QUESTION, PEDAGOGICAL_QUESTION_CATALOG, RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION, RESPONSIBLE_GOVERNMENT_TIMELINE_SHORT_ANSWER_QUESTION } from "../pedagogical-reference/question-catalog.ts";
 import { INTELLECTUAL_OPERATIONS } from "../pedagogical-reference/intellectual-operations.ts";
 import type { ApprovedQuestion } from "../pedagogical-reference/types.ts";
 import { CAUSES_CONSEQUENCES_LEARNING_QUESTION, CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID, INTELLECTUAL_OPERATION_LEARNING_DOCUMENTS } from "../teacher-activity-creator/intellectual-operation-learning.ts";
@@ -80,6 +80,7 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
   const approvedQuestions = questionIds.flatMap((id) => {
     const question: ApprovedQuestion | undefined = id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID
       ? CAUSES_CONSEQUENCES_LEARNING_QUESTION
+      : id === ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION.id ? ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION
       : PEDAGOGICAL_QUESTION_CATALOG.find((candidate) => candidate.id === id);
     return question ? [question] : [];
   });

@@ -7,7 +7,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
   },
   "positions-imperialistes-nationalistes": {
     criteria: ["Dégager UNE différence en présentant les DEUX positions sur la participation aux guerres : les impérialistes veulent aider militairement le Royaume-Uni ou défendre l’Empire; les nationalistes représentés par Bourassa refusent les conflits impériaux étrangers aux intérêts du Canada et privilégient sa propre défense ou sa liberté de décision. Une phrase comparative courte suffit, avec les détails des extraits intégrés; ne pas imposer une similitude, tous les motifs, les noms, les dates, une citation ou une preuve séparée par groupe. Une seule position reste partielle : la conserver et demander seulement l’autre. Bourassa ne refuse pas toute défense du Canada ni toute guerre en toutes circonstances et ne demande pas ici une rupture immédiate de tous les liens britanniques. Ne pas confondre les positions des acteurs avec celles de tous les francophones ou anglophones."],
-    hint: "Dans chaque extrait, repère le passage où l’auteur parle du rôle des soldats canadiens.",
+    hint: "Quel rôle chaque auteur propose-t-il pour les soldats canadiens ?",
     secondHint: "À qui Denison veut-il venir en aide et dans quelles circonstances Bourassa accepte-t-il de défendre le Canada?",
   },
   "laurier-compromis-guerre-boers": {

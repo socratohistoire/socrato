@@ -1,3 +1,4 @@
+import { validSectionCScore } from "./section-c-score.ts";
 import { validReview } from "./section-a-state.ts";
 import type { PedagogicalQuestionDefinition, StructuredResponseAnalysis } from "./types.ts";
 
@@ -10,7 +11,7 @@ const ALLOWED_KEYS = new Set([
   "responseDisposition", "pedagogicalOutcome", "historicalAccuracy", "documentUse",
   "justificationQuality", "primaryOperationPerformance", "demonstratedKnowledgeIds",
   "observedOperationIds", "usedDocumentIds", "observedStrengths", "missingElements",
-  "nextAction", "confidence", "correctionPassages", "arpAnalysis", "sectionA",
+  "nextAction", "confidence", "correctionPassages", "arpAnalysis", "sectionA", "sectionCScore",
 ]);
 
 export class InvalidAnalysisError extends Error {
@@ -109,6 +110,9 @@ export function validateStructuredAnalysis(
         || [element.affirmation, element.reason, element.evidence].some((part) => part.status !== "present"))) throw new InvalidAnalysisError("Une réponse ARP incomplète ou erronée ne peut pas être validée.");
     }
   }
+  if (record.sectionCScore !== undefined && (question.writingMethod !== "ARP"
+    || record.responseDisposition !== "substantive" || !Array.isArray(record.arpAnalysis)
+    || !validSectionCScore(record.sectionCScore, record.arpAnalysis))) throw new InvalidAnalysisError("Note de section C incohérente.");
   if (question.writingMethod === "ARP" && record.responseDisposition === "substantive"
     && (!Array.isArray(record.arpAnalysis) || record.arpAnalysis.length === 0)) throw new InvalidAnalysisError("Le repérage ARP est obligatoire pour un texte à développement.");
   ensureKnownIds(record.demonstratedKnowledgeIds as string[], question.historicalKnowledgeIds, "de connaissance");

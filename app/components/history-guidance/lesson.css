@@ -1,0 +1,52 @@
+.lesson>header,.lesson footer,.lesson-steps,.lesson-steps li { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.lesson>header { background:#102c45; color:#fff9e9; padding:10px 4%; border-bottom:2px solid #d7a95c; }
+.lesson>header strong { font-size:20px; }
+.lesson-body { width:min(94%,980px); margin:auto; padding-bottom:30px; }
+.lesson-steps { justify-content:center; gap:5vw; margin:18px 0; color:var(--muted); }
+.lesson-steps li { gap:8px; font-size:15px; font-weight:650; }
+.lesson-steps b { display:grid; place-items:center; width:31px; height:31px; border:1px solid var(--line); border-radius:50%; }
+.lesson-steps [aria-current] { color:var(--ink); }
+.lesson-steps [aria-current] b { background:#153a5d; color:#ffe1a1; box-shadow:0 0 0 4px #be924138; }
+.lesson .history-feature { min-height:100px; padding:16px 22px; }
+.lesson .history-feature img { border-radius:50%; }
+.lesson h1 { font-size:clamp(19px,2.2vw,26px); font-weight:750; }
+.lesson .history-feature p { max-width:660px; margin-top:4px; font-size:16px; line-height:1.4; }
+.lesson .history-card { margin-block:16px; }
+.lesson h2 { font-size:20px; font-weight:700; margin-bottom:12px; }
+.lesson .history-advice { font-size:17px; padding:0; }
+.lesson .guide-key .guide-part { font-size:16px; }
+.lesson .guide-text { gap:10px; }
+.lesson-matches { display:grid; gap:9px; }
+.lesson-matches label { display:grid; grid-template-columns:1fr minmax(185px,30%); gap:4px 16px; align-items:center; background:color-mix(in srgb,var(--accent) 6%,transparent); padding:10px 14px; border:1px solid var(--home-rule); border-radius:12px; font-size:16px; }
+.lesson-matches select { font:inherit; width:100%; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:9px; padding:9px; cursor:pointer; }
+.lesson-matches label[data-valid=true] { border-color:var(--mastered); color:var(--mastered); }
+.lesson-matches label[data-valid=false] { border-color:var(--work); color:var(--work); }
+.lesson-matches small { grid-column:-2/-1; font-weight:bold; }
+.lesson [role=status]:not(:empty) { margin-top:12px; font-size:16px; font-weight:600; }
+.lesson button { cursor:pointer; }
+.lesson button:disabled { opacity:.55; cursor:default; }
+.lesson .lesson-back { text-decoration:underline; text-underline-offset:4px; }
+.lesson .history-action { margin-left:auto; }
+@media(max-height:690px) {
+  .lesson-steps,.lesson .history-card { margin-block:12px; }
+  .lesson .history-feature { padding:10px 18px; min-height:84px; }
+  .lesson .guide-text { gap:6px; }
+  .lesson .history-advice { font-size:16px; }
+  .lesson-matches label { padding:7px 10px; font-size:15px; }
+}
+@media(max-width:680px) {
+  .lesson-steps { gap:8px; justify-content:space-between; }
+  .lesson-steps li { flex-direction:column; font-size:13px; }
+  .lesson>header strong { display:none; }
+  .lesson-matches label { grid-template-columns:1fr; }
+  .lesson footer { flex-wrap:wrap; }
+  .lesson .history-feature img { display:none; }
+}
+@media(min-width:860px) and (max-height:690px) {
+  .lesson-matches label[data-valid] { grid-template-columns:1fr 29% 95px; gap:9px; }
+  .lesson-matches small { text-align:center; }
+  .lesson-matches select { padding:8px; }
+  .lesson h2 { margin-bottom:8px; }
+  .lesson .history-card { padding-block:10px; }
+  .lesson [role=status]:not(:empty) { margin-top:8px; }
+}

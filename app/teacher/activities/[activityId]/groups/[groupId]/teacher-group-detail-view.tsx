@@ -1,12 +1,11 @@
 "use client";
 
+import { HistorySidebar } from "@/app/teacher/history-sidebar";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
-import { TeacherAnecdotesLink } from "@/app/teacher/teacher-anecdotes-link";
-import { TeacherClassroomLink } from "@/app/teacher/teacher-classroom-link";
-import { TeacherGroupsDisclosure } from "@/app/teacher/teacher-groups-disclosure";
 import { filterTeacherGroupStudents, TEACHER_GROUP_STATE_LABELS, type TeacherGroupDetailViewModel, type TeacherGroupPriorityFilter, type TeacherGroupStateFilter, type TeacherGroupStudent } from "@/lib/teacher-group-detail";
 import { applyLocalActivityToGroupDetail } from "@/lib/local-published-activities";
 import { createTeacherGroupDetailViewModel } from "@/lib/teacher-group-detail";
@@ -18,7 +17,7 @@ function OngoingActivities({ student }: { student: TeacherGroupStudent }) {
     {student.ongoingActivities.map(activity => <li key={activity.id}>
       <div className="group-ongoing-heading">
         {student.studentDetailHref
-          ? <Link prefetch={false} href={`${student.studentDetailHref}?activity=${encodeURIComponent(activity.id)}`}>{activity.title}</Link>
+          ? <Link prefetch={false} href={`${student.studentDetailHref.split("?")[0]}?activity=${encodeURIComponent(activity.id)}`}>{activity.title}</Link>
           : <strong>{activity.title}</strong>}
         <strong>{activity.progressPercentage} %</strong>
       </div>
@@ -30,47 +29,61 @@ function OngoingActivities({ student }: { student: TeacherGroupStudent }) {
 
 function StudentDetailAction({ student }: { student: TeacherGroupStudent }) {
   const label = `Voir le bilan de ${student.displayLabel.replace(/\s*\([^)]*\)$/, "")}`;
-  if (student.studentDetailHref) return <Link className="group-student-detail" href={student.studentDetailHref} aria-label={label}>Détails <span aria-hidden="true">→</span></Link>;
+  if (student.studentDetailHref) return <Link className="group-student-detail" href={student.studentDetailHref} prefetch={false} aria-label={label}>Détails <span aria-hidden="true">→</span></Link>;
   return <button type="button" className="group-student-detail" disabled aria-disabled="true" aria-label={`${label} — Fonction à venir`} title="Fonction à venir">Détails <span aria-hidden="true">→</span></button>;
 }
 
 function StudentConsolidationAction({ groupId, student }: { groupId: string; student: TeacherGroupStudent }) {
-  const [open, setOpen] = useState(false);
   const displayLabel = student.displayLabel.replace(/\s*\([^)]*\)$/, "");
   const revisionParams = new URLSearchParams({ consolidationStudent: student.id, consolidationGroup: groupId });
   const guidanceParams = new URLSearchParams({ student: student.id, group: groupId });
-  useEffect(() => {
-    if (!open) return;
-    function closeOnEscape(event: globalThis.KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [open]);
   return <>
-    <button type="button" className="group-student-consolidation" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} aria-label={`Assigner une activité à ${displayLabel}`}>Assigner une activité <span aria-hidden="true">→</span></button>
-    {open ? <div className="student-assignment-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="student-assignment-dialog" role="dialog" aria-modal="true" aria-labelledby={`assignment-title-${student.id}`}>
-        <button type="button" className="student-assignment-close" onClick={() => setOpen(false)} aria-label="Fermer">×</button>
-        <p>Assigner à {displayLabel}</p><h2 id={`assignment-title-${student.id}`}>Quel type d’activité voulez-vous proposer?</h2>
-        <div className="student-assignment-choices">
-          <Link href={`/teacher/activities/new?${revisionParams.toString()}`}><strong>Activité de révision</strong><span>Pratiquer des connaissances et répondre à des questions.</span><em>Choisir →</em></Link>
-          <Link href={`/teacher/activities/intellectual-operations?${guidanceParams.toString()}`}><strong>Guidage d’une opération intellectuelle</strong><span>Apprendre une démarche pas à pas avec Socrato.</span><em>Choisir →</em></Link>
-        </div>
-      </section>
-    </div> : null}
+    <td className="roster-assignment">
+      <Link className="roster-revision" prefetch={false} href={`/teacher/activities/new?${revisionParams.toString()}`}
+        aria-label={`Assigner une activité à ${displayLabel}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M9 14h6m-3-3v6"/></svg>
+        <span>Assigner une activité</span>
+      </Link>
+    </td>
+    <td className="roster-assignment">
+      <Link className="roster-guidance" prefetch={false} href={`/teacher/activities/intellectual-operations?${guidanceParams.toString()}`}
+        aria-label={`Assigner un guidage à ${displayLabel}`} title="Guidage d’une opération intellectuelle">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.5 7.5-3 6-6 3 3-6z"/></svg>
+        <span>Assigner un guidage</span>
+      </Link>
+    </td>
   </>;
 }
 
-export function TeacherGroupDetailView({ data }: { data: TeacherGroupDetailViewModel }) {
+function overviewSummary(data: TeacherGroupDetailViewModel) {
+  const active = data.students.filter(student => student.ongoingActivities?.length).length;
+  const count = data.groupActivities?.length ?? 0;
+  if (!data.students.length) return "Ajoute un premier élève pour commencer le suivi du groupe.";
+  if (!count && !active) return "Aucune activité en cours. Tu peux assigner une première activité au groupe ou choisir un élève dans la liste.";
+  const published = count ? `${count} activité${count > 1 ? "s publiées" : " publiée"} pour le groupe.` : "Aucune activité collective publiée.";
+  return published + (active ? ` ${active} élève${active > 1 ? "s ont" : " a"} une activité en cours, individuelle ou collective.` : " Aucun élève n’a de travail en cours.");
+}
+
+function StudentProgress({ student }: { student: TeacherGroupStudent }) {
+  const percent = student.activityState === "completed" ? 100 : student.progressPercentage ?? 0;
+  return <div className="roster-progress">
+    <span className="group-ongoing-track" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
+    <strong>{percent} %</strong>
+  </div>;
+}
+
+export function TeacherGroupDetailView({ data, admin, greeting }: { data: TeacherGroupDetailViewModel; admin?: boolean; greeting?: string }) {
   const [localData, setLocalData] = useState(data);
   const displayData = data.source === "server" ? data : localData;
-  const overview = displayData.source === "server";
-  const hasGroupActivity = displayData.activityId !== "no-activity";
-  const groupActivity = displayData.activityTitle;
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [search, setSearch] = useState("");
+  const overview = displayData.source === "server" && displayData.activityId === "no-activity";
+  const groupHref = `/teacher/groups/${encodeURIComponent(displayData.groupId)}`;
+  const activities = displayData.groupActivities ?? [];
   const groupCreatorHref = displayData.source === "server"
     ? "/teacher/activities/new?groups=" + encodeURIComponent(displayData.groupId)
     : "/teacher/activities/new";
-  const groupStateLabel = overview ? (hasGroupActivity ? `État de « ${groupActivity} »` : "Activité du groupe") : "État de l’activité";
-  const activeCount = displayData.students.filter(student => student.ongoingActivities?.length).length;
   const [priorityFilter, setPriorityFilter] = useState<TeacherGroupPriorityFilter>("all");
   const [stateFilter, setStateFilter] = useState<TeacherGroupStateFilter>("all");
   useEffect(() => {
@@ -83,67 +96,116 @@ export function TeacherGroupDetailView({ data }: { data: TeacherGroupDetailViewM
     });
     return () => { active = false; };
   }, [data]);
-  const visibleStudents = useMemo(() => filterTeacherGroupStudents(displayData.students, priorityFilter, stateFilter), [displayData.students, priorityFilter, stateFilter]);
-  const completedStudentLabel = `${displayData.completedStudentCount} élève${displayData.completedStudentCount > 1 ? "s" : ""}`;
-  const participationLabel = `${completedStudentLabel} sur ${displayData.targetedStudentCount} ont terminé l’activité, soit ${displayData.participationPercentage} %.`;
+  const state = overview && stateFilter !== "in_progress" && stateFilter !== "idle" ? "all"
+    : !overview && (stateFilter === "in_progress" || stateFilter === "idle") ? "all" : stateFilter;
+  const matches = useMemo(() => filterTeacherGroupStudents(displayData.students, "all", state, search), [displayData.students, state, search]);
+  const visibleStudents = matches.filter(student => priorityFilter === "all" || student.priority === priorityFilter);
+  const priorityOptions = [
+    ["all", "Tous", matches.length],
+    ["medium", "À surveiller", matches.filter(student => student.priority === "medium").length],
+    ["high", "Prioritaires", matches.filter(student => student.priority === "high").length],
+  ] as const;
+  const total = displayData.targetedStudentCount;
+  const completed = displayData.completedStudentCount;
+  const participationLabel = `Activité terminée par ${completed} élève${completed > 1 ? "s" : ""} sur ${total} (${displayData.participationPercentage} %).`;
+  function selectActivity(id: string) {
+    startTransition(() => {
+      setStateFilter("all");
+      setPriorityFilter("all");
+      router.push(id ? `${groupHref}?activity=${encodeURIComponent(id)}` : groupHref, { scroll: false });
+    });
+  }
 
-  return <main className="teacher-dashboard teacher-group-detail-page">
-    <aside className="teacher-sidebar" aria-label="Navigation enseignante">
-      <Link className="teacher-brand" href={displayData.returnHref} aria-label="Socrato – Retour au tableau de bord" title="Retour au tableau de bord">
-        <span className="teacher-brand-lockup"><span className="teacher-brand-symbol"><Image className="socrato-brand-logo" src="/logos/socrato-logo-blanc-recadre.png" width={486} height={696} alt="Logo Socrato" priority unoptimized /></span><span className="teacher-brand-copy"><strong className="teacher-brand-name">SOCRATO</strong><small className="teacher-brand-subtitle">Espace enseignant</small></span></span>
-      </Link>
-      <div className="teacher-sidebar-body">
-        <nav aria-label="Navigation principale">
-          <Link className="sidebar-create-action" href={groupCreatorHref} aria-label="Créer une activité"><svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 5h27l11 11v40H13z" /><path d="M40 5v12h11M21 27h21M21 35h17M21 43h13" /><circle cx="15" cy="48" r="10" /><path d="M15 42v12M9 48h12" /></svg><span>Créer une activité</span><span className="sidebar-create-divider" aria-hidden="true" /><span className="sidebar-create-arrow" aria-hidden="true">→</span></Link>
-          <TeacherGroupsDisclosure groups={displayData.groups.map((group) => ({ ...group, detailsHref: displayData.source === "server" ? `/teacher/groups/${encodeURIComponent(group.id)}` : undefined }))} />
-          <TeacherClassroomLink />
-          <TeacherAnecdotesLink />
-        </nav>
-        <div className="teacher-profile"><span aria-hidden="true">{displayData.teacher.initials}</span><p><strong>{displayData.teacher.displayLabel}</strong><small>{displayData.teacher.roleLabel}</small></p></div>
-      </div>
-    </aside>
+  return <main className="teacher-dashboard teacher-group-detail-page roster-page">
+    <HistorySidebar section="groups" home={displayData.returnHref} createHref={groupCreatorHref}
+      name={displayData.teacher.displayLabel} detail={displayData.teacher.roleLabel} admin={admin}
+      groups={displayData.groups.map(group => ({ ...group, detailsHref: displayData.source === "server" ? `/teacher/groups/${encodeURIComponent(group.id)}` : undefined }))} />
 
     <section className="teacher-content group-detail-content" aria-labelledby="group-detail-title">
-      <header className="group-detail-topbar"><Link href={displayData.returnHref}>← Retour à l’espace enseignant</Link><div className="group-detail-heading"><h1 id="group-detail-title">{displayData.groupName}</h1><p>{displayData.activityTitle}</p></div><ThemeToggle /></header>
-      <div className="group-detail-main">
-        {(!overview || hasGroupActivity) && <section className="group-detail-hero">
-          <div className="group-participation-summary" role="img" aria-label={participationLabel}><div className="group-participation-ring" style={{ "--participation": `${displayData.participationPercentage}%` } as React.CSSProperties}><strong>{displayData.participationPercentage} %</strong></div><div><strong>{overview ? `Participation · ${groupActivity}` : "Participation"}</strong><p>{completedStudentLabel} sur {displayData.targetedStudentCount} ont terminé</p></div></div>
-          <div className="group-socrato-summary"><Image src="/logos/socrato-logo-v2.png" width={58} height={58} alt="" aria-hidden="true" unoptimized /><div><strong>Synthèse de Socrato</strong><p>{displayData.socratoSummaryText}</p></div></div>
-        </section>}
-
+      <header className="group-detail-topbar">
+        <div className="group-detail-heading"><h1 id="group-detail-title">{displayData.groupName}</h1>
+          <p>{total} élève{total > 1 ? "s" : ""}</p>
+        </div>
+        {displayData.source === "server" && <nav className="roster-actions" aria-label="Gestion du groupe">
+          <Link href={`${groupHref}/codes?add=1`} prefetch={false}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-13v7m-3.5-3.5h7"/></svg>Ajouter un élève
+          </Link>
+          <Link href={`${groupHref}/codes`} prefetch={false}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14a6 6 0 1 0-4-4L2 18v4h4v-3h3v-2h2z"/><circle cx="16" cy="8" r="1"/></svg>Codes d’accès
+          </Link>
+          <Link className="roster-assign" href={groupCreatorHref}>Assigner au groupe <span aria-hidden="true">→</span></Link>
+        </nav>}
+        <ThemeToggle />
+      </header>
+      <div className="group-detail-main" aria-busy={pending}>
+        <section className="group-detail-hero" aria-label="Synthèse de Socrato">
+          <div className="group-socrato-summary" aria-live="polite">
+            <Image src="/logos/socrato-logo-v2.png" width={58} height={58} alt="" unoptimized />
+            <div><strong>{overview ? greeting : "Synthèse de Socrato"}</strong>
+              <p>{overview ? overviewSummary(displayData) : total ? displayData.socratoSummaryText : "Aucun élève dans ce groupe."}</p>
+            </div>
+          </div>
+          {!overview && <div className="group-participation-summary" role="img" aria-label={participationLabel}>
+            <div className="group-participation-ring" style={{ "--participation": `${displayData.participationPercentage}%` } as React.CSSProperties}><strong>{displayData.participationPercentage} %</strong></div>
+            <div><strong>Ont terminé</strong><p>{completed} sur {total}</p></div>
+          </div>}
+          {activities.length > 0 && <label className="roster-activity">Activité affichée
+            <select disabled={pending} value={overview ? "" : displayData.activityId} onChange={event => selectActivity(event.target.value)}>
+              <option value="">Vue d’ensemble du groupe</option>
+              {activities.map(activity => <option key={activity.id} value={activity.id}>{activity.title} · {activity.publishedDate}</option>)}
+            </select>
+          </label>}
+          {displayData.source !== "server" && <strong>{displayData.activityTitle}</strong>}
+        </section>
         <section className="group-students-card" data-overview={overview} aria-labelledby="group-students-title">
-          <div className="group-students-heading"><div><h2 id="group-students-title">Élèves du groupe</h2><p>{overview
-            ? activeCount === 0 ? "Aucune activité en cours." : `${activeCount} élève${activeCount > 1 ? "s ont" : " a"} au moins une activité en cours.`
-            : "Suivi synthétique pour cette activité."}</p></div><div className="group-filters" aria-label="Filtres des élèves">
-            {displayData.source === "server" ? <><Link className="group-access-codes-link" href={groupCreatorHref}>Assigner au groupe</Link><Link className="group-access-codes-link" href={`/teacher/groups/${encodeURIComponent(displayData.groupId)}/codes`}>+ Ajouter un élève</Link><Link className="group-access-codes-link" href={`/teacher/groups/${encodeURIComponent(displayData.groupId)}/codes`}>Voir les codes d’accès</Link></> : null}
-            <div className="priority-filter" role="group" aria-label="Filtrer selon la priorité"><button type="button" aria-pressed={priorityFilter === "all"} onClick={() => setPriorityFilter("all")}>Tous</button><button type="button" aria-pressed={priorityFilter === "medium"} onClick={() => setPriorityFilter("medium")}>À surveiller</button><button type="button" aria-pressed={priorityFilter === "high"} onClick={() => setPriorityFilter("high")}>Prioritaires</button></div>
-            <label><span className="sr-only">Filtrer selon l’état de l’activité</span><select value={stateFilter} onChange={(event) => setStateFilter(event.target.value as TeacherGroupStateFilter)} aria-label="Tous les états"><option value="all">Tous les états</option><option value="in_progress">En cours</option>
-              {hasGroupActivity && <optgroup label={groupActivity}>
-                <option value="completed">Terminée</option>
-                {overview && <option value="group_in_progress">En cours pour cette activité</option>}
-                <option value="not_started">Non commencée</option>
-              </optgroup>}</select></label>
-          </div></div>
-          {visibleStudents.length ? <div className="group-students-table-wrap"><table><thead><tr><th scope="col">Élève</th>{overview && <th scope="col">Activités en cours</th>}
-            <th scope="col">{groupStateLabel}</th>
-            <th scope="col">{overview ? "Suivi du groupe" : "Priorité"}</th>
-            {!overview && <th scope="col">Raison du suivi</th>}
-            <th scope="col">Bilan</th><th scope="col">Assigner une activité</th></tr></thead>
-            <tbody>{visibleStudents.map((student) => <tr key={student.id}>
-              <th scope="row" data-label="Élève">{student.studentDetailHref ? <Link className="group-student-name" href={student.studentDetailHref}>{student.displayLabel}</Link> : student.displayLabel}</th>
-              {overview && <td data-label="Activités en cours"><OngoingActivities student={student} /></td>}
-              <td data-label={groupStateLabel}>
-                {hasGroupActivity ? <span className={`activity-state activity-state--${student.activityState}`}>{TEACHER_GROUP_STATE_LABELS[student.activityState]}</span> : "—"}
-                {!overview && student.activityState === "in_progress" ? <small className="student-progress-value">{student.progressPercentage ?? 0} % complété</small> : null}
+          <h2 className="sr-only" id="group-students-title">Élèves du groupe</h2>
+          <div className="group-filters" aria-label="Filtres des élèves">
+            <label className="roster-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Rechercher un élève" aria-label="Rechercher un élève" />
+            </label>
+            <div className="priority-filter" role="group" aria-label="Filtrer selon la priorité">
+              {priorityOptions.map(([value, label, count]) => <button key={value} type="button" aria-pressed={priorityFilter === value} onClick={() => setPriorityFilter(value)}>
+                {label} <span>{count}</span>
+              </button>)}
+            </div>
+            <select value={state} onChange={event => setStateFilter(event.target.value as TeacherGroupStateFilter)} aria-label="Tous les états">
+              <option value="all">Tous les états</option>
+              {overview ? <>
+                <option value="in_progress">En cours</option><option value="idle">Aucune en cours</option>
+              </> : <>
+                <option value="group_in_progress">En cours</option><option value="completed">Terminée</option><option value="not_started">Non commencée</option>
+              </>}
+            </select>
+          </div>
+          {visibleStudents.length ? <div className="group-students-table-wrap"><table><thead><tr><th scope="col">Élève</th>
+            {overview ? <th scope="col">Activités en cours</th> : <><th scope="col" className="roster-progress-col">Progression</th><th scope="col" className="roster-state-col">État</th></>}
+            <th scope="col" className="roster-bilan">Bilan</th>
+            <th scope="col" title={overview ? "Suivi selon le dernier bilan" : undefined}>Suivi</th>
+            {displayData.source === "server" && <>
+              <th scope="col" className="roster-assignment" title="Activité de révision">Activité</th>
+              <th scope="col" className="roster-assignment" title="Guidage d’une opération intellectuelle">Guidage</th>
+            </>}</tr></thead>
+            <tbody>{visibleStudents.map(student => <tr key={student.id} onClick={event => {
+              if (!student.studentDetailHref || (event.target as Element).closest("a,button") || window.getSelection()?.toString()) return;
+              router.push(student.studentDetailHref);
+            }}>
+              <th scope="row" data-label="Élève">{student.studentDetailHref ? <Link prefetch={false} className="group-student-name" href={student.studentDetailHref}>{student.displayLabel}</Link> : student.displayLabel}</th>
+              {overview ? <td data-label="Activités en cours"><OngoingActivities student={student} /></td> : <>
+                <td data-label="Progression"><StudentProgress student={student} /></td>
+                <td data-label="État"><span className={`activity-state activity-state--${student.activityState}`}>{TEACHER_GROUP_STATE_LABELS[student.activityState]}</span></td>
+              </>}
+              <td className="roster-bilan"><StudentDetailAction student={student} /></td>
+              <td data-label="Suivi">
+                {displayData.source === "server" && student.activityState !== "completed" ? <span className="group-no-activity">{overview ? "Aucun bilan" : "En attente"}</span> :
+                  <span className={`student-priority student-priority--${student.priority}`}>{student.priority === "high" ? "Priorité élevée" : student.priority === "medium" ? "À surveiller" : "Suivi normal"}</span>}
+                {(displayData.source !== "server" || (student.activityState === "completed" && student.priority !== "normal")) && <p className="group-student-reason">{student.mainDifficulty}</p>}
               </td>
-              <td data-label={overview ? "Suivi du groupe" : "Priorité"}>
-                <div><span className={`student-priority student-priority--${student.priority}`}>{student.priority === "high" ? "Priorité élevée" : student.priority === "medium" ? "À surveiller" : "Suivi normal"}</span>
-                {overview && student.activityState === "completed" && <p className="group-student-reason">{student.mainDifficulty}</p>}</div>
-              </td>
-              {!overview && <td data-label="Raison du suivi">{student.mainDifficulty}</td>}
-              <td data-label="Bilan"><StudentDetailAction student={student} /></td>
-              <td data-label="Assigner une activité">{displayData.source === "server" ? <StudentConsolidationAction groupId={displayData.groupId} student={student} /> : null}</td>
-            </tr>)}</tbody></table></div> : <div className="group-filter-empty" role="status"><strong>Aucun élève ne correspond à ces filtres.</strong><p>Modifiez la priorité ou l’état sélectionné.</p></div>}
+              {displayData.source === "server" ? <StudentConsolidationAction groupId={displayData.groupId} student={student} /> : null}
+            </tr>)}</tbody></table></div> : <div className="group-filter-empty" role="status">
+            {displayData.students.length ? <><strong>Aucun élève ne correspond à ces filtres.</strong>
+              <button type="button" onClick={() => {setSearch(""); setPriorityFilter("all"); setStateFilter("all");}}>Réinitialiser les filtres</button></> : <strong>Aucun élève dans ce groupe.</strong>}
+          </div>}
         </section>
       </div>
     </section>

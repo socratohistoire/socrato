@@ -175,3 +175,25 @@ test("la page d’accueil ouvre directement l’espace élève avec une seule sa
   assert.match(loginThemeSource, /document\.documentElement\.dataset\.theme = "dark"/);
   assert.doesNotMatch(homeSource, /action="\/eleve"|method="get"|Commencer la révision/);
 });
+
+test("le code ouvre la matière enseignée, même sans travail assigné", async () => {
+  const { resolveStudentSpace } = await import("../lib/student-dashboard/subjects.ts");
+  assert.deepEqual(resolveStudentSpace(["francais"], 0, 0), { subject: "francais", both: false });
+  assert.deepEqual(resolveStudentSpace(["histoire"], 0, 0), { subject: "histoire", both: false });
+  assert.deepEqual(resolveStudentSpace([], 0, 0), { subject: "histoire", both: false });
+  assert.deepEqual(resolveStudentSpace([], 0, 2), { subject: "francais", both: false });
+  assert.deepEqual(resolveStudentSpace(["histoire"], 2, 0, "francais"), { subject: "histoire", both: false });
+  assert.deepEqual(resolveStudentSpace(["francais"], 0, 2, "histoire"), { subject: "francais", both: false });
+});
+
+test("avec deux matières, l’élève retrouve la seule matière assignée ou peut choisir", async () => {
+  const { resolveStudentSpace } = await import("../lib/student-dashboard/subjects.ts");
+  const both = ["francais", "histoire"] as const;
+  assert.deepEqual(resolveStudentSpace([...both], 0, 0), { subject: "choix", both: true });
+  assert.deepEqual(resolveStudentSpace([...both], 1, 2), { subject: "choix", both: true });
+  assert.deepEqual(resolveStudentSpace([...both], 0, 1), { subject: "francais", both: true });
+  assert.deepEqual(resolveStudentSpace([...both], 1, 0), { subject: "histoire", both: true });
+  assert.equal(resolveStudentSpace([...both], 1, 2, "histoire").subject, "histoire");
+  assert.equal(resolveStudentSpace([...both], 1, 2, "francais").subject, "francais");
+  assert.equal(resolveStudentSpace([], 1, 2, "inconnu").subject, "choix");
+});

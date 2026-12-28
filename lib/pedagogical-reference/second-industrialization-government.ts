@@ -83,7 +83,7 @@ export const INDUSTRIAL_POLICY_QUESTION = {
   operationId,
   prompt: "Par quels moyens le gouvernement du Québec favorise-t-il le développement industriel au début du XXᵉ siècle? Donne deux moyens.",
   instruction: "Nomme deux actions distinctes du gouvernement québécois.",
-  expectedAnswer: "Le Québec oblige les entreprises à transformer au Canada le bois à pâte des terres publiques avant de l’exporter. Il finance aussi des écoles techniques qui préparent les élèves à travailler dans les usines.",
+  expectedAnswer: "Le Québec oblige les entreprises à transformer au Canada le bois à pâte des terres publiques avant de l’exporter. Il finance aussi des écoles techniques qui préparent les élèves à travailler dans les usines. Accepter ces deux mesures dans tout ordre et dans les mots de l’élève. Le financement des écoles et le soutien à la formation technique désignent ici la même intervention. Si une intervention est juste, guider uniquement vers l’autre.",
   historicalDocumentIds: INDUSTRIAL_POLICY_DOCUMENTS.map(doc => doc.id),
   commonErrors: [
     "Compter la restriction des exportations et la transformation locale du même bois comme deux mesures.",

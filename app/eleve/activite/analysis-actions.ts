@@ -1,5 +1,9 @@
 "use server";
 
+import { after } from "next/server";
+import { pilotEnabled, recordDiagnostic } from "@/lib/server/history-diagnostics";
+import { rubric } from "@/lib/history-diagnostics/rubrics";
+import type { Diagnostic } from "@/lib/history-diagnostics/diagnosis";
 import { beforeRefusal } from "@/lib/pedagogical-session-engine/pedagogical-check";
 
 import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
@@ -166,15 +170,18 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
       priorTurn: request.priorTurn,
     };
     const analyzer = configuredAnalyzer();
+    let diagnostic: Diagnostic | undefined;
     let candidate: unknown;
     let usedFallback = false;
     if (process.env.SOCRATO_PEDAGOGICAL_ANALYZER === "openai") {
+      const observe = rubric(question.id) && await pilotEnabled(request.activityId)
+        ? (value: Diagnostic) => { diagnostic = value; } : undefined;
       let lastError: unknown;
       const attempts = definition.writingMethod === "ARP" || sectionAGuide(question.id) ? 1 : STUDENT_ANALYSIS_ATTEMPTS;
       for (let attempt = 1; attempt <= attempts; attempt += 1) {
         const startedAt = Date.now();
         try {
-          candidate = await withStudentAnalysisDeadline((signal) => analyzer.analyze(response, definition, signal), definition.writingMethod === "ARP" ? 39_000 : STUDENT_ANALYSIS_ATTEMPT_TIMEOUT_MS);
+          candidate = await withStudentAnalysisDeadline((signal) => analyzer.analyze(response, definition, signal, observe), definition.writingMethod === "ARP" ? 39_000 : STUDENT_ANALYSIS_ATTEMPT_TIMEOUT_MS);
           lastError = undefined;
           break;
         } catch (error) {
@@ -192,6 +199,10 @@ export async function analyzeAuthorizedStudentResponse(request: AnalysisRequest)
       candidate = await analyzer.analyze(response, definition);
     }
     const analysis = validateStructuredAnalysis(discardUnknownPedagogicalIds(candidate, definition), definition);
+    const observation = diagnostic;
+    if (observation && !usedFallback) {
+      after(() => recordDiagnostic(studentSession.anonymousStudentId, request.activityId, observation));
+    }
     return { ok: true as const, analysis, usedFallback };
   } catch {
     return { ok: false as const, error: "Socrato n’a pas pu analyser ta réponse. Ta réponse est conservée : tu peux réessayer ou continuer sans évaluation." };

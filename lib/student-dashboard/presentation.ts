@@ -21,6 +21,10 @@ export const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
   revision: "Activité de révision", enrichment: "Activité d’enrichissement", development: "Question à développement",
 };
 
+export function isNewAssignment(activity: StudentActivity) {
+  return activity.origin === "teacher_assigned" && activity.isRecent && activity.activityStatus === "not_started";
+}
+
 export function getActivityActionLabel(activity: StudentActivity): string {
   if (activity.activityStatus === "completed") return "Consulter mon bilan";
   return activity.activityStatus === "not_started" ? "Commencer l’activité" : "Poursuivre l’activité";

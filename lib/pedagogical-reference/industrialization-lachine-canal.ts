@@ -2,7 +2,7 @@ import type { LearningSessionDocument } from "../student-learning-session/types.
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
 const knowledgeHeadingId = "premiere-phase-d-industrialisation";
-const operationId = "causal_connections";
+const operationId = "causes_and_consequences";
 const documentContext = {
   historicalKnowledgeIds: [knowledgeHeadingId],
   intellectualOperationIds: [operationId],
@@ -85,7 +85,7 @@ export const INDUSTRIALIZATION_LACHINE_CANAL_QUESTION = {
   historicalRecordId: "historical-record:premiere-phase-d-industrialisation",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Explique comment le canal de Lachine favorise le développement des manufactures à Montréal entre 1850 et 1896. Explique ta réponse à l’aide de deux éléments.",
+  prompt: "Explique deux façons différentes dont le canal de Lachine favorise le développement des manufactures à Montréal entre 1850 et 1896.",
   instruction: "Explique deux façons dont le canal aide les manufactures à s’installer ou à produire.",
   expectedAnswer: "Deux mécanismes expliqués suffisent. Le transport par le canal et les quais permet d’apporter des matières premières aux manufactures ou d’expédier leurs produits. La force de l’eau aux chutes et aux écluses entraîne des roues qui actionnent des machines, ce qui favorise la production et l’installation d’usines à proximité. Un appui de la carte et un appui du rapport peuvent être intégrés directement à ces liens. Ne pas exiger tous les bassins, toutes les écluses, des noms d’entreprises ou les deux flux de marchandises. Approvisionnement et expédition sont deux usages du transport; ils ne remplacent pas le second mécanisme énergétique. Il s’agit ici de force hydraulique directe, pas de production d’électricité.",
   historicalDocumentIds: INDUSTRIALIZATION_LACHINE_CANAL_DOCUMENTS.map(({ id }) => id),

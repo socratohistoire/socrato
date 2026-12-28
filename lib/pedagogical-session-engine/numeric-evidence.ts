@@ -124,7 +124,20 @@ export const numericInstructions = `Dans donnees, compare uniquement les valeurs
 
 // Ne jamais souligner une valeur absente de la dernière réponse ou comparer
 // avec une autre case, une notice de source ou un document non pertinent.
-export function findNumericError(answer: string, sources: NumericSource[], pairs?: NumberedPair[], passage = "") {
+// Pour les montants de section A, respecter la précision réellement écrite.
+// 2,08 millions est l’arrondi de 2 082 936 même sans le mot « environ ».
+function matchesRoundedAmount(pair: NumericPair) {
+  if (pair.nature !== "montant" || typeof pair.source !== "string") return false;
+  const a = cleanNumericText(pair.eleve);
+  const digits = a.match(/^\d+[.,](\d{1,6}) (millions?|milliards?)\b/u);
+  if (!digits) return false;
+  const x = measure(a), y = measure(cleanNumericText(pair.source));
+  if (!x || !y || (x.unit && y.unit && x.unit !== y.unit)) return false;
+  const step = scales.get(digits[2])! / 10 ** digits[1].length;
+  return Math.abs(x.value - y.value) < step / 2 && Math.abs(x.value - y.value) < y.value * 0.01;
+}
+
+export function findNumericError(answer: string, sources: NumericSource[], pairs?: NumberedPair[], passage = "", allowRoundedAmounts = false) {
   const text = cleanNumericText(answer);
   if (/\b(?:au lieu de|et non|plutot que|ce n.est pas|contrairement a)\b/.test(text)) return;
   for (const pair of Array.isArray(pairs) ? pairs : []) {
@@ -133,6 +146,7 @@ export function findNumericError(answer: string, sources: NumericSource[], pairs
     if (!doc?.content) continue;
     const quote = alignQuoteToSource(answer, pair.eleve.trim());
     if (!quote || quote.length > 100) continue;
+    if (allowRoundedAmounts && matchesRoundedAmount(pair)) continue;
     const issue = compare(pair, text, cleanNumericText(doc.content));
     if (issue) return { quote: scaleWord(quote, pair.source), document: doc.number, message: doc.number
       ? "Document " + doc.number + " — " + issue

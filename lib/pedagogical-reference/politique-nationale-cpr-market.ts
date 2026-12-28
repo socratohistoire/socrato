@@ -80,7 +80,7 @@ export const POLITIQUE_NATIONALE_CPR_MARKET_DOCUMENTS = [
 ] as const;
 
 const POLITIQUE_NATIONALE_CPR_MARKET_SOURCES: ReferenceSource[] =
-  POLITIQUE_NATIONALE_CPR_MARKET_DOCUMENTS.map((document) => ({
+  [POLITIQUE_NATIONALE_CPR_MARKET_SPEECH_DOCUMENT].map((document) => ({
     id: `document-source:${document.id}`,
     kind: "museum-or-archive" as const,
     title: document.title,
@@ -104,22 +104,21 @@ export const POLITIQUE_NATIONALE_CPR_MARKET_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   prompt: "Explique comment le Canadien Pacifique relie la colonisation de l’Ouest au développement du marché intérieur.",
-  instruction: "Appuie-toi sur le document pertinent, puis explique comment le chemin de fer favorise à la fois le peuplement de l’Ouest et les échanges entre l’Ouest et l’Est du Canada.",
+  instruction: "Appuie-toi sur le document, puis explique comment le chemin de fer favorise à la fois le peuplement de l’Ouest et les échanges entre l’Ouest et l’Est du Canada.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Le chemin de fer facilite l’établissement ou la production agricole dans l’Ouest, puis relie cette population aux échanges à l’intérieur du Canada. Un appui précis au texte suffit, par exemple les récoltes acheminées de l’Ouest aux marchés de l’Est OU les produits manufacturés de l’Est vendus aux nouveaux consommateurs de l’Ouest. L’un de ces flux, relié à la colonisation et au développement du marché intérieur, suffit; présenter les deux enrichit la réponse sans être obligatoire. La lettre sur l’usage militaire ne démontre pas le mécanisme commercial demandé et ne doit pas être commentée en plus.",
-  historicalDocumentIds: POLITIQUE_NATIONALE_CPR_MARKET_DOCUMENTS.map(({ id }) => id),
+  expectedAnswer: "Le chemin de fer facilite l’établissement ou la production agricole dans l’Ouest, puis relie cette population aux échanges à l’intérieur du Canada. Un appui précis au texte suffit, par exemple les récoltes acheminées de l’Ouest aux marchés de l’Est OU les produits manufacturés de l’Est vendus aux nouveaux consommateurs de l’Ouest. L’un de ces flux, relié à la colonisation et au développement du marché intérieur, suffit; présenter les deux enrichit la réponse sans être obligatoire.",
+  historicalDocumentIds: [POLITIQUE_NATIONALE_CPR_MARKET_SPEECH_DOCUMENT.id],
   commonErrors: [
     "Expliquer seulement que le chemin de fer transporte des personnes sans relier les colons aux échanges de marchandises.",
     "Présenter le marché intérieur comme un commerce effectué uniquement avec les États-Unis ou l’Europe.",
     "Décrire un transport de marchandises sans le relier au peuplement et au développement du marché intérieur.",
-    "Choisir la lettre de Macdonald simplement parce qu’elle mentionne le Canadien Pacifique.",
     "Présenter les Prairies comme un territoire inhabité avant la colonisation encouragée par le gouvernement.",
   ],
-  distractors: [POLITIQUE_NATIONALE_CPR_MARKET_MILITARY_DISTRACTOR_DOCUMENT.id],
+  distractors: [],
   operationId: "causal_connections",
   sourceIds: POLITIQUE_NATIONALE_CPR_MARKET_SOURCES.map(({ id }) => id),
   sourceCatalog: POLITIQUE_NATIONALE_CPR_MARKET_SOURCES,
-  rationale: "Le discours de 1886 énonce toute la chaîne causale attendue : le rail favorise le peuplement agricole, transporte le grain vers l’Est et ouvre aux industries de l’Est un marché formé par la population croissante de l’Ouest. La lettre de Macdonald mentionne le même chemin de fer dans un contexte militaire, ce qui oblige l’élève à discriminer selon la relation historique demandée.",
+  rationale: "Relier le développement du rail, le peuplement et les échanges dans le discours de 1886.",
   review: {
     documented: true,
     historicallyVerified: true,

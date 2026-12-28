@@ -90,7 +90,7 @@ export const FOREIGN_CAPITAL_QUESTION = {
   operationId,
   prompt: "Quel changement observe-t-on dans la provenance des investissements étrangers au Canada entre 1900 et 1929?",
   instruction: "Compare l’origine des capitaux étrangers investis au Canada au début et à la fin de la période.",
-  expectedAnswer: "En 1900, les investissements étrangers au Canada proviennent surtout du Royaume-Uni. En 1929, ils proviennent surtout des États-Unis.",
+  expectedAnswer: "En 1900, les investissements étrangers au Canada proviennent surtout du Royaume-Uni. En 1929, ils proviennent surtout des États-Unis. Accepter une seule comparaison qui exprime le renversement des rangs, comme « Les États-Unis dépassent le Royaume-Uni ». Une baisse du rang britannique ne signifie pas que le montant investi diminue. Aucun calcul ni montant exact n’est demandé.",
   historicalDocumentIds: FOREIGN_CAPITAL_DOCUMENTS.map(doc => doc.id),
   commonErrors: [
     "Nommer un seul pays sans décrire le changement.",

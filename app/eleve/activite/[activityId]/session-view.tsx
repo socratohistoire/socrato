@@ -1,21 +1,23 @@
 "use client";
 
 import { useHistoryBackup } from "@/app/components/history-backup";
-import { parseSectionCPlan, type SectionCPlan } from "@/lib/student-learning-session/section-c-writing-plan";
+import { SectionCRubric } from "@/app/components/section-c-rubric";
+import { sectionCPlanColumns, parseSectionCPlan, type SectionCPlan } from "@/lib/student-learning-session/section-c-writing-plan";
 
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { getSectionBActivity } from "@/lib/section-b-activities";
 import { usePathname } from "next/navigation";
-import { DragEvent as ReactDragEvent, FormEvent, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { DragEvent as ReactDragEvent, FormEvent, Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "../../tableau-de-bord/theme-toggle";
 import { StudentLogoutButton } from "../../logout-button";
 import { saveConsolidationOutcomeToDatabase, saveStudentOutcomeToDatabase, saveStudentProgressToDatabase } from "../progress-actions";
+import { createEncouragements } from "@/lib/pedagogical-session-engine/encouragement";
 import { analyzeAuthorizedConsolidationCoachTurn, analyzeAuthorizedStudentResponse } from "../analysis-actions";
 import { personalizeCompletedStudentSummary } from "../summary-actions";
 import { analyzeTeacherTestResponse } from "@/app/teacher/api-test/actions";
-import { createSectionAReport } from "@/lib/student-dashboard/section-a-report";
+import { dashboardGuidance } from "@/lib/student-dashboard/section-a-report";
 import { createStudentProgressContract, restoreStudentProgress } from "@/lib/student-progress";
 import { createConfiguredDataRepository } from "@/lib/data-repository";
 import { createDemoPedagogicalDefinition, createPedagogicalFeedback, createPedagogicalSession, finalizePedagogicalSession, LocalDeterministicResponseAnalyzer, MAX_EXPLICIT_HINT_LEVEL, MAX_PEDAGOGICAL_ATTEMPTS, pedagogicalQuestionAttemptLimit, requestNextHint, skipQuestionAfterAnalysisUnavailable, submitStudentResponse, type PedagogicalSessionState, type ResponseAnalyzer } from "@/lib/pedagogical-session-engine";
@@ -25,6 +27,7 @@ import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQu
 import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
 import { applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
+import { sectionARetry } from "@/lib/student-learning-session/section-a-retries";
 import { checkChoice, checkPlacements, unverifiableAnswer } from "@/lib/student-learning-session/closed-answer-check";
 import { matchesCausalChainAnswer } from "@/lib/student-learning-session/causal-chain-answers";
 import { OperationHelp } from "@/app/components/operation-help";
@@ -36,6 +39,8 @@ import dossierStyles from "@/app/components/document-dossier.module.css";
 import { SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
 import { sectionCOpeningMessage } from "@/lib/student-learning-session/section-c-writing-plan";
 import { HistoricalComparisonChart } from "@/app/components/historical-comparison-chart";
+import { sectionARubric, changeWithTimeReference, type RubricColumn } from "@/lib/student-learning-session/section-a-rubrics";
+import { largestReadingSize } from "@/lib/student-learning-session/document-reading";
 import { anchoredDocumentScroll, bindDocumentTrackpadZoom, clampDocumentImageZoom } from "@/lib/student-learning-session/document-image-zoom";
 
 const PreviewDashboard = dynamic(() => import("../../tableau-de-bord/preview-dashboard"), {
@@ -59,10 +64,14 @@ async function withResponseAnalysisTimeout<T>(operation: Promise<T>) {
   }
 }
 
-function revealNewestConversationMessage(region: HTMLDivElement, message: HTMLElement) {
+function revealNewestConversationMessage(region: HTMLDivElement, message: HTMLElement, keepAnswer = false) {
   const regionTop = region.getBoundingClientRect().top;
-  const messageTop = message.getBoundingClientRect().top;
-  const targetTop = Math.max(0, region.scrollTop + messageTop - regionTop - 16);
+  const bounds = message.getBoundingClientRect();
+  const previous = message.previousElementSibling;
+  const answer = keepAnswer && previous?.classList.contains("message-student")
+    ? previous.getBoundingClientRect() : null;
+  const showBoth = answer && bounds.bottom - answer.top + 4 <= region.clientHeight;
+  const targetTop = Math.max(0, region.scrollTop + (showBoth ? answer.top : bounds.top) - regionTop - (keepAnswer ? 2 : 16));
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   region.scrollTo({ top: targetTop, behavior: reducedMotion ? "auto" : "smooth" });
 }
@@ -114,16 +123,6 @@ function consolidationCoachLabel(question: LearningSessionQuestion | undefined, 
   return question?.intellectualOperations.find(({ id }) => id === question.primaryOperationId)?.label ?? fallback;
 }
 
-function multipleChoiceRetryPrompt(question: LearningSessionQuestion) {
-  if (question.id === "question:economie-coloniale:multiple-choice-001") {
-    return "Pas tout à fait. Vérifie qui adopte ces lois et quelles céréales bénéficient d’un avantage tarifaire.";
-  }
-  if (question.id === "question:economie-coloniale:multiple-choice-002") {
-    return "Pas tout à fait. Repère les partenaires de l’entente et distingue plusieurs produits naturels de l’ensemble des produits.";
-  }
-  return question.localHint ? `Pas tout à fait. ${question.localHint}` : "Pas tout à fait. Relis la question et compare les choix, puis réessaie.";
-}
-
 function correctAnswerCount(count: number, total: number, past = false) {
   if (count === 0) return past ? `Aucune réponse sur ${total} n’était correcte.` : `Aucune réponse n’est correcte sur ${total}.`;
   if (count === 1) return past ? `Une réponse sur ${total} était correcte.` : `Une réponse est correcte sur ${total}.`;
@@ -159,7 +158,7 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
   const [feedback, setFeedback] = useState<ARPRevisionResult | null>(null);
   const [showCards, setShowCards] = useState(true);
   const [showFinal, setShowFinal] = useState(false);
-  const feedbackRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLElement>(null);
   const allComplete = review.elements.length === 2 && review.elements.every((element) => element.coherence.status === "sound" && ARP_ROLES.every((role) => element[role].status === "present"));
   const congratulations = "Bravo ! 🎉 Tu as bien ciblé les affirmations, les raisons et les preuves nécessaires pour répondre à la question.";
   useEffect(() => {
@@ -198,9 +197,11 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
       setShowCards(true);
     }
   };
-  return <section className="arp-text-review arp-correction-review" aria-label="Accompagnement ARP">
+  return <section ref={feedbackRef} className="arp-text-review arp-correction-review" aria-label="Accompagnement ARP">
+    {review.score && <SectionCRubric labels={review.elements.map(e => e.label)} score={review.score} initial={review.initial} previous={review.previous} />}
+    {phase === "review" && !allComplete && <div className="arp-wide-feedback arp-wide-feedback--review" role="status"><strong>Socrato</strong><p>{review.score?.total === 8 ? "Tes faits expliquent bien tes deux idées. Pour terminer l’exercice, précise les éléments ARP signalés." : "Reprends les cases marquées d’un point d’exclamation. Tu peux les corriger une à la fois."}</p></div>}
     {phase === "analyzing" ? <div className="arp-analysis-stage" role="status"><strong>Socrato</strong><AnalysisWaiting label="Je vérifie ta correction" /></div> : null}
-    {phase === "feedback" && feedback ? <div ref={feedbackRef} className={`arp-wide-feedback arp-wide-feedback--${feedback.allSucceeded || feedback.success ? "success" : "review"}`} role="status"><strong>Socrato</strong><p>{feedback.allSucceeded ? congratulations : feedback.success ? `${feedback.feedback} Passe à la prochaine case marquée d’un point d’exclamation.` : `Pas encore. ${feedback.feedback}`}</p></div> : null}
+    {phase === "feedback" && feedback ? <div className={`arp-wide-feedback arp-wide-feedback--${feedback.allSucceeded || feedback.success ? "success" : "review"}`} role="status"><strong>Socrato</strong><p>{feedback.allSucceeded ? congratulations : feedback.success ? `${feedback.feedback} Passe à la prochaine case marquée d’un point d’exclamation.` : `Pas encore. ${feedback.feedback}`}</p></div> : null}
     {phase === "review" && allComplete ? <div className="arp-wide-feedback arp-wide-feedback--success" role="status"><strong>Socrato</strong><p>{congratulations}</p></div> : null}
     {phase !== "analyzing" && allComplete ? <div className="arp-final"><button type="button" className="arp-edit-button" aria-expanded={showFinal} onClick={() => setShowFinal(!showFinal)}>{showFinal ? "Masquer mon texte" : "Voir mon texte amélioré"}</button>{showFinal ? <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>{review.sourceText}</p> : null}</div> : null}
     {phase !== "analyzing" && showCards ? <div key={feedback ? `${review.sourceText}-${feedback.success}` : "initial"} className={`arp-checks${feedback ? " arp-checks--reappear" : ""}`}>
@@ -256,7 +257,7 @@ function referenceCorrectionMessage(question: LearningSessionQuestion) {
 
 const SectionBSession = dynamic(() => import("@/app/components/section-b-session"));
 
-export function StudentLearningSessionView({ data, teacherPreview = false, classroomMode = false, persistProgress = true, teacherApiTest = false, forceReferenceCorrection = false, teacherPreviewExitHref = "/teacher/activities/new" }: { data: StudentLearningSessionData; teacherPreview?: boolean; classroomMode?: boolean; persistProgress?: boolean; teacherApiTest?: boolean; forceReferenceCorrection?: boolean; teacherPreviewExitHref?: string }) {
+export function StudentLearningSessionView({ data, previewNavigation = false, teacherPreview = false, classroomMode = false, persistProgress = true, teacherApiTest = false, forceReferenceCorrection = false, teacherPreviewExitHref = "/teacher/activities/new" }: { data: StudentLearningSessionData; previewNavigation?: boolean; teacherPreview?: boolean; classroomMode?: boolean; persistProgress?: boolean; teacherApiTest?: boolean; forceReferenceCorrection?: boolean; teacherPreviewExitHref?: string }) {
   const [interactiveEnhancementsReady, setInteractiveEnhancementsReady] = useState(false);
   useEffect(() => setInteractiveEnhancementsReady(true), []);
   const engineDefinition = useMemo(() => createDemoPedagogicalDefinition(data), [data]);
@@ -306,6 +307,8 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const [referenceCorrectionMode, setReferenceCorrectionMode] = useState(forceReferenceCorrection);
   const activeData = { ...data, currentQuestionIndex: engineState.currentQuestionIndex };
   const question = getCurrentLearningQuestion(activeData);
+  const questionDocuments = useMemo(() => getQuestionDocuments({ ...data, currentQuestionIndex: engineState.currentQuestionIndex }), [data, engineState.currentQuestionIndex]);
+  const isConscriptionQuestion = question?.id === "question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec";
   const isInteractiveTimeline = question?.type === "interactive_timeline";
   const isInteractiveAssociation = question?.type === "interactive_association";
   const isInteractiveCausalChain = question?.type === "interactive_causal_chain";
@@ -359,6 +362,10 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const previewOpen = temporaryDashboard && completionReady && showPreview;
   const completionHref = `${data.dashboardHref.replace(/#.*$/, "")}${data.dashboardHref.includes("?") ? "&" : "?"}reveal=bilan#bilan`;
   const heading = getLearningSessionHeading(question?.individualContext ? { ...data, notionTitle: question.individualContext.title } : data);
+  const isSectionA = !isDevelopment && !schema;
+  const duplicateNotion = isSectionA && heading.contextualNotion &&
+    heading.primaryTitle.trim().replace(/^(?:la |le |les |l[’'])/iu, "").localeCompare(
+      heading.contextualNotion.trim().replace(/^(?:la |le |les |l[’'])/iu, ""), "fr-CA", { sensitivity: "base" }) === 0;
   const primaryOperation = question?.intellectualOperations.find(({ id }) => id === question.primaryOperationId);
   const initialDocumentId = getInitialQuestionDocument(activeData)?.id ?? null;
   const [arpWriting, setArpWriting] = useState<{ sourceText: string; parts: string[] } | null>(null);
@@ -380,6 +387,11 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     ];
   });
   const [consolidationCoachStep, setConsolidationCoachStep] = useState<number | null>(!isDevelopment && data.consolidationStrategyLabel ? 0 : null);
+  const rubric = isSectionA && question ? sectionARubric(question.id) : undefined;
+  const hasWrittenRubric = !!rubric && !isInteractive && !isMultipleChoice;
+  const hasWrittenAnswer = hasWrittenRubric && messages.some(message => message.author === "student");
+  const evaluation = rubric && <SectionARubric key={question.id} columns={rubric}
+    answered={hasWrittenAnswer} startClosed={!hasWrittenRubric} />;
   const [response, setResponse] = useState("");
   const [currentHint, setCurrentHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -411,6 +423,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const activeAttemptLimit = activeQuestionDefinition ? pedagogicalQuestionAttemptLimit(activeQuestionDefinition) : MAX_PEDAGOGICAL_ATTEMPTS;
   const maximumHelpReceived = activeQuestionState.hintLevel >= MAX_EXPLICIT_HINT_LEVEL;
   const responseInputRef = useRef<HTMLTextAreaElement>(null);
+  const [encourage] = useState(createEncouragements);
   const submissionLockRef = useRef(false);
   const pendingSubmissionRef = useRef<{ id: string; questionId: string; questionIndex: number; content: string } | null>(null);
   const restoreResponseFocusRef = useRef(false);
@@ -643,11 +656,11 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     const newestMessage = newestMessageRef.current;
     const review = region ? [...region.querySelectorAll<HTMLElement>(".arp-correction-review")].at(-1) : undefined;
     if (isDevelopment && messages.at(-1)?.arpReview && review) review.scrollIntoView({ block: "start", behavior: "auto" });
-    else if (region && newestMessage) revealNewestConversationMessage(region, newestMessage);
-  }, [isDevelopment, messages]);
+    else if (region && newestMessage) revealNewestConversationMessage(region, newestMessage, hasWrittenRubric);
+  }, [isDevelopment, messages, hasWrittenRubric]);
 
   useEffect(() => {
-    if (!completionReady || !messagesRegionRef.current) return;
+    if (hasWrittenRubric || !completionReady || !messagesRegionRef.current) return;
     const frame = window.requestAnimationFrame(() => {
       const region = messagesRegionRef.current;
       if (!region) return;
@@ -655,7 +668,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       region.scrollTo({ top: region.scrollHeight, behavior: reducedMotion ? "auto" : "smooth" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [completionReady]);
+  }, [completionReady, hasWrittenRubric]);
 
   useEffect(() => {
     if (!submitting && restoreResponseFocusRef.current) {
@@ -669,7 +682,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     if (!textarea) return;
     const resizeTextarea = () => {
       const compact = isDevelopment && window.matchMedia("(max-width:720px)").matches;
-      const minimumHeight = compact ? 56 : 88;
+      const minimumHeight = hasWrittenAnswer ? 44 : compact ? 56 : 88;
       const maximumHeight = compact ? 112 : 200;
       textarea.style.height = compact ? "0px" : "auto";
       textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, minimumHeight), maximumHeight)}px`;
@@ -678,7 +691,36 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     resizeTextarea();
     window.addEventListener("resize", resizeTextarea);
     return () => window.removeEventListener("resize", resizeTextarea);
-  }, [response, isDevelopment, conversationEnlarged]);
+  }, [response, isDevelopment, conversationEnlarged, hasWrittenAnswer]);
+
+  const embeddedPreview = previewNavigation && teacherPreview && !persistProgress && !classroomMode;
+  const stepPreview = useEffectEvent((direction: -1 | 1) => {
+    if (submitting || submissionLockRef.current) return;
+    pendingSubmissionRef.current = null;
+    setAnalysisUnavailable(false);
+    setPersistenceMessage("");
+    setShowPreview(false);
+    moveToQuestion(direction);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  useEffect(() => {
+    if (!embeddedPreview || window.parent === window) return;
+    function receive(event: MessageEvent) {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      const message = event.data;
+      if (message?.type === "socrato:preview-step" && (message.direction === -1 || message.direction === 1)) {
+        stepPreview(message.direction);
+      }
+    }
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [embeddedPreview]);
+  useEffect(() => {
+    if (!embeddedPreview || window.parent === window) return;
+    window.parent.postMessage({
+      type: "socrato:preview-position", index: engineState.currentQuestionIndex, busy: submitting,
+    }, window.location.origin);
+  }, [embeddedPreview, engineState.currentQuestionIndex, submitting]);
 
   if (!question) return null;
   const questionHighlightKey = `socrato:question-highlights:${data.id}:${data.activityId}:${question.id}`;
@@ -875,16 +917,19 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
               return copy;
             });
             const revision = createResponseRevision(content, analysis);
-            const updatedReview = { sourceText: content, elements, correctionQuote: revision?.passage.quote };
+            const updatedReview = { sourceText: content, elements, correctionQuote: revision?.passage.quote,
+              score: analysis.sectionCScore, previous: previous?.arpReview?.score,
+              initial: previous?.arpReview?.initial ?? previous?.arpReview?.score?.total };
             return current.map((message) => message.id === target.messageId
               ? { ...message, content: "", revision, arpReview: updatedReview }
               : message.id === sourceMessage?.id ? { ...message, arpAnnotation: updatedReview } : message);
           });
         } else {
-          const conversationFeedback = transition.hint ? `${feedback.studentFacingText}\n\nIndice\n${transition.hint.text}` : feedback.studentFacingText;
           const graded = analysis !== activeQuestionState.lastAnalysis && !transition.hint && !feedback.technicalNotice;
+          const conversationFeedback = transition.hint ? `${feedback.studentFacingText}\n\nIndice\n${transition.hint.text}` : graded
+            ? encourage(feedback, analysis, !!activeQuestionState.lastAnalysis) : feedback.studentFacingText;
           const revision = graded ? createResponseRevision(content, analysis) : undefined;
-          const review = isDevelopment && analysis?.arpAnalysis?.length ? { sourceText: content, elements: analysis.arpAnalysis, correctionQuote: revision?.passage.quote } : undefined;
+          const review = isDevelopment && analysis?.arpAnalysis?.length ? { sourceText: content, elements: analysis.arpAnalysis, score: analysis.sectionCScore, correctionQuote: revision?.passage.quote } : undefined;
           setMessages((current) => [...current.map((message) => message.id === optimisticMessageId && review ? { ...message, arpAnnotation: review } : message), {
             id: `socrato-${current.length}`, author: "socrato", content: conversationFeedback,
             revision, arpReview: review,
@@ -968,14 +1013,13 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   const responseUnavailable = backup.blocked || !!pendingNextState || submitting || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit);
   const sendUnavailable = !response.trim() || responseUnavailable;
   const latestARPReviewIndex = messages.findLastIndex((message) => Boolean(message.arpReview));
-  const questionDocuments = getQuestionDocuments(activeData);
   const usesEmbeddedCauseDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.causeDocuments?.length);
   const usesEmbeddedAssociationDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.items.some(({ documentId }) => documentId));
-  const fitAllDocuments = questionDocuments.length > 0 && !isDevelopment && !isMultipleChoice && !isInteractiveTimeline && !isInteractiveAssociation && !isInteractiveCausalChain;
+  const fitAllDocuments = questionDocuments.length > 0 && !isDevelopment && !isInteractive;
   const useStackedDocuments = questionDocuments.length > 0 && !isInteractiveTimeline && !isInteractiveAssociation;
   const isShortAnswerWithoutDocuments = question.format === "short-answer" && questionDocuments.length === 0;
 
-  async function completeObjectiveQuestion(satisfactory: boolean | null, recordedAttemptNumber?: number) {
+  async function completeObjectiveQuestion(satisfactory: boolean | null, recordedAttemptNumber?: number, missedFields = isMultipleChoice ? ["choice"] : []) {
     const questionState = engineState.questionStates[engineState.currentQuestionIndex];
     if (!questionState || questionState.status === "completed") return;
     const completedAt = new Date().toISOString();
@@ -1003,6 +1047,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     };
     const questionStates = engineState.questionStates.with(engineState.currentQuestionIndex, {
       ...questionState, attemptNumber: result.attemptNumber, status: "completed" as const,
+      ...(satisfactory === false && missedFields?.length ? { missedFields } : {}),
       ...(satisfactory === null ? { skippedWithoutEvaluation: true } : { result }),
     });
     const isLastQuestion = engineState.currentQuestionIndex === data.questions.length - 1;
@@ -1050,7 +1095,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
         const outcomeResult = await saveStudentOutcomeToDatabase(state.summary);
         if (!outcomeResult.ok) throw new Error(outcomeResult.error);
       } else {
-        const summary = { ...state.summary, sectionA: createSectionAReport(data.questions, state.questionStates) };
+        const summary = { ...state.summary, ...dashboardGuidance(data.questions, state.questionStates) };
         await createConfiguredDataRepository(window.localStorage).saveStudentOutcome(summary);
       }
     } catch {
@@ -1105,7 +1150,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
       ? `Bonne réponse ! ${question.answerExplanation ?? "Cet ordre respecte la succession chronologique des événements."}`
       : exhausted
         ? `Tu as fait trois essais sérieux. Ce point reste à consolider. ${question.answerExplanation ? `Réponse attendue : ${question.answerExplanation}` : "Compare maintenant les choix avec les documents avant de poursuivre."}`
-        : multipleChoiceRetryPrompt(question));
+        : "Pas tout à fait. " + sectionARetry(question.id, nextAttempt));
     if (correct) {
       setTimelineCompleted(true);
       await completeObjectiveQuestion(true, nextAttempt);
@@ -1121,10 +1166,11 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     <button type="button" className="socrato-next-question section-a-next" onClick={() => moveToQuestion(1)}>Question suivante →</button>
   );
 
-  const classroomHref = "/teacher/activities/new?mode=classroom";
-  const classroomReturn = <Link className="socrato-next-question section-a-next" href={classroomHref}>Choisir d’autres questions →</Link>;
+  const guidancePreview = data.dashboardHref.startsWith("/teacher/activities/intellectual-operations?");
+  const classroomHref = guidancePreview ? data.dashboardHref : "/teacher/activities/new?mode=classroom";
+  const classroomReturn = <Link className="socrato-next-question section-a-next" href={classroomHref}>{guidancePreview ? "Retour au guidage" : "Choisir d’autres questions"} →</Link>;
   const completionAction = completionReady && engineState.summary
-    ? classroomMode ? classroomReturn : <SessionCompletionLink href={completionHref} onPreview={temporaryDashboard ? openPreview : undefined} />
+    ? classroomMode ? classroomReturn : <SessionCompletionLink compact={hasWrittenRubric} href={completionHref} onPreview={temporaryDashboard ? openPreview : undefined} />
     : null;
   const classroomSkip = classroomMode && progress.current < progress.total && !pendingNextState && !timelineCompleted
     ? <button type="button" className="session-back classroom-skip" disabled={submitting} onClick={() => {
@@ -1173,16 +1219,16 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
     question, highlightScope: questionHighlightKey, operationLabel: primaryOperation?.label,
     initialAttempts: activeQuestionState.attemptNumber, initialHintLevel: activeQuestionState.hintLevel,
     onAttempt: recordObjectiveAttempt, onHint: recordObjectiveHint, continuation,
-    onComplete(satisfactory, attemptNumber) {
+    onComplete(satisfactory, attemptNumber, missedFields) {
       setTimelineCompleted(true);
-      void completeObjectiveQuestion(satisfactory, attemptNumber);
+      void completeObjectiveQuestion(satisfactory, attemptNumber, missedFields);
     },
   };
 
   if (schema && data.sectionBScope) {
     if (previewOpen && engineState.summary) return <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} />;
     return <ClassroomDocuments.Provider value={classroomMode}><SectionBSession key={question.id} template={schema.id} scope={data.sectionBScope} backHref={classroomMode ? classroomHref : undefined}
-      onComplete={(correct, attempts) => { setTimelineCompleted(true); void completeObjectiveQuestion(correct, attempts); }}>
+      onComplete={interactiveProps.onComplete}>
       <aside className="schema-session-nav" aria-label="Progression de l’activité">
         {classroomMode && <Link href={classroomHref}>← Autres questions</Link>}
         Question {progress.current} sur {progress.total}
@@ -1196,7 +1242,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
   return (
     <ClassroomDocuments.Provider value={classroomMode}>
     {previewOpen && engineState.summary ? <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} /> : null}
-    <main style={previewOpen ? { display: "none" } : undefined} data-question-id={question.id} data-writing-expanded={conversationEnlarged || undefined} ref={sessionRootRef} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
+    <main style={previewOpen ? { display: "none" } : undefined} data-question-id={question.id} data-section-a={isSectionA || undefined} data-writing-expanded={conversationEnlarged || undefined} ref={sessionRootRef} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
       {teacherPreview && !teacherApiTest ? <nav className="teacher-preview-navigation" aria-label="Navigation du test enseignant"><strong>Mode test enseignant · aucune réponse enregistrée</strong><div><button type="button" disabled={engineState.currentQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button><span>{progress.current === progress.total ? `Dernière question · ${progress.current} sur ${progress.total}` : `Question ${progress.current} sur ${progress.total}`}</span><button type="button" disabled={engineState.currentQuestionIndex >= data.questions.length - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button><button type="button" className="teacher-preview-close" onClick={exitTeacherPreview}>Fermer l’aperçu</button></div></nav> : null}
       <header ref={sessionHeaderRef} className="session-header">
         <div className="session-header-top">
@@ -1210,14 +1256,14 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
           <div className="session-title-block">
             <h1>{heading.primaryTitle}</h1>
             {question.id === "question:transversal:industrialisation:comparaison-deux-phases" ? <span>Québec · 1840–1945</span> : <>
-              {heading.contextualNotion ? <strong>{heading.contextualNotion}</strong> : null}
+              {heading.contextualNotion && !duplicateNotion ? <strong>{heading.contextualNotion}</strong> : null}
               <span>Période historique · {question.individualContext?.periodLabel ?? getHistoricalPeriodLabel(data.historicalPeriod)}</span>
             </>}
           </div>
           <div className="session-header-actions"><ThemeToggle />{teacherPreview || classroomMode ? null : <StudentLogoutButton />}</div>
         </div>
         <div className="session-nav-row">
-          <Link href={classroomMode ? classroomHref : data.dashboardHref} className="session-back"><span aria-hidden="true">←</span> {classroomMode ? "Autres questions" : "Retour au tableau de bord"}</Link>
+          <Link href={classroomMode ? classroomHref : data.dashboardHref} className="session-back"><span aria-hidden="true">←</span> {guidancePreview ? "Retour au guidage" : classroomMode ? "Autres questions" : "Retour au tableau de bord"}</Link>
           {classroomSkip}
           {data.questions.length > 0 ? <section className="student-activity-progress" aria-label={`Question ${progress.current} sur ${progress.total}, progression ${progress.percent} %`}><span>{progress.current === progress.total ? `Dernière question · ${progress.current}/${progress.total}` : `Question ${progress.current}/${progress.total}`}</span><span className="student-activity-progress__track" aria-hidden="true"><span style={{ width: `${progress.percent}%` }} /></span><strong>{progress.percent}%</strong></section> : null}
         </div>
@@ -1235,7 +1281,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
           <InteractiveAssociationQuestion key={question.id} {...interactiveProps} documents={questionDocuments} />
         ) : <>
         <section className="question-pane" aria-labelledby="question-section-title">
-          <div className="question-module">
+          <div className={hasWrittenRubric ? "question-module rubric-question" : "question-module"}>
             <div className={`question-card${isShortAnswerWithoutDocuments ? " question-card--short-no-documents" : ""}`}>
               <div className="question-card-meta">
                 <h2 id="question-section-title">Question {question.number}</h2>
@@ -1249,13 +1295,6 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                   </svg>
                   {conversationEnlarged ? "Réduire" : "Agrandir"}
                 </button>}
-                {!classroomMode && <button type="button" className="question-highlight-indicator" aria-label="Surligneur : sélectionne un passage pour le marquer, puis sélectionne-le de nouveau pour retirer sa couleur." title="Sélectionne un passage pour le surligner. Sélectionne-le de nouveau pour retirer sa couleur.">
-                  <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#805e0c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m9 11-6 6v3h9l3-3" fill="#ffe38a" />
-                    <path d="m22 12-4 4-10-10 4-4 10 10Z" fill="#ffd84d" />
-                    <path d="M2 23h12" stroke="#e6b51e" strokeWidth="2" />
-                  </svg>
-                </button>}
               </div>
               {question.developmentContext ? <p><QuestionTextHighlighter text={question.developmentContext} storageKey={`${questionHighlightKey}:context`} /></p> : null}
               <div className="question-card-heading-row">
@@ -1267,6 +1306,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                   <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>
                     {question.instruction.split("\n").slice(1).map((instruction, index) => <li key={`${index}:${instruction}`}><QuestionTextHighlighter text={instruction} storageKey={`${questionHighlightKey}:instruction:${index}`} /></li>)}
                   </ul>
+                  {latestARPReviewIndex < 0 && <SectionCRubric labels={sectionCPlanColumns(question.id)} />}
                 </div>
               ) : question.primaryOperationId === "causal_connections" && question.instruction.includes("\n") ? (
                 <div className="causal-question-instructions">
@@ -1283,7 +1323,7 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                     <button type="button" role="radio" aria-checked={selectedAnswer === option.label} disabled={activeQuestionState.status === "completed"} onClick={() => { setSelectedAnswer(option.label); setChoiceFeedback(null); }}>
                       <strong>{option.label}</strong><span>{option.text}{option.imageUrl && selectedAnswer === option.label ? " — ✓ Sélectionnée" : ""}</span>{option.imageUrl ? <Image src={option.imageUrl} alt={option.imageAlt ?? option.text} width={4096} height={3366} sizes="(max-width: 800px) 90vw, 45vw" unoptimized /> : null}
                     </button>
-                    {option.imageUrl ? <button type="button" className="map-answer-expand" aria-label={`Agrandir la ${option.text.toLowerCase()}`} onClick={() => setExpandedChoice(option.label)}>Agrandir la carte</button> : null}
+                    {option.imageUrl ? <button type="button" className="map-answer-expand" aria-label={`Agrandir la ${option.text.toLowerCase()}`} onClick={() => setExpandedChoice(option.label)}><DocumentExpandIcon /> Agrandir</button> : null}
                     {expandedChoice === option.label && option.imageUrl ? <MapAnswerDialog imageUrl={option.imageUrl} imageAlt={option.imageAlt ?? option.text} title={option.text} completed={activeQuestionState.status === "completed"} onClose={() => setExpandedChoice(null)} onChoose={() => { setSelectedAnswer(option.label); setChoiceFeedback(null); setExpandedChoice(null); }} /> : null}
                     </div>
                   ))}
@@ -1304,7 +1344,11 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
             <div ref={messagesRegionRef} className="message-list" aria-live="polite" aria-relevant="additions">
               {messages.map((message, index) => isDevelopment && message.author === "student" && message.arpAnnotation ? null : (
                 <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${message.id.startsWith("socrato-analysis-unavailable-") ? " message--analysis-error" : ""}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
-                  <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>
+                  {isConscriptionQuestion && engineState.currentQuestionIndex === 0 && index === 0 &&
+                    message.author === "socrato" && message.content === SOCRATO_INITIAL_RESPONSE_PROMPT && (
+                      <Image className="conscription-avatar" src="/logos/socrato-logo-blanc-recadre.png" alt="" width={40} height={40} unoptimized />
+                    )}
+                  {!message.arpReview && <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>}
                   {isDevelopment && message.arpReview ? <ARPTextReview onDraft={text => backup.update({ response: text })} review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
                     const sourceText = message.arpReview!.sourceText;
                     const partKey = `${elementIndex}:${role}`;
@@ -1333,36 +1377,43 @@ export function StudentLearningSessionView({ data, teacherPreview = false, class
                 </article>
               ))}
               {submitting && latestARPReviewIndex < 0 ? <AnalysisWaiting label="Socrato analyse ta réponse" /> : null}
-              {completionAction}
+              {!hasWrittenRubric && completionAction}
             </div>
             {backup.status}
-            <div ref={composerSlotRef} className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
-            <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
-              <div className="response-composer-shell">
-                <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => { setResponse(event.target.value); backup.update({ response: event.target.value }); }} rows={3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
-                <div className="composer-toolbar">
-                <button type="submit" className="composer-icon-button submit-button" disabled={sendUnavailable} aria-label="Envoyer ma réponse" title="Envoyer ma réponse">
-                  <svg className="submit-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
-                </button>
+            {hasWrittenRubric && completionAction ? completionAction : (
+              <div ref={composerSlotRef} className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
+              <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
+                <div className="response-composer-shell">
+                  <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => { setResponse(event.target.value); backup.update({ response: event.target.value }); }} rows={hasWrittenAnswer ? 1 : 3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
+                  <div className="composer-toolbar">
+                  <button type="submit" className="composer-icon-button submit-button" disabled={sendUnavailable} aria-label="Envoyer ma réponse" title="Envoyer ma réponse">
+                    <svg className="submit-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
+                  </button>
+                  </div>
                 </div>
+              </form>
               </div>
-            </form>
-            </div>
+            )}
             </section>
 
             </div>
             )}
+            {evaluation}
           </div>
         </section>
 
         {questionDocuments.length === 0 || usesEmbeddedCauseDocumentBank ? null : <>
-        {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading">
-          {isMultipleChoice && questionDocuments.length === 0 ? null : <div className="documents-heading-copy"><h2 id="documents-title" className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>{isDevelopment ? <a className="documentary-return-link" href="#question-conversation">↑ Revenir à mon texte</a> : <span />}</div>}
-        </div>}
+        <div className="documents-heading">
+          <div className="documents-heading-copy">
+            <h2 id="documents-title" className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>
+            {isDevelopment && <a className="documentary-return-link" href="#question-conversation">↑ Revenir à mon texte</a>}
+          </div>
+        </div>
         {isDevelopment ? <DevelopmentDocuments key={question.id} documents={questionDocuments} highlightScope={questionHighlightKey} /> :
         <DocumentsPane key={question.id} documents={questionDocuments} initialDocumentId={initialDocumentId} stacked={useStackedDocuments} fitAll={fitAllDocuments} highlightScope={questionHighlightKey} />}
         </>}
         </>}
+        {isInteractive && evaluation}
         {!isInteractive && timelineCompleted && !pendingNextState && !isMultipleChoice && engineState.currentQuestionIndex < data.questions.length - 1 ? <div className="session-question-next">{nextQuestionButton}</div> : null}
       </div>
     </main>
@@ -1374,10 +1425,43 @@ type TimelineInteraction = NonNullable<LearningSessionQuestion["timelineInteract
 type AssociationInteraction = NonNullable<LearningSessionQuestion["associationInteraction"]>;
 type CausalChainInteraction = NonNullable<LearningSessionQuestion["causalChainInteraction"]>;
 
-function SessionCompletionLink({ href, onPreview }: { href: string; onPreview?: () => void }) {
+function SectionARubric({ columns, answered, startClosed }: {
+  columns: readonly RubricColumn[]; answered: boolean; startClosed: boolean;
+}) {
+  // Le premier envoi replie la grille. Les relances respectent ensuite le choix de l’élève.
+  const [choice, setChoice] = useState<{ answered: boolean; expanded: boolean } | null>(null);
+  const expanded = choice?.answered === answered ? choice.expanded : !answered && !startClosed;
+  return (
+    <div className="section-a-rubric">
+      <button type="button" aria-expanded={expanded} onClick={() => setChoice({ answered, expanded: !expanded })}>
+        Grille d’évaluation
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </button>
+      <div className="section-a-rubric-body" aria-hidden={!expanded}>
+        <div>
+          <table aria-label="Critères de réussite par pointage">
+            <thead><tr>
+              {columns.map(({ points }) => <th scope="col" key={points}>{points} {points > 1 ? "points" : "point"}</th>)}
+            </tr></thead>
+            <tbody><tr>
+              {columns.map(({ points, criterion }) => <td key={points}>{criterion}</td>)}
+            </tr></tbody>
+          </table>
+          {columns === changeWithTimeReference &&
+            <p>Un repère de temps absent ou imprécis enlève un point, sans descendre sous zéro.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SessionCompletionLink({ href, onPreview, compact = false }: { href: string; onPreview?: () => void; compact?: boolean }) {
   return <article className="message message-socrato local-session-summary" aria-label="Activité terminée">
-    <strong>Socrato</strong><h3><span aria-hidden="true">🌿</span> Ton bilan est prêt</h3>
-    <p>Bravo, tu as terminé l’activité. Tu peux maintenant consulter le bilan de ton travail.</p>
+    {!compact && <strong>Socrato</strong>}
+    <h3><span aria-hidden="true">🌿</span> Ton bilan est prêt</h3>
+    {!compact && <p>Bravo, tu as terminé l’activité. Tu peux maintenant consulter le bilan de ton travail.</p>}
     {onPreview
       ? <button type="button" className="socrato-next-question section-a-next" onClick={onPreview}>Consulter mon bilan</button>
       : <Link className="socrato-next-question section-a-next" href={href}>Consulter mon bilan</Link>}
@@ -1393,7 +1477,7 @@ type ObjectiveQuestionProps = {
   initialHintLevel: number;
   onAttempt: (attemptNumber: number) => void;
   onHint: () => void;
-  onComplete: (satisfactory: boolean, attemptNumber: number) => void;
+  onComplete: (satisfactory: boolean | null, attemptNumber: number, missedFields?: string[]) => void;
 };
 
 type InteractiveFeedbackOutcome = "success" | "error" | "correction" | null;
@@ -1477,8 +1561,8 @@ function InteractiveCausalChainQuestion({ highlightScope, continuation, question
     const nextAttempt = attempts + 1; setAttempts(nextAttempt); onAttempt(nextAttempt);
     setFeedbackOutcome(correctCount === interaction.steps.length ? "success" : nextAttempt >= 2 ? "correction" : "error");
     if (correctCount === interaction.steps.length) { setCompleted(true); setFeedback("Bravo! Les six maillons forment la bonne chaîne de causalité."); onComplete(true, nextAttempt); return; }
-    if (nextAttempt >= 2) { reveal(expected); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length, true)} Socrato a corrigé les maillons en rouge.`); onComplete(false, nextAttempt); return; }
-    setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length)} Revois les maillons avant de vérifier une deuxième fois.`);
+    if (nextAttempt >= 2) { reveal(expected); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length, true)} Socrato a corrigé les maillons en rouge.`); onComplete(false, nextAttempt, interaction.steps.filter(step => answers[step.id] !== expected[step.id]).map(step => step.id)); return; }
+    setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length)} ${sectionARetry(question.id)}`);
   }
 
   return <section className="causal-chain-question" aria-labelledby="causal-chain-title">
@@ -1604,31 +1688,33 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
     const nextAttempt = attempts + 1; setAttempts(nextAttempt); onAttempt(nextAttempt);
     setFeedbackOutcome(correctCount === expectedCount ? "success" : nextAttempt >= 2 ? "correction" : "error");
     if (correctCount === expectedCount) { setCompleted(true); setFeedback(isIndustrialMap ? "Bravo ! Tu as associé les quatre industries aux bonnes régions." : hasCauseLayer ? `Bravo! Les ${interaction.items.length} mouvements et leurs ${causeDocuments.length} causes sont placés correctement.` : hasMapLayout ? `Bravo! Les ${interaction.targets.length} éléments sont placés dans la bonne zone de la carte.` : hasDocumentItems ? `Bravo! Les ${interaction.targets.length} documents sont associés au bon concept.` : `Bravo! Les ${interaction.targets.length} éléments sont associés à la bonne description.`); onComplete(true, nextAttempt); return; }
-    if (nextAttempt >= 2) { reveal(expected); causes.reveal(expectedCauses); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, expectedCount, true)} Socrato a corrigé les associations en rouge.`); onComplete(false, nextAttempt); return; }
+    if (nextAttempt >= 2) { reveal(expected); causes.reveal(expectedCauses); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, expectedCount, true)} Socrato a corrigé les associations en rouge.`); onComplete(false, nextAttempt, [
+        ...interaction.targets.filter(t => assignments[t.id] !== t.correctItemId).map(t => t.id),
+        ...causeTargets.filter(t => causeAssignments[t.id] !== t.correctDocumentId).map(t => t.id),
+      ]); return; }
     const movementNeedsReview = correctMovementCount < interaction.targets.length;
     const causeNeedsReview = correctCauseCount < causeTargets.length;
     if (isIndustrialMap) {
       const miningError = ["abitibi", "thetford"].some(id => assignments[id] !== expected[id]);
       const hint = miningError
         ? "Quel minerai fibreux extrait à Thetford Mines servait d’isolant ?"
-        : "À Arvida, quel métal produit-on grâce à l’hydroélectricité ?";
+        : sectionARetry(question.id);
       setFeedback(`${correctCount} sur 4. ${hint}`);
       return;
     }
-    const reviewHint = hasCauseLayer
-      ? movementNeedsReview && causeNeedsReview
-        ? "Revois les trajets sur la carte, puis relis les indices des documents-causes."
-        : movementNeedsReview
-          ? "Revois les trajets et les régions indiquées sur la carte."
-          : "Les mouvements sont bien placés. Relis les documents-causes et vérifie quel déplacement chacun permet d’expliquer."
-      : hasMapLayout
-        ? "Observe attentivement les régions de la carte."
-        : useCompactDateLayout
-          ? "Compare les éléments et les années auxquels tu les as associés."
-          : hasDocumentItems
-            ? "Relis les indices dans chaque document et compare-les aux quatre concepts."
-            : "Relis attentivement chaque description.";
-    const nextFeedback = `${correctAnswerCount(correctCount, expectedCount)} ${reviewHint} Corrige tes associations, puis vérifie à nouveau.`;
+    if (question.id === "question:premiere-phase-d-industrialisation:reseaux-ferroviaires-1900") {
+      const hint = assignments["trace-rouge"] !== expected["trace-rouge"]
+        ? "Quel tracé traverse les Prairies pour atteindre la côte du Pacifique ?"
+        : sectionARetry(question.id);
+      setFeedback(correctAnswerCount(correctCount, expectedCount) + " " + hint);
+      return;
+    }
+    const reviewHint = hasCauseLayer && !movementNeedsReview
+      ? "Les mouvements sont bien placés. Relis les documents-causes. Quel déplacement chacun permet-il d’expliquer ?"
+      : hasCauseLayer && !causeNeedsReview
+        ? "Les causes sont bien placées. Quelles régions les flèches à revoir relient-elles ?"
+        : sectionARetry(question.id);
+    const nextFeedback = correctAnswerCount(correctCount, expectedCount) + " " + reviewHint;
     setFeedback(nextFeedback);
   }
 
@@ -1652,10 +1738,10 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
           {document.content.kind === "historical_excerpt" ? <span className="association-document-choice__excerpt">{highlightDocumentExcerpt(document)}</span> : document.content.kind === "historical_image" ? <Image className="association-document-choice__image" src={document.content.localSrc} alt={document.content.alt} width={600} height={380} sizes="(max-width: 760px) 88vw, 42vw" draggable={false} unoptimized /> : null}
           <span className="association-document-choice__author">{document.authorLabel}</span>
         </button>
-        <button className="association-document-expand" type="button" aria-label={`Agrandir le document ${documentNumber}`} onClick={openItem}><span aria-hidden="true">⤢</span> Agrandir</button>
+        <button className="association-document-expand" type="button" aria-label={`Agrandir le document ${documentNumber}`} onClick={openItem}><DocumentExpandIcon /> Agrandir</button>
       </DocumentCard>;
     }
-    if (item.imageUrl) return <div className="association-image-choice" key={item.id} draggable={!completed} onDragStart={(event) => beginDrag(event, item.id)}><button className="association-image-select" type="button" aria-pressed={selectedItemId === item.id} onClick={() => setSelectedItemId(item.id)}><Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 44vw, 22vw" draggable={false} unoptimized /><span>{item.label}</span></button><button className="association-image-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><span aria-hidden="true">⤢</span> Agrandir</button></div>;
+    if (item.imageUrl) return <div className="association-image-choice" key={item.id} draggable={!completed} onDragStart={(event) => beginDrag(event, item.id)}><button className="association-image-select" type="button" aria-pressed={selectedItemId === item.id} onClick={() => setSelectedItemId(item.id)}><Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 44vw, 22vw" draggable={false} unoptimized /><span>{item.label}</span></button><button className="association-image-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><DocumentExpandIcon /> Agrandir</button></div>;
     return <button key={item.id} type="button" draggable={!completed} aria-pressed={selectedItemId === item.id} onDragStart={(event) => beginDrag(event, item.id)} onClick={() => setSelectedItemId(item.id)}><span>{item.label}</span></button>;
   }
 
@@ -1672,7 +1758,7 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
     <section className={`association-pool${hasImageItems ? " association-pool--images" : ""}${hasDocumentItems ? " association-pool--documents" : ""}${hasCauseLayer ? " migration-movement-pool" : ""}`} aria-labelledby="association-pool-title">{hasCauseLayer ? <header className="migration-step-heading"><span>A</span><h3 id="association-pool-title">Place les mouvements migratoires</h3></header> : <h3 id="association-pool-title">{isIndustrialMap ? `Industries · ${assignedItemIds.size}/${interaction.items.length}` : hasDocumentItems ? "Documents à associer" : "Éléments à associer"}</h3>}<div>{interaction.items.filter(({ id }) => !assignedItemIds.has(id)).map(renderAssociationItem)}</div></section>
     {isIndustrialMap || question.id === "question:politique-interieure-canadienne:carte-ordre-provinces-territoire" ? <div className="association-map-fit-stage">{mapBoard}</div> : mapBoard}
-    {hasCauseLayer ? <section className="migration-document-bank" aria-labelledby="migration-document-bank-title"><header><div className="migration-step-heading"><span>B</span><h3 id="migration-document-bank-title">Associe les documents-causes</h3></div><p>Lis chaque document, puis déplace seulement son numéro dans un cercle « Cause ».</p></header><div>{causeDocuments.map((reference) => { const document = learningDocumentById.get(reference.documentId); if (!document) return null; const assigned = causeTargets.find(target => causeAssignments[target.id] === reference.documentId); const result = assigned && causes.results[assigned.id]; const expandDocument = (button: HTMLButtonElement | null) => { causeOpener.current = button; setCauseDocumentImageZoom(1); setExpandedCauseDocumentId(reference.documentId); }; return <DocumentCard onOpen={card => expandDocument(card.querySelector<HTMLButtonElement>(".migration-document-expand"))} className={`migration-document-card${assigned ? " migration-document-card--assigned" : ""}`} data-result={result} key={reference.documentId} onClick={(event) => { if ((event.target as HTMLElement).closest("button, details, a, .question-selectable-text")) return; expandDocument(event.currentTarget.querySelector<HTMLButtonElement>(".migration-document-expand")); }}><button className="migration-document-number" disabled={completed} type="button" draggable={!completed} aria-pressed={selectedCauseDocumentId === reference.documentId} aria-label={`Sélectionner le document ${reference.number} comme cause`} onDragStart={(event) => beginCauseDrag(event, reference.documentId)} onClick={() => setSelectedCauseDocumentId(reference.documentId)}>{reference.number}</button><div className="migration-document-card__content"><div><span><ResultMark result={result} />Document {reference.number}</span><small>{document.dateLabel}</small></div>{document.content.kind === "historical_excerpt" ? <blockquote>{highlightDocumentExcerpt(document)}</blockquote> : document.content.kind === "historical_image" ? <figure><Image src={document.content.localSrc} alt={document.content.alt} width={320} height={190} sizes="(max-width: 760px) 42vw, 250px" draggable={false} unoptimized /><figcaption>{highlightDocumentText(document, document.content.visibleCaption ?? document.content.description, document.content.visibleCaption ? "caption" : "description")}</figcaption></figure> : null}<div className="migration-document-card__actions"><button className="expand-document migration-document-expand" type="button" aria-haspopup="dialog" onClick={event => expandDocument(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>Agrandir</button><details><summary>Source et droits</summary><p>{document.sourceLabel}</p><p>{document.rightsLabel}</p></details></div></div></DocumentCard>; })}</div></section> : null}
+    {hasCauseLayer ? <section className="migration-document-bank" aria-labelledby="migration-document-bank-title"><header><div className="migration-step-heading"><span>B</span><h3 id="migration-document-bank-title">Associe les documents-causes</h3></div><p>Lis chaque document, puis déplace seulement son numéro dans un cercle « Cause ».</p></header><div>{causeDocuments.map((reference) => { const document = learningDocumentById.get(reference.documentId); if (!document) return null; const assigned = causeTargets.find(target => causeAssignments[target.id] === reference.documentId); const result = assigned && causes.results[assigned.id]; const expandDocument = (button: HTMLButtonElement | null) => { causeOpener.current = button; setCauseDocumentImageZoom(1); setExpandedCauseDocumentId(reference.documentId); }; return <DocumentCard onOpen={card => expandDocument(card.querySelector<HTMLButtonElement>(".migration-document-expand"))} className={`migration-document-card${assigned ? " migration-document-card--assigned" : ""}`} data-result={result} key={reference.documentId} onClick={(event) => { if ((event.target as HTMLElement).closest("button, details, a, .question-selectable-text")) return; expandDocument(event.currentTarget.querySelector<HTMLButtonElement>(".migration-document-expand")); }}><button className="migration-document-number" disabled={completed} type="button" draggable={!completed} aria-pressed={selectedCauseDocumentId === reference.documentId} aria-label={`Sélectionner le document ${reference.number} comme cause`} onDragStart={(event) => beginCauseDrag(event, reference.documentId)} onClick={() => setSelectedCauseDocumentId(reference.documentId)}>{reference.number}</button><div className="migration-document-card__content"><div><span><ResultMark result={result} />Document {reference.number}</span><small>{document.dateLabel}</small></div>{document.content.kind === "historical_excerpt" ? <blockquote>{highlightDocumentExcerpt(document)}</blockquote> : document.content.kind === "historical_image" ? <figure><Image src={document.content.localSrc} alt={document.content.alt} width={320} height={190} sizes="(max-width: 760px) 42vw, 250px" draggable={false} unoptimized /><figcaption>{highlightDocumentText(document, document.content.visibleCaption ?? document.content.description, document.content.visibleCaption ? "caption" : "description")}</figcaption></figure> : null}<div className="migration-document-card__actions"><button className="expand-document migration-document-expand" type="button" aria-haspopup="dialog" onClick={event => expandDocument(event.currentTarget)}><DocumentExpandIcon />Agrandir</button><details><summary>Source et droits</summary><p>{document.sourceLabel}</p><p>{document.rightsLabel}</p></details></div></div></DocumentCard>; })}</div></section> : null}
     <div className={`association-targets${hasImageTargets ? " association-targets--maps" : ""}${hideTargetLabels ? " association-targets--without-labels" : ""}${hasDescriptiveTargetLabels ? " association-targets--descriptive-labels" : ""}${useCompactDateLayout ? ` association-targets--date-timeline association-targets--count-${interaction.targets.length}` : ""}`} role={useCompactDateLayout ? "list" : undefined} aria-label={useCompactDateLayout ? "Ligne du temps de l’expansion territoriale du Canada" : undefined}>{interaction.targets.map((target, index) => {
       const item = itemById.get(assignments[target.id]);
       const assignedDocument = item?.documentId ? learningDocumentById.get(item.documentId) : undefined;
@@ -1688,7 +1774,7 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
             <span className="association-assigned-document__source">{assignedDocument.sourceLabel}</span>
           </button>
           {!completed ? <button className="association-assigned-document__remove" type="button" onClick={removeAssignedItem}>Retirer</button> : null}
-        </DocumentCard> : <><button className={`association-assigned-item${item.imageUrl ? " association-assigned-item--image" : ""}`} type="button" disabled={completed} onClick={removeAssignedItem}>{item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 70vw, 22vw" draggable={false} unoptimized /> : null}<span><ResultMark result={results[target.id]} />{item.label}</span><small>{completed ? "" : "Retirer"}</small></button>{item.imageUrl ? <button className="association-placed-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><span aria-hidden="true">⤢</span> Agrandir</button> : null}</> : <button type="button" disabled={!selectedItemId || completed} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : "Choisis un élément"}</button>}
+        </DocumentCard> : <><button className={`association-assigned-item${item.imageUrl ? " association-assigned-item--image" : ""}`} type="button" disabled={completed} onClick={removeAssignedItem}>{item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 70vw, 22vw" draggable={false} unoptimized /> : null}<span><ResultMark result={results[target.id]} />{item.label}</span><small>{completed ? "" : "Retirer"}</small></button>{item.imageUrl ? <button className="association-placed-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><DocumentExpandIcon /> Agrandir</button> : null}</> : <button type="button" disabled={!selectedItemId || completed} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : "Choisis un élément"}</button>}
       </article>;
     })}</div>
     <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
@@ -1747,10 +1833,10 @@ function InteractiveCompetencyCategorizationQuestion({ highlightScope, question,
       reveal(expected);
       setCompleted(true);
       setFeedback(documentMode ? correctAnswerCount(correctCount, interaction.items.length, true) + " Les documents en rouge ont été replacés dans la bonne phase." : `${correctCount} étiquette${correctCount > 1 ? "s" : ""} sur ${interaction.items.length} ${correctCount > 1 ? "étaient correctes" : "était correcte"}. Socrato a replacé les étiquettes en rouge.`);
-      onComplete(false, nextAttempt);
+      onComplete(false, nextAttempt, interaction.items.filter(item => placements[item.id] !== expected[item.id]).map(item => item.id));
       return;
     }
-    setFeedback(documentMode ? correctAnswerCount(correctCount, interaction.items.length) + " " + question.instruction : `${correctCount} étiquette${correctCount > 1 ? "s sont bien classées" : " est bien classée"} sur ${interaction.items.length}. Relis le titre et la description de chaque catégorie avant ta deuxième tentative.`);
+    setFeedback(correctAnswerCount(correctCount, interaction.items.length) + " " + sectionARetry(question.id));
   }
 
   const header = <header className="timeline-question__header"><div>
@@ -1906,10 +1992,10 @@ function InteractiveTimelineQuestion({ highlightScope, question, continuation, o
       reveal(expected);
       setCompleted(true);
       setFeedback(`${correctAnswerCount(correctCount, interaction.dates.length, true)} Socrato a replacé les cartes en rouge à la bonne date.`);
-      onComplete(false, nextAttempt);
+      onComplete(false, nextAttempt, interaction.entries.filter(entry => assignments[entry.date] !== entry.id).map(entry => entry.id));
       return;
     }
-    setFeedback(`${correctAnswerCount(correctCount, interaction.dates.length)} ${question.localHint}`);
+    setFeedback(`${correctAnswerCount(correctCount, interaction.dates.length)} ${sectionARetry(question.id)}`);
   }
 
   function revealTimelineAnswer() {
@@ -2048,14 +2134,11 @@ function DocumentClassificationBoard({ interaction, documents, highlightScope, c
               <ResultMark result={result} />{item.label}
               {result && <span className="sr-only">{result === "correct" ? " bien classé" : completed ? " replacé par Socrato" : " à corriger"}</span>}
             </button>
-            <button type="button" className="classification-expand" aria-label={"Agrandir le document " + doc.displayOrder} aria-haspopup="dialog" onClick={() => enlarge(doc)}>Agrandir</button>
+            <button type="button" className="classification-expand" aria-label={"Agrandir le document " + doc.displayOrder} aria-haspopup="dialog" onClick={() => enlarge(doc)}><DocumentExpandIcon /> Agrandir</button>
           </header>
-          {content.kind === "historical_image" ? <figure>
-            <button type="button" onClick={() => enlarge(doc)} aria-label={"Voir en grand · " + doc.title}>
-              <Image src={content.localSrc} alt={content.alt} width={600} height={380} unoptimized draggable={false} />
-            </button>
-            <figcaption>{highlightText(content.visibleCaption ?? doc.title, "caption")}</figcaption>
-          </figure> : <div className="classification-excerpt"><WrittenDocument document={doc} highlightScope={highlightScope} /></div>}
+          {content.kind === "historical_image" ? <ClassificationFigure
+            content={content} title={doc.title} caption={highlightText(content.visibleCaption ?? doc.title, "caption")} onOpen={() => enlarge(doc)}
+          /> : <div className="classification-excerpt"><WrittenDocument document={doc} highlightScope={highlightScope} /></div>}
           <small>{doc.authorLabel ?? doc.institutionLabel}{completed && doc.dateLabel ? " · " + doc.dateLabel : ""}</small>
         </DocumentCard>;
       })}
@@ -2090,28 +2173,38 @@ function DocumentClassificationBoard({ interaction, documents, highlightScope, c
   </>;
 }
 
-// Measure each table independently, including its caption and any wrapped cells.
-// Batch writes before measuring so several tables share one layout per step.
-function fitDocumentTables(list: HTMLElement) {
-  const frames = list.querySelectorAll<HTMLElement>(".population-table-wrap");
-  const sizes = Array.from(frames, frame => ({ frame, low: 9, high: 24 }));
-  if (!window.matchMedia("(min-width: 720px)").matches) {
-    frames.forEach(frame => frame.style.removeProperty("--table-font-size"));
-    return;
-  }
-  while (sizes.some(({ low, high }) => low < high)) {
-    const trials = sizes.filter(({ low, high }) => low < high).map(size => {
-      const font = Math.ceil(size.low + size.high) / 2;
-      size.frame.style.setProperty("--table-font-size", `${font}px`);
-      return { size, font };
-    });
-    for (const { size, font } of trials) {
-      const { frame } = size;
-      if (frame.scrollHeight <= frame.clientHeight && frame.scrollWidth <= frame.clientWidth) size.low = font;
-      else size.high = font - 0.5;
+// Les rangées se partagent la hauteur disponible selon le contenu réel des cartes.
+// Resserrer les marges avant de réduire uniformément les extraits et les légendes.
+function fitDocumentReading(list: HTMLElement) {
+  list.removeAttribute("data-compact");
+  list.style.removeProperty("--document-size");
+  list.style.removeProperty("--document-scale");
+  if (!window.matchMedia("(min-width: 720px)").matches) return;
+
+  // Une rangée peut tenir dans la grille et pourtant couper son tableau ou sa source.
+  const boxes = [list, ...list.querySelectorAll<HTMLElement>(
+    ".stacked-document, .document-content-group, .population-table-wrap, .document-visual-viewport"
+  )];
+  const fits = () => boxes.every(box =>
+    box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1
+  );
+  if (fits()) return;
+  list.setAttribute("data-compact", "");
+  if (fits()) return;
+
+  const size = largestReadingSize(px => {
+    list.style.setProperty("--document-size", `${px}px`);
+    return fits();
+  });
+  list.style.setProperty("--document-size", `${size}px`);
+
+  // Sur une fenêtre très courte, les en-têtes et les marges occupent aussi de la place.
+  if (!fits()) {
+    for (let percent = 95; percent >= 50; percent -= 5) {
+      list.style.setProperty("--document-scale", String(percent / 100));
+      if (fits()) break;
     }
   }
-  for (const { frame, low } of sizes) frame.style.setProperty("--table-font-size", `${low}px`);
 }
 
 function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll = false, highlightScope }: { documents: OrderedDocument[]; initialDocumentId: string | null; stacked?: boolean; fitAll?: boolean; highlightScope?: string }) {
@@ -2139,71 +2232,55 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
   const stackedListRef = useRef<HTMLDivElement>(null);
   const selected = documents.find(({ id }) => id === selectedId) ?? documents[0];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const list = stackedListRef.current;
     if (!stacked || !list) return;
-    let animationFrame = 0;
     const fitDocuments = () => {
-      window.cancelAnimationFrame(animationFrame);
-      animationFrame = window.requestAnimationFrame(() => {
-        const quotes = Array.from(list.querySelectorAll<HTMLQuoteElement>(".document-content-compact blockquote"));
-        const fitQuotes = () => {
-          let minimum = fitAll ? 8 : 10;
-          let maximum = fitAll ? 24 : 40;
-          for (let iteration = 0; iteration < 10; iteration += 1) {
-            const candidate = (minimum + maximum) / 2;
-            quotes.forEach((quote) => { quote.style.fontSize = `${candidate}px`; });
-            const allFit = quotes.every((quote) => quote.scrollHeight <= quote.clientHeight + 1);
-            if (allFit) minimum = candidate;
-            else maximum = candidate;
+      if (fitAll && list.clientHeight) {
+        list.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
+        const imageFitWeight = Number.parseFloat(window.getComputedStyle(list).getPropertyValue("--document-image-fit-weight")) || 220;
+        const weights = documents.map((document) => {
+          if (document.content.kind === "historical_excerpt") return 100 + document.content.excerpt.length * 119 / Math.max(1, list.clientWidth);
+          if (document.content.kind === "historical_image") {
+            const captionLength = (document.content.visibleCaption ?? document.title).length + (document.content.visibleCaptionNote?.length ?? 0);
+            return imageFitWeight + captionLength / 6;
           }
-          const size = Math.floor(minimum * 2) / 2;
-          quotes.forEach((quote) => { quote.style.fontSize = `${size}px`; });
-          return size;
-        };
-        if (fitAll) {
-          list.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
-          const imageFitWeight = Number.parseFloat(window.getComputedStyle(list).getPropertyValue("--document-image-fit-weight")) || 220;
-          const weights = documents.map((document) => {
-            if (document.content.kind === "historical_excerpt") return 100 + document.content.excerpt.length * 119 / Math.max(1, list.clientWidth);
-            if (document.content.kind === "historical_image") return imageFitWeight + (document.content.visibleCaption?.length ?? 0) / 6;
-            if (document.content.kind === "comparison_table" || document.content.kind === "population_table") {
-              // Reserve more of the stack for long tables before fitting the text.
-              const extraRows = Math.max(0, document.content.rows.length - 5);
-              return 220 + extraRows * (documents.length >= 4 ? 65 : 24);
-            }
-            return 220;
-          });
-          list.style.setProperty("grid-template-rows", weights.map((weight) => `minmax(0, ${weight}fr)`).join(" "), "important");
-        }
-        // Les extraits des QCM ont une hauteur libre. Leur taille dépend de l’écran en CSS.
-        if (list.closest(".session-layout--choice-with-documents")) {
-          quotes.forEach(quote => quote.style.removeProperty("font-size"));
-        } else {
-          fitQuotes();
-        }
-        if (fitAll) fitDocumentTables(list);
-
-        list.querySelectorAll<HTMLElement>(".document-content-compact .student-political-structure").forEach((diagram) => {
-          const group = diagram.closest<HTMLElement>(".document-content-group");
-          const heading = group?.querySelector<HTMLElement>("h3");
-          const identification = group?.querySelector<HTMLElement>(".document-identification");
-          if (!group) return;
-          diagram.style.setProperty("zoom", "1");
-          const availableHeight = group.clientHeight - (heading?.offsetHeight ?? 0) - (identification?.offsetHeight ?? 0) - 8;
-          const scale = Math.min(1, Math.max(0.35, availableHeight / diagram.scrollHeight));
-          diagram.style.setProperty("zoom", scale.toFixed(3));
+          if (document.content.kind === "comparison_table" || document.content.kind === "population_table") {
+            // Reserve more of the stack for long tables before fitting the text.
+            const extraRows = Math.max(0, document.content.rows.length - 5);
+            return 220 + extraRows * (documents.length >= 4 ? 65 : 24);
+          }
+          return 220;
         });
+        const rows = documents.map(({ content }, index) => {
+          const minimum = content.kind === "historical_comparison_chart" ? "min-content" : "max-content";
+          return `minmax(${minimum}, ${weights[index]}fr)`;
+        });
+        list.style.setProperty("grid-template-rows", rows.join(" "), "important");
+        fitDocumentReading(list);
+        return;
+      }
+
+      list.querySelectorAll<HTMLElement>(".document-content-compact .student-political-structure").forEach((diagram) => {
+        const group = diagram.closest<HTMLElement>(".document-content-group");
+        const heading = group?.querySelector<HTMLElement>("h3");
+        const identification = group?.querySelector<HTMLElement>(".document-identification");
+        if (!group) return;
+        diagram.style.setProperty("zoom", "1");
+        const availableHeight = group.clientHeight - (heading?.offsetHeight ?? 0) - (identification?.offsetHeight ?? 0) - 8;
+        const scale = Math.min(1, Math.max(0.35, availableHeight / diagram.scrollHeight));
+        diagram.style.setProperty("zoom", scale.toFixed(3));
       });
     };
     fitDocuments();
     const observer = new ResizeObserver(fitDocuments);
     observer.observe(list);
+    list.addEventListener("load", fitDocuments, true);
     window.document.fonts.addEventListener("loadingdone", fitDocuments);
     return () => {
+      list.removeEventListener("load", fitDocuments, true);
       window.document.fonts.removeEventListener("loadingdone", fitDocuments);
       observer.disconnect();
-      window.cancelAnimationFrame(animationFrame);
     };
   }, [documents, stacked, fitAll]);
 
@@ -2260,7 +2337,7 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
               if (highlightScope && !(event.target as HTMLElement).closest(".historical-document-image")) return;
               expandStackedDocument(document.id, event.currentTarget.querySelector<HTMLButtonElement>(".expand-document"));
             }}>
-              <DocumentContent document={document} highlightScope={highlightScope} compact onExpand={button => expandStackedDocument(document.id, button)} />
+              <DocumentContent document={document} highlightScope={highlightScope} compact imageOnLeft={fitAll} onExpand={button => expandStackedDocument(document.id, button)} />
             </DocumentCard>)}</div> : <>
             <DocumentCard className="document-preview" onOpen={card => expandStackedDocument(selected.id, card.querySelector<HTMLButtonElement>(".expand-document"))}>
               <DocumentContent document={selected} highlightScope={highlightScope} onExpand={button => expandStackedDocument(selected.id, button)} />
@@ -2461,8 +2538,42 @@ function DevelopmentDocuments({ documents, highlightScope }: { documents: Ordere
   </aside>;
 }
 
-function DocumentContent({ document, expanded = false, compact = false, hideHeadingLabel = false, onExpand, imageZoom = 1, onImageZoomChange, highlightScope }: { document: OrderedDocument; expanded?: boolean; compact?: boolean; hideHeadingLabel?: boolean; onExpand?: (button: HTMLButtonElement) => void; imageZoom?: number; onImageZoomChange?: (zoom: number) => void; highlightScope?: string }) {
+// Les dimensions déclarées à Next/Image sont communes à toute la banque.
+// Seul le fichier chargé indique le format réel de cette illustration.
+function usePortraitImage(src: string | undefined) {
+  const [portraitSrc, setPortraitSrc] = useState<string>();
+  function onLoad({ currentTarget: image }: React.SyntheticEvent<HTMLImageElement>) {
+    setPortraitSrc(image.naturalHeight > image.naturalWidth ? src : undefined);
+  }
+  return { portrait: !!src && portraitSrc === src, onLoad };
+}
+
+function ClassificationFigure({ content, title, caption, onOpen }: {
+  content: Extract<OrderedDocument["content"], { kind: "historical_image" }>;
+  title: string;
+  caption: React.ReactNode;
+  onOpen: () => void;
+}) {
+  const { portrait, onLoad } = usePortraitImage(content.localSrc);
+  return <figure data-side-caption={portrait || undefined}>
+    <button type="button" onClick={onOpen} aria-label={"Voir en grand · " + title}>
+      <Image src={content.localSrc} alt={content.alt} width={600} height={380} unoptimized draggable={false} onLoad={onLoad} />
+    </button>
+    <figcaption>{caption}</figcaption>
+  </figure>;
+}
+
+function DocumentExpandIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>;
+}
+
+function DocumentContent({ document, expanded = false, compact = false, imageOnLeft = false, hideHeadingLabel = false, onExpand, imageZoom = 1, onImageZoomChange, highlightScope }: { document: OrderedDocument; expanded?: boolean; compact?: boolean; imageOnLeft?: boolean; hideHeadingLabel?: boolean; onExpand?: (button: HTMLButtonElement) => void; imageZoom?: number; onImageZoomChange?: (zoom: number) => void; highlightScope?: string }) {
   const { highlightText, identification } = documentPresentation(document, highlightScope);
+  const { portrait, onLoad } = usePortraitImage(!imageOnLeft && document.content.kind === "historical_image" ? document.content.localSrc : undefined);
+  const hasCaption = document.id !== "IND-I-005" && document.id !== "IND-I-006";
+  // Toutes les vignettes de la section A ont la légende à droite. La visionneuse conserve son format.
+  const sideCaption = imageOnLeft || portrait || document.id === "PN-I-003";
+  const creditInCaption = sideCaption && hasCaption;
   const zoomViewportRef = useRef<HTMLDivElement>(null);
   const liveImageZoomRef = useRef(imageZoom);
   const zoomAnchorRef = useRef<{ x: number; y: number; left: number; top: number; width: number; height: number } | null>(null);
@@ -2526,15 +2637,16 @@ function DocumentContent({ document, expanded = false, compact = false, hideHead
             <button type="button" aria-label="Agrandir la carte de 5 %" disabled={imageZoom >= 3} onClick={() => changeImageZoom(Math.min(3, Number((imageZoom + .05).toFixed(2))))}>+</button>
           </div> : null}
           <div ref={zoomViewportRef} className={`document-visual-viewport${expanded ? " document-visual-viewport--expanded" : ""}`} title={expanded ? "Pince avec deux doigts sur le trackpad pour zoomer ou dézoomer." : undefined}>
-            <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} data-document-id={document.id} style={imageZoom > 1 ? { width: `${imageZoom * 100}%`, height: `${imageZoom * 100}%` } : undefined}>
-              <Image className="historical-document-image" src={document.content.localSrc} alt={document.content.alt} width={1600} height={1100} unoptimized />
-              {document.id !== "IND-I-005" && document.id !== "IND-I-006" ? <figcaption className={document.content.visibleCaption ? "historical-document-caption historical-document-caption--expanded" : "historical-document-caption"}>
+            <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} data-document-id={document.id} data-side-caption={sideCaption || undefined} style={imageZoom > 1 ? { width: `${imageZoom * 100}%`, height: `${imageZoom * 100}%` } : undefined}>
+              <Image className="historical-document-image" loading={compact ? "eager" : undefined} src={document.content.localSrc} alt={document.content.alt} width={1600} height={1100} unoptimized onLoad={imageOnLeft ? undefined : onLoad} />
+              {hasCaption ? <figcaption className={document.content.visibleCaption ? "historical-document-caption historical-document-caption--expanded" : "historical-document-caption"}>
                 {document.content.visibleCaption ? <>{document.id !== "RFP-I-003" && document.id !== "MIG-I-002" ? <strong>{["RFP-I-001", "IND2-ETAT-ECOLE", "IND2-HQ-BEAUHARNOIS", "IND2-CRISE-MEURLING", "IND2-FILAGE-CAP", "IND2-FILAGE-SHAWINIGAN"].includes(document.id) ? "Description factuelle" : "Description traduite"}</strong> : null}<span>{highlightText(document.content.visibleCaption,"caption")}</span>{document.content.visibleCaptionNote ? <small>{highlightText(document.content.visibleCaptionNote,"caption-note")}</small> : null}</> : highlightText(document.title,"caption")}
+                {creditInCaption && <span className="document-identification">{highlightText(identification, "identification")}</span>}
               </figcaption> : null}
             </figure>
           </div>
         </>) : <WrittenDocument document={document} highlightScope={highlightScope} />}
-        {document.content.kind === "historical_excerpt"
+        {creditInCaption ? null : document.content.kind === "historical_excerpt"
           ? <cite className="document-identification">{highlightText(identification,"identification")}</cite>
           : <p className="document-identification">{highlightText(identification,"identification")}</p>}
       </div>
@@ -2542,7 +2654,7 @@ function DocumentContent({ document, expanded = false, compact = false, hideHead
       <div className="document-actions">
         {onExpand ? (
           <button type="button" className="expand-document" onClick={event => onExpand(event.currentTarget)} aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>
+            <DocumentExpandIcon />
             Agrandir
           </button>
         ) : null}

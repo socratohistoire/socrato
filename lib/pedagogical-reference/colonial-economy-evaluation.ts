@@ -22,7 +22,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quelle conséquence de l’abolition explique la réaction du Bureau de commerce de Québec?",
   },
   "document-interpretation-006": {
-    criteria: ["Expliquer que certains produits naturels ou agricoles peuvent désormais être échangés entre la Province du Canada et les États-Unis sans droits de douane. Accepter une phrase courte, même sans réciter les trois produits de la carte; un exemple est facultatif. Identifier seulement un produit reste incomplet. La date du changement n’est pas demandée : ne pas exiger 1855 et ne pas confondre la mention du traité de 1854 avec une affirmation sur son entrée en vigueur. Le libre-échange intégral et la suppression de tous les tarifs sont erronés."],
+    criteria: ["Expliquer que certains produits naturels ou agricoles peuvent désormais être échangés entre la Province du Canada et les États-Unis sans droits de douane. Accepter une phrase courte, même sans réciter les trois produits de la carte; un exemple est facultatif. Un seul produit comme le blé désormais exempté de droits à la frontière suffit aussi, sans autre catégorie ni mention des deux sens. Identifier seulement un produit reste incomplet. La date du changement n’est pas demandée : ne pas exiger 1855 et ne pas confondre la mention du traité de 1854 avec une affirmation sur son entrée en vigueur. Le libre-échange intégral et la suppression de tous les tarifs sont erronés."],
     hint: "Sur la carte, observe la mention qui accompagne les produits et les flèches. Quelle règle commerciale change pour ces produits?",
   },
 };

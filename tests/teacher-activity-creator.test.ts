@@ -44,15 +44,31 @@ test("rend les trois cartes dans l’ordre et aucune étape numérotée", () => 
   const work = viewSource.indexOf("Quelle notion et opération voulez-vous travailler ?");
   assert.ok(format < work && work < audience);
   assert.doesNotMatch(viewSource, />Configuration<|>Questions<|>Expérience élève|>Publication</);
-  assert.match(viewSource, /Espace enseignant[\s\S]*Créer une activité/);
-  assert.match(cssSource, /\.creator-brand\{display:grid;grid-template-columns:38px minmax\(0,1fr\);grid-template-rows:auto auto/);
-  assert.match(cssSource, /\.creator-brand img\{grid-column:1;grid-row:1\/3/);
-  assert.match(viewSource, /href="\/teacher#groupes"><Icon name="groups"\/>Groupes<\/Link>/);
+  assert.match(routeSource, /<HistoryWorkspace section="create"/);
+  assert.match(routeSource, /return wrap\(<TeacherActivityCreatorView/);
+  assert.doesNotMatch(viewSource, /className="creator-sidebar"/);
+  assert.match(readFileSync("app/teacher/history-sidebar.tsx", "utf8"), /<TeacherGroupsDisclosure/);
+});
+
+test("affiche les étapes dès le choix par notion ou après le choix de section", () => {
+  const picker = readFileSync("app/teacher/activities/new/individual-creator.tsx", "utf8");
+  assert.ok(picker.includes('(byNotion || step > 1) && <nav aria-label="Étapes de création">'));
+});
+
+test("parcourt toute la sélection dans l’aperçu élève sans modifier les séances des élèves", () => {
+  const picker = readFileSync("app/teacher/activities/new/individual-creator.tsx", "utf8");
+  assert.ok(picker.includes('aria-label="Question précédente"'));
+  assert.ok(picker.includes('aria-label="Question suivante"'));
+  assert.ok(picker.includes('questionIds: single ? single.id : selected.map(q => q.id).join(",")'));
+  assert.ok(picker.includes('event.source !== previewFrame.current.contentWindow'));
+  assert.ok(studentPreviewSource.includes('previewNavigation={!isClassroom && requestedIds.length > 1}'));
+  assert.ok(sessionViewSource.includes('previewNavigation && teacherPreview && !persistProgress && !classroomMode'));
+  assert.ok(sessionViewSource.includes('event.source !== window.parent'));
 });
 
 test("offre un mode classe projetable sans assignation aux élèves", () => {
   const picker = readFileSync("app/teacher/activities/new/individual-creator.tsx", "utf8");
-  const dashboard = readFileSync("app/teacher/teacher-dashboard-view.tsx", "utf8");
+  const dashboard = readFileSync("app/teacher/history-sidebar.tsx", "utf8");
   const link = readFileSync("app/teacher/teacher-classroom-link.tsx", "utf8");
   assert.match(dashboard, /<TeacherClassroomLink \/>/);
   assert.ok(link.includes('href="/teacher/activities/new?mode=classroom"'));
@@ -84,7 +100,7 @@ test("offre un mode classe projetable sans assignation aux élèves", () => {
 test("propose la banque de révision ordinaire sans le parcours de guidage individuel", () => {
   assert.match(routeSource, /catalog\.questions\.filter\(\(\{ id \}\) => id !== CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID\)/);
   assert.doesNotMatch(routeSource, /format !== "interactive-timeline"|format !== "interactive-association"/);
-  assert.match(routeSource, /!consolidationTarget && requested\.understand/);
+  assert.match(routeSource, /requested\.understand && !editId\) redirect\("\/teacher\/activities\/intellectual-operations"/);
 });
 
 test("sélectionne tous les groupes et Révision par défaut", async () => {
@@ -301,13 +317,20 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   const second = createLocalActivityPreview(unlimitedRevisionConfig, catalog);
   assert.deepEqual(first, second);
   assert.deepEqual(first.documents.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
-  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 25);
+  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 24);
   assert.equal(catalog.questions.some(({ id }) => id === "question:acte-union:document-interpretation-005"), false);
   assert.equal(first.operationLabel, "Établir des liens de causalité");
   assert.equal(first.question, catalog.questions.find(({ id }) => id === first.questionId)?.prompt);
   assert.match(first.question, /réponse britannique.*Rébellions/);
   assert.equal(first.guidance[0], "Je suis prêt à t’aider…");
   assert.equal(first.questionId, getEligibleActivityQuestions(unlimitedRevisionConfig, catalog)[0]?.id);
+});
+
+test("le retrait de la question chronologique préserve les anciennes assignations", async () => {
+  const id = "question:acte-union:short-answer-005";
+  const provider = new LocalActivityCreatorProvider("test");
+  assert.ok(!(await provider.getCatalog()).questions.some(q=>q.id===id));
+  assert.ok((await provider.getCatalog([id])).questions.some(q=>q.id===id));
 });
 
 test("le discours de Brown est proposé uniquement sous l’AANB et reste disponible dans les anciennes activités", async () => {
@@ -511,13 +534,13 @@ test("ferme le fournisseur local en production et publie par l’action serveur"
   assert.match(viewSource, /publishActivityToSupabase\(publishedActivity/);
   assert.match(viewSource, /repository\.savePublishedActivity\(publishedActivity\)/);
   assert.doesNotMatch(viewSource.match(/function confirmLocalPublication[\s\S]*?\n  \}/)?.[0] ?? "", /window\.open|published=1/);
-  assert.match(viewSource, /window\.location\.assign\(consolidationTarget[\s\S]*`\/teacher\?activity=\$\{encodeURIComponent\(publishedActivity\.id\)\}`\)/);
+  assert.match(viewSource, /window\.location\.assign\(recipient[\s\S]*`\/teacher\?activity=\$\{encodeURIComponent\(publishedActivity\.id\)\}`\)/);
 });
 
 test("couvre accessibilité, thèmes et responsive sans défilement horizontal imposé", () => {
   assert.match(viewSource, /aria-live="polite"/);
   assert.match(viewSource, /aria-pressed=/);
-  assert.match(viewSource, /aria-current="page"/);
+  assert.match(readFileSync("app/teacher/history-sidebar.tsx", "utf8"), /aria-current=\{section === "create" \? "page" : undefined\}/);
   assert.match(viewSource, /className="student-view-link"[\s\S]*target=\{classroomMode \? undefined : "_blank"\}/);
   assert.match(cssSource, /data-theme="light"/);
   assert.match(cssSource, /focus-visible/);
@@ -631,6 +654,6 @@ test("enregistre automatiquement le brouillon et le retire après publication", 
 test("prévisualise une consolidation individuelle avant de l’assigner", () => {
   assert.match(viewSource, /initialUnderstandingOperationId \? "Guidage individuel" : "Activité personnalisée"/);
   assert.match(viewSource, /Vérifiez le guidage avant de l’assigner uniquement à cet élève/);
-  assert.match(viewSource, /publishActivityToSupabase\(publishedActivity, consolidationTarget \? \{ groupId: consolidationTarget\.groupId, studentId: consolidationTarget\.studentId \} : undefined\)/);
+  assert.match(viewSource, /publishActivityToSupabase\(publishedActivity, recipient \? \{ groupId: recipient\.groupId, studentId: recipient\.studentId \} : undefined\)/);
   assert.match(viewSource, /Assigner l’activité à l’élève/);
 });

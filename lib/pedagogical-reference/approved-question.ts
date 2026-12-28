@@ -1,8 +1,10 @@
+import { questionTarget } from "../history-revisions/content/targets.ts";
+import { precisionHeading } from "../history-revisions/evidence.ts";
 import { INTELLECTUAL_OPERATION_IDS } from "./reference-card.ts";
 import { SECONDARY_FOUR_KNOWLEDGE_HEADINGS } from "./secondary-four.ts";
 import type { ApprovedQuestion } from "./types.ts";
 
-export type ApprovedQuestionValidationErrors = Partial<Record<"identity" | "content" | "sources" | "approval", string>>;
+export type ApprovedQuestionValidationErrors = Partial<Record<"identity" | "content" | "sources" | "approval" | "precision", string>>;
 
 export function createEmptyApprovedQuestion(knowledgeHeadingId: string, sequence: number): ApprovedQuestion {
   if (!SECONDARY_FOUR_KNOWLEDGE_HEADINGS.some(({ id }) => id === knowledgeHeadingId)) {
@@ -46,6 +48,14 @@ export function validateApprovedQuestion(question: ApprovedQuestion): ApprovedQu
   const headingIds = new Set(SECONDARY_FOUR_KNOWLEDGE_HEADINGS.map(({ id }) => id));
   const verifiedSourceIds = new Set(question.sourceCatalog.filter(({ verificationStatus }) => verificationStatus === "verified").map(({ id }) => id));
   const reviewable = question.status === "ready-for-review" || question.status === "approved";
+  const target = questionTarget(question.id);
+  // La comparaison de 1914 et 1939 porte sur l’autonomie acquise en 1931.
+  const crossPeriod = question.id === "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939"
+    && question.knowledgeHeadingId === "seconde-guerre-mondiale";
+  if (reviewable && (!target || (!crossPeriod && !question.relatedKnowledgeHeadingIds.includes(precisionHeading(target.primary).id))
+    || (question.format === "development-150" && target.parts?.length !== 2))) {
+    errors.precision = "Associe la question à une précision de sa notion et chaque axe de rédaction à sa propre précision.";
+  }
   const relatedHeadingIds = new Set(question.relatedKnowledgeHeadingIds);
   if (!headingIds.has(question.knowledgeHeadingId)
     || !question.relatedKnowledgeHeadingIds.every((id) => headingIds.has(id))

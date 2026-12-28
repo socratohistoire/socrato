@@ -10,6 +10,7 @@ export type IntellectualOperation = { id: string; label: string; status: Progres
 export type HistoricalKnowledge = { id: string; label: string; status: ProgressStatus };
 
 export type ActivitySummary = {
+  operationAdvice?: import("./section-a-report.ts").SectionAReport["operations"];
   sectionA?: import("./section-a-report.ts").SectionAReport;
   state: "pending" | "local_demo_structured" | "server_structured";
   strengths: string[];
@@ -36,14 +37,20 @@ export type ActivitySummary = {
 export type StudentActivity = {
   id: string;
   activityTitle: string;
+  revisionEvidence?: import("../history-revisions/evidence.ts").RevisionEvidence[];
+  revisionTitles?: string[];
+  revisionKey?: string;
+  revisionSave?: import("../history-revisions/progress.ts").RevisionSave;
   activityType: ActivityType;
   publicationDate: string;
+  completedAt?: string;
   historicalPeriod: HistoricalPeriod;
   notionIds: string[];
   historicalKnowledgeIds: string[];
   durationMinutes: number;
   progressPercentage: number;
   activityStatus: ActivityStatus;
+  individual?: boolean;
   origin: ActivityOrigin;
   isRecent: boolean;
   actionHref: string;

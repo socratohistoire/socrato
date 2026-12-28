@@ -1,5 +1,6 @@
 import type { Service } from "../../lib/francais/model";
-async function request<T>(body: object): Promise<T> {
+const studentEndpoint = "/eleve/francais/api";
+async function request<T>(body: object, endpoint = "/api/francais"): Promise<T> {
   const upload = body instanceof FormData;
   const controller = new AbortController();
   const timeout = window.setTimeout(
@@ -11,7 +12,7 @@ async function request<T>(body: object): Promise<T> {
         : 15000,
   );
   try {
-    const response = await fetch("/api/francais", {
+    const response = await fetch(endpoint, {
       signal: controller.signal,
       method: "POST",
       headers: upload
@@ -39,12 +40,12 @@ export const service: Service = {
     return request(data);
   },
   read: (id, student) => request({ id, student, action: "read" }),
-  backups: (id, pupil) => request({ action: "backups", id, pupil }),
+  backups: (id, pupil) => request({ action: "backups", id, pupil }, studentEndpoint),
   save: (id, draft, version, submit, pupil) =>
-    request({ id, draft, version, pupil, action: submit ? "submit" : "save" }),
+    request({ id, draft, version, pupil, action: submit ? "submit" : "save" }, studentEndpoint),
   correct: (id, student, version, pupil) =>
-    request({ id, student, version, pupil, action: "correct" }),
+    request({ id, student, version, pupil, action: "correct" }, student ? undefined : studentEndpoint),
   approve: (id, student, version, review) =>
     request({ id, student, version, review, action: "approve" }),
-  pdf: (id) => "/api/francais?pdf=" + encodeURIComponent(id),
+  pdf: (id) => studentEndpoint + "?pdf=" + encodeURIComponent(id),
 };

@@ -796,8 +796,8 @@ test("garde une association date-événement en priorité secondaire devant une 
     primaryOperationId: "situate_time_space",
     operationIds: ["situate_time_space"],
     operationAssessments: [{ id: "situate_time_space", status: "to_work_on" as const }],
-    questionPrompt: "Quelle différence faut-il faire entre l’année 1840 et l’année 1841 concernant l’Acte d’Union?",
-    consolidationTargets: ["1840 et 1841 sont encore inversées."],
+    questionPrompt: "À quelles années correspondent l’adoption de la Loi du service militaire et les émeutes de Québec ?",
+    consolidationTargets: ["1917 et 1918 sont encore inversées."],
   };
   const documentResult = {
     ...baseResult,
@@ -817,7 +817,7 @@ test("garde une association date-événement en priorité secondaire devant une 
   };
   const summary = produceLocalStructuredSummary(state, []);
   assert.match(summary.consolidationTargets[0] ?? "", /cause économique et deux conséquences/iu);
-  assert.doesNotMatch(summary.consolidationTargets[0] ?? "", /1840|1841|date/iu);
+  assert.doesNotMatch(summary.consolidationTargets[0] ?? "", /1917|1918|date/iu);
   assert.equal(summary.recommendation?.targetOperationIds[0], "causes_and_consequences");
 });
 
@@ -828,11 +828,11 @@ test("une confusion entre deux dates reçoit une stratégie directement liée au
     operationIds: ["situate_time_space"],
     documentIds: [],
     requiredDocumentIds: [],
-    questionPrompt: "Quelle différence faut-il faire entre l’année 1840 et l’année 1841 concernant l’Acte d’Union?",
+    questionPrompt: "À quelles années correspondent l’adoption de la Loi du service militaire et les émeutes de Québec ?",
   };
   const datedDefinition = { ...definition, questions: [datedQuestion] };
   const partial = analysis({
-    missingElements: ["1840 correspond à l’adoption de la loi; son entrée en vigueur se fait en 1841."],
+    missingElements: ["La loi est adoptée en 1917 et les émeutes ont lieu en 1918."],
     observedOperationIds: [],
     usedDocumentIds: [],
     documentUse: "not_assessed",
@@ -842,7 +842,7 @@ test("une confusion entre deux dates reçoit une stratégie directement liée au
   const summary = produceLocalStructuredSummary(state, []);
   assert.match(summary.consolidationTargets[0] ?? "", /^Situer dans le temps et dans l’espace/);
   assert.match(summary.consolidationTargets[0] ?? "", /associe chacune à un verbe d’action précis/);
-  assert.match(summary.consolidationTargets[0] ?? "", /1840 → adopter \| 1841 → entrer en vigueur/);
+  assert.match(summary.consolidationTargets[0] ?? "", /Vérifie ensuite que les événements sont placés dans le bon ordre/);
   assert.doesNotMatch(summary.consolidationTargets[0] ?? "", /situation avant l’événement/);
   assert.equal(summary.readingAdvice, undefined);
 });

@@ -29,13 +29,13 @@ test("les deux extraits distinguent une intervention de colonisation du manque d
   assert.match(MIGRATIONS_RURAL_LAND_SHORTAGE_DISTRACTOR_DOCUMENT.transcription, /États-Unis|régions du Canada/i);
 });
 
-test("la question fait décrire une intervention sans exiger de justifier le rejet du distracteur", () => {
+test("la question fait décrire une intervention avec le seul extrait sur le chemin de colonisation", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION), {});
   assert.match(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.prompt, /décris une intervention.*Québec.*XIXe.*freiner.*émigration.*Canadiens français/iu);
   assert.equal(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.operationId, "establish_facts");
-  assert.deepEqual(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.historicalDocumentIds, ["MIG-T-001", "MIG-T-002"]);
-  assert.deepEqual(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.distractors, ["MIG-T-002"]);
-  assert.match(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.instruction, /document pertinent/i);
+  assert.deepEqual(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.historicalDocumentIds, ["MIG-T-001"]);
+  assert.deepEqual(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.distractors, []);
+  assert.match(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.instruction, /sur le document/i);
   assert.doesNotMatch(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.instruction, /écart|rejet|distracteur/i);
   assert.match(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.expectedAnswer, /gouvernement[\s\S]*chemin Kenogami/i);
   assert.match(MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.expectedAnswer, /colonisation/i);
@@ -44,7 +44,7 @@ test("la question fait décrire une intervention sans exiger de justifier le rej
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.id));
 });
 
-test("l’aperçu élève présente la question et les deux extraits dans le bon ordre", () => {
+test("l’aperçu élève présente la question et le seul extrait utile", () => {
   const session = createDemoStudentLearningSession(
     "demo-activity-migrations-intervention-colonisation",
     "migrations",
@@ -52,6 +52,6 @@ test("l’aperçu élève présente la question et les deux extraits dans le bon
   assert.ok(session);
   assert.equal(session.notionTitle, "Migrations");
   assert.equal(session.questions[0]?.id, MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION.id);
-  assert.deepEqual(session.documentCatalog.map(({ id }) => id), ["MIG-T-001", "MIG-T-002"]);
-  assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["MIG-T-001", "MIG-T-002"]);
+  assert.deepEqual(session.documentCatalog.map(({ id }) => id), ["MIG-T-001"]);
+  assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["MIG-T-001"]);
 });

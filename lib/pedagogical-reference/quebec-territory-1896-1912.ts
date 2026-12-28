@@ -1,6 +1,5 @@
 import type { LearningSessionDocument } from "../student-learning-session/types.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
-import { REGULATION_17_COMPARISON_DOCUMENTS, REGULATION_17_COMPARISON_QUESTION } from "./regulation-17-comparison.ts";
 
 const knowledgeHeadingId = "politique-interieure-canadienne";
 const operationId = "changes_and_continuities";
@@ -16,17 +15,10 @@ const boundarySource = {
   rightsNote: "Texte législatif canadien de 1912 du domaine public. Traduction et adaptation pédagogique non officielles.",
   verificationStatus: "verified",
 } as const satisfies ReferenceSource;
-const sources = [REGULATION_17_COMPARISON_QUESTION.sourceCatalog[0], boundarySource];
+const sources = [boundarySource];
 const tags = { historicalKnowledgeIds: [knowledgeHeadingId], intellectualOperationIds: [operationId] };
 
 export const QUEBEC_TERRITORY_1896_1912_DOCUMENTS: LearningSessionDocument[] = [
-  {
-    ...REGULATION_17_COMPARISON_DOCUMENTS[0],
-    ...tags,
-    id: "PIC-TERRITOIRE-ENSEIGNEMENT-1912",
-    title: "La langue d’enseignement dans les écoles de l’Ontario",
-    dateLabel: "1912",
-  },
   {
     ...tags,
     id: "PIC-TERRITOIRE-EXTENSION-1912",
@@ -55,20 +47,19 @@ export const QUEBEC_TERRITORY_1896_1912_QUESTION = {
   historicalRecordId: `historical-record:${knowledgeHeadingId}`,
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Comment le territoire du Québec change-t-il entre 1896 et 1912? Précise la direction du changement et appuie ta réponse sur un repère géographique du document pertinent.",
+  prompt: "Comment le territoire du Québec change-t-il entre 1896 et 1912? Précise la direction du changement et appuie ta réponse sur un repère géographique du document.",
   instruction: "Décris le changement, sa direction et un repère géographique qui le situe.",
-  expectedAnswer: "Le Québec s’agrandit vers le nord jusqu’au détroit d’Hudson. Une seule phrase suffit. Accepter aussi une extension vers le nord qui longe la baie d’Hudson ou atteint la baie d’Ungava. La rivière Eastmain ou la baie James sont recevables si elles servent à situer le point de départ de l’ancienne limite, par exemple « le Québec s’étend au nord de la rivière Eastmain ». Ne pas les présenter comme la nouvelle limite septentrionale. Accepter une direction implicite si le trajet de l’ancienne à la nouvelle limite la rend claire. Une extension aussi vers l’est peut être précisée. Ne pas exiger deux repères, les dates des deux agrandissements, une citation ou la justification du rejet du texte sur les écoles ontariennes. Le changement concerne une frontière provinciale à l’intérieur du Canada.",
+  expectedAnswer: "Le Québec s’agrandit vers le nord jusqu’au détroit d’Hudson. Une seule phrase suffit. Accepter aussi une extension vers le nord qui longe la baie d’Hudson ou atteint la baie d’Ungava. La rivière Eastmain ou la baie James sont recevables si elles servent à situer le point de départ de l’ancienne limite, par exemple « le Québec s’étend au nord de la rivière Eastmain ». Ne pas les présenter comme la nouvelle limite septentrionale. Accepter une direction implicite si le trajet de l’ancienne à la nouvelle limite la rend claire. Une extension aussi vers l’est peut être précisée. Ne pas exiger deux repères, les dates des deux agrandissements ou une citation. Le changement concerne une frontière provinciale à l’intérieur du Canada.",
   historicalDocumentIds: QUEBEC_TERRITORY_1896_1912_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Prendre la rivière Eastmain pour l’extrémité nord de la nouvelle limite.",
     "Situer l’agrandissement uniquement vers le sud ou vers l’ouest.",
-    "Décrire une modification des écoles en Ontario.",
     "Confondre l’agrandissement du Québec avec celui du Canada ou le début du peuplement de ces terres.",
   ],
   distractors: [],
   operationId,
   sourceIds: sources.map(({ id }) => id),
   sourceCatalog: sources,
-  rationale: "Section A, territoire canadien. L’élève distingue le texte pertinent et utilise la description de la frontière pour situer l’agrandissement. Un seul repère géographique appuyant le déplacement suffit.",
+  rationale: "Section A, territoire canadien. L’élève utilise la description de la frontière pour situer l’agrandissement. Un seul repère géographique appuyant le déplacement suffit.",
   review: { documented: true, historicallyVerified: true, pedagogicallyVerified: false, biasAndLanguageReviewed: true, approvedBy: null, approvedVersion: null, approvedAt: null },
 } as const satisfies ApprovedQuestion;

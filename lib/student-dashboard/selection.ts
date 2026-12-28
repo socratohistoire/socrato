@@ -1,4 +1,5 @@
 import type { DashboardMode, StudentActivity, StudentDashboardData } from "./types.ts";
+import { getHistoricalPeriodLabel } from "./historical-period.ts";
 
 export function resolveSelectedActivityId(
   data: Pick<StudentDashboardData, "defaultActivityId" | "activities">,
@@ -14,8 +15,9 @@ export function prioritizeDashboardActivities(activities: readonly StudentActivi
     .map((activity, index) => ({ activity, index }))
     .sort((left, right) => {
       const priority = (activity: StudentActivity) => activity.activityStatus === "completed"
-        ? 2
-        : activity.origin === "teacher_assigned" ? 0 : 1;
+        ? 4
+        : (activity.origin === "teacher_assigned" ? 0 : 2)
+          + (activity.activityStatus === "in_progress" || activity.isRecent ? 0 : 1);
       return priority(left.activity) - priority(right.activity) || left.index - right.index;
     })
     .map(({ activity }) => activity);
@@ -30,6 +32,10 @@ export function getSelectedActivity(data: StudentDashboardData): StudentActivity
 
 export function getActivityDashboardUrl(activityId: string): string {
   return `/eleve/tableau-de-bord?activity=${encodeURIComponent(activityId)}#activite`;
+}
+
+export function getHistoryReportUrl(activityId: string): string {
+  return `/eleve/tableau-de-bord?matiere=histoire&activity=${encodeURIComponent(activityId)}#bilan`;
 }
 
 export function getDashboardUrl(
@@ -98,4 +104,75 @@ export function getConsolidationSessionUrl(activityId: string, notionId: string,
   if (strategy) params.set("strategy", strategy);
   if (strategyAdvice) params.set("advice", strategyAdvice.slice(0, 600));
   return `/eleve/activite/${encodeURIComponent(activityId)}?${params.toString()}`;
+}
+
+// Le fournisseur classe déjà les publications de la plus récente à la plus ancienne.
+// Cet ordre reste celui des anciens bilans dont la date de fin n’a pas été conservée.
+export function dashboardLists(activities: readonly StudentActivity[], featuredId?: string) {
+  const active = activities.filter(item => item.activityStatus !== "completed" && item.id !== featuredId);
+  const archived = activities.filter(item => item.activityStatus === "completed")
+    .sort((a, b) => (Date.parse(b.completedAt ?? "") || 0) - (Date.parse(a.completedAt ?? "") || 0));
+  return { active, archived };
+}
+
+// La carte de Socrato présente déjà l’activité sélectionnée. On la reprend
+// dans sa colonne uniquement si elle est la seule de sa catégorie.
+export function assignmentColumns(active: StudentActivity[], featured: StudentActivity) {
+  const groups = active.filter(item => !item.individual);
+  const individual = active.filter(item => item.individual);
+  const open = featured.activityStatus !== "completed";
+  if (!individual.length && !(open && featured.individual)) return null;
+  if (open) {
+    const column = featured.individual ? individual : groups;
+    if (!column.length) column.push(featured);
+  }
+  return { groups, individual };
+}
+
+export function archiveDate(activity: StudentActivity) {
+  const date = Date.parse(activity.completedAt ?? "");
+  if (!Number.isFinite(date)) return activity.publicationDate ? "Publiée le " + activity.publicationDate : "";
+  return "Terminée le " + new Intl.DateTimeFormat("fr-CA", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "America/Toronto",
+  }).format(date);
+}
+
+export function reportDate(value?: string) {
+  const timestamp = Date.parse(value ?? "");
+  return Number.isFinite(timestamp) ? new Intl.DateTimeFormat("fr-CA", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "America/Toronto",
+  }).format(timestamp) : "";
+}
+
+export function revisionStatus(activity: StudentActivity) {
+  if (!activity.revisionTitles?.length || activity.activityStatus !== "completed") return;
+  return activity.revisionSave?.finished ? "done" : activity.revisionSave ? "started" : "suggested";
+}
+
+export function pendingRevisions(archived: readonly StudentActivity[], displayedReportId?: string) {
+  const started: StudentActivity[] = [];
+  const suggested: StudentActivity[] = [];
+  for (const item of archived) {
+    if (item.id === displayedReportId) continue;
+    const status = revisionStatus(item);
+    if (status === "started") started.push(item);
+    if (status === "suggested") suggested.push(item);
+  }
+  return [...started, ...suggested];
+}
+
+export function nextRevision(archived: StudentActivity[]) {
+  return pendingRevisions(archived)[0];
+}
+
+const recentLimit = 5;
+
+export function archiveView(archived: readonly StudentActivity[], expanded: boolean, period: string) {
+  const periodOf = (item: StudentActivity) => getHistoricalPeriodLabel(item.historicalPeriod) ?? "Période non précisée";
+  const periods = [...new Set(archived.map(periodOf))].sort((a,b) => a.localeCompare(b, "fr-CA", {numeric:true}));
+  const canExpand = archived.length > recentLimit;
+  const selected = canExpand && expanded && periods.includes(period) ? period : "";
+  const visible = !expanded ? archived.slice(0, recentLimit)
+    : selected ? archived.filter(item => periodOf(item) === selected) : archived;
+  return { periods, canExpand, selected, visible };
 }

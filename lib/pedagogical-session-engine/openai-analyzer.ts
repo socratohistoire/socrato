@@ -1,3 +1,8 @@
+import { operationRetries } from "../pedagogical-reference/section-a/operation-retries.ts";
+import { coachingSchemaFor } from "./section-a-coaching.ts";
+import { sectionAOperationTip } from "../student-learning-session/operation-help.ts";
+import { diagnose, diagnosticInstructions, diagnosticSchema, type Diagnostic } from "../history-diagnostics/diagnosis.ts";
+import { rubric } from "../history-diagnostics/rubrics.ts";
 import { beforeRefusal } from "./pedagogical-check.ts";
 import { writingGuides } from "../pedagogical-reference/section-c-proofs.ts";
 import { reviewWriting, writingContext, writingInstructions, writingSchema } from "./section-c-review.ts";
@@ -229,6 +234,8 @@ function pedagogicalContext(response: StudentResponse, question: PedagogicalQues
       instruction: parts ? visibleInstruction(question.primaryOperationId, instruction) : instruction,
       ...(parts ? {
         operationGuidance: operationGuidance[question.primaryOperationId],
+        operationTip: sectionAOperationTip(question.primaryOperationId),
+        operationRetries: operationRetries(question.primaryOperationId),
         programPrecisions: evaluation?.referenceMonograph.programPrecisions,
         asksForEvidence: asksForEvidence(prompt),
       } : {}),
@@ -413,7 +420,7 @@ ${beforeRefusal}`;
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? 300;
   }
 
-  async analyze(response: StudentResponse, question: PedagogicalQuestionDefinition, signal?: AbortSignal): Promise<StructuredResponseAnalysis> {
+  async analyze(response: StudentResponse, question: PedagogicalQuestionDefinition, signal?: AbortSignal, observe?: (result: Diagnostic) => void): Promise<StructuredResponseAnalysis> {
     const greeting = lightweightGreetingAnalysis(response.content);
     if (greeting) return greeting;
     const arpDeadline = question.writingMethod === "ARP" ? Date.now() + Math.min(38_000, this.arpRequestTimeoutMs * 2) : undefined;
@@ -464,11 +471,32 @@ ${beforeRefusal}`;
       });
     };
 
-    if (question.evaluationContext && !question.writingMethod && sectionAGuide(question.id)) {
+    const grid = !question.writingMethod && sectionAGuide(question.id);
+    if (question.evaluationContext && grid) {
       const review = response.priorTurn?.sectionA;
       if (review !== undefined && !validReview(review, question.id)) throw new InvalidAnalysisError("Historique incohérent.");
-      const result = await requestStructuredOutput(REVIEW_INSTRUCTIONS, REVIEW_SCHEMA, "socrato_section_a");
-      return reviewSectionA(result, response, question, substantiallyCopiesApprovedDocument(response.content, question));
+      const pilot = observe && rubric(question.id);
+      const properties = {
+        ...REVIEW_SCHEMA.properties,
+        items: { ...REVIEW_SCHEMA.properties.items, minItems: grid.length, maxItems: grid.length },
+        coaching: coachingSchemaFor(question.primaryOperationId),
+      };
+      const schema = pilot ? { ...REVIEW_SCHEMA, required: [...REVIEW_SCHEMA.required, "diagnostic"],
+        properties: { ...properties, diagnostic: diagnosticSchema } } : { ...REVIEW_SCHEMA, properties };
+      const result = await requestStructuredOutput(pilot ? REVIEW_INSTRUCTIONS + diagnosticInstructions : REVIEW_INSTRUCTIONS, schema, "socrato_section_a");
+      const copied = substantiallyCopiesApprovedDocument(response.content, question);
+      const analysis = reviewSectionA(result, response, question, copied);
+      // Le diagnostic reste côté serveur et n’entre ni dans la réponse ni dans le bilan.
+      if (pilot && analysis.responseDisposition === "substantive") {
+        const diagnostic = diagnose({
+          questionId: question.id, answer: response.content, question: question.questionPrompt ?? "",
+          operation: question.evaluationContext.primaryOperationLabel, attempt: response.attemptNumber,
+          helped: !!response.priorTurn || response.hintLevel > 0 || response.attemptNumber > 1,
+        }, (result as { diagnostic?: unknown }).diagnostic,
+          copied || analysis.confidence === "low" || !!analysis.sectionA?.clarify);
+        if (diagnostic) observe(diagnostic);
+      }
+      return analysis;
     }
 
     if (question.writingMethod === "ARP" && writingGuides[question.id]) {

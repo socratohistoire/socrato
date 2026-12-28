@@ -15,12 +15,12 @@ test("la question demande seulement de relever deux manifestations de la crise d
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION), {});
   assert.match(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.prompt, /deux manifestations.*1873.*chaque tableau.*comparaison de données/iu);
   assert.equal(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.operationId, "establish_facts");
-  assert.deepEqual(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.historicalDocumentIds, ["PN-S-001", "PN-S-002", "PN-S-003"]);
-  assert.deepEqual(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.distractors, ["PN-S-003"]);
+  assert.deepEqual(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.historicalDocumentIds, ["PN-S-001", "PN-S-002"]);
+  assert.deepEqual(POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.distractors, []);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.id));
 });
 
-test("deux tableaux portent sur les années 1870 et le troisième doit être discriminé", () => {
+test("la banque conserve aussi le tableau de 1929 pour les autres activités", () => {
   assert.equal(POLITIQUE_NATIONALE_CRISIS_MANIFESTATION_DOCUMENTS.length, 3);
   for (const document of POLITIQUE_NATIONALE_CRISIS_MANIFESTATION_DOCUMENTS) {
     assert.deepEqual(validateHistoricalDocument(document), {});
@@ -32,9 +32,9 @@ test("deux tableaux portent sur les années 1870 et le troisième doit être dis
   assert.equal(POLITIQUE_NATIONALE_CRISIS_MANIFESTATION_DOCUMENTS[2].historicalDate, "1929-1933");
 });
 
-test("l’aperçu élève présente la question et les trois tableaux", () => {
+test("l’aperçu élève présente la question et les deux tableaux utiles", () => {
   const session = createDemoStudentLearningSession("demo-activity-politique-nationale-crise", "politique-nationale");
   assert.ok(session);
   assert.equal(session.questions[0]?.id, POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION.id);
-  assert.deepEqual(session.documentCatalog.map(({ id }) => id), ["PN-S-001", "PN-S-002", "PN-S-003"]);
+  assert.deepEqual(session.documentCatalog.map(({ id }) => id), ["PN-S-001", "PN-S-002"]);
 });

@@ -9,7 +9,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Dans chaque texte, relève un mot qui valorise ou condamne Riel. Quelle position sur l’exécution ce choix exprime-t-il?",
   },
   "003": {
-    criteria: ["Nommer la création ou l’entrée du Manitoba dans le Canada suffit. Cette reformulation de la loi est déjà un indice documentaire; ne pas exiger une citation supplémentaire, la date de 1870, le 15 juillet ou la liste des institutions. Cinquième province est une formulation équivalente si le Manitoba est nommé. Ne pas demander de justifier l’exclusion du document ferroviaire."],
+    criteria: ["Nommer la création ou l’entrée du Manitoba dans le Canada suffit. Cette reformulation de la loi est déjà un indice documentaire; ne pas exiger une citation supplémentaire, la date de 1870, le 15 juillet ou la liste des institutions. Cinquième province est une formulation équivalente si le Manitoba est nommé."],
     hint: "Quelle nouvelle unité politique la loi de 1870 crée-t-elle à l’intérieur du Canada?",
   },
   "004": {
@@ -33,7 +33,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Que symbolisent les outils et la tombe? Relie deux indices à la façon dont les dirigeants cherchent à régler le conflit.",
   },
   "009": {
-    criteria: ["Nommer deux causes distinctes : problème foncier (colons, vente/occupation ou arpentage) et échec des pétitions/démarches pacifiques. Une courte énumération suffit sans dates ou citations. Arpentage et arrivée des colons ne comptent pas ici comme deux causes séparées. Si l’exécution de Riel est donnée comme cause, signaler clairement qu’elle est postérieure au soulèvement; conserver toute cause juste et demander seulement la seconde. Les documents utiles sont la déclaration de Riel et la pétition; ne pas exiger d’expliquer le rejet des deux autres documents."],
+    criteria: ["Nommer deux causes distinctes : problème foncier (colons, vente/occupation ou arpentage) et échec des pétitions/démarches pacifiques. Une courte énumération suffit sans dates ou citations. Arpentage et arrivée des colons ne comptent pas ici comme deux causes séparées. Si l’exécution de Riel est donnée comme cause, signaler clairement qu’elle est postérieure au soulèvement; conserver toute cause juste et demander seulement la seconde. Les documents utiles sont la déclaration de Riel et la pétition."],
     hint: "Après le problème des terres, quelle démarche les Métis disent-ils avoir tentée auprès du gouvernement sans obtenir satisfaction?",
   },
   "010": {
@@ -45,7 +45,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Que devient la décision d’une législature si Ottawa désavoue sa loi? Pourquoi cela pose-t-il un problème dans un domaine provincial?",
   },
   "012": {
-    criteria: ["Comparer un résultat institutionnel en 1870 (Manitoba, représentation ou législature) à une mobilisation ou opposition politique au fédéral après 1885. Un détail de la loi et un du discours de Mercier suffisent. Sa critique de Macdonald est un appui pertinent : ne pas exiger l’appel à briser une alliance, absent de l’extrait visible. La mort de Riel seule ne montre pas encore une conséquence politique. Le document ferroviaire reste facultatif et à écarter sans justifier son rejet."],
+    criteria: ["Comparer un résultat institutionnel en 1870 (Manitoba, représentation ou législature) à une mobilisation ou opposition politique au fédéral après 1885. Un détail de la loi et un du discours de Mercier suffisent. Sa critique de Macdonald est un appui pertinent : ne pas exiger l’appel à briser une alliance, absent de l’extrait visible. La mort de Riel seule ne montre pas encore une conséquence politique."],
     hint: "Compare ce que la loi de 1870 crée à la réaction politique exprimée par Mercier après 1885. Qui critique-t-il?",
   },
   "013": {
@@ -97,6 +97,6 @@ export function federalProvincialRequiredDocuments(questionId: string): readonly
 }
 export const FEDERAL_PROVINCIAL_ACCEPTANCE_RULES = [
   "Évaluer la consigne réelle et accepter les formulations équivalentes de quatrième secondaire. Un fait peut être paraphrasé sans numéro de document ni citation littérale. Les exemples du corrigé et les réserves historiques ne sont pas tous des éléments obligatoires.",
-  "Ne pas exiger de nommer ou justifier un document distracteur. Distinguer le jugement d’un acteur, ce qui est visible dans une image et ce qui est connu par sa mise en contexte. Une nuance facultative ne doit pas bloquer une réponse complète qui ne la contredit pas.",
+  "Distinguer le jugement d’un acteur, ce qui est visible dans une image et ce qui est connu par sa mise en contexte. Une nuance facultative ne doit pas bloquer une réponse complète qui ne la contredit pas.",
   "Préserver les acquis des tours précédents et demander une seule correction essentielle à la fois, sans faire réécrire l’ensemble. Orienter vers les documents réellement associés sans donner immédiatement une réponse modèle. Ne pas féliciter un fait faux. Ces questions courtes n’utilisent pas ARP.",
 ] as const;

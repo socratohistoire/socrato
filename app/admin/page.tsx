@@ -65,6 +65,18 @@ const sections = [
     href: "/admin/monographies?vue=approbations",
     icon: <><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 13l3 3 5-6"/></>,
   },
+  {
+    title: "Validation des diagnostics",
+    description: "Distinguer les connaissances du raisonnement en histoire.",
+    href: "/admin/diagnostics",
+    icon: <><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></>,
+  },
+  {
+    title: "Banque de révisions",
+    description: "Essayer les révisions ciblées proposées après une activité.",
+    href: "/admin/revisions",
+    icon: <><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15M6 9h3m-3 4h3m6 0 1.5 1.5L19 10"/></>,
+  },
 ];
 
 export default function AdminHome() {

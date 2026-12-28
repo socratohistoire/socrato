@@ -20,7 +20,7 @@ test("limite les exigences AANB à la question posée pour le territoire et le c
 test("expose les questions de l’Acte d’Union avec leur contexte de correction Socrato", () => {
   const approved = getQuestionsForKnowledgeHeading("acte-union");
   const catalog = createCatalogLearningSessionQuestions(approved.map(({ id }) => id));
-  assert.equal(catalog.questions.length, 35);
+  assert.equal(catalog.questions.length, 34);
   for (const [index, question] of catalog.questions.entries()) {
     assert.equal(question.localHint, acteUnionAccompaniment(question.id)?.hint ?? approved[index]?.instruction);
     assert.equal(question.evaluationGuide?.expectedAnswer, approved[index]?.expectedAnswer);

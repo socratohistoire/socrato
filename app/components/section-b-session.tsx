@@ -27,7 +27,7 @@ export default function SectionBSession({ template, scope, backHref, onComplete,
   template: typeof SECTION_B_ACTIVITIES[number]["id"];
   scope: string;
   backHref?: string;
-  onComplete: (correct: boolean | null, attempts: number) => void;
+  onComplete: (correct: boolean | null, attempts: number, missedFields?: string[]) => void;
   children: ReactNode;
 }) {
   const Schema = schemas[template];

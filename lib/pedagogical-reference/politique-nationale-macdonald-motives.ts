@@ -1,4 +1,3 @@
-import { BRITISH_NORTH_AMERICA_MACDONALD_CONFEDERATION_DOCUMENT } from "./british-north-america-confederation-documents.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -41,7 +40,6 @@ export const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENT = {
 
 export const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENTS = [
   POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENT,
-  BRITISH_NORTH_AMERICA_MACDONALD_CONFEDERATION_DOCUMENT,
 ] as const;
 
 const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_SOURCES: ReferenceSource[] =
@@ -51,7 +49,7 @@ const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_SOURCES: ReferenceSource[] =
     title: document.title,
     creator: document.creator,
     publisher: document.holdingInstitution,
-    publicationYear: document.id === POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENT.id ? 1878 : 1865,
+    publicationYear: 1878,
     url: document.sourceUrl,
     locator: document.sourceLocator,
     rightsNote: document.rightsStatement,
@@ -68,21 +66,20 @@ export const POLITIQUE_NATIONALE_MACDONALD_MOTIVES_QUESTION = {
   historicalRecordId: "historical-record:politique-nationale",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Pourquoi Macdonald propose-t-il la Politique nationale dans les années 1870? Explique deux raisons données dans l’extrait pertinent.",
-  instruction: "Appuie-toi sur l’extrait pertinent, puis explique deux raisons données par Macdonald.",
+  prompt: "Pourquoi Macdonald propose-t-il la Politique nationale dans les années 1870? Explique deux raisons données dans l’extrait.",
+  instruction: "Appuie-toi sur l’extrait, puis explique deux raisons données par Macdonald.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Deux raisons parmi les quatre du texte suffisent : rétablir les industries en difficulté; protéger le marché contre l’écoulement des surplus étrangers; stimuler le commerce interprovincial; utiliser une politique tarifaire pour obtenir une meilleure réciprocité commerciale avec les voisins. Chaque raison doit expliquer brièvement le problème ou l’objectif, sans imposer une analyse de toutes les raisons, une citation ou des résultats déjà réalisés. Une reformulation précise de deux objectifs comme relancer les industries et développer les échanges entre provinces suffit. Le discours de 1865 sur la Confédération est à écarter sans devoir justifier son rejet.",
+  expectedAnswer: "Deux raisons parmi les quatre du texte suffisent : rétablir les industries en difficulté; protéger le marché contre l’écoulement des surplus étrangers; stimuler le commerce interprovincial; utiliser une politique tarifaire pour obtenir une meilleure réciprocité commerciale avec les voisins. Chaque raison doit expliquer brièvement le problème ou l’objectif, sans imposer une analyse de toutes les raisons, une citation ou des résultats déjà réalisés. Une reformulation précise de deux objectifs comme relancer les industries et développer les échanges entre provinces suffit.",
   historicalDocumentIds: POLITIQUE_NATIONALE_MACDONALD_MOTIVES_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
-    "Utiliser le document de 1865 simplement parce qu’il est lui aussi de Macdonald.",
     "Répondre seulement que Macdonald veut instaurer des tarifs sans expliquer les problèmes économiques auxquels ils doivent répondre.",
     "Présenter les emplois, la prospérité industrielle ou la réciprocité comme des résultats déjà obtenus en 1878 plutôt que comme des objectifs annoncés.",
   ],
-  distractors: [BRITISH_NORTH_AMERICA_MACDONALD_CONFEDERATION_DOCUMENT.id],
+  distractors: [],
   operationId: "causes_and_consequences",
   sourceIds: POLITIQUE_NATIONALE_MACDONALD_MOTIVES_SOURCES.map(({ id }) => id),
   sourceCatalog: POLITIQUE_NATIONALE_MACDONALD_MOTIVES_SOURCES,
-  rationale: "Les deux documents ont le même auteur, ce qui oblige l’élève à discriminer selon la date et le contenu. La motion de 1878 énonce directement les raisons économiques de la Politique nationale; l’extrait de 1865 traite plutôt de l’organisation politique de la Confédération.",
+  rationale: "Distinguer deux motifs économiques dans la motion de Macdonald de 1878.",
   review: {
     documented: true,
     historicallyVerified: true,

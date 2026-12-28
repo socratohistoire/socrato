@@ -45,7 +45,7 @@ export default function Home() {
               </div>
 
               <div className="mt-1.5 hidden text-[0.58rem] tracking-[0.11em] text-slate-600 sm:block sm:text-[0.62rem]">
-                TON TUTEUR PÉDAGOGIQUE EN HISTOIRE
+                TON TUTEUR PÉDAGOGIQUE
               </div>
             </div>
           </Link>
@@ -60,19 +60,12 @@ export default function Home() {
           <div className="w-full max-w-[590px] -translate-y-3 lg:ml-[78px] lg:w-[46%] lg:-translate-y-4">
             {/* Titre */}
             <h1 className="font-[family:var(--font-cormorant)] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.025em] text-[#0d2945] sm:text-[3.25rem] lg:text-[3.65rem]">
-              <span className="block whitespace-nowrap">
-                Histoire du Québec
-              </span>
-
-              <span className="block whitespace-nowrap">
-                et du Canada
-              </span>
+              Ton espace élève
             </h1>
 
             {/* Sous-titre */}
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#0d2945] sm:text-lg">
-              Révise tes notions en répondant aux questions de
-              Socrato.
+              Entre le code de ton enseignant pour retrouver tes activités d’histoire ou de français.
             </p>
 
             {/* Le même formulaire crée la session élève ici et sur /eleve. */}

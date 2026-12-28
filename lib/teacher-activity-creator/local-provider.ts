@@ -1,5 +1,6 @@
+import { questionTarget } from "../history-revisions/content/targets.ts";
 import { ACTE_UNION_CAUSAL_PILOT_DOCUMENTS, ACTE_UNION_DOCUMENTS } from "../student-learning-session/document-catalog.ts";
-import { PEDAGOGICAL_QUESTION_CATALOG, BRITISH_NORTH_AMERICA_ACT_BROWN_COALITION_QUESTION } from "../pedagogical-reference/question-catalog.ts";
+import { ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, PEDAGOGICAL_QUESTION_CATALOG, BRITISH_NORTH_AMERICA_ACT_BROWN_COALITION_QUESTION } from "../pedagogical-reference/question-catalog.ts";
 import { INTELLECTUAL_OPERATIONS } from "../pedagogical-reference/intellectual-operations.ts";
 import { createLocalTeacherDashboardData } from "../teacher-dashboard/local-provider.ts";
 import { SECONDARY_FOUR_NOTIONS } from "./secondary-four-notions.ts";
@@ -36,10 +37,13 @@ export class LocalActivityCreatorProvider {
     const dashboard = createLocalTeacherDashboardData();
     // Les anciennes activités peuvent encore demander le discours de Brown sous son ancienne notion.
     const questions = PEDAGOGICAL_QUESTION_CATALOG
-      .filter(({ id }) => !retiredQuestions.has(id) || existingQuestionIds.includes(id))
+      .filter(({ id }) => questionTarget(id) && (!retiredQuestions.has(id) || existingQuestionIds.includes(id)))
       .map(question => question.id === BRITISH_NORTH_AMERICA_ACT_BROWN_COALITION_QUESTION.id && existingQuestionIds.includes(question.id)
         ? { ...question, relatedKnowledgeHeadingIds: [...question.relatedKnowledgeHeadingIds, "gouvernement-responsable"] }
         : question);
+    if (existingQuestionIds.includes(ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION.id)) {
+      questions.push(ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION);
+    }
     return {
       source: "local_demo",
       groups: dashboard.groups.map(({ id, name }) => ({ id, name })),

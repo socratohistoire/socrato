@@ -18,6 +18,7 @@ export type IndividualQuestion = {
   notionId: string;
   notion: string;
   periodId: string;
+  operation?: string;
   icon?: "choice" | "interactive" | "operation";
   format?: ActivityCreatorCatalog["questions"][number]["format"];
   label: string;
@@ -63,6 +64,7 @@ export function individualQuestions(catalog: ActivityCreatorCatalog) {
       for (const q of eligible) {
         if (q.knowledgeHeadingId !== notion.id || q.id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID) continue;
         result.push({ ...base, id: q.id, section: workType === "revision" ? "A" : "C",
+          operation: workType === "revision" ? operations.get(q.operationId) : undefined,
           ...questionPresentation(q, operations), format: q.format, prompt: q.prompt });
       }
     }

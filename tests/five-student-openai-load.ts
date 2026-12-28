@@ -7,8 +7,8 @@ import type { StudentResponse } from "../lib/pedagogical-session-engine/types.ts
 import { createCatalogLearningSessionQuestions } from "../lib/student-learning-session/demo-provider.ts";
 
 const STUDENTS = Number(process.env.SOCRATO_OPENAI_LOAD_STUDENTS ?? 5);
-const QUESTION_ID = "question:acte-union:short-answer-005";
-const ANSWER = "En 1840, le Parlement britannique adopte l’Acte d’Union. En 1841, la loi entre en vigueur et crée la Province du Canada.";
+const QUESTION_ID = "question:acte-union:document-interpretation-003";
+const ANSWER = "Russell est favorable à l’Union pour résoudre les difficultés politiques. La Fontaine s’y oppose car le Bas-Canada n’a pas donné son consentement.";
 
 test("cinq élèves obtiennent simultanément une analyse IA réelle", async () => {
   assert.ok(Number.isInteger(STUDENTS) && STUDENTS >= 1 && STUDENTS <= 30, "Le palier autorisé doit contenir de 1 à 30 élèves.");

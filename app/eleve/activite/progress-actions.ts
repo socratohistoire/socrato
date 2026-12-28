@@ -39,6 +39,8 @@ function validProgress(value: unknown): value is StudentProgressContract {
       && Number.isInteger(question.nonExploitableCount) && Number(question.nonExploitableCount) >= 0
       && ["presented", "awaiting_response", "completed"].includes(String(question.status))
       && (question.resultStatus === undefined || RESULT_STATUSES.has(String(question.resultStatus)))
+      && (question.missedFields === undefined || (Array.isArray(question.missedFields) && question.missedFields.length <= 64
+        && question.missedFields.every(key => typeof key === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(key))))
       && (question.skippedWithoutEvaluation === undefined || typeof question.skippedWithoutEvaluation === "boolean");
   });
   return (item.schemaVersion === 1 || item.schemaVersion === 2 || item.schemaVersion === 3) && typeof item.activityId === "string" && typeof item.notionId === "string"
@@ -63,11 +65,14 @@ export async function saveStudentProgressToDatabase(progress: StudentProgressCon
       const rows = await sql<{ group_id: string; notion_ids: string[]; question_ids: string[] }[]>`
         select g.id as group_id, a.notion_ids, a.question_ids
         from socrato.group_memberships gm
+        join socrato.students s on s.id = gm.student_id and s.archived_at is null
         join socrato.groups g on g.id = gm.group_id and g.archived_at is null
         join socrato.activity_group_assignments aga on aga.group_id = g.id
-        join socrato.activities a on a.id = aga.activity_id and a.publication_status = ${"published"}
+        join socrato.activities a on a.id = aga.activity_id and a.teacher_id = g.teacher_id and a.publication_status = ${"published"}
         where gm.student_id = ${studentId} and gm.active = true and a.id = ${activityId}
           and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || ${studentId})
+        order by (select max(sp.updated_at) from socrato.student_progress sp
+          where sp.student_id = gm.student_id and sp.group_id = g.id and sp.activity_id = a.id) desc nulls last, g.id
         limit 1
       `;
       return rows[0] ? { groupId: rows[0].group_id, notionIds: rows[0].notion_ids, questionIds: rows[0].question_ids } : null;
@@ -191,6 +196,8 @@ export async function saveStudentOutcomeToDatabase(summary: PedagogicalSummary) 
       join socrato.activities a on a.id = ls.activity_id and a.publication_status = ${"published"}
       join socrato.activity_group_assignments aga on aga.activity_id = a.id and aga.group_id = ls.group_id
       join socrato.group_memberships gm on gm.group_id = ls.group_id and gm.student_id = ls.student_id and gm.active = true
+      join socrato.groups g on g.id = gm.group_id and g.teacher_id = a.teacher_id and g.archived_at is null
+      join socrato.students s on s.id = gm.student_id and s.archived_at is null
       left join socrato.student_progress sp on sp.session_id = ls.id
       where ls.student_id = ${studentSession.anonymousStudentId} and ls.activity_id = ${summary.activityId}
         and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || ls.student_id)
@@ -200,9 +207,12 @@ export async function saveStudentOutcomeToDatabase(summary: PedagogicalSummary) 
     const session = sessions[0];
     if (!session || session.progress_state !== "completed" || !session.notion_ids.includes(summary.notionId)) return { ok: false as const, error: "Le bilan ne correspond pas à une activité terminée." };
     await sql`
-      insert into socrato.student_outcomes (session_id, student_id, activity_id, summary, completed_at)
-      values (${session.session_id}, ${studentSession.anonymousStudentId}, ${summary.activityId}, ${sql.json(summary)}, ${summary.completedAt})
-      on conflict (session_id) do update set summary = excluded.summary, completed_at = excluded.completed_at
+      insert into socrato.student_outcomes as existing (session_id, student_id, activity_id, summary, completed_at)
+      values (${session.session_id}, ${studentSession.anonymousStudentId}, ${summary.activityId}, ${sql.json(summary)}::jsonb - 'targetedRevision', ${summary.completedAt})
+      on conflict (session_id) do update set summary = excluded.summary ||
+        case when existing.completed_at = excluded.completed_at and existing.summary ? 'targetedRevision'
+          then jsonb_build_object('targetedRevision',existing.summary->'targetedRevision')
+          else '{}'::jsonb end, completed_at = excluded.completed_at
     `;
     return { ok: true as const };
   } catch {
@@ -243,6 +253,9 @@ export async function saveConsolidationOutcomeToDatabase(request: ConsolidationO
       join socrato.learning_sessions ls on ls.id = outcomes.session_id and ls.student_id = outcomes.student_id
       join socrato.activity_group_assignments aga on aga.activity_id = outcomes.activity_id and aga.group_id = ls.group_id
       join socrato.group_memberships gm on gm.group_id = ls.group_id and gm.student_id = outcomes.student_id and gm.active = true
+      join socrato.activities a on a.id = outcomes.activity_id and a.publication_status = 'published'
+      join socrato.groups g on g.id = gm.group_id and g.teacher_id = a.teacher_id and g.archived_at is null
+      join socrato.students s on s.id = gm.student_id and s.archived_at is null
       where outcomes.student_id = ${studentSession.anonymousStudentId} and outcomes.activity_id = ${request.activityId}
         and (aga.id not like 'personal-%' or aga.id = 'personal-' || outcomes.activity_id || '-' || outcomes.student_id)
       order by outcomes.completed_at desc

@@ -67,7 +67,7 @@ export function composeTeacherPedagogicalSummary(summary: TeacherPedagogicalSumm
   return `${summary.overallObservation} ${summary.mainStrength} ${summary.mainChallenge}`;
 }
 
-export function formatTeacherGreeting(firstName?: string) {
+export function formatTeacherGreeting(firstName?: string, greeting: "Bonjour" | "Bonsoir" = "Bonjour") {
   const reliableFirstName = firstName?.trim();
-  return reliableFirstName ? `Bonjour, ${reliableFirstName} !` : "Bonjour !";
+  return reliableFirstName && !reliableFirstName.includes("@") ? `${greeting}, ${reliableFirstName} !` : `${greeting} !`;
 }

@@ -86,5 +86,5 @@ test("deux erreurs sont corrigées indépendamment, avec un seul nouvel essai pa
 test("la section B est accessible, assignable et rattachée à la notion du programme", () => {
   assert.equal(getSectionBActivity("section-b:revendications-femmes")?.notionId,"luttes-des-femmes");
   assert.equal(getSectionBActivity("section-b:revendications-femmes")?.periodId,"1896-1945");
-  for (const p of ["app/activites/revendications-femmes-partie-b/page.tsx","app/teacher/activities/revendications-femmes-partie-b/page.tsx","app/eleve/activite/[activityId]/page.tsx"]) assert.match(readFileSync(new URL(`../${p}`,import.meta.url),"utf8"),/RevendicationsFemmesPartieB/);
+  for (const p of ["app/activites/revendications-femmes-partie-b/page.tsx","app/teacher/activities/revendications-femmes-partie-b/page.tsx","app/components/section-b-session.tsx"]) assert.match(readFileSync(new URL(`../${p}`,import.meta.url),"utf8"),/RevendicationsFemmesPartieB/);
 });

@@ -9,7 +9,7 @@ export function Atelier({ paper }: { paper: Paper }) {
       key={JSON.stringify([paper.id, paper.student])}
       paper={paper}
       onBack={() => {
-        router.push("/eleve/tableau-de-bord");
+        router.push("/eleve/tableau-de-bord?matiere=francais");
         router.refresh();
       }}
     />

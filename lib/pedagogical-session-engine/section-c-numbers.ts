@@ -29,3 +29,15 @@ export function checkEvidenceNumbers(quote: string, doc: {id: string; content: s
     return compare({nature:"montant",eleve:claims[0][0],source:amounts[0][0]},text,source);
   }
 }
+
+// On peut déduire une durée de deux lignes consécutives, même si elle n’est pas imprimée.
+// Ne trancher automatiquement que si tout le passage porte sur ce seul calcul.
+export function ministryInterval(quote: string, doc: {id:string; content:string}): boolean | undefined {
+  if (doc.id !== "AANB-S-002") return;
+  const rows = clean(doc.content).match(/(\d+) aout (\d{4}): [^:]{0,12}brown et [^:]{0,12}dorion (\d+) aout (\d{4}): [^:]{0,12}cartier et [^:]{0,12}macdonald/);
+  if (!rows || rows[2] !== rows[4]) return;
+  const claim = clean(quote).match(/^(?:par exemple,? )?(?:le )?(?:ministere|gouvernement) (?:de )?brown (?:et )?dorion (?:a ete |est )?forme le (\d+) aout (\d{4}) (?:et |a ete |est )?remplace (\d+|deux|trois|quatre|cinq|six) jours (?:apres|plus tard)[.!]?$/);
+  if (!claim) return;
+  const days: Record<string,number> = { deux:2, trois:3, quatre:4, cinq:5, six:6 };
+  return claim[1] === rows[1] && claim[2] === rows[2] && (days[claim[3]] ?? Number(claim[3])) === Number(rows[3])-Number(rows[1]);
+}

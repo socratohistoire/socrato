@@ -41,13 +41,13 @@ test("le correcteur reçoit les unités et les valeurs réellement affichées da
   for (const value of ["12 334 000", "29 347 000"]) assert.ok(bankruptcies.includes(value));
 });
 
-test("les distracteurs demeurent associés sans être imposés comme appuis de la réponse", () => {
-  for (const [n, required, total] of [[2, ["PN-S-001", "PN-S-002"], 3], [5, ["PN-T-005"], 2], [6, ["PN-T-006"], 2]] as const) {
+test("les trois dossiers contiennent uniquement les appuis attendus", () => {
+  for (const [n, required] of [[2, ["PN-S-001", "PN-S-002"]], [5, ["PN-T-005"]], [6, ["PN-T-006"]]] as const) {
     const def = definition(`document-interpretation-${String(n).padStart(3, "0")}`);
-    assert.equal(def.documentIds.length, total);
+    assert.deepEqual(def.documentIds, [...required]);
     assert.deepEqual(def.requiredDocumentIds, [...required]);
   }
-  assert.match(criteria(2), /sans demander.*justifier le rejet/);
+  assert.doesNotMatch(criteria(2), /1929/);
 });
 
 test("les liens entre mesures n’imposent plus une causalité linéaire artificielle", () => {

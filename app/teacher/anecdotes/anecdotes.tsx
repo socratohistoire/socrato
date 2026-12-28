@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { magogSlides, magogTitle } from "./conscrits-magog/descriptions";
 import { treveSlides } from "./treve-noel-1914/descriptions";
 import { winnieSlides } from "./winnie-ourson/descriptions";
@@ -55,7 +54,6 @@ export function Anecdotes() {
 
   return <main className="individual" data-audience="groups" data-theme={light ? "light" : "dark"}>
     <header className="ind-banner">
-      <Link href="/teacher">← Espace enseignant</Link>
       <div><h1>Anecdotes historiques</h1></div>
       <button type="button" onClick={() => setLight(!light)} aria-label={light ? "Thème sombre" : "Thème clair"}>{light ? "☾" : "☀"}</button>
     </header>

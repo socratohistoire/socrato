@@ -63,6 +63,7 @@ export type ARPElement = {
 };
 
 export type StructuredResponseAnalysis = {
+  sectionCScore?: import("./section-c-score.ts").SectionCScore;
   sectionA?: SectionAReview;
   arpAnalysis?: ARPElement[];
   responseDisposition: ResponseDisposition;
@@ -196,6 +197,7 @@ export type QuestionRuntimeState = PedagogicalIdentifiers & {
   instructionOmissionObserved?: boolean;
   omittedInstructionElements?: string[];
   observedDifficulties?: string[];
+  missedFields?: string[];
   skippedWithoutEvaluation?: boolean;
   result?: QuestionResult;
 };

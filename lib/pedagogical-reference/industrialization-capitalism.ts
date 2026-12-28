@@ -95,8 +95,8 @@ export const INDUSTRIALIZATION_CAPITALISM_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   prompt: "Explique comment le capital investi par les bourgeois leur permet de faire des profits grâce au travail des ouvriers dans les manufactures du Québec entre 1850 et 1896.",
-  instruction: "Utilise les mots « capital », « bourgeois » et « ouvriers » dans ta réponse.",
-  expectedAnswer: "Les bourgeois investissent leur capital dans les manufactures, les équipements et les salaires des ouvriers. Les ouvriers fabriquent des biens que l’entreprise vend; si les recettes dépassent l’ensemble des coûts, elle réalise un profit dont les propriétaires ou actionnaires peuvent recevoir une part. Un fait pertinent du dossier intégré à cette chaîne suffit, par exemple les capitaux et salaires du recensement ou les dividendes de la Dominion Cotton Mills. Le texte d’entraide illustre la dépendance au salaire, mais n’est pas un troisième volet obligatoire. Ne pas exiger les trois documents, tous les chiffres ou le taux de dividende. La valeur des biens produits n’est pas le profit : les salaires ne sont pas les seuls coûts.",
+  instruction: "Explique le lien entre l’argent investi et le travail des ouvriers, puis entre ce travail et les profits.",
+  expectedAnswer: "Les bourgeois utilisent leur argent pour équiper les manufactures ou embaucher des ouvriers. Les ouvriers fabriquent des biens dont la vente procure un profit aux propriétaires si les recettes dépassent les coûts. Accepter ces deux liens dans les mots de l’élève. Les chiffres, les dividendes et les citations sont facultatifs. Le recensement ne donne ni les ventes ni toutes les dépenses.",
   historicalDocumentIds: INDUSTRIALIZATION_CAPITALISM_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Nommer les bourgeois et les ouvriers sans expliquer le lien entre l’investissement, le travail salarié et le profit.",

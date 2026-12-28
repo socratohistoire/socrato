@@ -5,10 +5,11 @@ import { requireTeacherActor } from "@/lib/authentication/teacher-session";
 import { listStoredTeacherGroups } from "@/lib/server/teacher-groups";
 import { listStoredTeacherActivities } from "@/lib/server/teacher-activities";
 import "./teacher-dashboard.css";
+import "./history-overview.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherDashboardPage({ searchParams }: { searchParams: Promise<{ matiere?:string; activity?: string | string[]; welcome?: string | string[]; demo?: string | string[] }> }) {
+export default async function TeacherDashboardPage({ searchParams }: { searchParams: Promise<{ vue?:string; matiere?:string; activity?: string | string[]; welcome?: string | string[]; demo?: string | string[] }> }) {
   if (!isLocalTeacherDashboardEnabled()) notFound();
   const authenticatedTeacher = await requireTeacherActor();
   const params = await searchParams;
@@ -25,5 +26,7 @@ export default async function TeacherDashboardPage({ searchParams }: { searchPar
   const requestedActivity = resolvedSearchParams.activity;
   const showConfigurationWelcome = resolvedSearchParams.welcome === "1";
   const selectedActivityId = typeof requestedActivity === "string" ? requestedActivity : requestedActivity?.[0];
-  return <TeacherDashboardView authenticatedTeacher={authenticatedTeacher} storedTeacherGroups={explicitDemoMode ? [] : storedTeacherGroups} storedTeacherActivities={explicitDemoMode ? [] : storedTeacherActivities} showConfigurationWelcome={showConfigurationWelcome} data={createTeacherDashboardViewModel({ ...data, selectedActivityId: selectedActivityId ?? data.selectedActivityId })} />;
+  const initialTime = new Date().getTime();
+  return <TeacherDashboardView key={JSON.stringify([params.vue, selectedActivityId, showConfigurationWelcome])}
+    initialTime={initialTime} requestedId={selectedActivityId} detailView={explicitDemoMode && params.vue === "activite"} progressView={params.vue === "progression"} authenticatedTeacher={authenticatedTeacher} storedTeacherGroups={explicitDemoMode ? [] : storedTeacherGroups} storedTeacherActivities={explicitDemoMode ? [] : storedTeacherActivities} showConfigurationWelcome={showConfigurationWelcome} data={createTeacherDashboardViewModel({ ...data, selectedActivityId: selectedActivityId ?? data.selectedActivityId })} />;
 }

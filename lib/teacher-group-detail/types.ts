@@ -1,7 +1,7 @@
 export type TeacherGroupActivityState = "completed" | "in_progress" | "not_started";
 export type TeacherGroupStudentPriority = "high" | "medium" | "normal";
 export type TeacherGroupPriorityFilter = "all" | "high" | "medium";
-export type TeacherGroupStateFilter = "all" | "group_in_progress" | TeacherGroupActivityState;
+export type TeacherGroupStateFilter = "all" | "idle" | "group_in_progress" | TeacherGroupActivityState;
 
 export type OngoingStudentActivity = {
   id: string;
@@ -26,6 +26,7 @@ export type TeacherGroupDetailRecord = {
   source: "local_demo" | "server";
   activityId: string;
   activityTitle: string;
+  groupActivities?: readonly { id: string; title: string; publishedDate: string }[];
   groupId: string;
   groupName: string;
   completedStudentCount: number;

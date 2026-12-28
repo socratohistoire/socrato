@@ -1,0 +1,34 @@
+.rubric {
+  container-type:inline-size;
+  box-sizing:border-box;
+  width:100%;
+  margin-block:12px 4px;
+  color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--gold) 75%,var(--ink));
+  background:var(--surface);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:clamp(.9rem,1.1vw,1.05rem);
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+}
+.rubric summary {cursor:pointer; font-weight:700;}
+.rubric details {margin-top:8px;font-size:.92em}
+.header {display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.header b:first-child {margin-right:auto;font-size:1.1em}
+.total {padding:4px 10px;background:color-mix(in srgb,var(--gold) 17%,transparent);border-radius:7px}
+.rubric table {width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:inherit;color:inherit;}
+.rubric :is(td,th) {border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:6px 3px;text-align:center;overflow-wrap:anywhere}
+.rubric th:first-child {text-align:left;width:44%}
+.rubric th:nth-child(3) {width:24%}
+.rubric td span {display:inline-block;border-radius:6px;padding:2px 8px;font-weight:750}
+.full {color:#065930;background:#d5f7e4}
+.review {color:#763807;background:#ffedc7}
+.rubric small {margin-left:4px;border-radius:4px;padding:1px 3px;font-weight:750}
+.guide {display:grid;gap:6px;margin-top:8px}
+@container (max-width:510px) {
+  .rubric table {font-size:.9rem}
+  .rubric th:first-child {width:39%}
+  .rubric th:nth-child(3) {width:27%}
+  .rubric td span {padding:2px 4px}
+}

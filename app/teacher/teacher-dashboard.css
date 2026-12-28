@@ -315,7 +315,6 @@
 .fr-subjects label{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;border:1px solid #d6c8cd;padding:14px;border-radius:12px;cursor:pointer;background:white;font-weight:700}
 .fr-subjects label:has(:checked){border-color:#753962;background:#f9edf6}
 .fr-subjects input{accent-color:#70315d;width:18px;height:18px}
-.teacher-sidebar .fr-switch{display:block;text-align:center;font-weight:600;color:#fff3d6;margin:0 0 15px;text-decoration:underline;text-underline-offset:4px}
 .teacher-welcome-dialog .fr-subjects{color:#fffaf5}
 .teacher-welcome-dialog .fr-subjects label{color:#3a1934}
 .teacher-welcome-dialog .fr-subjects label:has(:checked){border:2px solid #f1c16e;background:#ffeacf}

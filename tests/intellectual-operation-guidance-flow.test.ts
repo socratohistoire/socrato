@@ -31,11 +31,13 @@ test("conserve l’élève ciblé du groupe jusqu’à la publication du guidage
   assert.match(groupView, /intellectual-operations\?\$\{guidanceParams\.toString\(\)\}/);
   assert.match(groupView, /new URLSearchParams\(\{ student: student\.id, group: groupId \}\)/);
   assert.match(operationPage, /getStoredTeacherStudentDetail\(teacher/);
-  assert.match(operationPage, /name="consolidationStudent" value=\{targetStudent\.id\}/);
-  assert.match(operationPage, /name="consolidationGroup" value=\{targetStudent\.groupId\}/);
-  assert.match(operationPage, /name="understand" value="causes_and_consequences"/);
-  assert.match(creatorPage, /initialUnderstandingOperationId/);
-  assert.match(creatorView, /savePersonalizedPublishedActivity|publishActivityToSupabase\(publishedActivity, consolidationTarget/);
+  assert.match(operationPage, /studentId:targetStudent.id/);
+  assert.match(operationPage, /groupId:targetStudent.groupId/);
+  assert.match(operationPage, /guidanceOptions\(catalog\)/);
+  assert.match(creatorPage, /isGuidance\(guidanceId\)/);
+  const action = await readFile("app/teacher/activities/intellectual-operations/actions.ts", "utf8");
+  assert.match(action, /savePersonalizedPublishedActivity\(activity, teacher, \{ groupId: groups\[0\], studentId \}\)/);
+  assert.match(creatorView, /savePersonalizedPublishedActivity|publishActivityToSupabase\(publishedActivity, recipient/);
   assert.match(publication, /g\.teacher_id = \$\{teacher\.id\}/);
   assert.match(publication, /s\.id = \$\{target\.studentId\}/);
   assert.match(publication, /personal-\$\{activity\.id\}-\$\{target\.studentId\}/);
@@ -99,4 +101,30 @@ test("mène le guidage cause → événement → conséquence jusqu’à sa conc
   assert.equal(consequence.nextAction, "complete_question");
   assert.equal(consequence.pedagogicalOutcome, "satisfactory");
   assert.deepEqual(consequence.usedDocumentIds, definition.documentIds);
+});
+
+test("les sept opérations ont trois étapes distinctes et une question jouable dans l’aperçu comme dans la séance assignée", async () => {
+  const { LocalActivityCreatorProvider } = await import("../lib/teacher-activity-creator/local-provider.ts");
+  const { guidanceOptions, guidancePlan, isGuidance } = await import("../lib/teacher-activity-creator/guidance.ts");
+  const { INTELLECTUAL_OPERATIONS } = await import("../lib/pedagogical-reference/intellectual-operations.ts");
+  const catalog = await new LocalActivityCreatorProvider("test").getCatalog();
+  const options = guidanceOptions(catalog);
+  assert.deepEqual(new Set(options.map(q=>q.operationId)),new Set(INTELLECTUAL_OPERATIONS.map(op=>op.id)));
+  assert.equal(new Set(options.map(q=>q.id)).size,options.length);
+  for (const option of options) {
+    const [transfer] = createCatalogLearningSessionQuestions([option.id],true).questions;
+    assert.equal(transfer?.primaryOperationId,option.operationId,option.id);
+    assert.equal(transfer?.individualContext?.notionId,option.notionId,option.id);
+    const plan = guidancePlan(option.operationId,option.id)!;
+    assert.equal(new Set([plan.model.card.questionId,plan.practice.card.questionId,option.id]).size,3);
+    for (const {card} of [plan.model,plan.practice]) {
+      assert.ok(card.lines.length >= 2);
+      assert.equal(card.lines.length, new Set(card.labels).size);
+      assert.equal(catalog.questions.find(q=>q.id===card.questionId)?.operationId,option.operationId);
+    }
+  }
+  assert.ok(!options.some(q=>q.id===CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID));
+  assert.ok(isGuidance("activity-group-guidance-" + crypto.randomUUID()));
+  assert.ok(isGuidance("activity-personal-guidance-" + crypto.randomUUID()));
+  assert.ok(!isGuidance("activity-group-" + crypto.randomUUID()));
 });

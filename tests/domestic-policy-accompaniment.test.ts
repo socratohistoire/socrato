@@ -15,7 +15,7 @@ function definition(key: string) {
   return createPedagogicalQuestionDefinition(question, "migrations", "Révision", session.documents);
 }
 
-test("les sept interprétations gardent leurs deux documents, leur notion et deux indices distincts en mode élève et pour l’analyse", () => {
+test("les sept interprétations gardent leurs documents utiles, leur notion et deux indices distincts en mode élève et pour l’analyse", () => {
   const written = catalog.filter(q => q.format === "document-interpretation");
   assert.equal(written.length, 7);
   for (const q of written) {
@@ -24,7 +24,7 @@ test("les sept interprétations gardent leurs deux documents, leur notion et deu
     const def = definition(q.id.split(":").at(-1)!);
     assert.equal(def.writingMethod, undefined);
     assert.equal(def.evaluationContext!.referenceMonograph.knowledgeHeadingId, notion);
-    assert.equal(def.documentIds.length, 2);
+    assert.equal(def.documentIds.length, q.id.endsWith("territoire-quebec-1896-1912") ? 1 : 2);
     assert.deepEqual(def.documentIds, q.historicalDocumentIds);
     assert.deepEqual(def.evaluationContext!.approvedDocuments.map(doc => doc.id), def.documentIds);
     assert.deepEqual(def.hintSequence, createHintSequence(live));
@@ -46,7 +46,7 @@ test("les appuis de remplacement et les photographies de contexte ne deviennent 
   assert.deepEqual(definition("reglement-17-positions").requiredDocumentIds, ["PIC-R17-REGLEMENT-1912", "PIC-R17-BELCOURT-1916"]);
 });
 
-test("la loi de 1912 suffit pour la maîtrise avancée sans utiliser le document à écarter", async () => {
+test("la loi de 1912 suffit pour la maîtrise avancée sans texte sur les écoles", async () => {
   const q = definition("territoire-quebec-1896-1912");
   assert.match(q.questionPrompt!, /direction/);
   assert.deepEqual(q.requiredDocumentIds, ["PIC-TERRITOIRE-EXTENSION-1912"]);

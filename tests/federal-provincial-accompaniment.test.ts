@@ -45,14 +45,14 @@ test("le correcteur reçoit les indices visuels de la caricature sans modifier l
   assert.match(tomb, /Conciliation.*Compromis/);
 });
 
-test("les documents à discriminer demeurent associés mais ne sont pas tous exigés comme preuves", () => {
-  for (const [n, required, total] of [[3, ["RFP-T-005"], 2], [9, ["RFP-T-010", "RFP-T-021"], 4], [12, ["RFP-T-005", "RFP-T-004"], 3]] as const) {
+test("les trois dossiers ne contiennent plus d’intrus", () => {
+  for (const [n, required] of [[3, ["RFP-T-005"]], [9, ["RFP-T-010", "RFP-T-021"]], [12, ["RFP-T-005", "RFP-T-004"]]] as const) {
     const def = definition(n);
-    assert.equal(def.documentIds.length, total);
+    assert.deepEqual(def.documentIds, [...required]);
     assert.deepEqual(def.requiredDocumentIds, [...required]);
     for (const id of def.requiredDocumentIds) assert.ok(def.documentIds.includes(id));
   }
-  assert.match(criteria(9), /ne pas exiger d’expliquer le rejet/);
+  assert.doesNotMatch(criteria(9), /rejet|document 4/);
 });
 
 test("Mercier remplace l’ancienne attribution fautive du corrigé à La Presse", () => {

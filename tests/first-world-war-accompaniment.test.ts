@@ -61,7 +61,10 @@ test("les consignes ciblent les mêmes aspects que les critères de correction",
   assert.match(item.instruction, /deux conséquences distinctes/);
   assert.match(item.expectedAnswer, /Ces exemples ne sont pas obligatoires/);
   assert.match(criteria("consequences-conscription-travail-femmes"), /autre conséquence sociale valable/);
-  assert.match(criteria("consequence-conscription-emeutes-quebec"), /affrontements.*effet sur la population/);
+  const riots = definition("consequence-conscription-emeutes-quebec");
+  assert.equal(riots.questionPrompt, "Explique comment l’opposition à la conscription entraîne des conséquences pour la population de Québec au printemps 1918.");
+  assert.match(riots.evaluationContext!.evaluationGuide!.expectedAnswer, /deux conséquences distinctes/);
+  assert.match(criteria("consequence-conscription-emeutes-quebec"), /DEUX conséquences distinctes.*un point par effet.*affrontements/);
   assert.match(criteria("travail-femmes-usines-effort-guerre"), /comparaison implicite suffit/);
 });
 

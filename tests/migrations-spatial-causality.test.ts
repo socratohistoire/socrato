@@ -84,5 +84,5 @@ test("garde la rétroaction de la carte sous l’activité sans fenêtre surgiss
   assert.doesNotMatch(view, /association-feedback-dialog|reviewDialogOpen|Fermer et corriger mes réponses/);
   assert.match(view, /<InteractiveFeedback message=\{feedback\}/);
   assert.match(view, /Les mouvements sont bien placés\. Relis les documents-causes/);
-  assert.match(view, /Corrige tes associations, puis vérifie à nouveau/);
+  assert.match(view, /Quelles régions les flèches à revoir relient-elles/);
 });

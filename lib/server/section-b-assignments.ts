@@ -13,6 +13,7 @@ export async function loadAssignedSectionBActivity(token: string | undefined, ac
     join socrato.activity_group_assignments aga on aga.activity_id = a.id
     join socrato.groups g on g.id = aga.group_id and g.teacher_id = a.teacher_id and g.archived_at is null
     join socrato.group_memberships gm on gm.group_id = g.id and gm.active = true
+    join socrato.students s on s.id = gm.student_id and s.archived_at is null
     where a.id = ${activityId} and a.publication_status = 'published'
       and gm.student_id = ${session.anonymousStudentId}
       and (aga.id not like 'personal-%' or aga.id = ${`personal-${activityId}-${session.anonymousStudentId}`})

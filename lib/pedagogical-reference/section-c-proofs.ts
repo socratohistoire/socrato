@@ -21,7 +21,7 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
         "PAT-T-003": "Les résolutions Russell refusent ces demandes. Relier cette impasse au recours aux armes.",
       } },
       { hint: "Que changent les événements pour les élus et pour les personnes arrêtées ?", facts: {
-        "AU-T-006": "La suspension du régime représentatif prive les élus de leur rôle.",
+        "AU-T-006": "La suspension du régime représentatif prive les élus de leur rôle. Si les deux conséquences sont énoncées correctement en A mais qu’une phrase explique leur mécanisme à l’envers, isoler ce raisonnement en R sans effacer A.",
         "AU-T-009": "512 Patriotes emprisonnés à Montréal. Attendre deux effets distincts, institutionnel et humain. La privation de liberté est une déduction légitime.",
       } },
     ],
@@ -35,7 +35,7 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
       } },
       { hint: "De qui dépendent les conseillers dans le projet puis dans la loi ?", facts: {
         "historical-presentation:acte-union:durham-responsabilite": "Durham préconise la responsabilité devant le Parlement.",
-        "AU-T-013": "Le gouverneur garde le contrôle de l’exécutif. Ne pas anticiper 1848.",
+        "AU-T-013": "Le gouverneur exerce les pouvoirs avec le Conseil exécutif que la reine peut nommer. L’exécutif ne dépend pas de la confiance des élus. Distinguer le pouvoir du gouverneur de la nomination attribuée à la reine par le texte. Ne pas anticiper 1848.",
       } },
     ],
   },
@@ -70,10 +70,10 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
     precisions: [1,2,3], sections: ["gr-mono-alliance","gr-mono-1848","gr-mono-instability"],
     axes: [
       { hint: "Comment les réformistes utilisent-ils la nouvelle Assemblée pour former le gouvernement ?", facts: {
-        "GR-D-001": "Union en 1841, alliance dans les deux sections, majorité en 1848 et ministère responsable.",
+        "GR-D-001": "A : l’alliance des réformistes permet d’obtenir le gouvernement responsable. R : réunis dans la même Assemblée après l’Union de 1841, ils peuvent former une majorité. P : ministère responsable en 1848. Si seule la date de cet exemple est fausse, corriger P sans pénaliser la thèse juste ailleurs.",
       } },
       { hint: "Pourquoi les changements de ministère amènent-ils des adversaires à s’unir ?", facts: {
-        "GR-D-001": "Sanction de la loi en 1849 et contestation, puis gouvernements fragiles en 1854-1864 et Grande Coalition. Ne pas attribuer toutes les crises à l’incendie.",
+        "GR-D-001": "A : l’instabilité pousse à la Grande Coalition. R : sanction de la loi en 1849 et contestation, puis gouvernements fragiles en 1854-1864. P : des adversaires forment la coalition en 1864. Une attribution ou une date fausse dans cet exemple vise P, pas une thèse énoncée correctement ailleurs. Ne pas attribuer toutes les crises à l’incendie.",
       } },
     ],
   },
@@ -81,7 +81,7 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
     precisions: [1,2,3], sections: ["aanb-mono-context","aanb-mono-coalition","aanb-mono-conferences"],
     axes: [
       { hint: "Quel fait du dossier montre la difficulté politique que l’union pourrait résoudre ?", facts: {
-        "AANB-S-002": "Deux ministères formés les 2 et 6 août 1858 ou succession rapide illustrée par le tableau. Une répétition de « instabilité » ne suffit pas.",
+        "AANB-S-002": "Deux ministères formés les 2 et 6 août 1858 ou succession rapide illustrée par le tableau. Le ministère Brown-Dorion est remplacé quatre jours plus tard par celui de Cartier et Macdonald. Accepter cette durée calculée. Une répétition de « instabilité » ne suffit pas.",
         "AANB-T-002": "Cartier veut protéger les intérêts locaux, les droits civils et religieux par les pouvoirs provinciaux.",
         "AANB-I-002": "La rencontre de Charlottetown montre la recherche d’une union, pas à elle seule sa cause.",
         "AANB-T-012": "La menace américaine encourage une défense commune.",
@@ -100,7 +100,7 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
         "IND-ECO-CENSUS": "171 établissements de chaussures à Montréal. Une donnée seule ne démontre pas la mécanisation.",
       } },
       { hint: "Comment les besoins des manufactures changent-ils le travail des familles ?", facts: {
-        "IND-ECO-CENSUS": "5 439 personnes employées et salaires versés.",
+        "IND-ECO-CENSUS": "5 439 personnes employées et salaires versés. Indiquer la croissance du travail salarié en manufacture suffit en A. La comparaison avec les champs ou le besoin de main-d’œuvre peut expliquer ce changement en R. Corriger une explication erronée dans R sans exiger la comparaison à nouveau dans A.",
         "MIG-T-004": "Les familles quittent les champs à la recherche de revenus.",
         "IND-ECO-MAGOG": "À Magog, recrutement au-delà du village. Le travail salarié se développe.",
       } },
@@ -129,7 +129,7 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
         "MIG-T-VOYAGE-1847": "La quarantaine et les malades à Grosse-Île montrent le voyage et ses conséquences, pas à eux seuls la cause en Irlande.",
       } },
       { hint: "Quel travail attire ces familles et comment ce revenu améliore-t-il leur situation ?", facts: {
-        "MIG-T-003": "Endettement, mauvaises récoltes et vente des terres éclairent la recherche de revenu. Il faut aussi identifier le travail offert aux États-Unis.",
+        "MIG-T-003": "Endettement, mauvaises récoltes et vente des terres éclairent la recherche de revenu. La recherche d’un emploi salarié en Nouvelle-Angleterre est une cause recevable en A. Le type de travail peut être précisé dans le fait en P. Lire ensemble les trois passages sans exiger le secteur deux fois.",
         "MIG-T-LEMAY": "Les salaires des filatures attirent les familles en Nouvelle-Angleterre.",
       } },
     ],

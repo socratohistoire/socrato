@@ -40,7 +40,6 @@ export const MIGRATIONS_NEW_ENGLAND_COMMUNITIES_CONSEQUENCE_DOCUMENT = {
 
 const MIGRATIONS_DEPARTURE_FACTORS_SOURCES: ReferenceSource[] = [
   MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT,
-  MIGRATIONS_NEW_ENGLAND_COMMUNITIES_CONSEQUENCE_DOCUMENT,
 ].map((document) => ({
   id: `document-source:${document.id}`,
   kind: document.id === MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT.id ? "government" : "reference-work",
@@ -65,25 +64,23 @@ export const MIGRATIONS_DEPARTURE_FACTORS_QUESTION = {
   status: "ready-for-review",
   format: "short-answer",
   prompt: "Entre 1840 et 1896, explique deux facteurs qui contribuent au départ de familles des milieux ruraux du Québec vers les États-Unis.",
-  instruction: "Appuie les deux facteurs sur le document pertinent.",
+  instruction: "Appuie les deux facteurs sur le rapport.",
   initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Deux facteurs distincts parmi endettement, mauvaises récoltes ou difficultés agricoles, et éloignement des marchés ou manque de moyens de transport suffisent. Chacun doit être relié à une difficulté de vivre ou de s’établir à la campagne et au départ des familles. Par exemple, les dettes forcent la vente des biens et les mauvaises récoltes réduisent les ressources. Ne pas exiger les trois facteurs, toutes les conséquences, une citation ou des chiffres. Éloignement des marchés et manque de voies de communication peuvent exprimer le même problème d’accès plutôt que deux facteurs distincts. Le texte sur les communautés canadiennes-françaises aux États-Unis présente des conséquences, pas les causes demandées; il n’est pas nécessaire d’en expliquer le rejet.",
+  expectedAnswer: "Deux facteurs distincts parmi endettement, mauvaises récoltes ou difficultés agricoles, et éloignement des marchés ou manque de moyens de transport suffisent. Chacun doit être relié à une difficulté de vivre ou de s’établir à la campagne et au départ des familles. Ne pas exiger les trois facteurs, toutes les conséquences, une citation ou des chiffres. Éloignement des marchés et manque de voies de communication peuvent exprimer le même problème d’accès plutôt que deux facteurs distincts. Par exemple, les mauvaises récoltes réduisent les revenus et les dettes obligent des familles à vendre leurs biens. Ces deux difficultés les poussent à quitter le Québec pour les États-Unis. Si une seule cause est expliquée, la conserver et demander uniquement l’autre dans le rapport sur les départs. Un emploi aux États-Unis peut attirer une famille, mais ne pas attribuer ce motif au rapport si celui-ci ne le mentionne pas.",
   historicalDocumentIds: [
     MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT.id,
-    MIGRATIONS_NEW_ENGLAND_COMMUNITIES_CONSEQUENCE_DOCUMENT.id,
   ],
   commonErrors: [
     "Nommer deux facteurs sans expliquer comment ils contribuent au départ des familles.",
     "Présenter l’emploi industriel aux États-Unis comme une information explicitement fournie par le document 1.",
     "Confondre l’émigration vers les États-Unis avec l’exode rural vers une ville québécoise.",
-    "Utiliser le document 2 comme une cause alors qu’il présente une conséquence de l’émigration.",
     "Donner deux formulations du même facteur plutôt que deux facteurs distincts.",
   ],
-  distractors: [MIGRATIONS_NEW_ENGLAND_COMMUNITIES_CONSEQUENCE_DOCUMENT.id],
+  distractors: [],
   operationId: "causes_and_consequences",
   sourceIds: MIGRATIONS_DEPARTURE_FACTORS_SOURCES.map(({ id }) => id),
   sourceCatalog: MIGRATIONS_DEPARTURE_FACTORS_SOURCES,
-  rationale: "Le rapport parlementaire de 1849 présente plusieurs facteurs qui poussent des familles rurales à émigrer vers les États-Unis. Le second extrait décrit plutôt les communautés qu’elles ont formées en Nouvelle-Angleterre. La tâche exige de sélectionner et d’expliquer deux causes tout en discriminant une conséquence.",
+  rationale: "Expliquer deux facteurs de départ à partir du rapport parlementaire de 1849.",
   review: {
     documented: true,
     historicallyVerified: true,

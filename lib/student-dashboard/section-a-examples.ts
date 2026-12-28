@@ -73,7 +73,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Compare les produits du bois qui dominent à chaque époque."],
   },
   "question:industrie-forestiere:facteurs-regions-exploitation": {
-    example: "Les glissoires facilitent le transport du bois. La demande américaine en bois de construction encourage les marchands à ouvrir de nouveaux chantiers.",
+    example: "Les glissoires facilitent le transport des billots sur les cours d’eau. De plus, les États-Unis ont besoin de bois de construction. Les marchands ouvrent donc de nouveaux chantiers forestiers au Québec.",
     focus: ["Relie un aménagement du cours d’eau au transport du bois.", "Explique le rôle des acheteurs à l’étranger."],
   },
   "question:acte-union:001": {
@@ -116,7 +116,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Relève une recommandation appliquée dès l’Union.", "Montre quelle recommandation devra attendre."],
   },
   "question:acte-union:document-interpretation-005": {
-    example: "Chaque section obtient 42 députés. Pourtant, les dettes mises en commun sont inégales, soit 1,54 million de livres pour le Haut-Canada contre 133 000 pour le Bas-Canada.",
+    example: "Le Canada-Est et le Canada-Ouest ont chacun 42 députés. Pourtant, le Haut-Canada doit environ 1 540 000 £, contre 133 000 £ pour le Bas-Canada. Les deux sections ont donc le même poids à l’Assemblée, mais partagent le remboursement de dettes très inégales.",
     focus: ["Appuie la comparaison du nombre de députés sur un chiffre.", "Compare les dettes malgré l’égalité des sièges."],
   },
   "question:acte-union:document-interpretation-006": {
@@ -136,7 +136,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Relie chacun des deux moyens à l’objectif d’assimilation."],
   },
   "question:acte-union:document-interpretation-014": {
-    example: "Les lois des deux colonies restent en vigueur après l’Union tant que la nouvelle législature ne les modifie pas.",
+    example: "Chaque colonie a ses propres lois. Durham propose de réunir les deux Canadas. Dans son projet, les lois existantes resteraient néanmoins en vigueur jusqu’à ce que le nouveau Parlement les modifie.",
     focus: ["Nomme un aspect qui demeure et justifie-le à partir du texte."],
   },
   "question:acte-union:document-interpretation-015": {
@@ -199,7 +199,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Repère une réaction à la loi.", "Cherche une deuxième conséquence distincte."],
   },
   "question:acte-union:interactive-association-001": {
-    example: "Couronne — autorité souveraine britannique et nomination officielle du gouverneur. Gouverneur — représentant de la Couronne, nomination des conseils et intervention dans la sanction des lois. Conseil exécutif — conseil et administration sans responsabilité initiale devant l’Assemblée. Conseil législatif — chambre haute nommée qui étudie les projets de loi. Assemblée législative — députés élus qui débattent des projets de loi et votent les fonds publics.",
+    example: "La Couronne nomme le gouverneur, qui la représente, nomme les conseils et participe à la sanction des lois. Le Conseil exécutif conseille le gouverneur et administre la colonie sans dépendre initialement de la confiance des élus. Le Conseil législatif est une chambre nommée qui examine les projets de loi. À l’Assemblée législative, en revanche, les députés sont élus. Ils débattent des projets de loi et votent les fonds publics.",
   },
   "question:acte-union:short-answer-007": {
     example: "Le français perd son statut officiel dans les documents parlementaires.",
@@ -210,7 +210,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Compare les tarifs imposés au blé canadien et au blé étranger pour montrer ce qui change."],
   },
   "question:economie-coloniale:interactive-association-001": {
-    example: "A — Protectionnisme. B — Traité de réciprocité. C — Libre-échange. D — Corn Laws.",
+    example: "A. Le protectionnisme protège les producteurs locaux, notamment par des droits de douane. B. Le traité de réciprocité supprime les droits sur certains produits échangés entre les colonies britanniques et les États-Unis. C. Le libre-échange consiste à réduire ou à supprimer les obstacles au commerce. D. Les Corn Laws imposent des droits sur les céréales importées au Royaume-Uni.",
   },
   "question:economie-coloniale:document-interpretation-002": {
     example: "L’abolition des Corn Laws réduit l’avantage tarifaire des produits canadiens sur le marché britannique et provoque des difficultés pour les entreprises qui y exportent. Elles doivent affronter davantage de concurrence et cherchent d’autres débouchés. Les démarches auprès des États-Unis visent alors l’accès sans droits à un marché voisin.",
@@ -245,11 +245,11 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Précise comment le pensionnat modifie les contacts avec la famille.", "Appuie ton idée sur un détail de la photo ou de la légende."],
   },
   "question:affaires-indiennes:document-interpretation-004": {
-    example: "La religion chrétienne est intégrée au quotidien des enfants. À Fort George, une religieuse portant une croix est présente en classe. À Carcross, les enfants prient au dortoir. Ces pratiques visent à remplacer les traditions spirituelles des enfants.",
+    example: "À Fort George, une religieuse porte une croix en classe. À Carcross, la prière fait aussi partie de la routine du dortoir. Ces pratiques chrétiennes imposées dans les pensionnats peuvent ainsi nuire à la transmission des spiritualités autochtones.",
     focus: ["Relève un indice religieux dans la classe.", "Relève un indice religieux dans le dortoir.", "Relie ces pratiques à leur effet sur la culture des enfants."],
   },
   "question:affaires-indiennes:document-interpretation-005": {
-    example: "Les Premières Nations perdent de l’autonomie puisque le ministre fédéral contrôle leurs terres et leurs biens. Une personne émancipée perd son statut d’« Indien » au sens de la loi.",
+    example: "En 1876, la Loi sur les Indiens renforce le contrôle fédéral sur les Premières Nations. Le ministre contrôle notamment les terres et les biens des réserves, ce qui réduit l’autonomie des communautés. De plus, une personne déclarée « émancipée » perd son statut d’« Indien » au sens de la loi.",
     focus: ["Explique qui prend désormais les décisions sur les terres.", "Précise le statut juridique de la personne après l’émancipation."],
   },
   "question:affaires-indiennes:document-interpretation-006": {
@@ -261,11 +261,11 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Relie la mesure de 1894 aux choix des familles.", "Donne un chiffre avec son année.", "Compare les inscriptions à deux dates."],
   },
   "question:affaires-indiennes:document-interpretation-008": {
-    example: "Le gouvernement défend une relation de tutelle et de transformation dirigée par l’État, notamment en présentant les Premières Nations comme des pupilles ou des enfants de l’État. Les chefs onondagas se présentent plutôt comme des alliés de la Couronne, refusent d’être des sujets soumis au contrôle fédéral et souhaitent conserver leurs anciennes lois.",
+    example: "Le gouvernement considère les Premières Nations comme des « pupilles » à placer sous sa tutelle. Au contraire, les chefs onondagas se disent alliés de la Couronne et veulent conserver leurs propres lois.",
     focus: ["Justifie la position du gouvernement fédéral.", "Montre en quoi les Onondagas s’opposent à cette position."],
   },
   "question:affaires-indiennes:document-interpretation-009": {
-    example: "La loi de 1851 permet de créer de nouvelles réserves. Sur la carte, Maniwaki porte le symbole d’une réserve créée en vertu de cette loi.",
+    example: "Certaines réserves existent déjà avant 1851. La loi de 1851 permet de mettre de nouvelles terres en réserve. Le réseau s’étend alors. Sur la carte, Maniwaki porte le symbole des réserves créées en vertu de cette loi.",
     focus: ["Explique ce que la loi permet de créer.", "Donne un lieu et relie-le au symbole de la légende."],
   },
   "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-001": {
@@ -285,11 +285,11 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Explique le problème politique que la coalition veut résoudre."],
   },
   "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-004": {
-    example: "L’instabilité politique pousse des adversaires à former la Grande Coalition. Ensemble, ils cherchent une solution et négocient avec les autres colonies le projet de fédération qui aboutit en 1867.",
+    example: "Belleau décrit les crises ministérielles qui rendent la Province du Canada difficile à gouverner. Comme le raconte Brown, des adversaires s’allient donc en 1864 pour former la Grande Coalition. Cette alliance permet les négociations entre colonies décrites par Monck. Le projet de fédération aboutit ainsi en 1867.",
     focus: ["Décris un signe d’instabilité politique.", "Explique pourquoi des adversaires s’allient.", "Relie la coalition au nouveau régime politique."],
   },
   "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-005": {
-    example: "On construit l’Intercolonial pour relier les provinces, comme le prévoit l’AANB. Le transport de marchandises augmente ensuite, passant de 342 196 tonnes en 1875-1876 à 522 710 tonnes en 1877-1878.",
+    example: "L’AANB prévoit une liaison ferroviaire pour mieux relier les provinces du centre aux Maritimes. Le chemin de fer Intercolonial est achevé en 1876. Après son achèvement, le trafic de marchandises augmente. Il passe de 342 196 tonnes en 1875-1876 à 522 710 tonnes en 1877-1878.",
     focus: ["Explique pourquoi les provinces veulent être reliées.", "Compare deux tonnages pour dégager une conséquence économique."],
   },
   "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-006": {
@@ -382,7 +382,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Nomme les paliers de gouvernement issus de la fédération."],
   },
   "question:acte-de-l-amerique-du-nord-britannique:confederation-factors": {
-    example: "Le facteur politique, à dimension militaire, est la crainte d’une invasion ou d’une annexion américaine : les colonies séparées sont jugées vulnérables, tandis que l’union permettrait de coordonner leur défense, de réunir leurs forces et de préserver leur autonomie face aux États-Unis avec l’appui britannique (Cartier). Le facteur économique est la fin du traité de réciprocité, anticipée par Brown en 1865 et effective en 1866 : la perte des avantages commerciaux avec les États-Unis pousse les colonies à rechercher des débouchés et à développer leurs échanges entre elles. Un marché intérieur élargi rend ainsi l’union plus attrayante (Brown).",
+    example: "La menace d’une invasion américaine pousse les colonies à envisager une défense commune. De plus, la fin du traité de réciprocité en 1866 les incite à développer un marché entre elles. Ces intérêts politiques et économiques favorisent donc la création du Dominion du Canada en 1867.",
     focus: ["Explique l’avantage politique de l’union.", "Explique l’intérêt économique de l’union."],
   },
   "question:relations-federales-provinciales:document-interpretation-019": {
@@ -414,7 +414,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Explique pourquoi Macdonald hésite.", "Interprète un détail de la caricature.", "Ajoute un deuxième indice révélant le dilemme."],
   },
   "question:politique-nationale:document-interpretation-001": {
-    example: "Le tarif protège les fabricants de l’Est et favorise leurs ventes, comme les achats de machines agricoles au Manitoba évoqués par Tilley. L’agriculteur paie ses biens plus cher, ce que Laurier décrit comme un tribut.",
+    example: "Selon Tilley, les droits de douane favorisent les ventes des fabricants de l’Est, notamment celles de machines agricoles au Manitoba. En revanche, selon Laurier, les agriculteurs de l’Ouest doivent payer plus cher les produits qu’ils achètent.",
     focus: ["Explique l’effet du tarif sur les ventes du fabricant.", "Précise ce que le tarif change pour l’agriculteur."],
   },
   "question:politique-nationale:document-interpretation-002": {
@@ -434,7 +434,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Distingue deux raisons de protéger le marché canadien."],
   },
   "question:politique-nationale:document-interpretation-006": {
-    example: "Le chemin de fer facilite l’établissement ou la production agricole dans l’Ouest, puis relie cette population aux échanges à l’intérieur du Canada.",
+    example: "Le Canadien Pacifique facilite l’accès aux terres de l’Ouest. Les familles peuvent ainsi s’y établir et expédier leurs récoltes. Leurs échanges avec l’Est élargissent donc le marché intérieur.",
     focus: ["Montre comment le rail facilite l’installation dans l’Ouest.", "Explique comment le peuplement stimule les échanges."],
   },
   "question:politique-nationale:document-interpretation-007": {
@@ -450,22 +450,22 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Appuie l’objectif économique sur un indice du dessin.", "Relève un autre indice lié au territoire ou au peuplement."],
   },
   "question:politique-nationale:interactive-association-001": {
-    example: "Tarifs douaniers protecteurs — Québec et Ontario, où se concentre une grande partie des manufactures. Attribution de terres aux colons — Prairies, surtout le Manitoba et les districts méridionaux des Territoires du Nord-Ouest. Chemin de fer transcontinental — axe est-ouest reliant le centre du Canada, les Prairies et la Colombie-Britannique.",
+    example: "Les tarifs douaniers protègent les manufactures concentrées au Québec et en Ontario. Les colons reçoivent pour leur part des terres dans les Prairies, notamment au Manitoba. Enfin, le tracé du chemin de fer transcontinental relie le centre du Canada à la Colombie-Britannique en passant par les Prairies.",
   },
   "question:migrations:document-interpretation-001": {
-    example: "Le Québec finance des chemins de colonisation pour faciliter l’installation des familles dans de nouvelles régions et limiter leur départ vers les États-Unis.",
+    example: "À la fin du XIXᵉ siècle, le gouvernement du Québec veut freiner l’émigration vers les États-Unis. Il finance donc des chemins de colonisation. Par exemple, le chemin Kenogami facilite l’installation de familles au Lac-Saint-Jean.",
     focus: ["Explique comment la mesure vise à limiter les départs."],
   },
   "question:migrations:interactive-association-001": {
-    example: "Immigration transatlantique — document 3, qui montre les conséquences de la Grande Famine en Irlande. Émigration canadienne-française vers les États-Unis — document 1, qui décrit l’endettement, les mauvaises récoltes et les difficultés agricoles. Colonisation de nouvelles régions du Québec — document 4, qui relie le financement du chemin Kenogami à l’avancée de la colonisation vers le Lac-Saint-Jean.",
+    example: "La famine pousse des Irlandais à traverser l’Atlantique vers le Canada (doc. 3). L’offre de terres attire des immigrants dans l’Ouest canadien (doc. 2). De leur côté, des familles du Québec partent aux États-Unis à cause de leurs dettes (doc. 1). Au Québec, les privations poussent des familles de la campagne vers la ville (doc. 5), tandis que le chemin Kenogami facilite la colonisation du Lac-Saint-Jean (doc. 4).",
   },
   "question:migrations:short-answer-001": {
     example: "L’exode rural : des habitants quittent les campagnes pour s’établir dans les villes du Québec.",
     focus: ["Nomme le mouvement migratoire.", "Précise le point de départ et la destination."],
   },
   "question:migrations:short-answer-002": {
-    example: "Les mauvaises récoltes réduisent les revenus des familles et les dettes les poussent à quitter les campagnes.",
-    focus: ["Explique deux raisons différentes de quitter les campagnes."],
+    example: "De mauvaises récoltes privent des familles d’une partie de leurs revenus. De plus, les dettes obligent certaines familles à vendre leurs biens. Ces difficultés poussent donc des familles rurales du Québec à partir pour les États-Unis.",
+    focus: ["Relie deux difficultés distinctes de la vie rurale au départ vers les États-Unis."],
   },
   "question:migrations:short-answer-003": {
     example: "Les départs vers les États-Unis incitent à chercher des moyens de garder des familles au Québec. Le gouvernement finance des chemins de colonisation pour rendre des terres de nouvelles régions plus accessibles et y faciliter l’établissement. Ils offrent ainsi une destination au Québec, comme le Lac-Saint-Jean dans le texte sur le chemin Kenogami, plutôt que les États-Unis.",
@@ -484,14 +484,14 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Relie un fait du dossier à ses conséquences sur la vie des Innus."],
   },
   "question:migrations:short-answer-007": {
-    example: "Les emplois salariés des filatures attirent les familles canadiennes-françaises en Nouvelle-Angleterre. Les liaisons ferroviaires de Montréal vers Portland facilitent leur déplacement.",
+    example: "Les filatures de la Nouvelle-Angleterre offrent des emplois salariés. De plus, le train entre Montréal et Portland facilite le voyage. Des familles canadiennes-françaises quittent donc le Québec pour travailler aux États-Unis.",
     focus: ["Explique ce qui attire les familles vers les filatures.", "Montre ce qui facilite le trajet."],
   },
   "question:migrations:interactive-association-002": {
     example: "Vers 1847 — arrivée massive d’immigrants irlandais au Canada. Des années 1850 aux années 1870 — émigration canadienne-française vers la Nouvelle-Angleterre. Des années 1880 aux années 1890 — intensification de la colonisation de nouvelles régions du Québec.",
   },
   "question:presence-de-l-eglise-catholique:short-answer-001": {
-    example: "Bourget veut soumettre les lectures à l’autorité de l’Église, tandis que Dessaulles défend la liberté de pensée.",
+    example: "Bourget défend la position ultramontaine. Il veut que l’Église contrôle les lectures. À l’inverse, l’anticlérical Dessaulles défend la liberté de pensée et refuse ce contrôle.",
     focus: ["Justifie la position de Bourget.", "Explique en quoi l’autre auteur défend une position contraire."],
   },
   "question:presence-de-l-eglise-catholique:short-answer-002": {
@@ -499,7 +499,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Relie l’action de l’Église à l’identité canadienne-française.", "Illustre cette influence dans l’enseignement."],
   },
   "question:presence-de-l-eglise-catholique:interactive-association-003": {
-    example: "Document 1 — anticléricalisme : Dessaulles critique le contrôle du domaine temporel au nom de la religion et défend la liberté de penser. Document 2 — dualisme confessionnel : le système scolaire est organisé en deux secteurs parallèles, catholique et protestant. Document 3 — ultramontanisme : Bourget soumet les lectures et les bibliothèques à l’autorité religieuse.",
+    example: "Document 1 — Dessaulles critique le contrôle de la vie civile par l’Église. C’est l’anticléricalisme. Document 2 — Les écoles se répartissent en deux réseaux, catholique et protestant. C’est le dualisme confessionnel. Document 3 — Bourget soumet les lectures à l’autorité de l’Église. Il défend ainsi l’ultramontanisme. Document 4 — Laflèche associe la survie de la nation canadienne-française à la foi catholique. C’est le nationalisme de survivance.",
   },
   "question:presence-de-l-eglise-catholique:short-answer-004": {
     example: "Le système scolaire comporte deux secteurs confessionnels parallèles, catholique et protestant, qui correspondent à une population majoritairement catholique et à la présence d’une minorité protestante.",
@@ -518,7 +518,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Nomme un point commun entre les universités.", "Relève une différence autre que la langue."],
   },
   "question:manifestations-socioculturelles:short-answer-003": {
-    example: "Félicité Angers publie sous le nom de Laure Conan. Plus tard, Joséphine Marchand va jusqu’à diriger sa propre revue, Le Coin du feu.",
+    example: "Au début des années 1880, Félicité Angers écrit sous le nom de Laure Conan dans une revue existante. Entre 1880 et 1896, le rôle des femmes dans la presse littéraire s’élargit. Ainsi, dans les années 1890, Joséphine Marchand crée et dirige sa propre revue, Le Coin du feu.",
     focus: ["Décris le rôle des femmes au début de la période.", "Indique quelle nouvelle fonction elles exercent."],
   },
   "question:transversal:affaires-indiennes-aanb-relations-federales:timeline-001": {
@@ -529,15 +529,15 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Explique comment les bourgeois utilisent leur capital.", "Décris le rôle des ouvriers.", "Explique comment l’entreprise dégage un profit."],
   },
   "question:premiere-phase-d-industrialisation:conditions-de-logement": {
-    example: "Les bourgeois disposent d’un salon réservé à la réception des visiteurs, tandis que les familles ouvrières partagent un logement de deux ou trois pièces.",
+    example: "Les bourgeois disposent d’un salon réservé à la réception des visiteurs, tandis que certaines familles ouvrières vivent dans seulement deux ou trois pièces.",
     focus: ["Décris un aspect du logement bourgeois.", "Compare le même aspect dans le logement ouvrier."],
   },
   "question:premiere-phase-d-industrialisation:organisation-des-ouvriers": {
     example: "Les ouvriers se regroupent pour réduire les longues journées de travail à huit heures et obtenir des mesures de sécurité contre les accidents.",
-    focus: ["Explique les raisons de deux revendications ouvrières différentes."],
+    focus: ["Explique ce que les travailleurs veulent améliorer.", "Explique un autre objectif ou l’avantage d’agir ensemble."],
   },
   "question:premiere-phase-d-industrialisation:canal-lachine-manufactures": {
-    example: "Le canal permet d’acheminer les matières premières jusqu’aux manufactures. La force de l’eau aux écluses entraîne les roues qui actionnent les machines.",
+    example: "Entre 1850 et 1896, le canal de Lachine attire des manufactures à Montréal. D’une part, les bateaux apportent les matières premières aux quais et en repartent avec les produits fabriqués. D’autre part, la force de l’eau fait tourner des roues qui actionnent les machines des usines voisines.",
     focus: ["Relie le transport par le canal aux besoins des usines.", "Explique comment l’eau actionne les machines."],
   },
   "question:premiere-phase-d-industrialisation:reseaux-ferroviaires-1900": {
@@ -595,18 +595,18 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     example: "Première phase : documents 2 et 3. Deuxième phase : documents 1 et 4. La scierie à vapeur et la fonderie des débuts de la Confédération illustrent la première phase.",
   },
   "question:deuxieme-phase-d-industrialisation:carte-regions-industrielles": {
-    example: "En Abitibi, la mine Horne fournit du cuivre et de l’or. Au Saguenay–Lac-Saint-Jean, Arvida produit de l’aluminium. En Mauricie, les usines de Trois-Rivières fabriquent de la pâte et du papier.",
+    example: "En Abitibi, la mine Horne fournit du cuivre et de l’or. Au Saguenay–Lac-Saint-Jean, Arvida produit pour sa part de l’aluminium. En Mauricie, les usines de Trois-Rivières fabriquent de la pâte et du papier. Enfin, dans la région de Thetford Mines, on extrait de l’amiante.",
   },
   "question:deuxieme-phase-d-industrialisation:aluminium-entreprises-americaines": {
-    example: "La production d’aluminium exige beaucoup d’électricité. Au Québec, les entreprises ont accès à de l’hydroélectricité à faible coût, ce qui réduit leurs dépenses de production.",
-    focus: ["Relie le coût de l’électricité aux besoins des alumineries."],
+    example: "La production d’aluminium exige beaucoup d’électricité. Au Québec, l’hydroélectricité coûte peu cher. Des entreprises américaines y installent donc des alumineries pour réduire leurs coûts de production.",
+    focus: ["Explique comment un avantage du site facilite la production d’aluminium."],
   },
   "question:deuxieme-phase-d-industrialisation:essor-pates-papiers": {
     example: "Les forêts abondantes fournissent aux usines le bois nécessaire à la fabrication de la pâte et du papier. L’accès à de grandes quantités d’hydroélectricité permet aux papeteries de faire fonctionner leurs machines et de produire de la vapeur.",
     focus: ["Explique comment deux caractéristiques des régions favorisent les papetières."],
   },
   "question:deuxieme-phase-d-industrialisation:causalite-industrie-guerre": {
-    example: "Les Alliés ont besoin de grandes quantités de matériel militaire. Pour répondre à leurs commandes, des usines canadiennes se reconvertissent ou augmentent leur production de matériel de guerre, comme les munitions. Cette production exige davantage de main-d’œuvre, ce qui amène les usines à embaucher plus de femmes.",
+    example: "Durant la Deuxième Guerre mondiale, les Alliés commandent de grandes quantités de matériel militaire. Les usines canadiennes augmentent donc leur production de munitions. Il faut plus de main-d’œuvre. C’est pourquoi ces usines embauchent davantage de femmes.",
     focus: ["Précise les besoins des Alliés.", "Décris comment les usines adaptent leur production.", "Relie cette transformation à l’embauche des femmes."],
   },
   "question:premiere-phase-d-industrialisation:urbanisation-logement-ouvrier": {
@@ -636,11 +636,11 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Explique pourquoi les impérialistes souhaitent que le Canada soutienne le Royaume-Uni."],
   },
   "question:statut-du-canada-dans-l-empire-britannique:positions-imperialistes-nationalistes": {
-    example: "Les impérialistes, représentés par Denison, appuient l’envoi de soldats canadiens pour soutenir le Royaume-Uni et l’Empire britannique dans leurs guerres. Denison estime que le Canada doit contribuer à la défense commune puisqu’il bénéficie de la protection britannique. Les nationalistes canadiens-français, représentés par Bourassa, s’opposent à la participation aux guerres impériales qui ne servent pas les intérêts du Canada : elles imposent des coûts et des sacrifices sans contrôle canadien sur les décisions de guerre.",
+    example: "Pour l’impérialiste Denison, le Canada bénéficie de la protection britannique et doit aider à défendre l’Empire. En revanche, le nationaliste Bourassa refuse les sacrifices exigés par des guerres qui ne servent pas les intérêts du Canada.",
     focus: ["Justifie la position impérialiste.", "Montre en quoi les nationalistes s’y opposent."],
   },
   "question:statut-du-canada-dans-l-empire-britannique:laurier-compromis-guerre-boers": {
-    example: "Laurier accepte une participation limitée : il autorise l’envoi de volontaires canadiens pour combattre aux côtés des Britanniques en Afrique du Sud, sans obliger les Canadiens à partir. Le Canada équipe le premier contingent et paie son transport. Le Royaume-Uni prend ensuite en charge les soldats. Cette décision ne doit pas créer une obligation de participer à toutes les guerres futures de l’Empire.",
+    example: "Laurier autorise l’envoi de volontaires en Afrique du Sud pour aider les Britanniques, sans obliger les Canadiens à partir.",
     focus: ["Distingue ce que Laurier accepte de ce qu’il refuse."],
   },
   "question:statut-du-canada-dans-l-empire-britannique:marine-canadienne-desaccords-1910": {
@@ -656,7 +656,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Explique qui décide de l’entrée en guerre en 1914.", "Montre qui prend la décision en 1939."],
   },
   "question:premiere-guerre-mondiale:causes-declenchement-1914": {
-    example: "La course aux armements augmente la puissance militaire des pays et les tensions entre eux. Les alliances militaires favorisent l’élargissement du conflit puisque des pays s’engagent à soutenir leurs alliés. L’assassinat de François-Ferdinand à Sarajevo constitue l’événement déclencheur de la crise qui mène à la guerre.",
+    example: "La course aux armements accentue les tensions entre les puissances européennes. En 1914, l’assassinat de François-Ferdinand à Sarajevo déclenche la crise. Le conflit s’étend parce que les alliances militaires engagent des pays à soutenir leurs alliés.",
     focus: ["Relie la course aux armements aux tensions.", "Explique comment les alliances étendent le conflit.", "Nomme l’événement qui déclenche la crise."],
   },
   "question:premiere-guerre-mondiale:consequences-conscription-travail-femmes": {
@@ -668,8 +668,8 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["La loi prévoit une sanction si un homme appelé ne se présente pas sans excuse valable. Le recrutement ne repose donc plus seulement sur le volontariat."],
   },
   "question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec": {
-    example: "La conscription provoque des manifestations qui sont réprimées par les soldats et entraînent des morts à Québec.",
-    focus: ["Explique pourquoi des affrontements éclatent.", "Précise leur conséquence pour la population."],
+    example: "Au printemps 1918, des habitants de Québec manifestent contre la conscription. Les manifestations dégénèrent en affrontements. Le 1ᵉʳ avril, des soldats tirent sur la foule. Les tirs font alors quatre morts parmi les civils et blessent d’autres personnes.",
+    focus: ["Relie les manifestations à un premier effet sur les habitants.", "Explique un deuxième effet distinct pour la population."],
   },
   "question:premiere-guerre-mondiale:pouvoirs-mesures-guerre-1914": {
     example: "La loi élargit les pouvoirs du gouvernement fédéral : l’exécutif obtient des pouvoirs exceptionnels pour adopter des ordres et règlements en temps de guerre sans faire adopter une nouvelle loi par le Parlement pour chaque mesure. Il peut notamment censurer les publications et les communications, arrêter, détenir, exclure ou expulser des personnes. La photographie du camp de Castle Mountain en 1915 illustre l’internement.",

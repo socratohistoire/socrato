@@ -7,6 +7,9 @@ import { industrializationAccompaniment } from "../lib/pedagogical-reference/ind
 import { createCatalogLearningSessionQuestions } from "../lib/student-learning-session/demo-provider.ts";
 import { createPedagogicalQuestionDefinition } from "../lib/pedagogical-session-engine/question-context.ts";
 
+import { sectionARubric } from "../lib/student-learning-session/section-a-rubrics.ts";
+import { partHint } from "../lib/pedagogical-reference/section-a/index.ts";
+
 const notion = "premiere-phase-d-industrialisation";
 const catalog = PEDAGOGICAL_QUESTION_CATALOG.filter(q => q.knowledgeHeadingId === notion);
 const session = createCatalogLearningSessionQuestions(catalog.map(q => q.id));
@@ -103,4 +106,41 @@ test("la photo conserve le même sujet et utilise la provenance du domaine publi
   assert.match(d.rightsLabel!, /Domaine public.*y compris à des fins commerciales/);
   assert.doesNotMatch(d.rightsLabel! + d.sourceUrls!.join(" "), /RÉCIT|recitus|BY-NC-ND/);
   assert.equal(d.content.kind, "historical_image");
+});
+
+test("section A : chaque tâche a sa grille et les écrits transmettent le seuil affiché", () => {
+  const cases = [
+    ["capitalisme-industriel", "causal_connections", [3, 2, 1, 0], /travail.*profit/],
+    ["conditions-de-logement", "differences_and_similarities", [2, 1, 0], /même aspect/],
+    ["organisation-des-ouvriers", "causes_and_consequences", [2, 1, 0], /deux raisons distinctes/],
+    ["canal-lachine-manufactures", "causes_and_consequences", [2, 1, 0], /deux avantages distincts/],
+    ["urbanisation-logement-ouvrier", "causes_and_consequences", [2, 1, 0], /une conséquence précise/],
+    ["reseaux-ferroviaires-1900", "time_and_space", [2, 0], /trois chemins de fer/],
+    ["comparaison-deux-phases", "time_and_space", [2, 0], /quatre documents/],
+  ] as const;
+  for (const [id, op, points, target] of cases) {
+    const q = PEDAGOGICAL_QUESTION_CATALOG.find(q => q.id === "question:" +
+      (id === "comparaison-deux-phases" ? "transversal:industrialisation" : notion) + ":" + id)!;
+    assert.equal(q.operationId, op, id);
+    const grid = sectionARubric(q.id)!;
+    assert.deepEqual(grid.map(c => c.points), points, id);
+    assert.match(grid[0].criterion, target);
+    if (q.format !== "interactive-association") assert.ok(criteria(id).includes(grid[0].criterion), id);
+  }
+});
+
+test("les pistes du deuxième essai renvoient à la bonne source pour le point à reprendre", () => {
+  for (const [id, index, doc] of [
+    ["capitalisme-industriel", 1, "IND-CAP-CENSUS"],
+    ["conditions-de-logement", 1, "IND-HOUSING-AMES"],
+    ["organisation-des-ouvriers", 1, "IND-KNIGHTS-1886"],
+    ["canal-lachine-manufactures", 0, "IND-LACHINE-CORRIDOR-MAP"],
+    ["canal-lachine-manufactures", 1, "IND-LACHINE-WATERPOWER-1887"],
+    ["urbanisation-logement-ouvrier", 0, "IND-URBANIZATION-AMES"],
+  ] as const) {
+    const q = definition(id);
+    const hint = partHint(q.id, q.documentIds, index, 2)!;
+    assert.equal(hint.documentId, doc);
+    assert.ok(hint.text.endsWith("?"));
+  }
 });

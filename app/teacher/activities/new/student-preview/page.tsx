@@ -1,3 +1,5 @@
+import { GuidanceLesson } from "@/app/components/history-guidance/lesson";
+import { guidancePlan } from "@/lib/teacher-activity-creator/guidance";
 import { requireTeacherActor } from "@/lib/authentication/teacher-session";
 import { individualQuestions, individualSelection } from "@/lib/teacher-activity-creator/individual";
 import { domesticPolicyGuide } from "@/lib/pedagogical-reference/domestic-policy-evaluation";
@@ -11,8 +13,8 @@ import { createLocalActivityPreview, getEligibleActivityQuestions, LocalActivity
 import "../../../../eleve/activite/[activityId]/session.css";
 import "./student-preview.css";
 
-export default async function StudentActivityPreviewPage({ searchParams }: { searchParams: Promise<{ individual?: string; notion?: string; notions?: string; title?: string; variant?: string; workType?: string; operation?: string; questionIds?: string; questionNumber?: string; published?: string; embedded?: string; activityId?: string; publishedActivityId?: string; classroom?: string; apiUnavailable?: string }> }) {
-  const { individual, notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
+export default async function StudentActivityPreviewPage({ searchParams }: { searchParams: Promise<{ guidance?: string; fromReport?: string; individual?: string; notion?: string; notions?: string; title?: string; variant?: string; workType?: string; operation?: string; questionIds?: string; questionNumber?: string; published?: string; embedded?: string; activityId?: string; publishedActivityId?: string; classroom?: string; apiUnavailable?: string }> }) {
+  const { guidance, fromReport, individual, notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
   const data = createDemoStudentLearningSession("demo-activity-acte-union", notion, "teacher-assigned");
   if (!data) notFound();
   const requestedIds = questionIds?.split(",").filter(Boolean) ?? [];
@@ -24,13 +26,29 @@ export default async function StudentActivityPreviewPage({ searchParams }: { sea
     if (!selection) notFound();
     const session = createCatalogLearningSessionQuestions(requestedIds, true);
     const id = "preview-individual-" + crypto.randomUUID();
-    return <StudentLearningSessionView key={id} teacherApiTest classroomMode={isClassroom} teacherPreview={!isClassroom} persistProgress={false} data={{
+    const question = session.questions[0];
+    const plan = guidance==="1" && requestedIds.length===1 && question ? guidancePlan(question.primaryOperationId,question.id) : undefined;
+    if (guidance==="1" && !plan) notFound();
+    const back = "/teacher/activities/intellectual-operations?question=" + encodeURIComponent(requestedIds[0]);
+    const resumeExample = fromReport === "reprise" && individual === "group" && session.questions.length === 2;
+    const transfer = <StudentLearningSessionView key={id} teacherPreviewExitHref={plan ? back : undefined} previewNavigation={!isClassroom && requestedIds.length > 1} teacherApiTest classroomMode={isClassroom} teacherPreview={!isClassroom} persistProgress={false} data={{
       ...data, id, activityId: id,
-      dashboardHref: isClassroom ? "/teacher/activities/new?mode=classroom" : data.dashboardHref,
-      activityTitle: isClassroom ? "Mode classe" : (individual === "group" && title?.trim()) || selection.title, sectionBScope: id,
+      dashboardHref: plan ? back : isClassroom ? "/teacher/activities/new?mode=classroom"
+        : resumeExample ? "/admin/revisions/apercu-bilan?activity=en-cours#activite"
+        : fromReport === "1" ? "/admin/revisions/apercu-bilan?etape=nouvelle" : data.dashboardHref,
+      progress: resumeExample ? {
+        schemaVersion: 2, studentId: "preview", groupId: "preview", sessionId: id, activityId: id,
+        notionId: selection.notionIds[0], state: "in_progress", currentQuestionIndex: 1, totalQuestions: 2,
+        completedQuestionIds: [question.id], operationResults: [], historicalKnowledgeResults: [],
+        questionRuntime: [{ questionId: question.id, status: "completed", resultStatus: "mastered",
+          attemptNumber: 1, hintLevel: 0, hintRequestCount: 0, nonExploitableCount: 0 }],
+        startedAt: "2026-12-15T15:00:00Z", updatedAt: "2026-12-15T15:05:00Z", completedAt: null,
+      } : undefined,
+      activityTitle: plan ? "Je réinvestis · " + plan.label : isClassroom ? "Mode classe" : ((individual === "group" || fromReport === "1") && title?.trim()) || selection.title, sectionBScope: id,
       notionId: selection.notionIds[0], notionTitle: session.questions[0].individualContext!.title,
       questions: session.questions, documentCatalog: session.documents,
     }} />;
+    return plan ? <GuidanceLesson plan={plan} back={back}>{transfer}</GuidanceLesson> : transfer;
   }
   const catalog = await new LocalActivityCreatorProvider().getCatalog(requestedIds);
   const selectedWorkType: WorkType = workType === "enrichment" || workType === "development" ? workType : "revision";

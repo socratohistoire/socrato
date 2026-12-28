@@ -169,7 +169,7 @@ function parseReviews(payload: unknown, request: BatchRequest, documents: { numb
       if (keep && !keep.includes(issue.quote) && !issue.quote.includes(keep)) {
         elements.unshift({ correct: true, quote: keep, message: "" });
       }
-      return [id, { verdict: "errone" as const, correct: false, elements, message: issue.message }];
+      return [id, { verdict: "errone" as const, numericMismatch: true, correct: false, elements, message: issue.message }];
     }
     const disputed = !consistentCheck(cell.controle, cell.verdict);
     if (disputed) Object.assign(cell, { verdict: "ambigu", juste: "", erreur: "", indice: "" });

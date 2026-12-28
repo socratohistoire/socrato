@@ -56,10 +56,10 @@ const guides: Readonly<Record<string, Guide>> = {
   "territoire-quebec-1896-1912": {
     requiredDocumentIds: ["PIC-TERRITOIRE-EXTENSION-1912"],
     hints: {
-      1: "Lequel des textes décrit une frontière? Repère l’endroit où se terminait la limite précédente.",
+      1: "Dans la loi, où se terminait la limite précédente du Québec ?",
       2: "Suis le tracé depuis la rivière Eastmain. Quel plan d’eau te permet de situer la nouvelle limite et dans quelle direction s’est-elle déplacée?",
     },
-    criterion: "Accepter une seule phrase qui situe l’agrandissement vers le nord avec un repère géographique pertinent. Accepter une direction déductible d’un trajet exact. Conserver chaque élément juste. Si la direction est déjà claire, demander uniquement un lieu qui l’appuie. Le texte sur l’enseignement en Ontario est à écarter sans justification.",
+    criterion: "Accepter une seule phrase qui situe l’agrandissement vers le nord avec un repère géographique pertinent. Accepter une direction déductible d’un trajet exact. Conserver chaque élément juste. Si la direction est déjà claire, demander uniquement un lieu qui l’appuie.",
   },
 };
 

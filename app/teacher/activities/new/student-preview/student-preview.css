@@ -8,3 +8,10 @@
 .teacher-preview-navigation button:disabled { opacity:.42; cursor:not-allowed; }
 .teacher-preview-navigation span { min-width:120px; text-align:center; font-weight:800; }
 .teacher-preview-navigation .teacher-preview-close { border-color:#f4d48c; color:#32162a; background:#f8f2e7; white-space:nowrap; }
+
+/* Sur un écran court, la réponse déjà validée laisse place au bouton de progression. */
+@media (max-height: 640px) {
+  .learning-session .conversation:has(.message-list .section-a-next) .response-composer-slot:has(textarea:disabled) {
+    display: none;
+  }
+}

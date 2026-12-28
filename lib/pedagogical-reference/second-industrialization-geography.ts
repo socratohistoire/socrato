@@ -77,7 +77,7 @@ export const INDUSTRIAL_GEOGRAPHY_QUESTION = {
   operationId,
   prompt: "Quel changement observe-t-on dans la localisation des industries au Québec entre la première et la deuxième phase d’industrialisation?",
   instruction: "Compare les endroits où les industries se développent durant chacune des deux phases.",
-  expectedAnswer: "Durant la première phase, les industries se concentrent surtout dans les grands centres urbains, notamment à Montréal. Durant la deuxième phase, de nouveaux centres industriels se développent aussi en région, par exemple en Mauricie, au Saguenay ou en Abitibi.",
+  expectedAnswer: "Durant la première phase, les industries se concentrent surtout dans les grands centres urbains, notamment à Montréal. Durant la deuxième phase, de nouveaux centres industriels se développent aussi en région, par exemple en Mauricie, au Saguenay ou en Abitibi. Accepter une comparaison claire entre la concentration initiale dans les grandes villes et le développement de centres en région, sans exiger de nom de ville ni conclure à la disparition des usines urbaines.",
   historicalDocumentIds: INDUSTRIAL_GEOGRAPHY_DOCUMENTS.map(doc => doc.id),
   commonErrors: [
     "Décrire seulement une des deux phases.",

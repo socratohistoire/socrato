@@ -5,7 +5,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Compare le nouveau marché décrit par Tilley au tribut dénoncé par Laurier : qui bénéficie de la protection et qui en supporte le coût?",
   },
   "document-interpretation-002": {
-    criteria: ["Relever baisse des prix agricoles et hausse des montants associés aux faillites en les appuyant chacune sur deux données chronologiques pertinentes de son tableau. Accepter les arrondis fidèles et d’autres paires montrant ces tendances, sans imposer les seuls points de 1873 et 1879 ni un calcul de pourcentage. Les montants des faillites ne sont pas des nombres d’entreprises, et leur hausse n’est pas continue chaque année. Le tableau de 1929–1933 est à écarter sans demander à l’élève d’en justifier le rejet."],
+    criteria: ["Relever baisse des prix agricoles et hausse des montants associés aux faillites en les appuyant chacune sur deux données chronologiques pertinentes de son tableau. Accepter les arrondis fidèles et d’autres paires montrant ces tendances, sans imposer les seuls points de 1873 et 1879 ni un calcul de pourcentage. Les montants des faillites ne sont pas des nombres d’entreprises, et leur hausse n’est pas continue chaque année."],
     hint: "Compare deux prix dans le tableau agricole et deux montants dans celui des faillites : quelles tendances de la crise en ressortent?",
   },
   "document-interpretation-003": {
@@ -17,11 +17,11 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quel avantage l’affiche offre-t-elle aux futurs agriculteurs, et dans quelle partie du Canada veut-elle les attirer?",
   },
   "document-interpretation-005": {
-    criteria: ["Deux raisons parmi relance des industries en difficulté, protection contre l’écoulement des surplus étrangers, développement des échanges interprovinciaux et recherche de réciprocité suffisent. Une paraphrase précise des objectifs et de leur problème économique est recevable sans exiger les quatre raisons ou une citation. Le texte de 1878 formule des objectifs, pas des résultats déjà garantis; le discours de 1865 est à discriminer sans devoir expliquer son rejet."],
+    criteria: ["Deux raisons parmi relance des industries en difficulté, protection contre l’écoulement des surplus étrangers, développement des échanges interprovinciaux et recherche de réciprocité suffisent. Une paraphrase précise des objectifs et de leur problème économique est recevable sans exiger les quatre raisons ou une citation. Le texte de 1878 formule des objectifs, pas des résultats déjà garantis."],
     hint: "Dans l’extrait des années 1870, distingue deux problèmes ou objectifs économiques auxquels la proposition de Macdonald doit répondre.",
   },
   "document-interpretation-006": {
-    criteria: ["Expliquer que le rail favorise l’établissement ou la production agricole dans l’Ouest et relie cette population au marché intérieur. Un flux documentaire précis suffit : grain de l’Ouest vers les marchés de l’Est OU produits manufacturés de l’Est vers les consommateurs de l’Ouest. Ne pas exiger les deux flux si peuplement, échange et marché intérieur sont déjà reliés. Le courrier militaire n’est pas une preuve du mécanisme commercial et ne doit pas être commenté en plus."],
+    criteria: ["Expliquer que le rail favorise l’établissement ou la production agricole dans l’Ouest et relie cette population au marché intérieur. Un flux documentaire précis suffit : grain de l’Ouest vers les marchés de l’Est OU produits manufacturés de l’Est vers les consommateurs de l’Ouest. Ne pas exiger les deux flux si peuplement, échange et marché intérieur sont déjà reliés."],
     hint: "Dans le discours sur les échanges, quel lien y a-t-il entre les nouveaux habitants de l’Ouest et les marchandises qui circulent par train?",
   },
   "document-interpretation-007": {
@@ -29,7 +29,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Distingue ce que le rail change pour les ventes et ce qu’il change pour la liaison des régions du Dominion.",
   },
   "document-interpretation-008": {
-    criteria: ["Relier les quatre éléments du projet : difficultés de la crise vers protection du marché canadien; aide publique au rail vers accès aux terres ou au transport; colonisation vers production ou consommation et intégration à l’économie canadienne. Un élément de chaque document suffit sans somme exacte, calcul statistique, nombre d’acres, distances ou liste complète de marchandises. L’aide en argent OU en terres peut suffire. Ne pas imposer une chronologie unique ni prétendre que tous les projets sont créés par la même loi de 1879."],
+    criteria: ["Relier les quatre éléments du projet : difficultés de la crise vers protection du marché canadien; rail vers accès aux terres ou au transport; colonisation vers production ou consommation et intégration à l’économie canadienne. La fonction du train reliant le peuplement de l’Ouest aux débouchés des usines suffit. Les modalités de soutien public, les chiffres et les citations sont facultatifs. Ne pas imposer une chronologie unique ni prétendre que tous les projets sont créés par la même loi de 1879."],
     hint: "Quels problèmes la protection vise-t-elle? Comment le rail et l’établissement de colons agrandissent-ils ensuite le marché canadien?",
   },
   "document-interpretation-009": {
@@ -57,6 +57,6 @@ export function nationalPolicyRequiredDocuments(questionId: string): readonly st
 }
 export const NATIONAL_POLICY_ACCEPTANCE_RULES = [
   "Évaluer seulement les éléments demandés et accepter les reformulations de quatrième secondaire, les synonymes et les données arrondies fidèles. Un fait documentaire peut être paraphrasé sans citation ni numéro de document. Les exemples du corrigé sont des choix, pas une liste entière à réciter.",
-  "Ne pas transformer une réserve historique en obligation supplémentaire lorsque l’élève ne la contredit pas. Distinguer objectifs annoncés et résultats observés, discours partisan et fait, publicité et expérience réelle. Ne pas demander de justifier le rejet d’un distracteur.",
+  "Ne pas transformer une réserve historique en obligation supplémentaire lorsque l’élève ne la contredit pas. Distinguer objectifs annoncés et résultats observés, discours partisan et fait, publicité et expérience réelle.",
   "Conserver les acquis des tours précédents et demander une seule correction essentielle à la fois, en orientant vers un document associé. Ne pas réclamer une réécriture entière, inventer une source ou féliciter une affirmation fausse. Les questions courtes n’utilisent pas ARP.",
 ] as const;

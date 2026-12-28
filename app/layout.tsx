@@ -33,7 +33,7 @@ const cormorantGaramond = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: "Socrato",
-  description: "Ton tuteur pédagogique en histoire",
+  description: "Ton tuteur pédagogique en histoire et en français",
 };
 
 export default function RootLayout({

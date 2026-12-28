@@ -61,7 +61,7 @@ test("l’activité est proposée pour 1896-1945 et dispose des routes enseignan
   const activity = getSectionBActivity("section-b:premiere-guerre-mondiale");
   assert.equal(activity?.periodId, "1896-1945");
   assert.match(activity?.href ?? "", /premiere-guerre-mondiale-partie-b/);
-  for (const path of ["../app/activites/premiere-guerre-mondiale-partie-b/page.tsx", "../app/teacher/activities/premiere-guerre-mondiale-partie-b/page.tsx", "../app/eleve/activite/[activityId]/page.tsx"]) {
+  for (const path of ["../app/activites/premiere-guerre-mondiale-partie-b/page.tsx", "../app/teacher/activities/premiere-guerre-mondiale-partie-b/page.tsx", "../app/components/section-b-session.tsx"]) {
     assert.match(readFileSync(new URL(path, import.meta.url), "utf8"), /PremiereGuerreMondialePartieB/);
   }
 });

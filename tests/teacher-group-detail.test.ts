@@ -50,7 +50,7 @@ test("compose la synthèse depuis les données et conserve le retour contextuel"
   assert.equal(data.socratoSummaryText, "Le groupe maîtrise généralement les connaissances ciblées. La justification à l’aide des documents demeure le principal défi.");
   assert.equal(data.returnHref, "/teacher?activity=activity-revision-01");
   assert.doesNotMatch(viewSource, /Le groupe maîtrise généralement|principal défi/);
-  assert.match(viewSource, /href=\{displayData\.returnHref\}>← Retour à l’espace enseignant/);
+  assert.match(viewSource, /home=\{displayData\.returnHref\}/);
 });
 
 test("combine les filtres de priorité et d’état avec un état vide", async () => {
@@ -118,7 +118,12 @@ test("relie les vrais élèves à une fiche individuelle protégée", () => {
   assert.match(storedGroupsServerSource, /g\.teacher_id = \$\{teacher\.id\}/);
   assert.match(storedGroupsServerSource, /s\.id = \$\{studentId\} and g\.id = \$\{groupId\}/);
   assert.match(storedStudentRouteSource, /Bilan et recommandations de Socrato/);
-  assert.match(storedStudentRouteSource, /Ce que tu as bien réussi/);
+  assert.match(storedStudentRouteSource, /Points forts/);
+  assert.match(storedStudentRouteSource, /Activités de groupe/);
+  assert.match(storedStudentRouteSource, /Assignations individuelles/);
+  assert.match(storedStudentRouteSource, /Activités terminées/);
+  assert.match(storedStudentRouteSource, /Assigner une activité/);
+  assert.match(storedStudentRouteSource, /Assigner un guidage/);
   assert.match(storedStudentRouteSource, /Aucun point fort confirmé pour cette activité/);
   assert.match(storedStudentRouteSource, /Éléments à consolider/);
   assert.match(storedStudentRouteSource, /function TeacherStrategyEntry/);
@@ -142,8 +147,11 @@ test("ne crée pas une priorité enseignante sans stratégie pédagogique concr�
 });
 
 test("ouvre le créateur complet pour une consolidation assignée à un seul élève", () => {
-  assert.match(viewSource, /Bilan<\/th><th scope="col">Assigner une activité/);
-  assert.match(viewSource, />Assigner une activité <span aria-hidden="true">→<\/span>/);
+  assert.match(viewSource, /<th scope="col" className="roster-state-col">État<\/th>[\s\S]*?className="roster-bilan">Bilan<[\s\S]*?>Suivi<\/th>/);
+  assert.equal(viewSource.match(/<td className="roster-assignment">/g)?.length, 2);
+  assert.match(viewSource, /aria-label=\{`Assigner une activité à \$\{displayLabel\}`\}/);
+  assert.match(viewSource, /aria-label=\{`Assigner un guidage à \$\{displayLabel\}`\}/);
+  assert.doesNotMatch(viewSource, /student-assignment-dialog/);
   assert.match(viewSource, /new URLSearchParams\(\{ consolidationStudent: student\.id, consolidationGroup: groupId \}\)/);
   assert.match(viewSource, /new URLSearchParams\(\{ student: student\.id, group: groupId \}\)/);
   assert.match(viewSource, /Activité de révision/);
@@ -162,24 +170,18 @@ test("charge la page des codes sans calculer tout le portrait pédagogique du gr
 });
 
 test("rend le contrat principal accessible, thémable et responsive", () => {
-  assert.match(viewSource, /<header className="group-detail-topbar"><Link[^>]*>← Retour à l’espace enseignant<\/Link><div className="group-detail-heading"><h1 id="group-detail-title">\{displayData\.groupName\}<\/h1><p>\{displayData\.activityTitle\}<\/p><\/div><ThemeToggle \/><\/header>/);
-  assert.doesNotMatch(viewSource, /<section className="group-detail-hero">[\s\S]*displayData\.groupName|<section className="group-detail-hero">[\s\S]*displayData\.activityTitle/);
-  assert.match(viewSource, /completedStudentLabel[\s\S]*className="group-participation-summary"[^>]*>[\s\S]*completedStudentLabel[\s\S]*sur[\s\S]*displayData\.targetedStudentCount[\s\S]*ont terminé/);
-  assert.match(cssSource, /\.group-detail-topbar\{[^}]*grid-template-columns:minmax\(190px,1fr\) minmax\(280px,1\.4fr\) minmax\(190px,1fr\)/);
-  assert.match(cssSource, /\.group-detail-content\{min-height:100vh;row-gap:23px\}/);
-  assert.match(cssSource, /\.group-detail-topbar\{[^}]*min-height:112px[^}]*margin:0 calc\(-1 \* clamp\(18px,4vw,56px\)\)[^}]*padding:19px clamp\(18px,4vw,56px\) 16px/);
-  assert.match(cssSource, /\.group-detail-heading p\{margin:5px 0 0/);
-  assert.match(cssSource, /\.group-detail-heading\{[^}]*text-align:center/);
-  assert.match(cssSource, /\.group-detail-hero\{[^}]*grid-template-columns:minmax\(250px,\.85fr\) minmax\(360px,1\.5fr\)[^}]*padding:18px 24px/);
-  assert.match(cssSource, /\.group-socrato-summary\{[^}]*border-left:1px solid var\(--teacher-border\)/);
+  assert.match(viewSource, /<header className="group-detail-topbar">[\s\S]*displayData.groupName[\s\S]*total\} élève[\s\S]*Gestion du groupe[\s\S]*<ThemeToggle \/>/);
+  assert.match(viewSource, /group-participation-summary[\s\S]*completed\} sur \{total\}/);
+  assert.match(viewSource, /codes\?add=1/);
+  assert.match(viewSource, /type="search".*Rechercher un élève/);
+  assert.match(viewSource, /Activité affichée[\s\S]*Vue d’ensemble du groupe/);
+  assert.match(cssSource, /\.group-students-card thead th \{\s*position: sticky/);
   assert.match(viewSource, /<table><thead><tr><th scope="col">Élève/);
   assert.match(viewSource, /<th scope="row" data-label="Élève">/);
   assert.match(viewSource, /aria-label="Filtrer selon la priorité"/);
   assert.match(viewSource, /aria-label="Tous les états"/);
   assert.match(viewSource, /<ThemeToggle \/>/);
-  assert.match(cssSource, /min-height:44px/);
-  assert.match(cssSource, /\.priority-filter\{[^}]*border:1px solid color-mix\(in srgb,var\(--teacher-gold\) 72%,var\(--teacher-border\)\)/);
-  assert.match(cssSource, /\.priority-filter button\[aria-pressed="true"\]\{[^}]*background:color-mix\(in srgb,var\(--teacher-plum\) 22%,var\(--teacher-card\)\)[^}]*box-shadow:none/);
+  assert.match(cssSource, /\.priority-filter button\[aria-pressed=true\]/);
   assert.match(cssSource, /\.activity-state,\.student-priority\{[^}]*border:1px solid currentColor/);
   assert.match(cssSource, /\[data-theme="dark"\] \.teacher-group-detail-page \.activity-state--completed/);
   assert.match(cssSource, /\.teacher-group-detail-page \.teacher-brand\{contain:none;padding-top:0\}/);
@@ -189,11 +191,11 @@ test("rend le contrat principal accessible, thémable et responsive", () => {
   assert.match(cssSource, /\.teacher-group-detail-page \.teacher-brand-symbol img,\.teacher-group-detail-page \.teacher-brand-symbol svg\{width:38px;height:38px\}/);
   assert.match(cssSource, /\.teacher-group-detail-page \.teacher-brand strong\{font-size:19px\}/);
   assert.match(cssSource, /\.teacher-group-detail-page \.teacher-brand small\{font-size:12px\}/);
-  assert.match(cssSource, /\.teacher-group-detail-page \.teacher-sidebar\{row-gap:28px\}/);
+  assert.doesNotMatch(cssSource, /\.teacher-group-detail-page \.teacher-sidebar\s*\{[^}]*gap:/);
   assert.match(cssSource, /button:focus-visible.*a:focus-visible.*select:focus-visible/);
   assert.match(cssSource, /@media \(prefers-reduced-motion:reduce\)/);
-  assert.match(cssSource, /@media\(max-width:1100px\)[\s\S]*\.group-students-card table,\.group-students-card tbody\{display:block\}/);
-  assert.match(cssSource, /@media\(max-width:620px\)[\s\S]*\.group-students-card tr\{grid-template-columns:1fr\}/);
+  assert.match(cssSource, /@media\(max-width:620px\)[\s\S]*\.group-students-card table, \.group-students-card tbody \{ display: block/);
+  assert.doesNotMatch(cssSource, /@media\(max-width:1100px\).*group-students-card thead\{display:none/);
   assert.doesNotMatch(cssSource, /overflow-x:scroll/);
 });
 
@@ -203,4 +205,27 @@ test("le fournisseur est déterministe, fictif et sans appel IA ou réseau", asy
   assert.deepEqual(first, second);
   assert.doesNotMatch(providerSource, /fetch\(|axios|openai|anthropic|localStorage|sessionStorage|conversation|transcript|studentResponse/i);
   assert.doesNotMatch(JSON.stringify(first), /Mme |Monsieur |Madame |@|https?:\/\//i);
+});
+
+test("la recherche ignore les accents et combine la portée de l’activité, l’état et la priorité", async () => {
+  const { students } = await localViewModel();
+  const rows = [
+    { ...students[0], displayLabel: "Éloïse M.", activityState: "completed" as const, ongoingActivities: [] },
+    { ...students[1], displayLabel: "Éloïse B.", activityState: "not_started" as const,
+      ongoingActivities: [{ id: "other", title: "Autre", publishedDate: "01/12/2026", progressPercentage: 42, personal: true }] },
+  ];
+  assert.deepEqual(filterTeacherGroupStudents(rows, "high", "idle", " eLOISE "), [rows[0]]);
+  assert.deepEqual(filterTeacherGroupStudents(rows, "all", "in_progress", "élo"), [rows[1]]);
+  assert.deepEqual(filterTeacherGroupStudents(rows, "all", "group_in_progress", "elo"), []);
+  assert.deepEqual(filterTeacherGroupStudents(rows, "all", "all", "personne"), []);
+});
+
+test("la sélection collective est limitée aux activités publiées par le titulaire pour ce groupe", () => {
+  const selection = storedGroupsServerSource.split("const activities = await sql")[1].split("const progressScope")[0];
+  assert.match(selection, /aga.group_id = \$\{groupId\} and a.teacher_id = \$\{teacher.id\} and a.publication_status = 'published'/);
+  assert.match(selection, /aga.id not like 'personal-%'/);
+  assert.match(selection, /activities.find\(item => item.id === activityId\)/);
+  assert.match(selection, /if \(activityId && !activity\) return null/);
+  assert.match(storedGroupsServerSource, /activity=\$\{encodeURIComponent\(activity.id\)\}&from=group/);
+  assert.match(storedStudentRouteSource, /from === "group" && activity/);
 });

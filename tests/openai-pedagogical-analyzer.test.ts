@@ -415,7 +415,7 @@ test("traite une négation brève comme une réponse historique évaluable", asy
     ...question,
     evaluationContext: {
       ...question.evaluationContext,
-      questionPrompt: "Quelle différence faut-il faire entre l’année 1840 et l’année 1841 concernant l’Acte d’Union?",
+      questionPrompt: "Quelle différence y a-t-il entre les points de vue de Russell et de La Fontaine sur l’Union ?",
     },
   } satisfies PedagogicalQuestionDefinition;
   const nonExploitable = {
@@ -429,7 +429,7 @@ test("traite une négation brève comme une réponse historique évaluable", asy
     pedagogicalOutcome: "insufficient" as const,
     historicalAccuracy: "not_demonstrated" as const,
     observedStrengths: ["Bonne tentative : tu proposes qu’il n’y a pas de différence."],
-    missingElements: ["Quelle date correspond à l’adoption de la loi, et laquelle à son entrée en vigueur?"],
+    missingElements: ["Lequel des deux auteurs critique l’Union ?"],
     nextAction: "offer_hint" as const,
   };
   let calls = 0;

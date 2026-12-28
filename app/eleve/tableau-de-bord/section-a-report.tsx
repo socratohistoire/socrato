@@ -1,59 +1,105 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { reportDate } from "@/lib/student-dashboard/selection";
+import { conciseStrengths, conciseStrategy, operationTip } from "@/lib/student-dashboard/concise-summary";
+import type { StudentActivity } from "@/lib/student-dashboard/types";
 import type { SectionAReport } from "@/lib/student-dashboard/section-a-report";
 import "./section-a-report.css";
 
-const labels = {
-  mastered: "Réussie de façon autonome",
-  to_consolidate: "Réussie avec accompagnement",
-  to_work_on: "À retravailler",
+const icons = {
+  check: <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></>,
+  target: <><path d="M20.8 11A9 9 0 1 1 13 3M16 12a4 4 0 1 1-4-4M12 12l6-6m-2 2V5l4-4v3h3l-4 4Z"/></>,
 };
-const statuses = ["mastered", "to_consolidate", "to_work_on"] as const;
 
-export function SectionAReportView({ report, consolidationHref }: { report: SectionAReport; consolidationHref: string | null }) {
-  const { priorities, strengths, operations, tip, unavailable } = report;
-  return <div className="a-report">
-    <div className="a-review">
-      {!!strengths.length && <section className="a-strength">
-        <h3><span aria-hidden="true">✓</span>Ce que tu as bien compris</h3>
-        {strengths.map(strength => <p key={strength}>{strength}</p>)}
-      </section>}
-      {!!priorities.length && <section className="a-priority">
-        <h3><span aria-hidden="true">!</span>Ce que tu dois améliorer</h3>
-        {priorities.map(item => <div key={item.number}>
-          <p>{(operations.length > 1 || priorities.length > 1 || operations.some(op => op.counts.mastered + op.counts.to_consolidate > 0)) &&
-            <strong>Question {item.number} · </strong>}{item.focus}</p>
-          {item.example && <details>
-            <summary aria-label={"Voir un exemple de bonne réponse pour la question " + item.number}>Voir un exemple de bonne réponse</summary>
-            <p>{item.example}</p>
-          </details>}
-        </div>)}
-      </section>}
-      {tip && <section className="a-tip">
-        <h3><span aria-hidden="true">↗</span>Mon truc pour progresser</h3>
-        <p>{tip}</p>
-      </section>}
-      {!!priorities.length && consolidationHref && <Link className="consolidation-action" href={consolidationHref}>Commencer l’activité de consolidation →</Link>}
+export function SymbolIcon({ name }: { name: keyof typeof icons }) {
+  return <span className="history-emblem" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{icons[name]}</svg>
+  </span>;
+}
+
+type Advice = Pick<SectionAReport["operations"][number], "id" | "label" | "sample">;
+
+function AnnotatedLine({ text }: { text: string }) {
+  return <span>{text.split(/\[([^\]]+)\]/g).map((part, index) => index % 2
+    ? <mark key={index} title="Marqueur de relation">{part}</mark> : part)}</span>;
+}
+
+export function GuidanceContent({ id, sample }: {
+  id: string;
+  sample?: Partial<NonNullable<Advice["sample"]>>;
+}) {
+  const card = sample?.card;
+  // Les premiers bilans locaux n’avaient que les trois temps du changement.
+  const labels = card?.labels ?? (id === "changes_and_continuities"
+    ? ["Avant", sample?.change?.marker ?? "Élément déclencheur", sample?.change?.afterLabel ?? "Après"] : undefined);
+  const lines = card?.lines ?? sample?.change?.steps;
+  return <div className="history-advice" data-operation={id}>
+      {labels && <div className="guide-key">
+        {labels.map((label, index) => <span key={label} className={"guide-part part-" + index}>
+          <b>{index + 1}</b>{label}
+          {index < labels.length - 1 && <span aria-hidden="true" className="guide-separator">
+            {card?.separators?.[index] ?? "→"}
+          </span>}
+        </span>)}
+      </div>}
+      <p>{card?.tip ?? operationTip(id)}</p>
+      {sample && <div className="history-example">
+        <b>{sample.number ? <>Exemple · Question {sample.number}</> : "Réponse modèle"}{card?.excerpt && " · Extrait"}</b>
+        {lines && labels ? <ol className="guide-text">{lines.map((text, index) =>
+          <li className={"guide-part part-" + index} key={index}>
+            <b aria-hidden="true">{index + 1}</b><span className="sr-only">{labels[index]}. </span>
+            <AnnotatedLine text={text}/>
+          </li>)}</ol> : <p>{sample.text}</p>}
+      </div>}
+    </div>;
+}
+
+type Props = {
+  activity: StudentActivity;
+  reveal: boolean;
+  revisionHref: string | null;
+  strategy?: string;
+  consolidationHref: string | null;
+  progress: ReactNode;
+};
+
+export function StudentReport({ activity, reveal, revisionHref, strategy, consolidationHref, progress }: Props) {
+  const report = activity.activityType === "development" ? undefined : activity.summary.sectionA;
+  const strengths = conciseStrengths(report?.strengths.length ? report.strengths : activity.summary.strengths);
+  const focus = activity.revisionTitles !== undefined ? [] : report ? [...new Set(report.priorities.map(item => item.focus))].slice(0, 2)
+    : strategy ? [conciseStrategy(strategy)] : [];
+  const titles = [...new Set(activity.revisionTitles ?? [])].slice(0,3);
+  const saved = activity.revisionSave;
+  return <section id="bilan" className={reveal ? "history-report reveal-report" : "history-report"} aria-labelledby="summary-title">
+    <h2 id="summary-title">Mon bilan</h2>
+    <div className="history-grid history-feedback">
+        <article className="history-card history-success">
+          <h3><SymbolIcon name="check"/>Ce que tu as compris</h3>
+          {strengths.length ? <ul>{strengths.map(text => <li key={text}>{text}</li>)}</ul>
+            : <p>Je n’ai pas assez d’indices pour préciser tes réussites.</p>}
+        </article>
+        <article className="history-card history-focus">
+          <h3><SymbolIcon name="target"/>Les connaissances à revoir</h3>
+          {titles.length ? <>
+            <ul className="history-precisions">{titles.map(title => {
+              const detail = report?.revisionFocus?.[title];
+              return <li key={title}>{title}{detail && <span className="history-detail">{detail}</span>}</li>;
+            })}</ul>
+            {saved?.finished ? <p className="revision-finished">
+              <span aria-hidden="true">✓</span> Révision terminée le {reportDate(new Date(saved.updated).toISOString())}
+            </p> : revisionHref && <>
+              <p>{saved ? "Reprends ta révision là où tu l’as laissée." : <>Je t’ai préparé une courte révision d’environ <strong className="revision-duration">5 minutes</strong> pour consolider ces connaissances.</>}</p>
+              <Link className="history-action" href={revisionHref} prefetch={false}>
+                {saved ? "Poursuivre ma révision" : "Commencer ma révision"} <span aria-hidden="true">→</span>
+              </Link>
+            </>}
+          </> : focus.length ? <>
+            <ul>{focus.map(text => <li key={text}>{text}</li>)}</ul>
+            {consolidationHref && <Link className="consolidation-action" href={consolidationHref}>Commencer l’activité de consolidation →</Link>}
+          </> : <p>Aucun point précis à revoir pour cette activité.</p>}
+          {activity.revisionTitles === undefined && progress}
+        </article>
     </div>
-    <section className="a-operations">
-      <h3>Mes opérations intellectuelles</h3>
-      {operations.map(({ id, label, counts }) => {
-        const total = counts.mastered + counts.to_consolidate + counts.to_work_on;
-        return <article key={id}>
-          <header><h4>{label}</h4><span>{total} question{total > 1 ? "s" : ""}</span></header>
-          <div className="a-distribution" aria-hidden="true">{statuses.map(status => counts[status] > 0 &&
-            <span key={status} className={status} style={{ flex: counts[status] }} />)}</div>
-          <ul>{statuses.map(status => {
-            const count = counts[status];
-            if (!count) return null;
-            return <li key={status} className={status}>
-              <span aria-hidden="true" />{total > 1 && <b>{count}</b>}
-              {count > 1 ? labels[status].replace("Réussie ", "Réussies ") : labels[status]}
-            </li>;
-          })}</ul>
-        </article>;
-      })}
-      {!operations.length && !unavailable && <p>Aucune question évaluée.</p>}
-      {unavailable > 0 && <p>Le détail de {unavailable} question{unavailable > 1 ? "s" : ""} n’a pas été enregistré.</p>}
-    </section>
-  </div>;
+    {!!report?.unavailable && <p className="history-missing">Le détail de {report.unavailable} question{report.unavailable > 1 ? "s" : ""} n’a pas été enregistré.</p>}
+  </section>;
 }

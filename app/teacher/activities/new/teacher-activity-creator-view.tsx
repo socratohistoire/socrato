@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-four";
 import { SECTION_B_ACTIVITIES, getSectionBActivity } from "@/lib/section-b-activities";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   createLocalActivityPreview,
@@ -20,14 +20,11 @@ import { downloadActivityWord } from "@/lib/teacher-activity-creator/word-export
 import { createLocalPublishedActivity } from "@/lib/local-published-activities";
 import { createTeacherActivityDraft } from "@/lib/teacher-activity-drafts";
 import { createConfiguredDataRepository } from "@/lib/data-repository";
+import { AssignmentRecipients, type Recipient } from "./assignment-recipients";
 import { publishActivityToSupabase } from "./actions";
 import { CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID } from "@/lib/teacher-activity-creator/intellectual-operation-learning";
 
-const PRACTICE_SECTION_TITLES = {
-  A: "Réaliser des opérations intellectuelles",
-  B: "Caractériser une période de l’histoire du Québec et du Canada",
-  C: "Interpréter une réalité sociale",
-} as const;
+import { PracticeChoices } from "./picker-controls";
 
 const WORK_TYPES: { id: WorkType; label: string }[] = [
   { id: "revision", label: "Révision" },
@@ -81,10 +78,9 @@ const INITIAL_CONFIGURATION = (catalog: ActivityCreatorCatalog): ActivityConfigu
   questionValidated: false,
 });
 
-function Icon({ name }: { name: "groups" | "school" | "edit" | "format" | "target" | "eye" }) {
+function Icon({ name }: { name: "groups" | "edit" | "format" | "target" | "eye" }) {
   const paths = {
     groups: <><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.4-4 2.3-6 5.5-6s5.1 2 5.5 6M14 15c3.7-.8 6.7 1.2 7.3 5"/></>,
-    school: <><path d="m3 9 9-5 9 5M5 10v9M9 10v9M15 10v9M19 10v9M3 20h18"/></>,
     edit: <><path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20Z"/><path d="m13.5 7 3.5 3.5"/></>,
     format: <><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></>,
     target: <><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m15 9 5-5"/></>,
@@ -105,12 +101,15 @@ type EditingActivity = { id: string; title: string; workType: WorkType; notionId
 type ConsolidationTarget = { studentId: string; groupId: string; displayLabel: string; operationId: string | null; knowledgeId: string | null; preferredQuestionIds: string[] };
 
 export function TeacherActivityCreatorView({ catalog, editingActivity = null, consolidationTarget = null, classroomMode = false, initialUnderstandingOperationId = null, initialTargetGroupIds = null, initialQuestionId = null }: { initialQuestionId?: string | null; catalog: ActivityCreatorCatalog; editingActivity?: EditingActivity | null; consolidationTarget?: ConsolidationTarget | null; classroomMode?: boolean; initialUnderstandingOperationId?: string | null; initialTargetGroupIds?: string[] | null }) {
+  const router = useRouter();
   const editingPartB = editingActivity?.questionIds.length === 1 ? getSectionBActivity(editingActivity.questionIds[0]) : null;
   const [creationStage, setCreationStage] = useState<"sections" | "periods" | "section-b" | "section-c" | "assign-b" | "configure">(editingPartB ? "assign-b" : editingActivity || consolidationTarget || classroomMode || initialUnderstandingOperationId || initialQuestionId ? "configure" : "sections");
   const [practiceSection, setPracticeSection] = useState<"A" | "B" | "C">(editingPartB ? "B" : "A");
   const [practicePeriod, setPracticePeriod] = useState("1840-1896");
   const [partBId, setPartBId] = useState<string | null>(editingPartB?.id ?? null);
   const [partBGroupIds, setPartBGroupIds] = useState<string[]>(editingPartB ? editingActivity!.targetedGroupIds : []);
+  const [student, setStudent] = useState<Recipient | null>(null);
+  const recipient = consolidationTarget ?? student;
   const initialQuestion = catalog.questions.find(({ id }) => id === initialQuestionId);
   const [config, setConfig] = useState(() => editingActivity
     ? { ...INITIAL_CONFIGURATION(catalog), title: editingActivity.title, questionCount: editingActivity.questionIds.length, selectedGroupIds: editingActivity.targetedGroupIds, workType: editingActivity.workType, notionIds: editingActivity.notionIds, operationId: editingActivity.operationId, questionValidated: true }
@@ -174,7 +173,6 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
   const errors = validateActivityConfiguration(config);
   const complete = isActivityConfigurationComplete(config);
   const readyToPublish = complete && selectionComplete && activityQuestionCount > 0;
-  const allGroupsSelected = config.selectedGroupIds.length === catalog.groups.length;
   const selectedNotions = catalog.notions.filter(({ id }) => config.notionIds.includes(id));
   const selectedGroups = catalog.groups.filter(({ id }) => config.selectedGroupIds.includes(id));
   const notionPeriods = Array.from(new Map(catalog.notions.map(({ periodId, periodLabel }) => [periodId, periodLabel]))).map(([id, label]) => ({
@@ -190,7 +188,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
     : selectedNotions.length === 1
       ? selectedNotions[0].title
       : `${selectedNotions.length} notions sélectionnées`;
-  const publishLabel = consolidationTarget ? "Assigner l’activité à l’élève" : config.workType === "revision" ? "Publier l’activité de révision" : config.workType === "enrichment" ? "Publier l’activité d’enrichissement" : "Publier la question à développement";
+  const publishLabel = recipient ? "Assigner l’activité à l’élève" : config.workType === "revision" ? "Publier l’activité de révision" : config.workType === "enrichment" ? "Publier l’activité d’enrichissement" : "Publier la question à développement";
   const workTypeLabel = WORK_TYPES.find(({ id }) => id === config.workType)?.label;
   const fullPreviewQuestionIds = activityQuestions.map(({ id }) => id).join(",");
   const selectedNotionIds = config.notionIds.join(",");
@@ -252,6 +250,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
 
   function choosePracticeSection(section: "A" | "B" | "C") {
     setPracticeSection(section);
+    setStudent(null);
     setPartBGroupIds([]);
     if (section === "A") { update({ workType: "revision", operationId: null }); setCreationStage("configure"); }
     else setCreationStage("periods");
@@ -280,19 +279,21 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
     setDemoMessage("");
     try {
       const activity = { ...createLocalPublishedActivity({ title: `Section B — ${template.title}`, workType: "revision", targetedGroupIds: partBGroupIds, notionIds: [template.notionId], operationId: null, questionIds: [`section-b:${template.id}`] }), id: editingPartB ? editingActivity!.id : `activity-section-b-${crypto.randomUUID()}`, ...(editingPartB ? { publishedAt: editingActivity!.publishedAt } : {}) };
+      if (student) {
+        const { studentId, groupId } = student;
+        await publishActivityToSupabase({ ...activity, id: "activity-personal-" + crypto.randomUUID() }, { groupId, studentId });
+        router.push(`/teacher/groups/${groupId}/students/${studentId}?consolidation=assigned`);
+        return;
+      }
       await publishActivityToSupabase(activity);
       await createConfiguredDataRepository(window.localStorage).savePublishedActivity(activity);
-      window.location.assign(`/teacher?activity=${encodeURIComponent(activity.id)}`);
+      router.push(`/teacher?activity=${encodeURIComponent(activity.id)}`);
     } catch { setDemoMessage("L’activité n’a pas pu être assignée. Réessayez."); }
     finally { setPublishingActivity(false); }
   }
 
   function selectWorkType(workType: WorkType) {
     update({ workType, operationId: null, ...(consolidationTarget && workType === "development" ? { questionCount: 1 } : {}) });
-  }
-
-  function toggleGroup(groupId: string) {
-    update({ selectedGroupIds: config.selectedGroupIds.includes(groupId) ? config.selectedGroupIds.filter((id) => id !== groupId) : [...config.selectedGroupIds, groupId] });
   }
 
   function toggleNotion(notionId: string) {
@@ -377,16 +378,17 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
       operationId: config.operationId,
       questionIds: activityQuestions.map(({ id }) => id),
     });
-    const publishedActivity = editingActivity ? { ...newlyCreatedActivity, id: editingActivity.id, publishedAt: editingActivity.publishedAt } : newlyCreatedActivity;
+    const publishedActivity = editingActivity ? { ...newlyCreatedActivity, id: editingActivity.id, publishedAt: editingActivity.publishedAt }
+      : recipient ? { ...newlyCreatedActivity, id: "activity-personal-" + crypto.randomUUID() } : newlyCreatedActivity;
     setPublishingActivity(true);
     try {
-      await publishActivityToSupabase(publishedActivity, consolidationTarget ? { groupId: consolidationTarget.groupId, studentId: consolidationTarget.studentId } : undefined);
+      await publishActivityToSupabase(publishedActivity, recipient ? { groupId: recipient.groupId, studentId: recipient.studentId } : undefined);
       const repository = createConfiguredDataRepository(window.localStorage);
-      if (!consolidationTarget) await repository.savePublishedActivity(publishedActivity);
+      if (!recipient) await repository.savePublishedActivity(publishedActivity);
       await repository.clearActiveDraft();
       setShowPublishReview(false);
-      window.location.assign(consolidationTarget
-        ? `/teacher/groups/${encodeURIComponent(consolidationTarget.groupId)}/students/${encodeURIComponent(consolidationTarget.studentId)}?consolidation=assigned`
+      window.location.assign(recipient
+        ? `/teacher/groups/${encodeURIComponent(recipient.groupId)}/students/${encodeURIComponent(recipient.studentId)}?consolidation=assigned`
         : `/teacher?activity=${encodeURIComponent(publishedActivity.id)}`);
     } catch {
       setShowPublishReview(false);
@@ -397,22 +399,8 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
   }
 
   return <main className="activity-creator" data-theme={theme}>
-    <aside className="creator-sidebar" aria-label="Navigation enseignante">
-      <Link href="/teacher" className="creator-brand" aria-label="Socrato – Retour au tableau de bord" title="Retour au tableau de bord">
-        <Image src="/logos/socrato-logo-blanc-recadre.png" alt="Logo Socrato" width={38} height={38} unoptimized />
-        <strong>SOCRATO</strong><small>Espace enseignant</small>
-      </Link>
-      <nav aria-label="Navigation principale">
-        <Link className="creator-create-link" onClick={() => { if (!classroomMode) { setCreationStage("sections"); setDemoMessage(""); } }} href={classroomMode ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new"} aria-current="page"><span className="creator-create-icon"><Icon name="edit"/></span><span>Créer une activité</span><span className="creator-create-arrow" aria-hidden="true">→</span></Link>
-        <Link href="/teacher#groupes"><Icon name="groups"/>Groupes</Link>
-        <Link href="/teacher/activities/new?mode=classroom">Mode classe <span aria-hidden="true">→</span></Link>
-        <Link href="/teacher/anecdotes">Anecdotes historiques <span aria-hidden="true">→</span></Link>
-      </nav>
-    </aside>
-
     <section className="creator-workspace" data-start={creationStage === "sections"}>
       <header className="creator-header">
-        <Link href="/teacher" className="creator-back">← Retour à l’espace enseignant</Link>
         <div className="creator-heading"><h1>{classroomMode ? "Mode classe" : "Créer une activité"}</h1><p>{classroomMode ? "Préparer une activité à animer avec tout le groupe" : "Construire une pratique adaptée au groupe"}</p></div>
         <div className="creator-theme" role="group" aria-label="Choisir le thème"><button type="button" aria-label="Thème clair" title="Thème clair" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>☀</button><button type="button" aria-label="Thème sombre" title="Thème sombre" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>☾</button></div>
       </header>
@@ -421,38 +409,14 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
         {creationStage !== "sections" ? <button className="practice-back" type="button" onClick={() => { setCreationStage(creationStage === "periods" ? "sections" : creationStage === "assign-b" ? "section-b" : "periods"); setDemoMessage(""); }}>← Retour</button> : null}
         {creationStage !== "sections" && <p className="practice-eyebrow">Créer une activité · Section {practiceSection}</p>}
         <h2 id="practice-start-title">{creationStage === "sections" ? "Pratiquer une section" : creationStage === "periods" ? "Choisissez une période historique" : creationStage === "section-b" ? "Choisissez une activité de section B" : creationStage === "section-c" ? "Choisissez une question de section C" : `Assigner ${SECTION_B_ACTIVITIES.find(({ id }) => id === partBId)?.title ?? "l’activité"}`}</h2>
-        {creationStage === "sections" && <>
-          <div className="practice-section-grid">
-            {(["A", "B", "C"] as const).map((section) => (
-              <button key={section} type="button" className={`practice-section-button practice-section-button--${section.toLowerCase()}`}
-                aria-label={`Section ${section} — ${PRACTICE_SECTION_TITLES[section]}`}
-                disabled={!draftReady} onClick={() => choosePracticeSection(section)}>
-                <span className="practice-section-letter" aria-hidden="true">Section {section}</span>
-                <strong>{PRACTICE_SECTION_TITLES[section]}</strong>
-                <span className="practice-section-arrow" aria-hidden="true">↗</span>
-              </button>
-            ))}
-          </div>
-          <h2 id="period-exams-title">Épreuves par période historique <span className="practice-soon">À venir</span></h2>
-          <div className="period-exam-grid" role="group" aria-labelledby="period-exams-title">
-            {SECONDARY_FOUR_PERIODS.map(period => (
-              <button key={period.id} type="button" className="practice-section-button period-exam" disabled>
-                <span className="sr-only">Épreuve · Période historique </span>
-                <strong>{period.officialPeriodLabel.replace("-", "–")}</strong>
-                <span className="period-topic">{period.officialSocialReality}</span>
-              </button>
-            ))}
-          </div>
-          <button type="button" className="practice-section-button exam-simulation" disabled>
-            <Icon name="school" />
-            <strong>Simulation d’épreuve ministérielle</strong>
-            <span className="practice-soon">À venir</span>
-          </button>
-        </>}
+        {creationStage === "sections" && <PracticeChoices disabled={!draftReady} onChoose={choosePracticeSection}/>}
         {creationStage === "periods" ? <div className="practice-period-grid practice-history-periods">{SECONDARY_FOUR_PERIODS.map((period) => <button key={period.id} type="button" onClick={() => choosePracticePeriod(period.id)}><strong>{period.officialPeriodLabel}</strong><span>{period.officialSocialReality}</span><span aria-hidden="true">→</span></button>)}</div> : null}
-        {creationStage === "section-b" ? <><p className="practice-period-label">{SECONDARY_FOUR_PERIODS.find(({ id }) => id === practicePeriod)?.officialPeriodLabel}</p><div className="practice-period-grid">{SECTION_B_ACTIVITIES.filter(({ periodId }) => periodId === practicePeriod).map((activity) => <button key={activity.id} type="button" onClick={() => { setPartBId(activity.id); setPartBGroupIds([]); setCreationStage("assign-b"); }}><strong>{activity.title}</strong><span>Activité de section B</span><span aria-hidden="true">→</span></button>)}</div>{!SECTION_B_ACTIVITIES.some(({ periodId }) => periodId === practicePeriod) ? <p className="practice-empty">Aucune activité de section B n’est encore disponible pour cette période.</p> : null}</> : null}
+        {creationStage === "section-b" ? <><p className="practice-period-label">{SECONDARY_FOUR_PERIODS.find(({ id }) => id === practicePeriod)?.officialPeriodLabel}</p><div className="practice-period-grid">{SECTION_B_ACTIVITIES.filter(({ periodId }) => periodId === practicePeriod).map((activity) => <button key={activity.id} type="button" onClick={() => { setPartBId(activity.id); setStudent(null); setPartBGroupIds([]); setCreationStage("assign-b"); }}><strong>{activity.title}</strong><span>Activité de section B</span><span aria-hidden="true">→</span></button>)}</div>{!SECTION_B_ACTIVITIES.some(({ periodId }) => periodId === practicePeriod) ? <p className="practice-empty">Aucune activité de section B n’est encore disponible pour cette période.</p> : null}</> : null}
         {creationStage === "section-c" ? <><p className="practice-period-label">{SECONDARY_FOUR_PERIODS.find(({ id }) => id === practicePeriod)?.officialPeriodLabel}</p><div className="practice-period-grid practice-question-grid">{sectionCQuestions.map((question) => <button key={question.id} type="button" onClick={() => chooseSectionCQuestion(question.id)}><strong>{SECTION_C_QUESTION_TITLES[question.id] ?? question.prompt}</strong><span>{catalog.notions.find(({ id }) => id === question.knowledgeHeadingId)?.title} · 150 mots</span><span aria-hidden="true">→</span></button>)}</div>{sectionCQuestions.length === 0 ? <p className="practice-empty">Aucune question de section C n’est encore disponible pour cette période.</p> : null}</> : null}
-        {creationStage === "assign-b" ? <div className="practice-assignment"><p>Choisissez les groupes qui recevront cette activité.</p><fieldset><legend>Groupes</legend>{catalog.groups.map((group) => <label key={group.id}><input type="checkbox" checked={partBGroupIds.includes(group.id)} onChange={() => setPartBGroupIds((ids) => ids.includes(group.id) ? ids.filter((id) => id !== group.id) : [...ids, group.id])} />{group.name}</label>)}</fieldset>{!catalog.groups.length ? <p>Créez un groupe pour pouvoir assigner cette activité.</p> : null}<div className="practice-assignment-actions"><Link href={SECTION_B_ACTIVITIES.find(({ id }) => id === partBId)?.href ?? "/teacher/activities/new"} target="_blank">Voir l’activité ↗</Link><button type="button" disabled={!partBGroupIds.length || publishingActivity} onClick={() => void assignSectionB()}>{publishingActivity ? "Assignation en cours…" : `Assigner à ${partBGroupIds.length || "un"} groupe${partBGroupIds.length > 1 ? "s" : ""}`}</button></div></div> : null}
+        {creationStage === "assign-b" ? <div className="practice-assignment">
+          <AssignmentRecipients groups={catalog.groups} groupIds={partBGroupIds} onGroups={setPartBGroupIds}
+            student={student} onStudent={setStudent} disabled={publishingActivity} editing={!!editingActivity}/>
+          <div className="practice-assignment-actions"><Link href={SECTION_B_ACTIVITIES.find(({ id }) => id === partBId)?.href ?? "/teacher/activities/new"} target="_blank">Voir l’activité ↗</Link><button type="button" disabled={!partBGroupIds.length || publishingActivity} onClick={() => void assignSectionB()}>{publishingActivity ? "Assignation en cours…" : student ? "Assigner à l’élève" : `Assigner à ${partBGroupIds.length || "un"} groupe${partBGroupIds.length > 1 ? "s" : ""}`}</button></div></div> : null}
       </section> : <><button className="practice-back practice-back--creator" type="button" onClick={() => setCreationStage(practiceSection === "C" ? "section-c" : "sections")}>{practiceSection === "C" ? "← Choisir une autre question" : "← Choisir une autre section"}</button><div className="creator-layout">
         {!draftReady ? <p className="creator-draft-loading" role="status">Chargement du brouillon…</p> : null}
         {classroomMode ? <section className="classroom-mode-banner" aria-label="Mode classe sans assignation"><strong>Activité animée en classe — non assignée</strong><span>Cette activité sera projetée devant le groupe et n’apparaîtra pas dans le tableau de bord des élèves.</span></section> : consolidationTarget ? <section className="personalized-assignment-banner" aria-label="Activité individuelle"><strong>{initialUnderstandingOperationId ? "Guidage individuel" : "Activité personnalisée"} pour {consolidationTarget.displayLabel}</strong><span>{initialUnderstandingOperationId ? "Vérifiez le guidage avant de l’assigner uniquement à cet élève." : config.workType === "revision" ? "Des questions sont proposées automatiquement. Modifiez la sélection au besoin avant de l’assigner à cet élève." : "Choisissez la question dans la liste, consultez son aperçu, puis assignez-la uniquement à cet élève."}</span></section> : null}
@@ -472,7 +436,9 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
           </ConfigCard>
 
           {classroomMode ? <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?"><p className="personalized-student-target"><strong>Tout le groupe présent en classe</strong><span>Aucune assignation aux comptes élèves</span></p></ConfigCard> : consolidationTarget ? <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?"><p className="personalized-student-target"><strong>{consolidationTarget.displayLabel}</strong><span>Assignation individuelle</span></p><a href="#question-list-title">{activityQuestionCount ? "Changer la question ↓" : "Choisir la question ↓"}</a></ConfigCard> : <ConfigCard id="audience-title" icon="groups" title="À qui s’adresse l’activité ?">
-            <fieldset><legend>Groupes fictifs</legend><button type="button" className="all-groups" aria-pressed={allGroupsSelected} onClick={() => update({ selectedGroupIds: allGroupsSelected ? [] : catalog.groups.map(({ id }) => id) })}>✓ Tous les groupes</button><div className="choice-chips">{catalog.groups.map((group) => <button key={group.id} type="button" aria-pressed={config.selectedGroupIds.includes(group.id)} onClick={() => toggleGroup(group.id)}>{config.selectedGroupIds.includes(group.id) ? "✓ " : "+ "}{group.name}</button>)}</div></fieldset>
+            <AssignmentRecipients groups={catalog.groups} groupIds={config.selectedGroupIds}
+              onGroups={selectedGroupIds => update({ selectedGroupIds, questionValidated: config.questionValidated })}
+              student={student} onStudent={setStudent} disabled={publishingActivity} editing={!!editingActivity}/>
             {errors.groups && <p className="field-error" role="alert">{errors.groups}</p>}
           </ConfigCard>}
         </div>
@@ -520,7 +486,7 @@ export function TeacherActivityCreatorView({ catalog, editingActivity = null, co
         <dl>
           <div><dt>Activité</dt><dd>{config.title}</dd></div>
           <div><dt>Type</dt><dd>{workTypeLabel}</dd></div>
-          <div><dt>{consolidationTarget ? "Élève" : "Groupes"}</dt><dd>{consolidationTarget?.displayLabel ?? selectedGroups.map(({ name }) => name).join(", ")}</dd></div>
+          <div><dt>{recipient ? "Élève" : "Groupes"}</dt><dd>{recipient && <>Uniquement {recipient.displayLabel} · </>}{selectedGroups.map(({ name }) => name).join(", ")}</dd></div>
           <div><dt>Notions</dt><dd>{selectedNotions.map(({ title }) => title).join(", ")}</dd></div>
           <div><dt>Format</dt><dd>{progression.summary}</dd></div>
           <div><dt>Séquence à publier</dt><dd>{activityQuestionCount} question{activityQuestionCount > 1 ? "s" : ""}</dd></div>

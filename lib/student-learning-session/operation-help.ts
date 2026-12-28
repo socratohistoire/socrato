@@ -33,6 +33,12 @@ export const OPERATION_HELP: Record<IntellectualOperationId, OperationHelpText> 
   },
 };
 
+export function sectionAOperationTip(operationId: string) {
+  return Object.hasOwn(OPERATION_HELP, operationId)
+    ? OPERATION_HELP[operationId as IntellectualOperationId].tip
+    : undefined;
+}
+
 export const SECTION_B_HELP: OperationHelpText = {
   description: "Tu dois décrire une période en regroupant les faits historiques qui vont ensemble.",
   tip: "Vérifie d’abord le lieu et la période de chaque document. Pour chaque branche du schéma, demande-toi comment les deux précisions se rattachent à l’idée centrale.",

@@ -76,7 +76,7 @@ export const INDUSTRIAL_ENERGY_QUESTION = {
   operationId,
   prompt: "Quel changement observe-t-on dans les principales sources d’énergie utilisées entre la première et la deuxième phase d’industrialisation?",
   instruction: "Indique ce qui change dans la façon d’alimenter les usines en énergie d’une phase à l’autre.",
-  expectedAnswer: "Durant la première phase, les usines utilisent notamment la vapeur pour faire fonctionner leurs machines. Durant la deuxième, l’électricité produite grâce à la force de l’eau prend une place croissante dans l’industrie.",
+  expectedAnswer: "Durant la première phase, les usines utilisent notamment la vapeur pour faire fonctionner leurs machines. Durant la deuxième, l’électricité produite grâce à la force de l’eau prend une place croissante dans l’industrie. Une comparaison entre vapeur et hydroélectricité suffit. Ne pas exiger d’exemple d’usine ni affirmer que la vapeur disparaît entièrement.",
   historicalDocumentIds: INDUSTRIAL_ENERGY_DOCUMENTS.map(document => document.id),
   commonErrors: [
     "Inverser les deux phases ou affirmer que la vapeur disparaît complètement.",

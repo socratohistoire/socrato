@@ -8,25 +8,25 @@ export default {
   ],
   "question:premiere-guerre-mondiale:consequences-conscription-travail-femmes": [
     ["Un effet social expliqué, par exemple les tensions liées à la conscription", ["PGM-SOCIAL-CARICATURE", "PGM-SOCIAL-BOURASSA"], "Comment la guerre a-t-elle changé la vie de la population ou les relations entre les gens?", "Quel effet le désaccord évoqué par Bourassa a-t-il sur les relations entre les groupes linguistiques?"],
-    ["Un autre effet social expliqué, par exemple l’évolution du travail des femmes", ["PGM-SOCIAL-VERDUN", "PGM-SOCIAL-IRISH"], "Quel autre effet de la guerre peux-tu expliquer, par exemple sur l’emploi des femmes?", "Quel lien peux-tu faire entre les besoins de production et les personnes au travail à Verdun?"],
+    ["Un autre effet social expliqué, par exemple l’évolution du travail des femmes", ["PGM-SOCIAL-VERDUN", "PGM-SOCIAL-IRISH"], "Que révèlent les documents sur l’emploi des femmes pendant la guerre?", "Quel lien peux-tu faire entre les besoins de production et les personnes au travail à Verdun?"],
   ],
   "question:premiere-guerre-mondiale:identifier-conscription-1917": [
     ["Mesure de recrutement", ["PGM-IDENTIFIER-LOI-1917"], "Qu’est-ce qui distingue cette mesure du recrutement volontaire?", "D’après la fin de la loi, comment appelle-t-on cette forme de recrutement?"],
   ],
   "question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec": [
-    ["Opposition et affrontements", ["PGM-EMEUTES-ARTICLE-1918"], "Que se passe-t-il lorsque les opposants rencontrent les militaires?", "Comment l’intervention de l’armée transforme-t-elle la manifestation?"],
-    ["Effet concret sur les habitants", ["PGM-EMEUTES-ARTICLE-1918", "PGM-EMEUTES-UNE-1918"], "Que subit la population pendant ces événements?", "Quels effets la dépêche signale-t-elle pour les civils, au-delà du titre provisoire de La Presse?"],
+    ["Une première conséquence pour la population, expliquée par les affrontements ou la répression", ["PGM-EMEUTES-ARTICLE-1918", "PGM-EMEUTES-UNE-1918"], "Qu’arrive-t-il aux habitants de Québec lors des affrontements avec les militaires?", "Dans la dépêche, quel effet de ces affrontements peux-tu expliquer pour les civils?"],
+    ["Une deuxième conséquence distincte pour la population, qui peut partager la même explication", ["PGM-EMEUTES-ARTICLE-1918", "PGM-EMEUTES-UNE-1918"], "Quelle autre conséquence les affrontements ont-ils eue pour la population de Québec?", "En relisant les deux premières phrases de la dépêche, quel autre effet sur les habitants peux-tu relever?"],
   ],
   "question:premiere-guerre-mondiale:pouvoirs-mesures-guerre-1914": [
     ["Évolution des pouvoirs fédéraux", ["PGM-MESURES-LOI-1914"], "Quelle marge d’action obtient le gouvernement?", "Que peut-il désormais ordonner en situation de guerre?"],
-    ["Fait précis illustrant le changement", ["PGM-MESURES-LOI-1914", "PGM-MESURES-INTERNEMENT-1915"], "Quelle mesure illustre ce pouvoir?", "Relève une liberté que la loi permet de restreindre ou observe la situation au camp."],
+    ["Fait précis illustrant le changement", ["PGM-MESURES-LOI-1914", "PGM-MESURES-INTERNEMENT-1915"], "Quelle mesure illustre ce pouvoir?", "Quelle liberté la loi permet-elle de restreindre, d’après le texte ou la situation au camp ?"],
   ],
   "question:premiere-guerre-mondiale:travail-femmes-usines-effort-guerre": [
     ["Changement dans le personnel des usines", ["PGM-FEMMES-USINES-BILAN-1918"], "Comment le personnel de ces usines change-t-il entre l’avant-guerre et le conflit?", "Comment la place des femmes évolue-t-elle dans les établissements décrits à la fin du bilan?"],
   ],
   "question:premiere-guerre-mondiale:contributions-civiles-effort-guerre": [
-    ["Première action civile", ["PGM-CIVILS-SECOURS-1918", "PGM-CIVILS-EMPRUNT-1918"], "Quelle action des civils contribue à l’effort de guerre dans les documents?", "Repère une action des bénévoles ou une demande de l’affiche."],
-    ["Autre action civile distincte", ["PGM-CIVILS-SECOURS-1918", "PGM-CIVILS-EMPRUNT-1918"], "Quel autre moyen d’aider peux-tu nommer?", "Compare les actions des comités de secours à celle demandée par le slogan."],
+    ["Première action civile", ["PGM-CIVILS-SECOURS-1918", "PGM-CIVILS-EMPRUNT-1918"], "Quelle action des civils contribue à l’effort de guerre dans les documents?", "Quelle action des bénévoles ou quelle demande de l’affiche repères-tu ?"],
+    ["Autre action civile distincte", ["PGM-CIVILS-SECOURS-1918", "PGM-CIVILS-EMPRUNT-1918"], "Quel autre moyen d’aider peux-tu nommer?", "En quoi l’action des comités de secours diffère-t-elle de celle que demande le slogan ?"],
   ],
   "question:premiere-guerre-mondiale:difficulte-retour-vie-civile": [
     ["Cause qui oblige certains soldats à changer de métier", ["PGM-RETOUR-DIFFICULTES-1920"], "Qu’est-ce qui pourrait empêcher certains soldats de reprendre leur ancien métier?", "Quelle difficulté le début de l’extrait signale-t-il chez certains soldats à leur retour?"],

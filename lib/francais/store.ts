@@ -35,8 +35,7 @@ export async function teacherData(owner: string) {
  where g.teacher_id=${owner} and t.teacher_id=${owner} group by t.id,g.id order by t.created_at desc`;
   return { groups, tasks };
 }
-export async function notices() {
-  const student = await studentId();
+export async function notices(student: string) {
   if (!student) return [];
   const sql = getSocratoDatabase();
   try {

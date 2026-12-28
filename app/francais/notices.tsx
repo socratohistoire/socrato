@@ -35,7 +35,7 @@ function TaskLink({
   return (
     <a
       className={"fn-task " + status + (featured ? " featured" : "")}
-      href={"/francais/eleve/" + task.id}
+      href={"/eleve/francais/" + task.id}
       onClick={
         open
           ? (e) => {

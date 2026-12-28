@@ -1,7 +1,9 @@
-import { createSectionAReport } from "./section-a-report.ts";
+import { revisionEvidence } from "../history-revisions/evidence.ts";
+import { getSectionBActivity } from "../section-b-activities.ts";
+import { dashboardGuidance } from "./section-a-report.ts";
 import { getNotionsHistoricalPeriod } from "./presentation.ts";
 import { getSocratoDatabase } from "../server/database.ts";
-import { getActivityDashboardUrl, prioritizeDashboardActivities } from "./selection.ts";
+import { getHistoryReportUrl, prioritizeDashboardActivities } from "./selection.ts";
 import type { StudentDashboardProvider } from "./provider.ts";
 import type { ActivityStatus, ActivitySummary, ActivityType, HistoricalKnowledge, IntellectualOperation, ProgressStatus, StudentActivity, StudentDashboardData } from "./types.ts";
 import { canonicalHistoricalKnowledgeId, getHistoricalKnowledgeForNotion, HISTORICAL_KNOWLEDGE_CATALOG } from "./historical-knowledge-catalog.ts";
@@ -12,6 +14,7 @@ import { activityTitleWithoutStudentIdentity } from "../activity-title.ts";
 
 type ActivityRow = {
   id: string;
+  individual: boolean;
   title: string;
   work_type: ActivityType;
   notion_ids: string[];
@@ -26,6 +29,7 @@ type ActivityRow = {
   historical_knowledge_results: unknown;
   question_runtime: StudentQuestionRuntimeProgress[] | null;
   outcome_summary: unknown;
+  completed_at?: Date | string | null;
 };
 
 const notionTitles: Record<string, string> = { "acte-union": "Acte d’union", industrialisation: "Industrialisation" };
@@ -232,7 +236,12 @@ function toStudentActivity(row: ActivityRow): StudentActivity {
     const previous = recordedKnowledgeById.get(id);
     recordedKnowledgeById.set(id, { ...item, id, status: cautiousKnowledgeStatus(previous?.status, item.status) });
   }
-  const questionsById = new Map(createCatalogLearningSessionQuestions(row.question_ids).questions.map((question) => [question.id, question]));
+  const { questions } = createCatalogLearningSessionQuestions(row.question_ids);
+  // Ajouter les schémas connus sans rejeter une ancienne activité contenant un identifiant retiré.
+  for (const id of row.question_ids) {
+    if (getSectionBActivity(id)) questions.push(...createCatalogLearningSessionQuestions([id], true).questions);
+  }
+  const questionsById = new Map(questions.map(question => [question.id, question]));
   for (const runtime of row.question_runtime ?? []) {
     if (runtime.status !== "completed") continue;
     const question = questionsById.get(runtime.questionId);
@@ -311,8 +320,13 @@ function toStudentActivity(row: ActivityRow): StudentActivity {
   return {
     id: row.id,
     activityTitle: activityTitleWithoutStudentIdentity(row.title),
+    individual: row.individual,
+    revisionSave: outcome?.targetedRevision as StudentActivity["revisionSave"],
+    revisionEvidence: outcome && row.question_runtime?.length ? revisionEvidence(row.question_ids, row.question_runtime) : undefined,
     activityType: row.work_type,
     publicationDate: formatDate(row.published_at),
+    completedAt: row.completed_at ? new Date(row.completed_at).toISOString()
+      : typeof outcome?.completedAt === "string" ? outcome.completedAt : undefined,
     historicalPeriod: getNotionsHistoricalPeriod(row.notion_ids),
     notionIds: row.notion_ids,
     historicalKnowledgeIds: historicalKnowledge.map(({ id }) => id),
@@ -321,12 +335,11 @@ function toStudentActivity(row: ActivityRow): StudentActivity {
     activityStatus: effectiveState,
     origin: "teacher_assigned",
     isRecent: false,
-    actionHref: effectiveState === "completed" ? `${getActivityDashboardUrl(row.id)}#bilan` : `/eleve/activite/${encodeURIComponent(row.id)}?${params.toString()}`,
+    actionHref: effectiveState === "completed" ? getHistoryReportUrl(row.id) : `/eleve/activite/${encodeURIComponent(row.id)}?${params.toString()}`,
     operations,
     historicalKnowledge,
     summary: outcome ? { state: "server_structured",
-      sectionA: effectiveState === "completed" && row.work_type !== "development"
-        ? createSectionAReport([...questionsById.values()], row.question_runtime) : undefined,
+      ...(effectiveState === "completed" ? dashboardGuidance(questions, row.question_runtime) : {}),
       strengths, consolidationTargets: summaryDetails.consolidationTargets, readingAdvice: summaryDetails.readingAdvice, recommendation, consolidationActivity: recommendation, recommendedOperationIds, recommendedHistoricalKnowledgeIds, consolidationProgress: savedConsolidationProgress } : { state: "pending", strengths: [], consolidationTargets: [], recommendation: null, consolidationActivity: null, consolidationProgress: null },
   };
 }
@@ -336,15 +349,17 @@ export class DatabaseStudentDashboardProvider implements StudentDashboardProvide
     const sql = getSocratoDatabase();
     const rows = await sql<ActivityRow[]>`
       select distinct on (a.id) a.id, a.title, a.work_type, a.notion_ids, a.operation_id, a.question_ids, a.published_at,
+        aga.id like 'personal-%' as individual,
         cardinality(a.question_ids)::int as question_count, p.state, p.current_question_index, p.total_questions,
-        p.operation_results, p.historical_knowledge_results, p.question_runtime, p.outcome_summary
+        p.operation_results, p.historical_knowledge_results, p.question_runtime, p.outcome_summary, p.completed_at
       from socrato.group_memberships gm
+      join socrato.students s on s.id = gm.student_id and s.archived_at is null
       join socrato.groups g on g.id = gm.group_id and g.archived_at is null
       join socrato.activity_group_assignments aga on aga.group_id = g.id
-      join socrato.activities a on a.id = aga.activity_id and a.publication_status = ${"published"}
+      join socrato.activities a on a.id = aga.activity_id and a.teacher_id = g.teacher_id and a.publication_status = ${"published"}
       left join lateral (
-        select sp.state, sp.current_question_index, sp.total_questions, sp.operation_results, sp.historical_knowledge_results, sp.question_runtime,
-          outcomes.summary as outcome_summary
+        select sp.updated_at, sp.state, sp.current_question_index, sp.total_questions, sp.operation_results, sp.historical_knowledge_results, sp.question_runtime,
+          outcomes.summary as outcome_summary, outcomes.completed_at
         from socrato.student_progress sp
         left join socrato.student_outcomes outcomes on outcomes.session_id = sp.session_id
         where sp.student_id = ${anonymousStudentId} and sp.activity_id = a.id and sp.group_id = g.id
@@ -352,7 +367,7 @@ export class DatabaseStudentDashboardProvider implements StudentDashboardProvide
       ) p on true
       where gm.student_id = ${anonymousStudentId} and gm.active = true
         and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || ${anonymousStudentId})
-      order by a.id, a.published_at desc
+      order by a.id, a.published_at desc, p.updated_at desc nulls last, g.id
     `;
     const chronologicallySortedActivities = [...rows]
       .sort((left, right) => new Date(right.published_at).getTime() - new Date(left.published_at).getTime())

@@ -1,12 +1,12 @@
 import type { PedagogicalSummary, ResultStatus } from "../pedagogical-session-engine/types.ts";
 import { ACTE_UNION_HISTORICAL_KNOWLEDGE } from "../student-dashboard/historical-knowledge-catalog.ts";
-import type { ProgressStatus, StudentDashboardData } from "../student-dashboard/types.ts";
+import type { ActivitySummary, ProgressStatus, StudentDashboardData } from "../student-dashboard/types.ts";
 import { INTELLECTUAL_OPERATIONS } from "../pedagogical-reference/intellectual-operations.ts";
-import { getActivityDashboardUrl } from "../student-dashboard/selection.ts";
+import { getHistoryReportUrl } from "../student-dashboard/selection.ts";
 
 const STORAGE_KEY = "socrato-student-activity-outcomes-v1";
 
-type LocalOutcome = PedagogicalSummary & { sectionA?: import("../student-dashboard/section-a-report.ts").SectionAReport };
+type LocalOutcome = PedagogicalSummary & Pick<ActivitySummary, "sectionA" | "operationAdvice">;
 export type StoredStudentActivityOutcomes = Record<string, LocalOutcome>;
 
 export function readStudentActivityOutcomes(storage: Pick<Storage, "getItem">): StoredStudentActivityOutcomes {
@@ -60,13 +60,15 @@ export function applyStoredStudentActivityOutcomes(data: StudentDashboardData, s
         activityStatus: "completed" as const,
         progressPercentage: 100,
         isRecent: false,
-        actionHref: `${getActivityDashboardUrl(activity.id)}#bilan`,
+        actionHref: getHistoryReportUrl(activity.id),
+        completedAt: outcome.completedAt,
         operations,
         historicalKnowledge,
         historicalKnowledgeIds: historicalKnowledge.map(({ id }) => id),
         summary: {
           state: "local_demo_structured" as const,
           sectionA: outcome.sectionA,
+          operationAdvice: outcome.operationAdvice,
           strengths: outcome.strengths.length ? outcome.strengths : ["Tu as mené l’activité jusqu’à son terme et mobilisé les démarches demandées."],
           consolidationTargets: outcome.consolidationTargets,
           recommendation: outcome.recommendation?.label ?? null,

@@ -1,6 +1,8 @@
+import { isGuidance } from "@/lib/teacher-activity-creator/guidance";
+import { HistoryWorkspace } from "@/app/teacher/history-workspace";
 import { ActivityPicker } from "./individual-creator";
 import { individualQuestions } from "@/lib/teacher-activity-creator/individual";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireTeacherActor } from "@/lib/authentication/teacher-session";
 import { getStoredTeacherStudentDetail, listStoredTeacherGroups } from "@/lib/server/teacher-groups";
 import { getStoredTeacherActivityForEditing } from "@/lib/server/teacher-activities";
@@ -12,7 +14,7 @@ import "./student-preview-frame.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherActivityCreatorPage({ searchParams }: { searchParams: Promise<{ questionId?: string; edit?: string | string[]; consolidationStudent?: string; consolidationGroup?: string; operation?: string; knowledge?: string; mode?: string; understand?: string; groups?: string | string[] }> }) {
+export default async function TeacherActivityCreatorPage({ searchParams }: { searchParams: Promise<{ copy?: string; reuse?: string; questionId?: string; edit?: string | string[]; consolidationStudent?: string; consolidationGroup?: string; operation?: string; knowledge?: string; mode?: string; understand?: string; groups?: string | string[] }> }) {
   if (!isLocalActivityCreatorEnabled()) notFound();
   const teacher = await requireTeacherActor();
   const requested = await searchParams;
@@ -23,11 +25,29 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
   const requestedEdit = requested.edit;
   const editId = typeof requestedEdit === "string" ? requestedEdit : requestedEdit?.[0];
   if (editId?.startsWith("activity-personal-")) notFound();
+  const sourceId = requested.copy ?? requested.reuse;
+  if (sourceId !== undefined && (typeof sourceId !== "string" || !/^activity-[a-z0-9-]+$/.test(sourceId) || editId)) notFound();
+  const guidanceId = editId || sourceId;
+  if (guidanceId && isGuidance(guidanceId)) {
+    redirect("/teacher/activities/intellectual-operations?" + (editId ? "edit" : "copy") + "=" + encodeURIComponent(guidanceId));
+  }
+  if (requested.understand && !editId) redirect("/teacher/activities/intellectual-operations");
   const [storedGroups, editingActivity] = await Promise.all([
     listStoredTeacherGroups(teacher.id),
-    editId && /^activity-[a-z0-9-]+$/.test(editId) ? getStoredTeacherActivityForEditing(teacher.id, editId) : Promise.resolve(null),
+    editId && /^activity-[a-z0-9-]+$/.test(editId) ? getStoredTeacherActivityForEditing(teacher.id, editId) : sourceId ? getStoredTeacherActivityForEditing(teacher.id, sourceId) : Promise.resolve(null),
   ]);
+  const wrap = (content: React.ReactNode) => <HistoryWorkspace section="create" teacher={teacher} groups={storedGroups}>{content}</HistoryWorkspace>;
   const catalog = await new LocalActivityCreatorProvider().getCatalog(editingActivity?.question_ids);
+  if (sourceId) {
+    if (!editingActivity) notFound();
+    const questions = individualQuestions(catalog);
+    const available = new Set(questions.map(q => q.id));
+    if (!editingActivity.question_ids.every(id => available.has(id))) notFound();
+    return wrap(<ActivityPicker key={(requested.reuse ? "reuse:" : "copy:") + sourceId}
+      groups={storedGroups} initialGroups={[]} questions={questions}
+      seed={{ sourceId, title: requested.reuse ? editingActivity.title : ("Copie de " + editingActivity.title).slice(0,150),
+        ids: editingActivity.question_ids, assign: !!requested.reuse }}/>);
+  }
   const safeTargetIds = requested.consolidationStudent && requested.consolidationGroup
     && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requested.consolidationStudent)
     && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requested.consolidationGroup);
@@ -38,25 +58,24 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
     if (!consolidationTarget || editId) notFound();
     const { id, groupId, displayLabel } = consolidationTarget;
     const personalCatalog = { ...catalog, questions: catalog.questions.filter(({ id }) => id !== CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID) };
-    return <ActivityPicker key={groupId + "/" + id} target={{ studentId: id, groupId, displayLabel }}
+    return wrap(<ActivityPicker key={groupId + "/" + id} target={{ studentId: id, groupId, displayLabel }}
       groupName={storedGroups.find(g => g.id === groupId)?.name ?? ""}
-      questions={individualQuestions(personalCatalog)} initialId={requested.questionId} />;
+      questions={individualQuestions(personalCatalog)} initialId={requested.questionId} />);
   }
   const initialQuestionId = catalog.questions.find((question) => question.id === requested.questionId && question.format === "development-150" && (question.status === "approved" || question.status === "ready-for-review"))?.id ?? null;
-  const initialUnderstandingOperationId = !consolidationTarget && requested.understand === "causes_and_consequences" ? requested.understand : null;
   const requestedGroupIds = (Array.isArray(requested.groups) ? requested.groups : requested.groups ? [requested.groups] : []).filter((id) => storedGroups.some((group) => group.id === id));
   const groupEdit = editId?.startsWith("activity-group-");
   if (editId && !editingActivity) notFound();
-  if (groupEdit || (!editId && !initialUnderstandingOperationId && requested.mode !== "advanced")) {
+  if (groupEdit || (!editId && requested.mode !== "advanced")) {
     if (requested.groups !== undefined && !requestedGroupIds.length) notFound();
     const initialGroups = editingActivity?.targeted_group_ids ?? requestedGroupIds;
-    return <ActivityPicker key={editId ?? "groups:" + initialGroups.join(",") + ":" + (initialQuestionId ?? "")}
+    return wrap(<ActivityPicker key={editId ?? "groups:" + initialGroups.join(",") + ":" + (initialQuestionId ?? "")}
       groups={storedGroups} initialGroups={initialGroups} initialId={initialQuestionId ?? undefined}
       editing={editingActivity ? { id: editingActivity.id, title: editingActivity.title, ids: editingActivity.question_ids } : undefined}
-      questions={individualQuestions(catalog)} />;
+      questions={individualQuestions(catalog)} />);
   }
-  return <TeacherActivityCreatorView initialQuestionId={initialQuestionId} initialTargetGroupIds={initialUnderstandingOperationId ? requestedGroupIds : null} initialUnderstandingOperationId={initialUnderstandingOperationId} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
+  return wrap(<TeacherActivityCreatorView initialQuestionId={initialQuestionId} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
     ...catalog,
     groups: storedGroups.map(({ id, name }) => ({ id, name })),
-  }} />;
+  }} />);
 }

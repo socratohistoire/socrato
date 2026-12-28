@@ -1,4 +1,4 @@
-import { isMixedActivity } from "../section-b-activities.ts";
+import { getSectionBActivity, isMixedActivity } from "../section-b-activities.ts";
 import { getSocratoDatabase } from "../server/database.ts";
 import { getActivityDashboardUrl } from "../student-dashboard/selection.ts";
 import type { DashboardMode } from "../student-dashboard/types.ts";
@@ -50,9 +50,10 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
         p.current_question_index, p.total_questions, p.completed_question_ids, p.operation_results,
         p.historical_knowledge_results, p.question_runtime, p.started_at, p.updated_at, p.completed_at
       from socrato.group_memberships gm
+      join socrato.students s on s.id = gm.student_id and s.archived_at is null
       join socrato.groups g on g.id = gm.group_id and g.archived_at is null
       join socrato.activity_group_assignments aga on aga.group_id = g.id
-      join socrato.activities a on a.id = aga.activity_id and a.publication_status = ${"published"}
+      join socrato.activities a on a.id = aga.activity_id and g.teacher_id = a.teacher_id and a.publication_status = ${"published"}
       left join lateral (
         select session_id, state as progress_state, current_question_index, total_questions,
           completed_question_ids, operation_results, historical_knowledge_results, question_runtime, started_at, updated_at, completed_at
@@ -62,12 +63,15 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
       ) p on true
       where gm.student_id = ${anonymousStudentId} and gm.active = true and a.id = ${activityId}
         and (aga.id not like 'personal-%' or aga.id = 'personal-' || a.id || '-' || ${anonymousStudentId})
-      order by a.published_at desc
+      order by a.published_at desc, p.updated_at desc nulls last, g.id
       limit 1
     `;
     const activity = rows[0];
     if (!activity || !activity.question_ids.length) return null;
-    const mixed = isMixedActivity(activityId);
+    // Les schémas seuls utilisent aussi le parcours qui enregistre le bilan.
+    const standalone = activityId.startsWith("activity-section-b-");
+    if (standalone && (activity.question_ids.length !== 1 || !getSectionBActivity(activity.question_ids[0]))) return null;
+    const mixed = standalone || isMixedActivity(activityId);
     const catalogSession = createCatalogLearningSessionQuestions(activity.question_ids, mixed);
     if (!catalogSession.questions.length) return null;
     const notionId = requestedNotionId && activity.notion_ids.includes(requestedNotionId) ? requestedNotionId : activity.notion_ids[0] ?? "acte-union";

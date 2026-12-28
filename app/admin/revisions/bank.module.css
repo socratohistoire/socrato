@@ -1,0 +1,61 @@
+.intro, .entry p, .back { color: var(--muted); }
+.entry {
+  margin-block: 24px;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 20px;
+  border: 1px solid #b68f5b;
+  background: linear-gradient(110deg, #cf9c4a19, transparent),var(--paper);
+  box-shadow: 0 5px #a8825359, 0 12px 25px #130d1e12;
+}
+.row, .start { display:flex; align-items:center; gap:12px; }
+.row { flex-wrap:wrap; justify-content:space-between; gap:22px; }
+.entry .period { color:var(--ink); font-weight:600; }
+.period span { margin:0 6px; }
+.entry .row h2 { font:700 clamp(1.9rem,3.2vw,2.7rem)/1.15 var(--font-cormorant),serif; margin:8px 0; }
+.start { padding:14px 20px; border-radius:12px; font-weight:700; color:#341830; background:linear-gradient(125deg,#ffe4a3,#ebbc70); box-shadow:0 4px #9e6f38,0 8px 14px #0002; }
+.start:hover { transform:translateY(-2px); }
+.entry details { margin-top:24px; border-top:1px solid var(--rule); padding-top:17px; line-height:1.8; }
+.entry summary { cursor:pointer; font-weight:650; }
+.entry h3 { margin:18px 0 6px; font-weight:700; }
+.entry ol { list-style:upper-alpha; padding-left:28px; margin-bottom:8px; }
+.entry mark { background:#c8eddf; color:#114d40; border-radius:4px; padding:1px 4px; }
+.entry details a, .back { display:inline-block; margin-top:18px; text-decoration:underline; text-underline-offset:4px; }
+.combined {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 3%;margin:24px 0;border-radius:18px;background:linear-gradient(115deg,#112d47,#225579);color:#fffbeb;box-shadow:0 4px #10264047}
+.combined strong {font-size:1.35rem}
+.combined p {margin-top:5px;color:#e1edf4}
+.duo {width:100%;padding-top:14px;border-top:1px solid #ffffff38;color:#ffde9e;font-weight:600}
+.duo:hover {text-decoration:underline}
+.tabs {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.tabs button,.group {background:var(--paper);border:1px solid var(--rule);border-radius:15px;box-shadow:0 3px #876f5336}
+.tabs button {padding:15px;text-align:left;display:flex;flex-direction:column;gap:5px;cursor:pointer;line-height:1.3}
+.tabs strong {font-size:1.18rem}
+.tabs span {font-size:.9rem;flex:1}
+.tabs button[aria-pressed=true] {color:#391c34;background:linear-gradient(120deg,#ffe4a6,#e4b563);box-shadow:0 4px #986b37}
+.tabs button:hover,.group:hover {border-color:#c1975c}
+.tools {display:flex;align-items:center;gap:16px;color:var(--muted);font-size:.94rem}
+.tools input {flex:1;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:11px 16px}
+.combined {position:sticky;top:6px;z-index:2;padding:14px 20px;margin:15px 0 18px}
+.combined>div {flex:1;min-width:min(100%,280px)}
+.combined strong {font-size:1.05rem}
+.combined p,.chips {font-size:.9rem}
+.chips {display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chips button {background:#ffffff1f;padding:3px 9px;border-radius:7px;cursor:pointer}
+.groups {display:grid;gap:12px;margin:0 0 22px}
+.group summary {padding:15px 19px;cursor:pointer;font-size:1.05rem;font-weight:650}
+.group small {font-size:.87rem;color:var(--muted);font-weight:450}
+.group summary small {float:right}
+.item {display:grid;grid-template-columns:1fr auto auto auto;align-items:center;padding:9px 18px;gap:20px;border-top:1px solid var(--rule)}
+.item a {font-size:.9rem;color:var(--muted);font-weight:550}
+.item a:hover {text-decoration:underline}
+.item a:last-child {color:var(--ink);background:#c9943824;border-radius:9px;padding:7px 12px}
+.item label {display:flex;gap:14px;align-items:center;cursor:pointer}
+.item input {width:19px;height:19px;flex:none;accent-color:#966126}
+.group[open] {border-color:#b98b4f}
+@media(max-height:740px){.tabs button{padding:10px}.tabs{margin:14px 0}.combined{padding:11px 15px}.group summary{padding:12px 15px}}
+@media(max-width:760px){.tabs{grid-template-columns:1fr 1fr;gap:10px}.item{grid-template-columns:1fr auto auto;gap:10px}.item label{grid-column:1/-1}.group summary small{display:block;float:none;margin-left:20px}.combined{position:static}.tools{flex-wrap:wrap}.tools input{flex-basis:100%}}
+
+.entry details.guidance { margin:10px 0 20px; padding:10px 16px; border:1px solid var(--rule); border-radius:12px; --accent:var(--ink); }
+.guidance summary { line-height:1.4; }
+.guidance[open] summary { margin-bottom:12px; }
+.entry .guidance ol { padding-left:0; list-style:none; }
+.entry .guidance :global(.guide-text) mark { color:inherit; background:color-mix(in srgb,currentColor 7%,transparent); }

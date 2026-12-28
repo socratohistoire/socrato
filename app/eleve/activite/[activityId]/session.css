@@ -63,6 +63,95 @@
 .question-card-heading-row { display:block; }
 .question-card-heading-row h3 { width:100%; max-width:none; }
 .question-card-heading-row h3::after { content:""; display:block; clear:both; }
+.section-a-rubric {
+  flex:none;
+  margin-top:10px;
+  border:1px solid #c9a566;
+  border-radius:7px;
+  overflow:hidden;
+  background:#fffaf0;
+  color:#102c45;
+  font-size:clamp(11px,.9vw,13px);
+  line-height:1.2;
+}
+.section-a-rubric table {
+  width:100%;
+  table-layout:fixed;
+  border-collapse:collapse;
+  text-align:center;
+  font:inherit;
+}
+.section-a-rubric th {
+  border-top:1px solid #dabc86;
+  height:23px;
+  font-size:1.05em;
+  font-weight:800;
+  color:#674315;
+  background:#ecd8b080;
+}
+.section-a-rubric th:first-child:nth-last-child(3) { width:38%; }
+.section-a-rubric-body p { margin:0; padding:4px 8px; border-top:1px solid #dabc86; }
+.section-a-rubric td {
+  border-top:1px solid #dabc86;
+  padding:3px 4px;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.section-a-rubric :is(th, td) + :is(th, td) { border-left:1px solid #dabc86; }
+.section-a-rubric button {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  min-height:26px;
+  padding:4px 28px;
+  background:#efdfbf;
+  color:#102c45;
+  font-size:12px;
+  font-weight:750;
+  cursor:pointer;
+}
+.section-a-rubric button svg { position:absolute; right:9px; }
+.section-a-rubric button:hover { background:#e8d1a5; }
+.learning-session .section-a-rubric button:focus-visible { outline:2px solid #805516; outline-offset:-2px; }
+.section-a-rubric button[aria-expanded="true"] svg { transform:rotate(180deg); }
+.section-a-rubric-body { display:grid; grid-template-rows:1fr; }
+.section-a-rubric-body[aria-hidden="true"] { grid-template-rows:0fr; }
+.section-a-rubric-body > div { min-height:0; overflow:hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  .section-a-rubric-body { transition:grid-template-rows .22s ease-out; }
+  .section-a-rubric button svg { transition:transform .22s ease-out; }
+}
+.rubric-question .message-list { gap:8px; padding-block:3px; }
+.rubric-question .message { max-width:92%; padding:7px 11px; flex:none; }
+.rubric-question .message > strong { margin-bottom:3px; font-size:14px; }
+.rubric-question .message-content { gap:6px; }
+.rubric-question .message-content p { line-height:1.35; }
+.learning-session .session-layout--fit-documents .rubric-question .conversation .response-composer textarea[rows="1"] { min-height:44px; }
+.rubric-question .response-composer-shell:has(textarea[rows="1"]) { padding:2px 3px 2px 12px; }
+.rubric-question .conversation > .local-session-summary {
+  width:100%;
+  max-width:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:6px;
+}
+.rubric-question .local-session-summary :is(h3, .section-a-next) { margin:0; font-size:14px; }
+.rubric-question .local-session-summary .section-a-next { padding:6px 10px; min-height:35px; }
+@media (min-width:901px) and (max-height:660px) {
+  .rubric-question .question-card-meta {
+    margin-bottom:6px;
+    padding-bottom:6px;
+  }
+  .rubric-question .message-list { gap:6px; padding:2px; }
+  .rubric-question .message { padding:5px 9px; }
+  .rubric-question .message > strong { margin-bottom:2px; }
+  .rubric-question .message-content p { line-height:1.25; }
+}
 .consolidation-strategy-reminder{margin-top:12px;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 14px;background:color-mix(in srgb,var(--gold) 14%,var(--surface))}.consolidation-strategy-reminder strong{color:var(--gold);font-size:12px;font-weight:850}.consolidation-strategy-reminder p{margin-top:6px;color:var(--ink);font-size:14px;font-weight:550;line-height:1.55}
 [data-theme="light"] .consolidation-strategy-reminder{border-left-color:#a66f25;background:#f1e2c2}[data-theme="light"] .consolidation-strategy-reminder strong{color:#805416}[data-theme="light"] .consolidation-strategy-reminder p{color:#102c45}
 .question-inline-hint { float:right; margin:4px 0 0 14px; }
@@ -153,7 +242,7 @@
 .documents-pane { font-family:var(--font-geist-sans),Arial,sans-serif; }
 .documents-module { display:block; }
 .documents-heading h2 { margin:0 0 2px; }
-.documents-heading-copy > span,.question-heading-accent { width:28px; height:1px; display:block; margin-top:4px; background:var(--gold); }
+
 .documents-empty { flex:1; display:grid; place-content:center; justify-items:center; padding:42px; text-align:center; }
 .documents-empty-icon { width:78px; height:78px; display:grid; place-items:center; border:1px solid color-mix(in srgb,var(--gold) 62%,transparent); border-radius:50%; color:var(--gold); font-size:37px; box-shadow:0 0 32px color-mix(in srgb,var(--gold) 18%,transparent); }
 .documents-empty h3 { margin-top:20px; font-family:var(--font-geist-sans),Arial,sans-serif; font-size:27px; font-weight:700; line-height:1.3; }
@@ -375,7 +464,7 @@
 .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(3):last-child):has(.historical-document-image[src$="riel-gibet-j-lecomte-1885.png"]){grid-template-rows:minmax(0,1.9fr) minmax(0,.9fr) minmax(0,.9fr)!important}
 .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(3):last-child):has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]){grid-template-rows:minmax(0,1.25fr) minmax(0,.875fr) minmax(0,.875fr)!important}
 .stacked-document:has(.historical-document-image[src$="riel-gibet-j-lecomte-1885.png"]) .document-visual-viewport,.stacked-document:has(.historical-document-image[src$="riel-gibet-j-lecomte-1885.png"]) .historical-document-figure{height:100%;min-height:0}.stacked-document .historical-document-image[src$="riel-gibet-j-lecomte-1885.png"]{width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0;object-fit:contain;object-position:center}
-.stacked-document:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]) .document-visual-viewport,.stacked-document:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]) .historical-document-figure{height:100%;min-height:0}.stacked-document .historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]{width:auto;max-width:100%;height:100%;min-height:0;max-height:100%;margin:0 auto;border:0;border-radius:0;object-fit:contain;object-position:center}.stacked-document:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]) .historical-document-caption{display:none}
+.stacked-document:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]) .document-visual-viewport,.stacked-document:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]) .historical-document-figure{height:100%;min-height:0}.stacked-document .historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]{width:auto;max-width:100%;height:100%;min-height:0;max-height:100%;margin:0 auto;border:0;border-radius:0;object-fit:contain;object-position:center}
 .document-modal .historical-document-figure:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]){display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;height:100%;min-height:0}.document-modal .historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]{align-self:center;width:auto!important;max-width:100%;height:100%!important;max-height:100%;min-height:0;flex:none;margin:0;border:0;border-radius:0;object-fit:contain;object-position:center}.document-modal .historical-document-figure:has(.historical-document-image[src$="riel-ugly-position-bengough-1885-annotated-v3.png"]) .historical-document-caption{width:min(72ch,100%)}
 .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(4):last-child):has(.historical-document-image[src$="riel-trial-1885-public-domain.jpg"]){grid-template-rows:minmax(205px,1.45fr) repeat(3,minmax(0,1fr))!important;overflow:hidden!important;padding-right:0!important}
 .stacked-document:has(.historical-document-image[src$="riel-trial-1885-public-domain.jpg"]) .document-visual-viewport,.stacked-document:has(.historical-document-image[src$="riel-trial-1885-public-domain.jpg"]) .historical-document-figure{height:100%;min-height:0}.stacked-document .historical-document-image[src$="riel-trial-1885-public-domain.jpg"]{width:100%;height:clamp(138px,17vh,172px);min-height:138px;max-height:172px;margin:0;border:0;border-radius:0;object-fit:contain;object-position:center}
@@ -415,12 +504,6 @@
 .document-modal .historical-document-figure:has(.historical-document-image[src$="aanb-dominion-1873.png"]) .historical-document-caption{width:min(72ch,100%)}
 @media(max-width:1119px){.document-system-card--stacked{height:auto!important;max-height:none!important;overflow:visible!important}.document-system-card--stacked .stacked-document-list{height:auto!important;grid-template-rows:none!important}.document-system-card--stacked .stacked-document{min-height:150px}}
 .document-system-card--stacked{border-color:transparent;box-shadow:none}
-/* Dans la question sur les objectifs de la Politique nationale, les images
-   constituent elles-mêmes les indices à observer. Les descriptions demeurent
-   disponibles dans les détails, mais ne réduisent plus les documents en vignettes. */
-.stacked-document:has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"]) .historical-document-caption,
-.stacked-document:has(.historical-document-image[src$="politique-nationale-dernier-crampon-1885.jpg"]) .historical-document-caption,
-.stacked-document:has(.historical-document-image[src$="politique-nationale-cpr-immigration-1886.jpg"]) .historical-document-caption{display:none}
 .stacked-document:has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"]) .document-visual-viewport,
 .stacked-document:has(.historical-document-image[src$="politique-nationale-dernier-crampon-1885.jpg"]) .document-visual-viewport,
 .stacked-document:has(.historical-document-image[src$="politique-nationale-cpr-immigration-1886.jpg"]) .document-visual-viewport,
@@ -430,22 +513,9 @@
 .stacked-document .historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"],
 .stacked-document .historical-document-image[src$="politique-nationale-dernier-crampon-1885.jpg"],
 .stacked-document .historical-document-image[src$="politique-nationale-cpr-immigration-1886.jpg"]{width:100%;height:100%;min-height:0;max-height:100%;margin:0;border:0;border-radius:0;object-fit:contain;object-position:center}
-/* La caricature et la brochure, toutes deux verticales, occupent la rangée
-   supérieure. La photographie ferroviaire, horizontale, profite de toute la
-   largeur dans la rangée inférieure. */
-@media(min-width:900px) and (min-height:700px){
-  .document-system-card--stacked .stacked-document-list:has(>.stacked-document:nth-child(3):last-child):has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"]):has(.historical-document-image[src$="politique-nationale-dernier-crampon-1885.jpg"]):has(.historical-document-image[src$="politique-nationale-cpr-immigration-1886.jpg"]){
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-rows:minmax(0,1.18fr) minmax(0,.82fr)!important;
-    grid-auto-rows:auto!important;
-    overflow:hidden!important;
-  }
-  .document-system-card--stacked .stacked-document-list:has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"])>.stacked-document:nth-child(1){grid-column:1;grid-row:1}
-  .document-system-card--stacked .stacked-document-list:has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"])>.stacked-document:nth-child(2){grid-column:1/-1;grid-row:2}
-  .document-system-card--stacked .stacked-document-list:has(.historical-document-image[src$="politique-nationale-manufacturiers-americains-1879.jpg"])>.stacked-document:nth-child(3){grid-column:2;grid-row:1}
-}
+
 .timeline-question img{-webkit-user-drag:none;user-select:none}
-@media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development){height:100dvh;min-height:700px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;column-gap:20px;overflow:hidden;padding-top:14px;padding-bottom:14px}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-heading{grid-column:2;grid-row:1;margin-top:0;transform:translateY(16px)}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-pane{grid-column:1;grid-row:1/3}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-pane{grid-column:2;grid-row:2}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-pane,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-pane{height:100%;min-height:0;display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-module{height:100%;min-height:0}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-module{display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .conversation{min-height:0;height:100%;flex:1;overflow:hidden}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .message-list{min-height:0;max-height:none;flex:1}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .document-system-card{height:100%;min-height:0;flex:1;overflow:hidden}}
+@media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development){height:100dvh;min-height:700px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;column-gap:20px;overflow:hidden;padding-top:14px;padding-bottom:14px}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-heading{grid-column:2;grid-row:1;margin-top:0}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-pane{grid-column:1;grid-row:1/3}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-pane{grid-column:2;grid-row:2}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-pane,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-pane{height:100%;min-height:0;display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-module{height:100%;min-height:0}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .question-module,.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .documents-module{display:flex;flex-direction:column}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .conversation{min-height:0;height:100%;flex:1;overflow:hidden}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .message-list{min-height:0;max-height:none;flex:1}.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .document-system-card{height:100%;min-height:0;flex:1;overflow:hidden}}
 @media (min-width:900px){.learning-session .session-layout--with-documents:not(.session-layout--timeline):not(.session-layout--development) .document-system-card--stacked .stacked-document-list{height:100%!important}}
 @media (min-width:800px) and (max-height:850px){.session-layout--timeline{min-height:0!important;padding-top:10px;padding-bottom:12px}.timeline-question{gap:8px}.timeline-question__header{padding:8px 14px}.timeline-question__header h2{margin-top:2px;font-size:clamp(18px,1.6vw,23px)}.timeline-question__header span{margin-top:3px;font-size:11px;line-height:1.25}.timeline-question__dates,.timeline-card-pool>div,.classroom-session .timeline-question__dates,.classroom-session .timeline-card-pool>div{gap:6px}.timeline-question__dates::before{top:27px}.timeline-date-slot>strong{font-size:13px}.timeline-date-marker{width:10px;height:10px;margin:3px 0 5px;border-width:2px}.timeline-empty-slot,.timeline-placed-card,.classroom-session .timeline-empty-slot,.classroom-session .timeline-placed-card{height:112px;min-height:112px}.timeline-placed-card>img,.timeline-placed-card>.timeline-entry-image-pair,.classroom-session .timeline-placed-card>img{height:52px;min-height:52px}.timeline-placed-card>div{padding:5px}.timeline-placed-card h3{font-size:10px;line-height:1.15}.timeline-placed-card button{min-height:24px;margin-top:3px;font-size:9px}.timeline-card-pool{padding:7px 9px}.timeline-card-pool>header h2{font-size:14px}.timeline-card-pool>header p,.timeline-card-pool>header span{font-size:9px}.timeline-card-pool>div{margin-top:5px}.timeline-card-pool>div>button,.classroom-session .timeline-card-pool>div>button{min-height:100px}.timeline-card-pool img,.timeline-card-pool button>.timeline-entry-image-pair,.classroom-session .timeline-card-pool img{height:48px;min-height:48px}.timeline-card-pool button>span{padding:4px}.timeline-card-pool button strong{font-size:9px;line-height:1.15}.timeline-card-pool button small{display:-webkit-box;overflow:hidden;margin-top:2px;font-size:7px;line-height:1.15;-webkit-box-orient:vertical;-webkit-line-clamp:2}.timeline-question__footer{gap:8px;padding-top:7px}.timeline-question__footer p{font-size:11px}.timeline-question__actions button{min-height:36px;padding-inline:12px;font-size:11px}}
 
@@ -702,7 +772,6 @@
   .stacked-document:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .document-visual-viewport{display:grid;min-height:0;flex:1;place-items:center;overflow:hidden}
   .stacked-document:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]) .historical-document-figure{display:flex;width:100%;height:100%;min-height:0;flex-direction:column;overflow:hidden}
   .stacked-document .historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]{width:100%;height:100%;min-height:0;max-height:100%;margin-top:3px;border:0;border-radius:0;object-fit:contain;object-position:center}
-  .stacked-document .historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]+figcaption{display:none}
 }
 @media(min-width:900px) and (max-width:1119px){
   .document-system-card--stacked:has(.historical-document-image[src*="migrations-clonakilty-famine-1847.jpg"]){
@@ -772,14 +841,6 @@
     overflow: hidden !important;
   }
 
-  .stacked-document .historical-document-figure:has(.historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    margin-block-start: 6px;
-  }
-
   .stacked-document .historical-document-image[src$="migrations-famine-skibbereen-1847.jpg"] {
     width: 100%;
     max-height: clamp(140px, 22vh, 220px);
@@ -793,34 +854,6 @@
     padding-block: 0;
     font-size: 11px;
   }
-}
-
-.session-layout:not(.session-layout--development) .stacked-document:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) .document-visual-viewport {
-  display: block;
-}
-
-.session-layout:not(.session-layout--development) .stacked-document .historical-document-figure:has(.historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"]) {
-  display: grid;
-  grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  height: auto;
-}
-
-.session-layout:not(.session-layout--development) .stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] {
-  width: auto;
-  height: 100px;
-  max-width: 100%;
-  margin: 0 auto;
-  border: 0;
-}
-
-.session-layout:not(.session-layout--development) .stacked-document .historical-document-image[src$="politique-nationale-free-farms-million-ca-1890.jpg"] + .historical-document-caption--expanded {
-  gap: 2px;
-  margin: 0;
-  border-inline-start: 0;
-  padding: 0;
-  font-size: 11px;
 }
 
 @media (min-width: 1120px) and (min-height: 700px) {
@@ -1802,9 +1835,13 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   .learning-session .session-layout--fit-documents .question-pane { grid-column: 1; grid-row: 1 / 3; height: 100%; min-height: 0; display: flex; }
   .learning-session .session-layout--fit-documents .question-module { height: 100%; min-height: 0; display: flex; flex-direction: column; }
   .learning-session .session-layout--fit-documents .conversation-frame { flex: 1; min-height: 0; display: flex; }
+  .session-layout--fit-documents .question-module .conversation-frame { margin-top:10px; }
+  .session-layout--fit-documents .question-module .conversation { margin-top:0; }
   .learning-session .session-layout--fit-documents .conversation { flex: 1; min-height: 0; overflow: hidden; }
+  .learning-session .session-layout--fit-documents .rubric-question .conversation-frame .conversation { padding-block:8px; }
+  .learning-session .session-layout--fit-documents .rubric-question .conversation .response-composer { padding-top:4px; }
   .learning-session .session-layout--fit-documents .message-list { flex: 1; min-height: 0; }
-  .learning-session .session-layout--fit-documents .documents-heading { grid-column: 2; grid-row: 1; margin: 0; padding: 0; transform: none; }
+  .learning-session .session-layout--fit-documents .documents-heading { grid-column: 2; grid-row: 1; margin: 0; padding: 0; }
   .learning-session .session-layout--fit-documents .documents-pane { grid-column: 2; grid-row: 2; height: 100%; min-height: 0; display: flex; }
   .learning-session .session-layout--fit-documents .documents-module { flex: 1; height: 100%; min-height: 0; display: flex; }
   .learning-session .session-layout--fit-documents .document-system-card--fit { padding: 6px; margin: 0; min-height: 0; overflow: hidden; }
@@ -1831,13 +1868,12 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 }
 @media (min-width: 720px) {
   .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document { position: relative; }
-  .learning-session .session-layout--fit-documents .document-system-card--fit h3 { padding-right: 62px; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit h3 { padding-right: 96px; }
   .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions { position: absolute; top: 4px; right: 6px; bottom: auto; }
   .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions .document-details { display: none; }
-  .learning-session .session-layout--fit-documents .document-system-card--fit .expand-document { min-height: 20px; padding: 2px 4px; font-size: 9px; }
 }
 @media (min-width: 720px) {
-  .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions { left: auto; width: max-content; max-width: 64px; justify-content: flex-end; }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-actions { left: auto; width: max-content; max-width: none; justify-content: flex-end; }
 }
 
 /* Section A — la vignette mesure son espace disponible, la vue agrandie reste indépendante. */
@@ -1883,11 +1919,6 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
     .population-table-wrap table { line-height: 1.05; }
     .population-table-wrap caption { margin-bottom: 1px; }
   }
-}
-
-/* Réduire le ciel dans la vignette et conserver le cliché entier dans la visionneuse. */
-.stacked-document .historical-document-figure[data-document-id="IND2-IMPLANTATION-CENTRALE"] > .historical-document-image {
-  object-view-box: inset(28% 0 0 0);
 }
 
 /* Keep document card frames; images and their captions remain unframed. */
@@ -2260,45 +2291,8 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   }
 }
 
-/* Use the full height of the narrow 1941 photograph beside its caption. */
-@media (min-width: 720px) {
-  .learning-session .session-layout--fit-documents .document-system-card--fit .historical-document-figure[data-document-id="IND2-HQ-BEAUHARNOIS"] {
-    display: grid;
-    grid-template-columns: 28% minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    & > img { height: 100%; }
-    & > figcaption { margin: 0; font-size: clamp(12px, 1vw, 16px); line-height: 1.25; font-weight: 500; }
-  }
-}
-
-/* Keep Ferdinand and the historical legend readable beside each other. */
-@media (min-width: 720px) {
-  .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .session-layout--fit-documents .document-system-card--fit .historical-document-figure {
-    display: grid; grid-template-columns: minmax(110px,.8fr) minmax(0,1.2fr); gap: 10px; align-items: center;
-  }
-  .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .session-layout--fit-documents .document-system-card--fit .historical-document-image {
-    width: 100%; height: 100%; min-height: 0; object-fit: contain;
-  }
-  .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .session-layout--fit-documents .document-system-card--fit .historical-document-caption {
-    margin: 0; font-size: 12px; line-height: 1.25; font-weight: 500;
-  }
-}
 .learning-session[data-question-id="question:premiere-guerre-mondiale:causes-declenchement-1914"] .historical-document-caption > strong { display: none; }
 
-/* Section A: give both social-consequences illustrations room beside their legends. */
-@media (min-width: 720px) {
-  .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .document-system-card--fit .historical-document-figure {
-    display: grid; grid-template-columns: minmax(100px,.5fr) minmax(0,1.5fr); gap: 12px; align-items: center;
-  }
-  .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .document-system-card--fit .historical-document-image {
-    width: 100%; height: 100%; min-height: 0; object-fit: contain;
-  }
-  .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .document-system-card--fit .historical-document-caption {
-    margin: 0; font-size: 11.5px; line-height: 1.25; font-weight: 500;
-  }
-}
 .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .historical-document-caption > strong { display: none; }
 
 .learning-session[data-question-id="question:premiere-guerre-mondiale:consequences-conscription-travail-femmes"] .stacked-document-list { --document-image-fit-weight: 125; }
@@ -2309,7 +2303,93 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 
 /* The historical front page retains its original headline; the caption clarifies its provisional toll. */
 .learning-session[data-question-id="question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec"] .historical-document-caption > strong { display: none; }
-.learning-session[data-question-id="question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec"] .historical-document-caption { font-weight: 500; }
+
+/* Section A — la légende suit le format de chaque document, même en vue agrandie. */
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .document-content-group-visual h3 {
+    display: flex;
+    line-height: 1.1;
+  }
+  .learning-session .document-system-card--fit .document-visual-viewport {
+    container: illustration / size;
+  }
+  .learning-session .document-system-card--fit .historical-document-figure:not([data-side-caption]) {
+    display: flex;
+    flex-direction: column;
+    & > .historical-document-caption {
+      padding-block: 0;
+      gap: 2px;
+      max-height: 60%;
+      overflow-y: auto;
+    }
+  }
+  .learning-session .classification-documents figure[data-side-caption],
+  .learning-session .document-visual-viewport .historical-document-figure[data-side-caption] {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    & > .historical-document-image {
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      object-fit: contain;
+    }
+    & > figcaption {
+      display: grid;
+      min-width: 0;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      margin: 0;
+      padding: 6px clamp(12px, 1.5vw, 24px);
+      border-left: 1px solid var(--gold);
+      gap: .55em;
+      text-align: left;
+      text-wrap: pretty;
+      font-weight: 500;
+      font-size: clamp(14px, 1.2vw, 18px);
+      line-height: 1.4;
+    }
+    & .document-identification {
+      font-size: .88em;
+      line-height: 1.3;
+      margin: 0;
+      white-space: normal;
+      overflow: visible;
+    }
+  }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .historical-document-caption > strong {
+    display: none;
+  }
+  @container illustration (max-width: 620px) and (min-height: 320px) {
+    .learning-session .document-visual-viewport .historical-document-figure[data-side-caption] {
+      grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
+    }
+  }
+  @container illustration (max-height: 120px) {
+    .learning-session .document-system-card--fit .historical-document-figure:not([data-side-caption]) > figcaption {
+      display: block;
+      & span, & small { display: inline; line-height: inherit; }
+      & small::before { content: " "; }
+    }
+  }
+  /* Les piles de trois ou quatre documents laissent moins de hauteur par image. */
+  @container illustration (max-height: 220px) {
+    .learning-session .document-visual-viewport .historical-document-figure[data-side-caption] {
+      grid-template-columns: minmax(0, min(36%, 130cqh)) minmax(0, 1fr);
+      & > figcaption {
+        padding: 0 10px;
+        font-size: clamp(11px, 8cqh, 14px);
+        line-height: 1.2;
+        gap: 3px;
+      }
+      & small { font-size: .92em; line-height: 1.2; }
+    }
+  }
+}
 
 /* An archival photograph uses a descriptive caption, without a translated-inscription label. */
 .learning-session[data-question-id="question:premiere-guerre-mondiale:pouvoirs-mesures-guerre-1914"] .historical-document-caption > strong { display: none; }
@@ -2345,18 +2425,12 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 .question-selectable-text { cursor:text; user-select:text; -webkit-user-select:text; }
 .question-student-highlight { background:#ffe38a; color:#102c45; border-radius:3px; padding:0; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .question-selectable-text::selection,.question-selectable-text ::selection { background:#b8d9f2; color:#102c45; }
-.question-card-meta { position:relative; min-height:28px; padding-inline-end:38px; }
 @media (min-width: 520px) {
   .question-card-meta { flex-wrap: nowrap; }
   .question-card-meta h2 { flex: none; }
   .question-card-meta button.operation-chip { min-width: 0; text-wrap: balance; }
 }
-.question-highlight-indicator { position:absolute; inset-inline-end:0; top:0; width:28px; height:28px; display:grid; place-items:center; padding:0; border:1px solid transparent; border-radius:7px; background:transparent; cursor:pointer; transition:transform .14s ease,background .14s ease,border-color .14s ease; }
-.question-highlight-indicator:hover { background:#ffedac; border-color:#d2a626; transform:translateY(-1px); }
-.question-highlight-indicator:active { background:#ffe38a; transform:translateY(1px) scale(.94); }
-.question-highlight-indicator:focus-visible { outline:2px solid #a67c10; outline-offset:3px; }
-@media (prefers-reduced-motion:reduce) { .question-highlight-indicator { transition:none; } }
-@media print { .question-highlight-indicator { display:none; } .question-student-highlight { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+@media print { .question-student-highlight { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 
 /* Les documents restent visibles pendant le classement et la correction. */
 .learning-session .session-layout--timeline:has(.document-classification) {
@@ -2626,47 +2700,6 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   .learning-session .industrial-regions .association-map-zone > span { padding: 1px; }
 }
 
-/* La Fontaine : réserver toute la hauteur du document à la caricature. */
-@media (min-width: 720px) {
-  .learning-session .stacked-document .historical-document-figure[data-document-id="GR-I-006"],
-  .document-modal .historical-document-figure[data-document-id="GR-I-006"] {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: minmax(0, 1fr);
-    align-items: center;
-    column-gap: clamp(10px, 1.4vw, 24px);
-  }
-  .document-modal .historical-document-figure[data-document-id="GR-I-006"] {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-  :is(.stacked-document, .document-modal) .historical-document-figure[data-document-id="GR-I-006"] > .historical-document-image {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    object-fit: contain;
-  }
-  :is(.stacked-document, .document-modal) .historical-document-figure[data-document-id="GR-I-006"] > .historical-document-caption {
-    padding: 0;
-    margin: 0;
-    text-align: left;
-    text-wrap: balance;
-    gap: 0.35em;
-    max-width: 34ch;
-    line-height: 1.25;
-    font-size: clamp(13px, min(1.45vw, 2.4dvh), 18px);
-  }
-  .historical-document-figure[data-document-id="GR-I-006"] .historical-document-caption small {
-    font-size: 0.9em;
-    line-height: 1.3;
-    font-weight: 500;
-  }
-  .document-modal .historical-document-figure[data-document-id="GR-I-006"] .historical-document-caption {
-    font-size: clamp(18px, 2vw, 24px);
-  }
-}
-
 .schema-session-nav{position:fixed;z-index:9;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:#102944;color:#fff;box-shadow:0 5px 20px #0004;font-weight:600;max-width:calc(100vw - 32px);flex-wrap:wrap}
 .schema-session-nav :is(button,a){background:#edc27a;color:#142039;border:none;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
 .partieb-page:has(+ .schema-session-nav){padding-bottom:100px}
@@ -2677,7 +2710,6 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 .schema-session-nav:has(.classroom-skip),.schema-session-nav:has(a:first-child){max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
 
 /* Projection en classe : le dossier reste monté pour conserver les annotations. */
-.classroom-session .question-card-meta { padding-inline-end:0; }
 .classroom-session .question-card:has(.classroom-expand) { container-type:inline-size; }
 .classroom-session .question-card-meta:has(.classroom-expand) {
   display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:6px 10px;
@@ -2748,3 +2780,334 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   user-select:none !important;
 }
 [data-classroom-document] :is(button, label, input, summary, a) { cursor:pointer; }
+
+/* Section A : colonnes latérales symétriques, y compris dans l’aperçu enseignant. */
+.learning-session[data-section-a] {
+  & .session-header { padding-block: 6px 3px; }
+  & .session-title-block { transform: none; display: block; }
+  @media (min-width: 720px) and (max-height: 800px) {
+    & .session-header-top {
+      grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr) minmax(210px, 1fr);
+    }
+  }
+  @media (min-width: 900px) and (max-height: 800px), (min-width: 1120px) {
+    & .session-header:not(:has(.classroom-skip)) .session-title-block {
+      transform: translateY(13px);
+    }
+  }
+  & .session-title-block h1 { margin: 0 auto; }
+  & .session-title-block > :is(strong, span) { margin-top: 2px; }
+  & .session-nav-row { margin-top: 0; }
+  & .session-back { min-height: 25px; }
+  @media (min-width: 800px) and (max-height: 800px) {
+    & .session-title-block:has(> strong) {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      justify-content: center;
+      column-gap: 8px;
+    }
+  }
+}
+
+/* Présentation de la question sur les émeutes de Québec. */
+.learning-session[data-question-id="question:premiere-guerre-mondiale:consequence-conscription-emeutes-quebec"] {
+  --document-image-fit-weight: 175;
+  & .question-card {
+    margin-top: 4px;
+    box-shadow: inset 0 1px 0 #fff9, 0 3px 0 #b58949, 0 8px 17px #39281133;
+  }
+  & .message:has(> .conscription-avatar) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+  }
+  & .conscription-avatar {
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    padding: 4px;
+    border-radius: 50%;
+    background: #102c45;
+    border: 1px solid #cfac72;
+  }
+  @media (min-width: 720px) and (max-height: 660px) {
+    & .question-card { padding-block: 9px; padding-inline: 14px; }
+    & .message:has(> .conscription-avatar) { padding-block: 5px; }
+  }
+}
+
+/* Section A — une taille de lecture commune, y compris pour les dossiers longs. */
+.learning-session:not([data-writing-expanded]) .session-layout:not(.session-layout--development) {
+  --question-reading-size: clamp(17px, 1.4vw, 20px);
+  @media (max-height: 660px) { --question-reading-size: 17px; }
+
+  &:is(.session-layout--fit-documents, .session-layout--choice-with-documents) .question-card h3,
+  & .association-question--documents .timeline-question__header h2 .question-selectable-text {
+    font-size: var(--question-reading-size);
+    line-height: 1.3;
+  }
+
+  & .document-system-card .document-content blockquote,
+  & .document-system-card .historical-document-figure .historical-document-caption,
+  & .classification-documents :is(blockquote, figcaption),
+  & .migration-document-card :is(blockquote, figcaption),
+  & :is(.association-document-choice__excerpt, .association-assigned-document__excerpt) {
+    font-size: var(--document-unit, var(--question-reading-size));
+    font-weight: 400;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  & :is(.association-document-choice__excerpt, .association-assigned-document__excerpt) {
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+  & .migration-document-card blockquote { max-height: none; }
+  & .association-document-choice__meta { padding-right: 108px; flex-wrap: wrap; }
+  & .historical-document-caption small {
+    font-size: .8em;
+    line-height: 1.18;
+    font-weight: 400;
+  }
+  & .document-system-card .document-content .document-identification {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(9px, calc(var(--document-unit, var(--question-reading-size)) * .72), 14px);
+    font-weight: 550;
+    line-height: 1.25;
+  }
+  & .document-content blockquote { background: transparent; }
+  & .document-modal .document-content .document-identification { font-size: .75em; }
+}
+
+@media (min-width: 720px) {
+  .learning-session:not([data-writing-expanded]) .session-layout--fit-documents .question-card-heading-row {
+    max-height: max(160px, calc(100dvh - 315px));
+    overflow-y: auto;
+  }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document h3 {
+    min-height: 28px;
+    align-items: center;
+    align-content: center;
+  }
+}
+
+@media (min-width: 720px) {
+  .session-layout--fit-documents .documents-heading { flex-wrap: wrap; row-gap: 2px; }
+  .learning-session .session-layout--fit-documents .question-module:not(.rubric-question) {
+    & .question-card { margin-top: 0; padding: 9px 14px; }
+    & .conversation { padding-block: 8px; }
+    & .message-list { padding-block: 0; }
+    & .message { padding-block: 6px; }
+    & .response-composer { padding-top: 5px; }
+  }
+}
+
+/* Section A — toutes les sources sont présentes dans la même grille. */
+.learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list {
+  --document-unit: min(var(--document-size, 20px), var(--question-reading-size, 17px));
+  & .stacked-document .document-content-compact blockquote {
+    flex: 1 0 auto;
+    height: auto;
+    max-height: none;
+    align-content: center;
+    overflow: visible;
+    padding-block: 4px;
+  }
+  & .document-content-group-visual .document-visual-viewport {
+    container-type: normal;
+    height: auto;
+    flex: 1 0 auto;
+  }
+  & .document-visual-viewport .historical-document-figure {
+    height: auto;
+    min-height: 160px;
+    & > .historical-document-caption { max-height: none; overflow: visible; }
+    & > .historical-document-image { min-height: 134px; }
+  }
+  & .document-visual-viewport .historical-document-figure[data-side-caption] {
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-rows: minmax(160px, 1fr);
+    & > .historical-document-image { height: 0; min-height: 100%; }
+    & > figcaption { padding: 4px 12px; gap: 5px; }
+  }
+}
+
+@media (max-width: 719px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list {
+    grid-template-rows: none !important;
+    grid-auto-rows: max-content !important;
+    & .stacked-document { height: auto; }
+  }
+}
+
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents.session-layout--choice-with-documents {
+    height: calc(100dvh - var(--session-header-height, 120px)) !important;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    & .question-pane { overflow-y: auto; padding: 4px; }
+    @media (max-height: 690px) {
+      & .question-card { margin-top: 0; }
+      & .multiple-choice-options button[role="radio"] { padding: 4px 8px; }
+      & .multiple-choice-options button span { font-size: 13px; line-height: 1.18; }
+      & .multiple-choice-check { min-height: 36px; padding-block: 6px; }
+      & .section-a-rubric { margin-top: 6px; }
+    }
+    & .document-content-compact blockquote { line-height: 1.25; margin: 0; }
+  }
+  .session-layout--fit-documents .conversation-frame { container: exchange / size; }
+  @media (max-height: 670px) {
+    .learning-session[data-section-a] .session-layout--fit-documents .rubric-question:has(.causal-question-instructions) {
+      & .question-card { margin: 0; padding: 8px 12px; }
+      & .causal-question-instructions { margin-top: 4px; }
+      & .causal-question-instructions ul { margin-top: 3px; }
+      & .causal-question-instructions :is(li,p) { line-height: 1.22; margin-top: 1px; }
+      & .section-a-rubric, & .conversation-frame { margin-top: 6px; }
+      & .section-a-rubric th:first-child { width: 33%; }
+      & .section-a-rubric th:last-child { width: 18%; }
+    }
+  }
+  @container exchange (max-height: 215px) {
+    .learning-session .session-layout--fit-documents .conversation-frame .conversation {
+      padding: 5px 9px;
+      & .message { padding: 4px 10px; max-width: 96%; }
+      & .message strong { font-size: 14px; margin-bottom: 1px; }
+      & .response-composer-shell { padding-block: 2px; }
+      & .response-composer textarea { min-height: 44px; max-height: 58px; overflow-y: auto !important; }
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents:has(.stacked-document:nth-child(3)) {
+    grid-template-columns: minmax(318px, .74fr) minmax(0, 1.26fr);
+    gap: 3px 12px;
+    padding: 7px 12px;
+  }
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list {
+    & .stacked-document { zoom: var(--document-scale, 1); }
+    & .population-table-wrap {
+      flex: 1 0 auto;
+      min-height: max-content;
+      --table-font-size: var(--document-unit);
+    }
+    & [data-side-caption] > .historical-document-image { align-self: center; }
+    &[data-compact] {
+      gap: 5px !important;
+      & .stacked-document { padding: 3px 7px; }
+      & .population-table-wrap { --table-font-size: max(10px, calc(var(--document-unit) * .9)); }
+      & .population-table-wrap table caption { font-size: 1em; line-height: 1.1; }
+      & .historical-document-caption small { font-size: max(9px, .8em); }
+      & .document-content-group { gap: 2px; }
+      & .stacked-document h3 { line-height: 1.1; }
+      & .stacked-document h3 small { font-size: clamp(11px, var(--document-unit), 13px); }
+      & .stacked-document .document-content-compact blockquote {
+        line-height: 1.2;
+        padding-block: 1px;
+      }
+      & .document-content .document-identification {
+        font-size: clamp(9px, calc(var(--document-unit) * .72), 12px);
+        line-height: 1.12;
+      }
+      & .document-visual-viewport .historical-document-figure {
+        min-height: 0;
+        & > .historical-document-image { min-height: calc(var(--document-unit) * 5.5); }
+        & > .historical-document-caption { line-height: 1.2; margin: 0; }
+      }
+      & .document-visual-viewport .historical-document-figure[data-side-caption] {
+        grid-template-columns: minmax(0, 26fr) minmax(0, 74fr);
+        grid-template-rows: minmax(calc(var(--document-unit) * 6), 1fr);
+        & > .historical-document-image { min-height: 100%; }
+        & > figcaption { gap: 3px; padding: 0 8px; }
+      }
+    }
+  }
+}
+
+/* Section A : les titres partent de la même marge pour les textes et les images.
+   Seuls le visuel et sa légende se partagent la largeur sous le titre. */
+@media (min-width: 720px) {
+  .learning-session .session-layout--fit-documents .document-system-card--fit .stacked-document-list {
+    --image-column: clamp(28%, 31vh, 34%);
+    &:not(:has(> :nth-child(3))) { --image-column: clamp(38%, 44vh, 48%); }
+    &:not(:has(> :nth-child(2))) { --image-column: 55%; }
+    & .document-content-group-visual .document-visual-viewport .historical-document-figure[data-side-caption] {
+      grid-template-columns: minmax(0, var(--image-column)) minmax(0, 1fr);
+      justify-items: stretch;
+      & > .historical-document-image {
+        width: 100% !important;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 5px;
+        object-fit: contain;
+        object-position: center;
+        &:only-child { grid-column: 1 / -1; }
+      }
+      & > figcaption { padding-inline: 9px 2px; }
+    }
+  }
+}
+
+/* Même commande d’agrandissement dans le dossier et dans les exercices interactifs. */
+.learning-session[data-section-a] .session-layout button:is(
+  .expand-document, .association-document-expand, .association-image-expand,
+  .association-placed-expand, .classification-expand, .map-answer-expand
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #493111;
+  background: linear-gradient(#fff5dc, #f3dfb3);
+  border: 1px solid #bf9654;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px #55360c24;
+  cursor: zoom-in;
+  &::before { content: none; }
+  &:hover { background: #f7d592; }
+  & svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* Le schéma participe au calcul des hauteurs comme les autres documents. */
+@media (min-width: 720px) {
+  .learning-session .document-system-card--fit .stacked-document-list .student-political-structure {
+    flex: none;
+    padding: 0;
+    gap: 2px;
+    line-height: 1.1;
+    font-size: clamp(10px, calc(var(--document-unit) * .84), 14px);
+    & .ps-node { padding: 2px 4px; border-width: 1px; }
+    & .ps-node :is(small, strong, span) { display: inline; margin: 0; }
+    & .ps-node :is(small, strong) { margin-inline-end: .4em; }
+    & .ps-node strong { font-size: 1em; }
+    & .ps-node :is(small, span), & .ps-arrow, & .ps-council-links > span, & .ps-assembly b {
+      font-size: max(9px, .86em);
+    }
+    & .ps-assembly > div { margin-top: 1px; }
+    & .ps-assembly b { padding: 1px; }
+  }
+  .learning-session .document-system-card--fit .stacked-document figcaption h3 {
+    min-height: 0;
+    padding: 0;
+  }
+}

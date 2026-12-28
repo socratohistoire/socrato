@@ -4,7 +4,11 @@ Le tableau de bord Histoire conserve ses liens existants et est également acces
 
 ## Avant la mise en ligne
 
-Appliquer la migration `supabase/migrations/20261223150000_francais.sql` après les migrations Socrato existantes. Tester sur un environnement isolé avec un enseignant et deux codes élèves fictifs. La création d’une tâche fige la liste des destinataires. L’option Tous les groupes réunit les groupes actifs de cet enseignant et attribue une seule copie à chaque identifiant élève, même en cas de double appartenance. L’adhésion au groupe doit rester active pour lire une copie ou télécharger le dossier. Le PDF facultatif (4 Mo maximum) est stocké une seule fois par tâche. Ne pas mettre de renseignements personnels dans le dossier de textes.
+Sur le serveur de développement, un administrateur connecté peut choisir **Activer Socrato Français** sur `/francais` si les quatre tables sont absentes. Cette action applique les deux migrations de français dans une seule transaction sur la base configurée, qui peut être partagée avec le site en ligne. Elle consigne leurs versions dans `socrato.schema_migrations`. Ne pas rejouer les migrations sur une base déjà activée. En cas d’installation partielle, vérifier le schéma avant de poursuivre. Le mode classe reste disponible.
+
+Pour une installation manuelle sur une nouvelle base Socrato, appliquer `supabase/migrations/20261223150000_francais.sql` puis `supabase/migrations/20261223170000_francais_sauvegarde.sql` après les migrations Socrato existantes.
+
+Tester sur un environnement isolé avec un enseignant et deux codes élèves fictifs. La création d’une tâche fige la liste des destinataires. L’option Tous les groupes réunit les groupes actifs de cet enseignant et attribue une seule copie à chaque identifiant élève, même en cas de double appartenance. L’adhésion au groupe doit rester active pour lire une copie ou télécharger le dossier. Le PDF facultatif (4 Mo maximum) est stocké une seule fois par tâche. Ne pas mettre de renseignements personnels dans le dossier de textes.
 
 ## Correction
 
@@ -24,7 +28,7 @@ Les messages du tableau de bord dépendent uniquement des données de la copie. 
 
 ## Double sauvegarde des productions
 
-Appliquer ensuite la migration `20261223170000_francais_sauvegarde.sql` avant d’activer les nouveaux écrans. Elle ajoute une clé aléatoire par copie, les dates et le déclencheur qui conserve les cinq brouillons précédents dans la même transaction que la mise à jour de la copie.
+La migration `20261223170000_francais_sauvegarde.sql` ajoute une clé aléatoire par copie, les dates et le déclencheur qui conserve les cinq brouillons précédents dans la même transaction que la mise à jour de la copie.
 
 - En rédaction formative et sommative, les changements du texte, de la mise en forme et du plan déclenchent un enregistrement chiffré dans IndexedDB, puis une mise à jour environ chaque seconde pendant la saisie. Le serveur reçoit les changements environ toutes les dix secondes, à la reconnexion, au départ de la page et avant une vérification. Une sauvegarde n’appelle aucun modèle.
 - Pour rouvrir un éditeur fermé, il faut se reconnecter à Socrato sur le même profil de navigateur et le même appareil afin de retrouver un brouillon local non synchronisé. La page déjà ouverte permet de continuer à rédiger pendant une coupure. En cas de stockage local indisponible, de suppression des données du navigateur ou de fermeture avant la fin de l’écriture locale, les modifications non synchronisées peuvent être perdues.

@@ -9,7 +9,7 @@ const questions = PEDAGOGICAL_QUESTION_CATALOG.filter(q => q.knowledgeHeadingId 
 const session = createCatalogLearningSessionQuestions(questions.map(q => q.id));
 
 test("chaque document demandé par les questions de l’Acte d’Union parvient à l’écran élève", () => {
-  assert.equal(questions.length, 34);
+  assert.equal(questions.length, 33);
   for (const question of questions) {
     const displayed = session.questions.find(q => q.id === question.id)!;
     assert.deepEqual(displayed.documentRelations.map(d => d.documentId), question.historicalDocumentIds, question.id);

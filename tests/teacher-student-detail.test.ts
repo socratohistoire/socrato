@@ -63,7 +63,7 @@ test("raccorde uniquement les boutons Détails autorisés de Liam", () => {
   assert.match(groupProviderSource, new RegExp(`student-demo-a17[^\\n]+${href.replaceAll("/", "\\/")}`));
   assert.match(dashboardProviderSource, new RegExp(`student-demo-a17[^\\n]+${href.replaceAll("/", "\\/")}`));
   assert.match(groupViewSource, /if \(student\.studentDetailHref\) return <Link/);
-  assert.match(groupViewSource, /className="sidebar-create-action" href=\{groupCreatorHref\}/);
+  assert.match(groupViewSource, /home=\{displayData.returnHref\} createHref=\{groupCreatorHref\}/);
   assert.match(groupViewSource, /href=\{groupCreatorHref\}>Assigner au groupe/);
   assert.match(groupViewSource, /"\/teacher\/activities\/new\?groups=" \+ encodeURIComponent\(displayData.groupId\)/);
   assert.doesNotMatch(viewSource + groupProviderSource + dashboardProviderSource, /href="#"/);
@@ -122,10 +122,10 @@ test("reprend la barre latérale, les thèmes, le responsive et l’accessibilit
   assert.match(routeSource, /teacher-dashboard\.css/);
   assert.match(routeSource, /teacher-group-detail\.css/);
   assert.match(viewSource, /teacher-group-detail-page teacher-student-detail-page/);
-  assert.match(viewSource, /socrato-logo-blanc-recadre\.png/);
-  assert.match(viewSource, /className="sidebar-create-action" href="\/teacher\/activities\/new" aria-label="Créer une activité"/);
-  assert.match(viewSource, /<span>Créer une activité<\/span>/);
-  assert.match(viewSource, /<nav aria-label="Navigation principale">[\s\S]*sidebar-create-action[\s\S]*<TeacherGroupsDisclosure[\s\S]*<\/nav>/);
+  assert.match(viewSource, /<HistorySidebar section="groups" home=\{data.teacherReturnHref\} groups=\{data.groups\}/);
+  const sidebar = readFileSync("app/teacher/history-sidebar.tsx", "utf8");
+  assert.match(sidebar, /socrato-logo-blanc-recadre\.png/);
+  assert.match(sidebar, /<TeacherRail [\s\S]*sidebar-create-action[\s\S]*<TeacherGroupsDisclosure[\s\S]*<\/TeacherRail>/);
   assert.match(viewSource, /<ThemeToggle \/>/);
   assert.match(viewSource, /aria-labelledby="student-detail-title"/);
   assert.match(viewSource, /aria-labelledby="student-operations-title"/);

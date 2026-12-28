@@ -9,7 +9,7 @@ test("Laurier-Greenway interpretation defines the compromise through concessions
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === q.id));
   assert.deepEqual(q.historicalDocumentIds, ["RFP-T-019", "RFP-T-020"]);
   assert.equal(q.operationId, "changes_and_continuities");
-  assert.match(q.prompt, /une entente qui sera reconnue comme étant le compromis Laurier-Greenway/);
+  assert.match(q.prompt, /Manitoba en 1890.*après le compromis Laurier-Greenway de 1896.*deux documents/);
   assert.match(q.prompt, /un changement et une continuité/);
   assert.match(q.instruction, /un indice de chaque document/);
   assert.match(q.expectedAnswer, /changement.*concessions.*français sous conditions/iu);

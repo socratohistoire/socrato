@@ -80,7 +80,7 @@ export const MIGRATIONS_COLONIZATION_INTERVENTION_DOCUMENTS = [
 ] as const;
 
 const MIGRATIONS_COLONIZATION_INTERVENTION_SOURCES: ReferenceSource[] =
-  MIGRATIONS_COLONIZATION_INTERVENTION_DOCUMENTS.map((document) => ({
+  [MIGRATIONS_QUEBEC_SETTLEMENT_INTERVENTION_DOCUMENT].map((document) => ({
     id: `document-source:${document.id}`,
     kind: "reference-work" as const,
     title: document.title,
@@ -104,19 +104,19 @@ export const MIGRATIONS_COLONIZATION_INTERVENTION_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   prompt: "Décris une intervention mise en œuvre au Québec à la fin du XIXe siècle pour freiner l’émigration des Canadiens français.",
-  instruction: "Appuie ton explication sur le document pertinent.",
+  instruction: "Appuie ton explication sur le document.",
   initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
   expectedAnswer: "Décrire le financement ou l’aménagement d’un chemin de colonisation par le gouvernement, afin de faciliter l’établissement de familles dans une région du Québec plutôt que leur départ aux États-Unis, suffit. Le chemin Kenogami vers le Lac-Saint-Jean fournit l’exemple documentaire : l’élève peut nommer le chemin ou parler de la construction de routes de colonisation, sans montant précis ni orthographe exacte. Ne pas exiger de résumer les deux textes ou d’énumérer toutes les causes d’émigration. Le propos de Buies illustre un déplacement constaté dans son exemple, pas la disparition de toute émigration vers les États-Unis.",
-  historicalDocumentIds: MIGRATIONS_COLONIZATION_INTERVENTION_DOCUMENTS.map(({ id }) => id),
+  historicalDocumentIds: [MIGRATIONS_QUEBEC_SETTLEMENT_INTERVENTION_DOCUMENT.id],
   commonErrors: [
     "Décrire seulement l’émigration vers les États-Unis sans nommer l’intervention mise en œuvre au Québec.",
     "Nommer le Lac-Saint-Jean sans décrire l’aménagement du chemin de colonisation financé par le gouvernement.",
   ],
-  distractors: [MIGRATIONS_RURAL_LAND_SHORTAGE_DISTRACTOR_DOCUMENT.id],
+  distractors: [],
   operationId: "establish_facts",
   sourceIds: MIGRATIONS_COLONIZATION_INTERVENTION_SOURCES.map(({ id }) => id),
   sourceCatalog: MIGRATIONS_COLONIZATION_INTERVENTION_SOURCES,
-  rationale: "Les deux extraits portent sur les terres et les déplacements de Canadiens français. L’élève doit repérer de façon autonome l’extrait pertinent et décrire l’intervention qui vise à prévenir l’émigration — financer un chemin qui soutient la colonisation vers le Lac-Saint-Jean et facilite l’établissement de familles au Québec. Il n’a pas à nommer ni à justifier le rejet du document distracteur.",
+  rationale: "Décrire comment le financement d’un chemin de colonisation facilite l’établissement de familles au Québec.",
   review: {
     documented: true,
     historicallyVerified: true,

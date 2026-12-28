@@ -14,7 +14,29 @@ export type TeacherSupportCandidate = {
   studentPortraitHref?: string;
 };
 
+export type PupilResult = {
+  id: string;
+  label: string;
+  kind: "Opération" | "Connaissance";
+  status: "mastered" | "to_consolidate" | "to_work_on";
+};
+
+export type PupilProgress = {
+  id: string;
+  name: string;
+  groupId: string;
+  group: string;
+  state: "completed" | "in_progress" | "not_started";
+  results: PupilResult[];
+  hints: number | null;
+  independent: number;
+  assisted: number;
+  priority: boolean;
+};
+
 export type TeacherGroupBriefing = {
+  groupId?: string;
+  startedStudentCount?: number;
   id: string;
   activityId: string;
   name: string;
@@ -34,6 +56,11 @@ export type TeacherSocratoObservationSignals = {
 };
 
 export type TeacherActivitySummary = {
+  individual?: boolean;
+  sections?: string[];
+  periods?: string[];
+  pupils?: PupilProgress[];
+  canReuse?: boolean;
   id: string;
   summaryVersion: string;
   activityType: "revision" | "enrichment" | "development";

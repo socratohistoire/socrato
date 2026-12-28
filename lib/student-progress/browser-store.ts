@@ -81,10 +81,11 @@ export function createStudentProgressContract(
     currentQuestionIndex: state.currentQuestionIndex,
     totalQuestions: state.questionStates.length,
     completedQuestionIds: completedQuestions.map(({ questionId }) => questionId),
-    questionRuntime: state.questionStates.map(({ questionId, attemptNumber, hintLevel, hintRequestCount, nonExploitableCount, status, lastAnalysis, instructionOmissionObserved, omittedInstructionElements, observedDifficulties, skippedWithoutEvaluation, result }) => ({
+    questionRuntime: state.questionStates.map(({ questionId, attemptNumber, hintLevel, hintRequestCount, nonExploitableCount, status, lastAnalysis, instructionOmissionObserved, omittedInstructionElements, observedDifficulties, missedFields, skippedWithoutEvaluation, result }) => ({
       questionId, attemptNumber, hintLevel, hintRequestCount, nonExploitableCount, status, ...(lastAnalysis ? { lastAnalysis } : {}),
       ...(instructionOmissionObserved ? { instructionOmissionObserved, omittedInstructionElements: [...(omittedInstructionElements ?? [])] } : {}),
       ...(observedDifficulties?.length ? { observedDifficulties: [...observedDifficulties] } : {}),
+      ...(missedFields?.length ? { missedFields } : {}),
       ...(skippedWithoutEvaluation ? { skippedWithoutEvaluation: true } : {}),
       ...(result ? { resultStatus: result.status } : {}),
       ...(result?.questionPrompt ? { questionPrompt: result.questionPrompt } : {}),
@@ -153,6 +154,7 @@ export function restoreStudentProgress(state: PedagogicalSessionState, progress:
       hintRequestCount: runtime.hintRequestCount,
       nonExploitableCount: runtime.nonExploitableCount,
       status: runtime.status,
+      ...(runtime.missedFields?.length ? { missedFields: runtime.missedFields } : {}),
       ...(runtime.lastAnalysis ? { lastAnalysis: runtime.lastAnalysis } : {}),
       ...(runtime.instructionOmissionObserved ? { instructionOmissionObserved: true, omittedInstructionElements: [...(runtime.omittedInstructionElements ?? [])] } : {}),
       ...(runtime.observedDifficulties?.length ? { observedDifficulties: [...runtime.observedDifficulties] } : {}),

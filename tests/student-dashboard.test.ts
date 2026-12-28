@@ -8,13 +8,15 @@ import { ACTE_UNION_HISTORICAL_KNOWLEDGE } from "../lib/student-dashboard/histor
 import { conciseStrategy, conciseStrengths } from "../lib/student-dashboard/concise-summary.ts";
 import { getHistoricalPeriodLabel } from "../lib/student-dashboard/historical-period.ts";
 import { getKnowledgeScrollState, getNextKnowledgeScrollTop } from "../lib/student-dashboard/knowledge-scroll.ts";
-import { ACTIVITY_STATUS_LABELS, ACTIVITY_TYPE_LABELS, getActivityActionLabel, getWorkedHistoricalKnowledge, getWorkedOperations, getNotionsHistoricalPeriod } from "../lib/student-dashboard/presentation.ts";
+import { ACTIVITY_STATUS_LABELS, ACTIVITY_TYPE_LABELS, isNewAssignment, getActivityActionLabel, getWorkedHistoricalKnowledge, getWorkedOperations, getNotionsHistoricalPeriod } from "../lib/student-dashboard/presentation.ts";
 import type { StudentDashboardProvider } from "../lib/student-dashboard/provider.ts";
-import { getActivityDashboardUrl, getConsolidationStrategyKey, getLearningSessionUrl, getSelectedActivity, prioritizeDashboardActivities } from "../lib/student-dashboard/selection.ts";
+import { archiveDate, archiveView, assignmentColumns, dashboardLists, getHistoryReportUrl, getActivityDashboardUrl, getConsolidationStrategyKey, getLearningSessionUrl, getSelectedActivity, prioritizeDashboardActivities } from "../lib/student-dashboard/selection.ts";
 import type { StudentDashboardData } from "../lib/student-dashboard/types.ts";
 
 const viewSource = readFileSync("app/eleve/tableau-de-bord/dashboard-view.tsx", "utf8");
-const cssSource = readFileSync("app/eleve/tableau-de-bord/dashboard.css", "utf8");
+const reportSource = readFileSync("app/eleve/tableau-de-bord/section-a-report.tsx", "utf8");
+const cssSource = ["dashboard.css", "section-a-report.css"]
+  .map(file => readFileSync("app/eleve/tableau-de-bord/" + file, "utf8")).join("\n");
 const pageSource = readFileSync("app/eleve/tableau-de-bord/page.tsx", "utf8");
 const providerSource = readFileSync("lib/student-dashboard/demo-provider.ts", "utf8");
 const databaseProviderSource = readFileSync("lib/student-dashboard/database-provider.ts", "utf8");
@@ -91,10 +93,20 @@ test("présente Commencer, Poursuivre et Voir mon bilan selon l’état", () => 
   assert.deepEqual(new Set(Object.values(ACTIVITY_STATUS_LABELS)), new Set(["À commencer", "En cours", "Terminée"]));
 });
 
-test("remplace Nouvelle activité disponible une fois terminée", () => {
-  assert.match(viewSource, /completed \? "Activité complétée" : "Nouvelle activité disponible"/);
-  assert.match(viewSource, /Bravo ! Tu as terminé cette activité de révision !/);
+test("Socrato distingue les activités à commencer, à poursuivre et terminées", () => {
+  assert.match(viewSource, /Ton enseignant t’a préparé une nouvelle activité/);
+  assert.match(viewSource, /underway \? "Bon retour/);
   assert.match(viewSource, /completed \? "Bravo/);
+  assert.match(viewSource, /href=\{activity.actionHref\}/);
+});
+
+test("le rayonnement est réservé à la dernière activité assignée encore à commencer", () => {
+  const activity = { ...createDemoStudentDashboard().activities[0], origin:"teacher_assigned", activityStatus:"not_started", isRecent:true } as const;
+  assert.equal(isNewAssignment(activity), true);
+  assert.equal(isNewAssignment({...activity,isRecent:false}), false);
+  assert.equal(isNewAssignment({...activity,origin:"student_selected"}), false);
+  assert.equal(isNewAssignment({...activity,activityStatus:"in_progress"}), false);
+  assert.equal(isNewAssignment({...activity,activityStatus:"completed"}), false);
 });
 
 test("expose exactement les sept opérations officielles pour chaque activité", () => {
@@ -113,11 +125,12 @@ test("utilise uniquement les connaissances du catalogue canonique", () => {
   }
 });
 
-test("présente un bilan explicatif avant la fin", () => {
+test("attend la fin de l’activité pour montrer le bilan", () => {
   const activity = getSelectedActivity(createDemoStudentDashboard());
   assert.equal(activity.summary.state, "pending");
   assert.deepEqual(activity.summary.strengths, []);
-  assert.match(viewSource, /Les résultats apparaîtront ici après le début de l’activité/);
+  assert.match(viewSource, /showReport = completed && showSelectedReport/);
+  assert.match(viewSource, /showReport && <SummaryPanel/);
 });
 
 test("présente un bilan structuré après la fin sans avertissement local dans l’interface", () => {
@@ -133,15 +146,15 @@ test("propose une consolidation seulement pour une difficulté persistante", () 
   assert.doesNotMatch(viewSource, /title: "Les connaissances travaillées"/);
   assert.match(viewSource, /consolidationStatuses = new Set\(\["needs_work"\]\)/);
   assert.match(viewSource, /hasActionableConsolidation \? getConsolidationSessionUrl/);
-  assert.match(viewSource, /consolidationHref && <Link className="consolidation-action"/);
-  assert.match(viewSource, /Commencer l’activité de consolidation/);
-  assert.match(cssSource, /\.consolidation-action\{/);
+  assert.match(reportSource, /titles\.length \?[\s\S]*?: focus\.length \?[\s\S]*?consolidationHref && <Link/);
+  assert.match(reportSource, /Commencer l’activité de consolidation/);
+  assert.match(cssSource, /\.history-focus \.consolidation-action/);
 });
 
 test("présente une seule stratégie prioritaire avec un ton direct", () => {
   assert.match(viewSource, /\[\.\.\.new Set\(consolidationTargets\)\]\.slice\(0, 1\)/);
-  assert.match(viewSource, /<b>Pour progresser<\/b>/);
-  assert.doesNotMatch(viewSource, /<b>À vérifier<\/b>/);
+  assert.match(reportSource, /conciseStrategy\(strategy\)/);
+  assert.doesNotMatch(reportSource, /Difficulté observée|À vérifier/);
 });
 
 test("conserve une identité précise pour la stratégie qui associe les dates aux événements", () => {
@@ -151,7 +164,7 @@ test("conserve une identité précise pour la stratégie qui associe les dates a
 test("ne propose aucune consolidation sans stratégie concrète", () => {
   assert.match(viewSource, /const hasActionableConsolidation = confirmedTargets\.length > 0 && consolidationEntries\.length > 0/);
   assert.match(viewSource, /const consolidationHref = hasActionableConsolidation \?/);
-  assert.match(viewSource, /strategy && <Strategy entry=\{strategy\}/);
+  assert.match(viewSource, /strategy=\{strategy\} consolidationHref=\{consolidationHref\}/);
 });
 
 test("révèle progressivement le bilan après le lien de fin de séance", () => {
@@ -171,11 +184,11 @@ test("intègre la progression d’une consolidation sans effacer le bilan préc�
   assert.equal(completed.historicalKnowledge[0].status, "mastered");
   assert.match(viewSource, /Stratégie réussie/);
   assert.match(viewSource, /Assignée par l’enseignant/);
-  assert.match(cssSource, /\.consolidation-progress\{[^}]*display:grid[^}]*border:1px solid/);
+  assert.match(viewSource, /<details className="history-progress-note">/);
 });
 
 test("n’ajoute aucun appel IA, externe ou persistance", () => {
-  const combined = [viewSource, pageSource, providerSource].join("\n");
+  const combined = [viewSource, reportSource, pageSource, providerSource].join("\n");
   assert.doesNotMatch(combined, /fetch\(|openai|anthropic|generateText|streamText|chat\.completions|responses\.create|postgres|prisma/i);
 });
 
@@ -209,7 +222,7 @@ test("persiste uniquement l’identifiant d’activité dans l’URL", () => {
   const url = getActivityDashboardUrl("demo-activity-industrialisation");
   assert.equal(url, "/eleve/tableau-de-bord?activity=demo-activity-industrialisation#activite");
   assert.doesNotMatch(url, /title|titre|Révision|code|student/);
-  assert.match(pageSource, /searchParams: Promise<\{ activity\?: string \}>/);
+  assert.match(pageSource, /searchParams: Promise<\{ activity\?: string; matiere\?: string \}>/);
 });
 
 test("replie un identifiant inconnu vers l’activité par défaut", () => {
@@ -226,11 +239,11 @@ test("préserve les modes clair et sombre avec la palette approuvée", () => {
   assert.match(viewSource, /<ThemeToggle/);
 });
 
-test("emploie les couleurs claires du tableau de bord pour le bilan et le nom Socrato", () => {
-  assert.match(cssSource, /\[data-theme="light"\] \.summary-panel \{\s*background: var\(--surface\);\s*color: var\(--ink\)/);
-  assert.match(cssSource, /\[data-theme="light"\] \.student-dashboard \.brand-name \{ color:var\(--ink\)/);
-  assert.match(cssSource, /\.summary-item p, \.summary-item ul, \.results-heading h2, \.result-row h3\) \{ color: var\(--ink\)/);
-  assert.match(cssSource, /\.consolidation-action\{border-color:#78c7ee;background:#176b9c;color:#fff/);
+test("les trois cartes ont chacune une couleur en mode clair et sombre", () => {
+  for (const name of ["card", "success", "focus"]) {
+    assert.ok(cssSource.includes(".history-" + name + " {"));
+    assert.ok(cssSource.includes('[data-theme="dark"] .history-' + name));
+  }
 });
 
 test("intègre le conseil de lecture et les éléments oubliés dans les éléments à consolider", () => {
@@ -238,31 +251,29 @@ test("intègre le conseil de lecture et les éléments oubliés dans les éléme
   assert.match(viewSource, /confirmedTargets\.length \? activity\.summary\.consolidationTargets\.filter/);
   assert.doesNotMatch(viewSource, /confirmedTargets\.map\(\(\{ label \}\) => label\)/);
   assert.match(viewSource, /\^Décomposer la consigne/);
-  assert.match(viewSource, /<h3>Ma stratégie pour progresser<\/h3>/);
+  assert.match(reportSource, /Les connaissances à revoir/);
   assert.doesNotMatch(viewSource, /<p className="summary-reading-advice"/);
   assert.doesNotMatch(viewSource, /unansweredElementExample/);
 });
 
-test("le bilan présente au plus deux réussites distinctes, sans reprendre les citations", () => {
-  assert.deepEqual(conciseStrengths(["Comparer\nTu peux garder « exemple ».", "Comparer\nEncore.", "Établir un fait. Autre phrase.", "Autre réussite"]), ["Comparer", "Établir un fait."]);
+test("le bilan présente au plus trois réussites distinctes, sans reprendre les citations", () => {
+  assert.deepEqual(conciseStrengths(["Comparer\nTu peux garder « exemple ».", "Comparer\nEncore.", "Établir un fait. Autre phrase.", "Autre réussite"]), ["Comparer", "Établir un fait.", "Autre réussite"]);
   assert.deepEqual(conciseStrengths(["", "   "]), []);
-  assert.match(viewSource, /<details className="summary-more">/);
+  assert.match(reportSource, /conciseStrengths\(/);
 });
 
-test("présente seulement la première phrase du conseil avant de déplier les détails", () => {
+test("présente seulement la première phrase des anciens conseils", () => {
   assert.equal(conciseStrategy("Situer\nQuestion\nQ1\nÀ vérifier\nLa date.\nComment progresser\nAssocie chaque date à un fait. Vérifie l’ordre."), "Associe chaque date à un fait.");
   assert.equal(conciseStrategy("Comparer\nDifficulté observée\nCritère\nComment travailler cette opération\nPour réaliser cette opération, choisis un critère."), "Choisis un critère.");
   assert.equal(conciseStrategy("Vérifie la date. Relis le texte."), "Vérifie la date.");
-  assert.match(viewSource, /<SummaryEntry entry=\{entry\} \/>/);
+  assert.doesNotMatch(reportSource, /<SummaryEntry/);
 });
 
 test("compacte le bilan et annonce les notions abordées", () => {
   assert.match(viewSource, /Notions abordées dans cette activité/);
   assert.doesNotMatch(viewSource, /Notions traitées dans cette activité/);
-  assert.match(cssSource, /\.summary-panel\{padding:24px 28px 26px\}/);
-  assert.match(cssSource, /\.summary-item>span\{width:40px;height:40px/);
-  assert.match(cssSource, /\.summary-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);margin-top:22px;gap:26px 34px\}/);
-  assert.match(cssSource, /\.summary-item p,\.summary-item ul\{margin-top:6px;font-size:14px;line-height:1.5\}/);
+  assert.match(reportSource, /priorities.map\(item => item.focus\)[^;]+slice\(0, 2\)/);
+  assert.doesNotMatch(reportSource, /Voir un exemple de bonne réponse|Mon truc pour progresser/);
 });
 
 test("retire le cercle décoratif de la carte d’activité", () => {
@@ -287,28 +298,18 @@ test("place une activité assignée non terminée dans la carte principale avant
   assert.equal(ordered[1]?.id, completed.id);
 });
 
-test("présente le bilan dans une grille de deux colonnes", () => {
-  assert.match(viewSource, /<Strengths entries=\{activity.summary.strengths\}/);
-  assert.match(viewSource, /<OperationResults items=\{activity.operations\}/);
-  assert.doesNotMatch(viewSource, /kind: "workbook"|À revoir dans ton cahier/);
-  assert.match(viewSource, /className="summary-operations summary-item"><span aria-hidden="true"><ReasoningIcon/);
-  assert.match(viewSource, /className="summary-column"/);
-  assert.match(viewSource, /<div className="summary-grid" key=\{activity.id\}>/);
-  assert.match(cssSource, /\.summary-column\{min-width:0;display:flex;flex-direction:column;gap:26px\}/);
-  assert.match(viewSource, /function SummaryEntry/);
-  assert.doesNotMatch(viewSource, /À essayer dès la prochaine question|summary-entry-priority/);
-  assert.match(cssSource, /\.summary-consolidate \{ color:#f2c94c; \}/);
-  assert.match(viewSource, /Pour mieux structurer ta comparaison/);
-  assert.match(viewSource, /Pour rendre ton raisonnement plus clair/);
-  assert.match(viewSource, /summary-entry--structured/);
-  assert.match(viewSource, /const verificationIndex = bodyParts\.indexOf\("À vérifier"\)/);
-  assert.match(viewSource, /<b>Pour progresser<\/b>/);
-  assert.match(cssSource, /\.summary-entry>strong\{display:block/);
-  assert.match(cssSource, /\.summary-operations\{margin:0;border-top:0;padding:0;color:#78c7ee\}/);
-  assert.match(cssSource, /\.summary-operations>span\{color:#fff\}/);
-  assert.match(cssSource, /\.summary-operations \.results-list\{grid-template-columns:1fr;gap:0\}/);
-  assert.match(cssSource, /border:0;border-bottom:1px solid #ffffff1f;border-radius:0/);
-  assert.match(cssSource, /background:transparent/);
+test("le bilan réunit les précisions et leur action dans la carte des points à améliorer", () => {
+  assert.match(cssSource, /\.history-grid \{ display:grid; grid-template-columns:minmax[^;]+minmax/);
+  assert.match(reportSource, /Ce que tu as compris[\s\S]+Les connaissances à revoir/);
+  assert.match(pageSource, /dashboardRevisions[\s\S]+map\(r=>r.title\)/);
+  const card = reportSource.split('className="history-card history-focus"')[1].split("</article>")[0];
+  assert.match(card, /Les connaissances à revoir[\s\S]+revisionFocus/);
+  const [targeted, fallback] = card.split(": focus.length ?");
+  assert.match(targeted, /titles.length \?[\s\S]+titles\.map[\s\S]+revisionHref &&[\s\S]+Je t’ai préparé une courte révision d’environ [^>]+>5 minutes<\/strong> pour consolider ces connaissances\.[\s\S]+href=\{revisionHref\}[\s\S]+Commencer ma révision/);
+  assert.doesNotMatch(targeted, /focus.map|consolidationHref/);
+  assert.match(fallback, /focus.map[\s\S]+consolidationHref[\s\S]+Aucun point précis/);
+  assert.doesNotMatch(reportSource, /history-revision|Pour t’aider, nous allons retravailler|réponds à trois|Complète les phrases|Ta note|workbook/);
+  assert.match(viewSource, /encodeURIComponent\(activity.id\)/);
 });
 
 test("rend la page responsive, zoomable et accessible", () => {
@@ -321,10 +322,11 @@ test("rend la page responsive, zoomable et accessible", () => {
   assert.match(viewSource, /aria-label="Activité sélectionnée"/);
 });
 
-test("conserve une région compacte accessible pour les opérations", () => {
-  assert.match(viewSource, /<OperationResults items=\{activity\.operations\}/);
-  assert.match(cssSource, /\.results-panel \{[^}]*height:380px/);
-  assert.match(cssSource, /\.results-list \{[^}]*overflow-y:auto/);
+test("les opérations offrent un conseil et un exemple sans diagnostic de maîtrise", () => {
+  assert.match(reportSource, /export function GuidanceContent/);
+  assert.match(reportSource, /operationTip\(id\)/);
+  assert.match(reportSource, /Exemple · Question \{sample.number\}/);
+  assert.doesNotMatch(reportSource, /counts|À retravailler|PROGRESS_STATUS_LABELS|a-distribution/);
 });
 
 test("aligne les connaissances à la suite sans étirer les rangées", () => {
@@ -350,18 +352,17 @@ test("conserve un bouton de défilement utilisable au clavier", () => {
 });
 
 test("compacte réellement la zone supérieure sans transformation globale", () => {
-  assert.match(cssSource, /\.welcome-panel \{[^}]*padding:6px 8px 8px/);
-  assert.match(cssSource, /\.welcome-copy \{[^}]*padding:16px 6px 0/);
-  assert.match(cssSource, /\.main-activity-card \{[^}]*padding:20px 26px 18px/);
-  assert.match(cssSource, /\.activity-progress \{[^}]*width:110px[^}]*height:110px/);
-  assert.match(cssSource, /\.main-activity-action \{[^}]*min-height:46px/);
+  assert.match(cssSource, /@media \(min-width:721px\) and \(max-height:680px\)/);
+  assert.match(cssSource, /\.history-action \{[^}]*min-height:46px/);
+  assert.match(cssSource, /\.history-feature \{[^}]*display:flex/);
   assert.doesNotMatch(cssSource, /transform:scale\(/);
 });
 
-test("prend en charge les titres personnalisés longs sur deux lignes", () => {
+test("prend en charge les titres personnalisés longs sans troncature", () => {
   const activity = { ...getSelectedActivity(createDemoStudentDashboard()), activityTitle: "Révision préparatoire approfondie avant la première évaluation de la séquence" };
   assert.ok(activity.activityTitle.length > 60);
-  assert.match(cssSource, /\.main-activity-card > h2 \{[^}]*-webkit-line-clamp:2/);
+  assert.match(cssSource, /\.history-body \{[^}]*overflow-wrap:anywhere/);
+  assert.doesNotMatch(cssSource, /line-clamp/);
   assert.match(viewSource, /\{activity\.activityTitle\}/);
 });
 
@@ -393,22 +394,10 @@ test("aligne toutes les sections sur un conteneur horizontal responsive", () => 
   assert.doesNotMatch(cssSource, /\.dashboard-body \{[^}]*width:min\(100% -/);
 });
 
-test("réserve la typographie de marque au mot-symbole Socrato", () => {
+test("reprend la typographie de la marque pour le titre historique", () => {
   assert.match(cssSource, /\.brand-name \{[^}]*font-family:var\(--font-cormorant\)/);
-  for (const selector of [
-    "hero-title-block h1",
-    "new-activity-heading h2",
-    "welcome-copy h2",
-    "activity-type",
-    "main-activity-card > h2",
-    "summary-heading h2",
-    "results-heading h2",
-    "activities-panel > h2",
-  ]) {
-    const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(cssSource, new RegExp(`\\.${escapedSelector} \\{[^}]*font-family:var\\(--font-geist-sans\\)`));
-  }
-  assert.doesNotMatch(cssSource, /\.(?:hero-title-block h1|new-activity-heading h2|welcome-copy h2|main-activity-card > h2|summary-heading h2|results-heading h2|activities-panel > h2) \{[^}]*text-transform:uppercase/);
+  assert.match(cssSource, /\.history-feature-copy h2 \{[^}]*var\(--font-cormorant\)/);
+  assert.match(cssSource, /\.student-dashboard \{[^}]*font-family:var\(--font-geist-sans\)/);
 });
 
 test("filtre les opérations et connaissances non travaillées dans la présentation", () => {
@@ -425,12 +414,12 @@ test("conserve visibles les trois statuts réellement travaillés", () => {
   assert.deepEqual(statuses, new Set(["mastered", "consolidate", "needs_work", "covered"]));
 });
 
-test("affiche l’état vide des opérations lorsque rien n’est travaillé", () => {
+test("ne propose pas de modelage dans le bilan vide", () => {
   const unstarted = getSelectedActivity(createDemoStudentDashboard("demo-activity-industrialisation"));
   assert.equal(getWorkedOperations(unstarted.operations).length, 0);
   assert.equal(getWorkedHistoricalKnowledge(unstarted.historicalKnowledge).length, 0);
-  assert.match(viewSource, /Les résultats apparaîtront ici après le début de l’activité/);
-  assert.match(viewSource, /Aucune opération évaluée/);
+  assert.doesNotMatch(reportSource, /<OperationAdvice/);
+  assert.match(viewSource, /activity.summary.state === "pending"/);
   assert.doesNotMatch(viewSource, /Tes connaissances travaillées apparaîtront ici au fil de l’activité/);
 });
 
@@ -460,16 +449,62 @@ test("le retour de la page 3 restaure l’activité sélectionnée", () => {
 
 test("conserve l’identité visuelle et la hiérarchie du modèle", () => {
   assert.match(viewSource, /dashboard-hero/);
-  assert.match(viewSource, /Nouvelle activité disponible/);
-  assert.match(viewSource, /DASHBOARD_LABELS\.summary/);
-  assert.match(viewSource, /DASHBOARD_LABELS\.operations/);
+  assert.match(viewSource, /nouvelle activité/);
+  assert.match(reportSource, /Mon bilan/);
+  assert.doesNotMatch(reportSource, /Mes opérations intellectuelles/);
   assert.doesNotMatch(viewSource, /DASHBOARD_LABELS\.knowledge/);
   assert.match(viewSource, /DASHBOARD_LABELS\.activities/);
-  assert.match(cssSource, /\.main-activity-card\.activity-teacher_assigned \{[^}]*border-width:3px[^}]*box-shadow:/);
+  assert.match(cssSource, /\.history-feature \{[^}]*montrealfin1800[^}]*box-shadow/);
 });
 
 test("résume les notions d’une activité par leurs bornes historiques", () => {
   assert.deepEqual(getNotionsHistoricalPeriod(["migrations", "industrie-forestiere"]), { startYear: 1840, endYear: 1896 });
   assert.deepEqual(getNotionsHistoricalPeriod(["acte-union"]), { startYear: 1840, endYear: 1896 });
   assert.deepEqual(getNotionsHistoricalPeriod([]), { displayLabel: "Histoire du Québec et du Canada" });
+});
+
+test("sépare les activités visibles des bilans, dans l’ordre de fin, sans dupliquer la carte principale", () => {
+  const { activities } = createDemoStudentDashboard();
+  const completed = activities.find(a => a.activityStatus === "completed")!;
+  const started = activities.find(a => a.activityStatus === "in_progress")!;
+  const next = activities.find(a => a.activityStatus === "not_started")!;
+  const latest = { ...completed, id:"latest", completedAt:"2026-12-12T02:00:00Z" };
+  const earlier = { ...completed, id:"earlier", completedAt:"2026-12-11T21:00:00Z" };
+  const source = [completed, earlier, next, latest, started];
+  const { active, archived } = dashboardLists(source, next.id);
+  assert.deepEqual(active, [started]);
+  assert.deepEqual(archived, [latest, earlier, completed]);
+  assert.deepEqual(dashboardLists(source, completed.id).active, [next, started]);
+  assert.equal(archiveDate(latest), "Terminée le 11 déc. 2026");
+  assert.equal(archiveDate(completed), "Publiée le " + completed.publicationDate);
+  assert.deepEqual(dashboardLists([started], started.id), {active:[], archived:[]});
+  assert.equal(getHistoryReportUrl("a/b"), "/eleve/tableau-de-bord?matiere=histoire&activity=a%2Fb#bilan");
+  assert.match(viewSource, /<details className="history-archive"[^>]*>/);
+  assert.match(viewSource, /Revoir mon bilan/);
+});
+
+test("les deux colonnes apparaissent pour une assignation individuelle active seulement", () => {
+  const { activities } = createDemoStudentDashboard();
+  const group = activities.find(a => a.activityStatus === "in_progress")!;
+  const featured = activities.find(a => a.activityStatus === "not_started")!;
+  const personal = { ...group, id: "activité-ciblée", individual: true };
+  const completed = { ...personal, activityStatus: "completed" as const };
+  assert.equal(assignmentColumns([group], featured), null);
+  assert.equal(assignmentColumns([group], completed), null);
+  assert.deepEqual(assignmentColumns([group, personal], featured), { groups: [group], individual: [personal] });
+  assert.deepEqual(assignmentColumns([group], personal), { groups: [group], individual: [personal] });
+  assert.deepEqual(assignmentColumns([personal], featured), { groups: [featured], individual: [personal] });
+  assert.deepEqual(assignmentColumns([], personal), { groups: [], individual: [personal] });
+});
+
+test("les cinq derniers bilans, la liste complète et le filtre conservent l’ordre de fin", () => {
+  const activity = createDemoStudentDashboard().activities.find(a => a.activityStatus === "completed")!;
+  const items = Array.from({length: 7}, (_,i) => ({
+    ...activity, id: String(i), historicalPeriod: i < 5 ? {startYear:1896, endYear:1945} : {startYear:1840, endYear:1896},
+  }));
+  assert.deepEqual(archiveView(items,false,"1840–1896").visible,items.slice(0,5));
+  assert.deepEqual(archiveView(items,true,"").visible,items);
+  assert.deepEqual(archiveView(items,true,"").periods,["1840–1896","1896–1945"]);
+  assert.deepEqual(archiveView(items,true,"1840–1896").visible,items.slice(5));
+  assert.equal(archiveView(items.slice(0,5),false,"").canExpand,false);
 });

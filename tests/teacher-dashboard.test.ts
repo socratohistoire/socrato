@@ -19,7 +19,11 @@ import {
 import type { TeacherSupportCandidate } from "../lib/teacher-dashboard/index.ts";
 import { createActivitySummaryMessageKey } from "../lib/teacher-dashboard/message-view-store.ts";
 
+const sidebar = readFileSync("app/teacher/history-sidebar.tsx", "utf8");
+const rail = readFileSync("app/teacher/teacher-rail.tsx", "utf8");
 const viewSource = readFileSync("app/teacher/teacher-dashboard-view.tsx", "utf8");
+const historySource = readFileSync("app/teacher/history-overview.tsx", "utf8");
+const historyCss = readFileSync("app/teacher/history-overview.css", "utf8");
 const pageSource = readFileSync("app/teacher/page.tsx", "utf8");
 const cssSource = readFileSync("app/teacher/teacher-dashboard.css", "utf8");
 const scrollSource = readFileSync("app/teacher/scroll-region.tsx", "utf8");
@@ -49,7 +53,7 @@ test("rend l’en-tête contextuel et les deux cartes principales", () => {
   assert.match(viewSource, /title="Portrait des groupes"/);
   assert.match(viewSource, /title="Élèves prioritaires"/);
   assert.doesNotMatch(viewSource, /Suivi par groupe|groups-card|groups-table/);
-  assert.match(viewSource, /sidebar-create-action/);
+  assert.match(sidebar, /sidebar-create-action/);
   assert.match(viewSource, /activeActivity\.customTitle/);
   assert.doesNotMatch(viewSource, /ACTIVITÉ SÉLECTIONNÉE|ACTIVITÉ EN COURS/);
 });
@@ -87,7 +91,7 @@ test("présente une synthèse Socrato personnelle, validée et déterministe à 
   assert.doesNotMatch(viewSource, /<h2 id="socrato-observation-title">Socrato<\/h2>/);
   assert.match(viewSource, /className="socrato-observation-avatar"[^>]*width=\{80\}[^>]*height=\{80\}[^>]*alt=""[^>]*aria-hidden="true"/);
   assert.doesNotMatch(viewSource, /conseiller pédagogique|Recommandation de Socrato/);
-  assert.match(viewSource, /formatTeacherGreeting\(data\.teacher\.firstName\)/);
+  assert.match(viewSource, /formatTeacherGreeting\(data\.teacher\.firstName, greeting\)/);
   assert.match(viewSource, /Socrato prépare sa synthèse à mesure que les élèves terminent l’activité\./);
   assert.doesNotMatch(viewSource, /socrato-observation-list|SocratoObservationIcon/);
   assert.match(cssSource, /\.teacher-main-grid\{[^}]*grid-template-columns:minmax\(0,2fr\) minmax\(0,3fr\)[^}]*align-items:start[^}]*gap:22px/);
@@ -146,8 +150,8 @@ test("anime seulement la première consultation d’un message Socrato opaque", 
   assert.match(viewSource, /!hasCreatedActivity/);
   assert.match(viewSource, /hasCreatedActivity \? localPedagogicalSummaryProvider\.createSummary\(\{ activity: activeActivity \}\) : null/);
   assert.match(viewSource, /teacher-welcome-v1/);
-  assert.match(viewSource, /createActivitySummaryMessageKey\(activeActivity\.id, `\$\{activeActivity\.summaryVersion\}-\$\{synthesisThresholdVersion\}-manual-\$\{manualSummaryVersion\}`\)/);
-  assert.match(viewSource, /formatGlobalCompletionMessage\(activeActivity\)/);
+  assert.match(viewSource, /createActivitySummaryMessageKey\(activeActivity\.id, `hd-2-\$\{activeActivity\.summaryVersion\}-\$\{synthesisThresholdVersion\}-manual-\$\{manualSummaryVersion\}`\)/);
+  assert.match(viewSource, /advice\(activeActivity\)/);
   assert.match(viewSource, /lifecycleStatus === "suspended"[\s\S]*lifecycleStatus === "archived"/);
   assert.match(viewSource, /Bienvenue dans Socrato\.[\s\S]*Créer une activité/);
   assert.match(viewSource, /onFirstViewComplete=\{isInitialWelcome \? handleWelcomeMessageComplete : undefined\}/);
@@ -195,17 +199,14 @@ test("retire les surtitres et identifiants techniques du rendu enseignant", () =
   assert.doesNotMatch(viewSource, /failed_assessment|near_failure/);
 });
 
-test("structure le portrait avec observation, suggestion et défilement interne", () => {
-  assert.match(viewSource, /className="briefing-observation"/);
-  assert.match(viewSource, /className="briefing-suggestion"/);
-  assert.match(viewSource, /Suggestion de Socrato/);
-  assert.match(viewSource, /className="briefing-columns"[^>]*><span>Groupe et observation<\/span><span>Suggestion de Socrato<\/span><span>Participation<\/span>/);
-  assert.match(viewSource, /className="briefing-participation" role="img" aria-label=\{participationLabel\}/);
-  assert.match(viewSource, /className="participation-ring"/);
-  assert.doesNotMatch(viewSource, /briefing-observation"><h3>\{group\.name\}<\/h3><strong>Observation/);
-  assert.doesNotMatch(viewSource, /briefing-suggestion"><strong>Suggestion de Socrato/);
+test("présente une progression et les observations de groupe dans une région défilable", () => {
+  assert.match(viewSource, /<GroupProgress group=/);
+  assert.match(historySource, /group.observation/);
+  assert.match(historySource, /group.suggestion/);
+  assert.match(historySource, /<ProgressBar item=\{group\}/);
+  assert.match(historyCss, /portrait-scroll .scroll-region-viewport \{ max-height:22rem; overflow:auto/);
   assert.match(viewSource, /className=\{`portrait-scroll\$\{displayedGroupPortraits\.length > 7 \? " portrait-scroll--overflowing" : ""\}`\} label="Portrait des groupes, faire défiler pour voir les autres groupes" hint="Faire défiler pour voir les autres groupes ↓" hintInsideViewport showHintControl=\{displayedGroupPortraits\.length > 7\}/);
-  const portraitHeaderIndex = viewSource.indexOf('className="briefing-columns"');
+  const portraitHeaderIndex = viewSource.indexOf('id="global-portrait-title"');
   const portraitScrollIndex = viewSource.indexOf('<ScrollRegion className={`portrait-scroll');
   const portraitListIndex = viewSource.indexOf('className="briefing-list"');
   assert.ok(portraitHeaderIndex < portraitScrollIndex && portraitScrollIndex < portraitListIndex);
@@ -304,7 +305,7 @@ test("présente les élèves sans route inventée vers un portrait", () => {
   assert.match(viewSource, /student\.displayLabel/);
   assert.doesNotMatch(viewSource, /student\.reasonLabel/);
   assert.match(viewSource, /className="priority-pill">Priorité élevée</);
-  assert.match(viewSource, /className="priority-student-name">\{student\.displayLabel\}[\s\S]*className="priority-student-group">\{student\.groupLabel\}[\s\S]*className="priority-pill">Priorité élevée<\/span>[\s\S]*<StudentPortraitControl student=\{student\} \/>/);
+  assert.match(viewSource, /className="priority-student-name">\{student\.studentPortraitHref[\s\S]*href=\{student\.studentPortraitHref\}>\{student\.displayLabel\}[\s\S]*className="priority-student-group">\{student\.groupLabel\}[\s\S]*className="priority-pill">Priorité élevée<\/span>[\s\S]*<StudentPortraitControl student=\{student\} \/>/);
   assert.doesNotMatch(viewSource, /<(?:UnavailableAction|button|Link)[^>]*>\s*<span className="priority-pill">/);
   assert.match(viewSource, /<StudentPortraitControl student=\{student\} \/>/);
   assert.match(viewSource, /if \(student\.studentPortraitHref\) \{[\s\S]*<Link className="priority-detail-action teacher-details-action" href=\{student\.studentPortraitHref\} aria-label=\{accessibleLabel\}>Détails/);
@@ -337,7 +338,7 @@ test("attire une seule fois l’attention sur une carte prioritaire non vide", (
 
 test("sépare les en-têtes et emploie un sous-titre pédagogique naturel", () => {
   assert.equal((viewSource.match(/className="scroll-card-header"/g) ?? []).length, 2);
-  assert.match(viewSource, /Élèves nécessitant une intervention prioritaire/);
+  assert.match(viewSource, /Au moins deux éléments à retravailler dans cette activité/);
   assert.doesNotMatch(viewSource, /diagnostic défini|diagnostics? définitifs?/i);
   assert.match(cssSource, /\.scroll-card-header\{[^}]*border-bottom/);
 });
@@ -409,8 +410,8 @@ test("n’invente aucun seuil chiffré ni conversation dans les nouvelles donné
   assert.doesNotMatch(serialized, /\d+\s*%|conversation|transcript|messageHistory|studentResponse/i);
 });
 
-test("présente le portrait pleine largeur en quatre colonnes", () => {
-  assert.match(viewSource, /<span>Participation<\/span><span>Portrait détaillé<\/span>/);
+test("propose un accès au détail de chaque groupe", () => {
+  assert.ok(viewSource.includes("<GroupPortraitControl group={group}/>"));
   assert.match(viewSource, /if \(group\.groupDetailHref\) return <Link className="portrait-detail-action teacher-details-action" href=\{group\.groupDetailHref\}/);
   assert.match(viewSource, /<UnavailableAction className="portrait-detail-action teacher-details-action" accessibleLabel=\{`\$\{accessibleLabel\} — Fonction à venir`\}/);
   assert.equal(createLocalTeacherDashboardData().activities[0].groupPortraits[0].groupDetailHref, "/teacher/activities/activity-revision-01/groups/group-demo-401");
@@ -424,16 +425,16 @@ test("présente le portrait pleine largeur en quatre colonnes", () => {
 });
 
 test("présente une action de création compacte avant la liste Groupes", () => {
-  assert.match(viewSource, /<Link className=\{`sidebar-create-action[^\n]*href="\/teacher\/activities\/new" aria-label="Créer une activité"/);
-  assert.match(viewSource, /<svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">/);
-  assert.match(viewSource, /<span>Créer une activité<\/span>/);
-  assert.match(viewSource, /className="sidebar-create-divider"/);
+  assert.match(sidebar, /<Link className=\{`sidebar-create-action[^\n]*href=\{createHref\} aria-label="Créer une activité"/);
+  assert.match(sidebar, /<svg className="sidebar-create-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">/);
+  assert.match(sidebar, /<span>Créer une activité<\/span>/);
+  assert.match(sidebar, /className="sidebar-create-divider"/);
   assert.match(cssSource, /\.teacher-sidebar \.sidebar-create-action\{[^}]*width:100%[^}]*height:54px[^}]*min-height:54px[^}]*flex:0 0 auto[^}]*align-self:stretch[^}]*display:grid[^}]*grid-template-columns:36px minmax\(0,1fr\) 18px[^}]*border:2px solid var\(--teacher-gold\)[^}]*border-radius:16px[^}]*--nav-gold:/);
   assert.match(cssSource, /\.sidebar-create-icon\{[^}]*width:34px[^}]*height:34px/);
   assert.match(cssSource, /\.sidebar-create-arrow\{[^}]*width:18px[^}]*height:18px[^}]*border-radius:50%/);
-  assert.equal((viewSource.match(/href="\/teacher\/activities\/new"/g) ?? []).length, 1);
-  const groupsIndex = viewSource.indexOf("<TeacherGroupsDisclosure");
-  const createIndex = viewSource.indexOf("sidebar-create-action");
+  assert.equal((sidebar.match(/createHref = "\/teacher\/activities\/new"/g) ?? []).length, 1);
+  const groupsIndex = sidebar.indexOf("<TeacherGroupsDisclosure");
+  const createIndex = sidebar.indexOf("sidebar-create-action");
   assert.ok(createIndex >= 0 && createIndex < groupsIndex);
   assert.doesNotMatch(viewSource, /context-create-action|context-create-icon|context-create-arrow/);
   assert.doesNotMatch(cssSource, /context-create-action|context-create-icon|context-create-arrow|teacher-create-area/);
@@ -449,10 +450,10 @@ test("n’affiche aucun faux lien d’ajout de groupe", () => {
 
 test("présente la navigation minimale sans inventer de destinations", () => {
   assert.doesNotMatch(viewSource, /href="#"/);
-  assert.match(viewSource, /<nav aria-label="Navigation principale">/);
-  assert.match(viewSource, /<TeacherGroupsDisclosure groups=\{sidebarGroups\} \/>/);
-  assert.match(viewSource, /<span>Créer une activité<\/span>/);
-  assert.match(viewSource, /aria-label="Navigation principale"/);
+  assert.match(rail, /<nav aria-label="Navigation principale">/);
+  assert.match(sidebar, /<TeacherGroupsDisclosure groups=\{groups\} active=\{section === "groups"\} \/>/);
+  assert.match(sidebar, /<span>Créer une activité<\/span>/);
+  assert.match(rail, /aria-label="Navigation principale"/);
 });
 
 test("ouvre et ferme le sous-menu Groupes avec une divulgation accessible", () => {
@@ -529,7 +530,7 @@ test("exclut les priorités moyennes et les élèves seulement à surveiller", (
 });
 
 test("préserve l’état vide professionnel", () => {
-  assert.match(viewSource, /Aucun élève prioritaire pour le moment/);
+  assert.ok(viewSource.includes("displayedPriorityStudents.length > 0 && <section"));
   const empty = createTeacherDashboardViewModel({ ...createLocalTeacherDashboardData(), activities: [{ ...createLocalTeacherDashboardData().activities[0], highPriorityStudents: [] }], selectedActivityId: createLocalTeacherDashboardData().activities[0].id });
   assert.deepEqual(empty.highPriorityStudents, []);
 });
@@ -554,6 +555,8 @@ test("n’ajoute aucun appel IA externe et sépare les sources locale et serveur
     "lib/teacher-dashboard/presentation.ts",
     "app/teacher/page.tsx",
     "app/teacher/teacher-dashboard-view.tsx",
+    "app/teacher/history-overview.tsx",
+    "lib/teacher-dashboard/overview.ts",
   ].map((path) => readFileSync(path, "utf8")).join("\n");
   assert.doesNotMatch(sources, /fetch\(|https?:|OpenAI|SpeechSDK|sessionStorage|indexedDB|console\./);
   assert.match(viewSource, /repository\.listPublishedActivities\(\)/);
@@ -562,7 +565,7 @@ test("n’ajoute aucun appel IA externe et sépare les sources locale et serveur
   assert.match(viewSource, /activity\.targetedGroupIds\.some\(\(id\) => storedGroupIds\.has\(id\)\)/);
   assert.match(viewSource, /createLocalTeacherActivitySummaries\(relevantLocalActivities, usesStoredTeacherWorkspace \? storedGroupOverviews : data\.allGroups/);
   assert.match(viewSource, /usesStoredTeacherWorkspace \? storedTeacherActivities : \[\.\.\.localActivitySummaries, \.\.\.data\.activities\]/);
-  assert.match(viewSource, /if \(dataLoading \|\| !selectedActivityId\) return/);
+  assert.ok(viewSource.includes("const selectedActivityId = requestedId"));
 });
 
 test("le modèle enseignant ne contient aucune conversation complète", () => {
@@ -579,7 +582,8 @@ test("utilise une palette enseignante sémantique distincte en clair et sombre",
   assert.match(cssSource, /--teacher-bg:#211b20/);
   assert.match(cssSource, /--teacher-sidebar:#241020/);
   assert.doesNotMatch(cssSource, /--teacher-bg:#001|--teacher-sidebar:#001/);
-  assert.equal((viewSource.match(/className="teacher-card /g) ?? []).length, 3);
+  assert.ok(historySource.includes('className="teacher-card hd-history"'));
+  assert.match(historyCss, /data-theme="dark".*hd-dashboard/);
   assert.match(viewSource, /className=\{`teacher-card support-card/);
   assert.match(cssSource, /--teacher-analysis-card-border:#b9a79f/);
   assert.match(cssSource, /--teacher-analysis-card-shadow:0 8px 28px #39182f0a,inset 0 0 0 1px #6f315f0a/);
@@ -588,24 +592,23 @@ test("utilise une palette enseignante sémantique distincte en clair et sombre",
 });
 
 test("préserve les cibles, le focus et une hiérarchie accessible", () => {
-  assert.match(viewSource, /<h1 className="teacher-activity-title" id="teacher-dashboard-title">\{showConfigurationWelcome \? "Aucune activité en cours" : activeActivity\.customTitle\}<\/h1>/);
+  assert.match(viewSource, /<h1 className="teacher-activity-title".*Tableau de bord/);
   assert.match(viewSource, /aria-labelledby="global-portrait-title"/);
   assert.match(viewSource, /aria-labelledby="support-title"/);
   assert.doesNotMatch(viewSource, /aria-labelledby="groups-title"/);
   assert.match(cssSource, /\.teacher-dashboard \.teacher-details-action\{height:44px/);
   assert.match(cssSource, /\.teacher-dashboard \.theme-switch button\{[^}]*width:36px[^}]*height:36px/);
   assert.match(cssSource, /:focus-visible/);
-  assert.match(viewSource, /aria-label=\{activityPickerAccessibleLabel\}/);
+  assert.ok(historySource.includes('aria-label="Message de Socrato"'));
+  assert.doesNotMatch(historySource, /Le bilan de Socrato|hd-stats|hd-stat /);
+  assert.match(historySource, /<h2>\{greeting\}<\/h2><p>\{message\}<\/p>/);
   assert.match(viewSource, /disabled aria-disabled="true"/);
 });
 
 test("adapte les cartes de groupes et la grille prioritaire aux petits écrans", () => {
   assert.match(cssSource, /\.portrait-card\{container:group-portrait \/ inline-size\}/);
-  assert.match(cssSource, /@container group-portrait \(max-width:35rem\)[\s\S]*\.briefing-columns\{display:none\}[\s\S]*\.briefing-item\{grid-template-columns:minmax\(0,1fr\) 6\.5rem/);
-  assert.match(cssSource, /\.briefing-participation\{grid-column:2;grid-row:1/);
-  assert.match(cssSource, /\.portrait-detail-action\{grid-column:2;grid-row:2/);
-  assert.match(cssSource, /@container group-portrait \(max-width:19rem\)[\s\S]*\.briefing-participation,\.portrait-detail-action\{grid-column:1;grid-row:auto/);
-  assert.match(viewSource, /briefing-inline-label">Suggestion de Socrato[\s\S]*briefing-inline-label">Participation/);
+  assert.match(historyCss, /@container workspace .*680px[\s\S]*teacher-main-grid/);
+  assert.match(historyCss, /@container assignments .*480px[\s\S]*hd-row .hd-progress/);
   assert.match(cssSource, /@media\(max-width:1100px\)[\s\S]*\.priority-list\{grid-template-columns:1fr\}/);
   assert.match(cssSource, /@media\(max-width:620px\)[\s\S]*\.priority-list\{grid-template-columns:1fr\}/);
   assert.match(cssSource, /min-width:0/);
@@ -649,36 +652,59 @@ test("supprime entièrement l’ancienne rangée supérieure", () => {
   assert.doesNotMatch(cssSource, /grid-template-areas:[^}]*create/);
 });
 
-test("le logo Socrato ramène au tableau de bord sans bouton en double dans les barres latérales enseignantes", () => {
-  const sidebars = [
-    ["app/teacher/activities/[activityId]/groups/[groupId]/students/[studentId]/teacher-student-detail-view.tsx", 'href={data.teacherReturnHref}'],
-    ["app/teacher/activities/[activityId]/groups/[groupId]/teacher-group-detail-view.tsx", 'href={displayData.returnHref}'],
-    ["app/teacher/activities/intellectual-operations/page.tsx", 'href="/teacher"'],
-    ["app/teacher/activities/new/teacher-activity-creator-view.tsx", 'href="/teacher"'],
-    ["app/teacher/activities/section-c/page.tsx", 'href="/teacher"'],
-    ["app/teacher/groups/[groupId]/students/[studentId]/page.tsx", 'href="/teacher"'],
-    ["app/teacher/teacher-dashboard-view.tsx", 'href="/teacher"'],
-  ] as const;
-  for (const [path, href] of sidebars) {
-    const source = readFileSync(path, "utf8");
-    const brand = source.match(/<Link [^>]*className="(?:teacher|creator|operation-learning)-brand"[^>]*>/)?.[0] ?? "";
-    assert.ok(brand.includes(href), path);
-    assert.match(brand, /aria-label="Socrato – Retour au tableau de bord"/, path);
+test("partage la navigation et conserve le retour contextuel par le logo", () => {
+  for (const path of [
+    "activities/[activityId]/groups/[groupId]/students/[studentId]/teacher-student-detail-view.tsx",
+    "activities/[activityId]/groups/[groupId]/teacher-group-detail-view.tsx",
+    "groups/[groupId]/students/[studentId]/page.tsx",
+    "teacher-dashboard-view.tsx", "history-workspace.tsx",
+  ]) {
+    const source = readFileSync("app/teacher/" + path, "utf8");
+    assert.match(source, /<HistorySidebar /, path);
     assert.doesNotMatch(source, />Tableau de bord[ <]/, path);
-    const menu = source.match(/<nav aria-label="Navigation principale">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-    assert.match(menu, /^\s*<Link [\s\S]*?Créer une activité[\s\S]*?<\/Link>\s*(?:<TeacherGroupsDisclosure|<Link href="\/teacher#groupes")/, path);
   }
+  for (const path of ["activities/new", "activities/intellectual-operations", "activities/section-c", "anecdotes", "groups/[groupId]/codes"]) {
+    assert.match(readFileSync("app/teacher/" + path + "/page.tsx", "utf8"), /<HistoryWorkspace /, path);
+  }
+  assert.match(sidebar, /home = "\/teacher"/);
+  assert.match(sidebar, /className="teacher-brand" href=\{home\} aria-label="Socrato – Retour au tableau de bord"/);
+  assert.match(sidebar, /<TeacherRail [^>]+>\s*<Link [\s\S]*?Créer une activité[\s\S]*?<\/Link>\s*<TeacherGroupsDisclosure/);
+  assert.doesNotMatch(sidebar, /href="\/francais"/);
+});
+
+test("aligne le menu partagé sur le début des choix de création, y compris sur petit écran", () => {
+  const style = readFileSync("app/teacher/teacher-rail.css", "utf8");
+  const picker = readFileSync("app/teacher/activities/new/individual-creator.css", "utf8");
+  assert.match(style, /\.teacher-sidebar\.teacher-rail \{[^}]*gap: var\(--rail-top-gap\)/);
+  assert.match(style, /\.teacher-rail \.rail-header \{[^}]*min-height: var\(--rail-header-height\)/);
+  assert.doesNotMatch(style, /\.rail-header\s*\{[^}]*border-bottom/);
+  assert.match(picker, /\.ind-banner\s*\{[^}]*min-height:\s*var\(--rail-header-height\)/);
+  assert.match(picker, /padding-block:\s*var\(--rail-top-gap/);
+  assert.doesNotMatch(historyCss + picker, /\.teacher-rail\b/);
+});
+
+test("garde les libellés visibles sur Chromebook et réserve tout l’écran aux présentations", () => {
+  const french = readFileSync("app/francais/teacher.tsx", "utf8");
+  const style = readFileSync("app/teacher/teacher-rail.css", "utf8");
+  assert.doesNotMatch(rail + style, /rail-toggle|data-compact|Réduire le menu|Développer le menu/);
+  assert.match(rail, /aria-expanded=\{mobileOpen\}/);
+  assert.match(style, /\.rail-mobile-menu \{\s*display: none/);
+  assert.match(style, /@media \(max-width: 860px\)[\s\S]*\.rail-mobile-menu \{ display: grid/);
+  assert.match(french, /!classroomMode && \(\s*<TeacherRail/);
+  assert.match(style, /position: sticky/);
+  assert.match(style, /anecdote-preview,.ind-preview\)\[open\].+teacher-rail.*display: none/);
+  assert.doesNotMatch(readFileSync("app/teacher/anecdotes/anecdotes.tsx", "utf8"), /← Espace enseignant/);
 });
 
 test("centre un en-tête contextuel compact et responsive", () => {
   assert.match(viewSource, /className="teacher-context-header"/);
   assert.doesNotMatch(viewSource, /teacher-context-eyebrow|teacher-context-badge|ACTIVITÉ SÉLECTIONNÉE|ACTIVITÉ EN COURS/);
-  assert.match(viewSource, /className="teacher-context-date"/);
-  assert.match(viewSource, /className="teacher-context-meta"/);
+  assert.match(historySource, /date\(a\)/);
+  assert.doesNotMatch(viewSource, /className="teacher-context-meta"/);
   assert.doesNotMatch(viewSource, /teacher-completion-row|teacher-completion-progress/);
-  const brandIndex = viewSource.indexOf('className="teacher-brand"');
-  const sidebarCreateIndex = viewSource.indexOf("sidebar-create-action");
-  const navIndex = viewSource.indexOf('<nav aria-label="Navigation principale">');
+  const brandIndex = sidebar.indexOf('className="teacher-brand"');
+  const sidebarCreateIndex = sidebar.indexOf("sidebar-create-action");
+  const navIndex = sidebar.indexOf("<TeacherRail ");
   const contextMainIndex = viewSource.indexOf('className="teacher-context-main"');
   const themeAreaIndex = viewSource.indexOf('className="teacher-theme-area"');
   assert.ok(brandIndex < navIndex && navIndex < sidebarCreateIndex);
@@ -687,7 +713,7 @@ test("centre un en-tête contextuel compact et responsive", () => {
   assert.match(cssSource, /\.teacher-context-header\{grid-row:1[^}]*display:grid[^}]*grid-template-columns:minmax\(0,1fr\)[^}]*margin:0 calc\(-1 \* clamp\(18px,4vw,56px\)\)[^}]*padding:25px clamp\(18px,4vw,56px\) 24px[^}]*border-bottom:1px solid[^}]*radial-gradient/);
   assert.match(cssSource, /\.teacher-dashboard\{[^}]*--teacher-shell-row-gap:30px[^}]*grid-template-columns:250px minmax\(0,1fr\)[^}]*grid-template-rows:auto minmax\(0,1fr\)[^}]*row-gap:var\(--teacher-shell-row-gap\)/);
   assert.match(cssSource, /\.teacher-sidebar\{grid-column:1;grid-row:1\/3[^}]*padding:0 20px 28px[^}]*display:grid[^}]*grid-template-rows:subgrid/);
-  assert.match(viewSource, /className="teacher-brand-lockup"[\s\S]*className="teacher-brand-symbol"[\s\S]*className="socrato-brand-logo"[^>]*src="\/logos\/socrato-logo-blanc-recadre\.png"[^>]*width=\{486\}[^>]*height=\{696\}[^>]*alt="Logo Socrato"[\s\S]*className="teacher-brand-name">SOCRATO[\s\S]*className="teacher-brand-subtitle">Espace enseignant/);
+  assert.match(sidebar, /className="teacher-brand-lockup"[\s\S]*className="teacher-brand-symbol"[\s\S]*className="socrato-brand-logo"[^>]*src="\/logos\/socrato-logo-blanc-recadre\.png"[^>]*width=\{486\}[^>]*height=\{696\}[^>]*alt="Logo Socrato"[\s\S]*className="teacher-brand-name">SOCRATO[\s\S]*className="teacher-brand-subtitle">Espace enseignant/);
   assert.match(cssSource, /\.teacher-brand\{grid-column:1;grid-row:1;min-width:0;min-height:0;contain:none[^}]*align-items:center[^}]*justify-content:center[^}]*text-align:left\}/);
   assert.match(cssSource, /\.teacher-brand-lockup\{min-width:0;height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;align-content:initial;gap:8px;padding-top:0\}/);
   assert.match(cssSource, /\.teacher-brand-symbol,\.teacher-brand-copy\{flex:0 0 auto;margin:0\}/);
@@ -707,7 +733,7 @@ test("centre un en-tête contextuel compact et responsive", () => {
   assert.match(cssSource, /\.teacher-content\{grid-column:2;grid-row:1\/3[^}]*display:grid[^}]*grid-template-rows:subgrid/);
   assert.match(cssSource, /\.teacher-dashboard-body\{grid-row:2;min-width:0;display:grid;gap:28px;padding-bottom:48px\}/);
   assert.match(viewSource, /className="socrato-observation-card" aria-label="Accueil de Socrato"/);
-  assert.match(viewSource, /<span>Créer une activité<\/span>/);
+  assert.match(sidebar, /<span>Créer une activité<\/span>/);
   assert.match(groupsMenuSource, /<span>Groupes<\/span>/);
   assert.doesNotMatch(cssSource, /\.teacher-sidebar nav\{[^}]*(?:position:absolute|translateY|margin:-|(?:width|inline-size):(?:fit-content|min-content|max-content)|align-self:(?:start|center|end))/);
   assert.match(cssSource, /@media \(max-width:980px\)[\s\S]*\.teacher-sidebar\{grid-column:1;grid-row:auto[^}]*display:flex[^}]*flex-direction:column[^}]*flex-wrap:nowrap[^}]*align-items:stretch/);
@@ -735,19 +761,16 @@ test("centre un en-tête contextuel compact et responsive", () => {
   assert.match(cssSource, /\.activity-picker\{[^}]*width:max-content/);
   assert.match(cssSource, /\.activity-picker-control\{[^}]*display:inline-flex/);
   assert.match(cssSource, /\.activity-picker select\{[^}]*field-sizing:content[^}]*display:inline-flex[^}]*width:max-content[^}]*min-height:32px[^}]*border:1px solid[^}]*padding:5px 29px 5px 11px[^}]*font-size:\.66rem[^}]*text-overflow:clip[^}]*box-shadow:none[^}]*white-space:nowrap/);
-  assert.match(viewSource, /className="activity-picker-control"[\s\S]*<svg viewBox="0 0 12 12"/);
+  assert.ok(historySource.includes('aria-controls={filtersId}'));
   assert.doesNotMatch(cssSource, /\.activity-picker-control svg\{[^}]*margin-left:auto/);
   assert.doesNotMatch(cssSource, /overflow-x:auto/);
 });
 
 test("présente un tableau de bord contextuel par activité sélectionnée", () => {
-  assert.match(viewSource, /Changer d’activité/);
-  assert.doesNotMatch(viewSource, /Changer d’activité de révision/);
-  assert.doesNotMatch(viewSource, /Changer d’activité d’enrichissement/);
-  assert.match(viewSource, /<option value="" disabled>\{activityPickerAccessibleLabel\}<\/option>/);
-  assert.match(viewSource, /activities\.map\(\(activity\) => <option key=\{activity\.id\} value=\{activity\.id\}>\{activity\.customTitle\}/);
-  assert.match(viewSource, /<select id="teacher-activity-picker" value="" onChange=\{\(event\) => setSelectedActivityId\(event\.target\.value\)\}/);
-  assert.doesNotMatch(viewSource, /<select id="teacher-activity-picker" value=\{selectedActivityId/);
+  assert.ok(historySource.includes("activityLink(a.id, demo)"));
+  assert.ok(historySource.includes("href={g.groupDetailHref}"));
+  assert.ok(historySource.includes("href={studentLink(pupil,a)}"));
+  assert.ok(viewSource.includes("<ActivityDetails activity={activeActivity}"));
   assert.match(viewSource, /title="Portrait des groupes"/);
   assert.match(viewSource, /title="Élèves prioritaires"/);
   assert.doesNotMatch(viewSource, /Suivi par groupe/);
@@ -756,7 +779,7 @@ test("présente un tableau de bord contextuel par activité sélectionnée", () 
   assert.doesNotMatch(viewSource, /Voici un aperçu de votre semaine/);
   assert.doesNotMatch(viewSource, /Ajouter un groupe/);
   assert.match(viewSource, /className="teacher-context-header"/);
-  assert.match(viewSource, /window\.history\.replaceState/);
+  assert.doesNotMatch(viewSource, /window\.history\.replaceState/);
   assert.match(viewSource, /activities\.find\(\(activity\) => activity\.id === selectedActivityId\) \?\? activities\[0\] \?\? data\.selectedActivity/);
   assert.match(pageSource, /const requestedActivity = resolvedSearchParams\.activity/);
   assert.match(pageSource, /selectedActivityId: selectedActivityId \?\? data\.selectedActivityId/);
@@ -764,26 +787,32 @@ test("présente un tableau de bord contextuel par activité sélectionnée", () 
   assert.notEqual(unknownActivity.selectedActivity.id, "unknown");
   assert.match(viewSource, /<ThemeToggle \/>/);
   assert.doesNotMatch(viewSource, /className="theme-switch"/);
-  assert.match(viewSource, /className="activity-picker"/);
+  assert.doesNotMatch(viewSource, /className="activity-picker"/);
 });
 
 test("présente toutes les activités de la plus récente à la plus ancienne", () => {
-  assert.match(viewSource, /id="all-activities-title">Toutes les activités/);
+  assert.match(historySource, /Activités de groupe[\s\S]*Assignations individuelles/);
   assert.match(viewSource, /activitiesByPublication/);
   assert.match(viewSource, /right\.publishedAt\.localeCompare\(left\.publishedAt\)/);
-  assert.match(viewSource, /setSelectedActivityId\(activity\.id\)/);
-  assert.match(viewSource, /Résultats disponibles/);
-  assert.match(viewSource, /Résultats partiels/);
-  assert.match(viewSource, /En attente de résultats/);
-  assert.match(cssSource, /\.all-activities-card li button\{[^}]*grid-template-columns/);
-  assert.match(viewSource, /Suspendre l’activité/);
-  assert.match(viewSource, /Réactiver l’activité/);
-  assert.match(viewSource, />Archiver<\/button>/);
+  assert.match(historySource, /splitAssignments\(activities\)/);
+  assert.match(historySource, /<AssignmentCard .*activities=\{lists.groups\} title="Activités de groupe"/);
+  assert.match(historySource, /<AssignmentCard .*activities=\{lists.individual\} title="Assignations individuelles"/);
+  assert.doesNotMatch(sidebar, /Progression des élèves|vue=progression/);
+  assert.match(historySource, /const filtersId = useId\(\)/);
+  assert.match(historySource, /id=\{filtersId\} hidden=\{!filtersOpen\}/);
+  assert.match(historyCss, /hd-assignments[^{]*\{[^}]*minmax\(0,3fr\) minmax\(0,2fr\)/);
+  assert.match(historyCss, /@container workspace .*680px[\s\S]*hd-assignments \{ grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(historySource, /<ProgressBar item=\{a\} small/);
+  assert.ok(historySource.includes("pupil.name"));
+  assert.match(historySource, /Filtres/);
+  assert.match(historySource, /Suspendre l’activité/);
+  assert.match(historySource, /Réactiver l’activité/);
+  assert.match(historySource, />Archiver<\/button>/);
   assert.match(viewSource, /\.setPublishedActivityStatus\(activityId, status\)/);
   assert.match(viewSource, /const isLocalActivity = !usesStoredTeacherWorkspace && activity\.id\.startsWith\("activity-local-"\)/);
-  assert.match(cssSource, /\.all-activities-status--suspended/);
-  assert.match(cssSource, /\.all-activities-status--archived/);
-  assert.match(cssSource, /@media\(max-width:620px\)[\s\S]*\.all-activities-card li button\{grid-template-columns:1fr auto/);
+  assert.match(historySource, /suspended: "Suspendue"/);
+  assert.match(historySource, /archived: "Archivée"/);
+  assert.match(historyCss, /@container workspace .*900px/);
 });
 
 test("présente le brouillon avec les actions continuer et supprimer", () => {
@@ -807,29 +836,22 @@ test("prépare les futurs champs de groupe sans surcharger l’aperçu", () => {
 });
 
 test("simplifie l’en-tête compact sans progression globale", () => {
-  const titleIndex = viewSource.indexOf('className="teacher-title-theme-row"');
-  const dateIndex = viewSource.indexOf('className="teacher-context-date"');
-  const pickerIndex = viewSource.indexOf('className="activity-picker"');
-  assert.ok(titleIndex < dateIndex && dateIndex < pickerIndex);
-  assert.match(viewSource, /className="teacher-context-meta"[\s\S]*Publiée le[\s\S]*className="activity-picker"/);
-  assert.match(viewSource, /<option value="" disabled>\{activityPickerAccessibleLabel\}<\/option>/);
+  assert.doesNotMatch(viewSource, /activity-picker|teacher-context-date/);
+  assert.match(historySource, /className="hd-activity" href=\{href\}[\s\S]*date\(a\)/);
   assert.doesNotMatch(viewSource, /teacher-completion-row|teacher-completion-progress|role="progressbar"/);
   assert.doesNotMatch(cssSource, /teacher-completion-row|teacher-completion-progress|teacher-context-type/);
   assert.match(cssSource, /\.teacher-context-meta\{[^}]*display:flex[^}]*flex-direction:column[^}]*align-items:center[^}]*justify-content:center/);
 });
 
-test("affiche une participation explicite, accessible et bornée pour chaque portrait", () => {
+test("affiche un taux de complétion et les trois états pour chaque portrait", () => {
   const types = readFileSync("lib/teacher-dashboard/types.ts", "utf8");
   const portraits = createLocalTeacherDashboardData().activities.flatMap((activity) => activity.groupPortraits);
   assert.match(types, /TeacherGroupBriefing[\s\S]*completedStudentCount: number;[\s\S]*targetedStudentCount: number;/);
   assert.deepEqual(portraits.slice(0, 4).map(({ completedStudentCount, targetedStudentCount }) => [completedStudentCount, targetedStudentCount]), [[21, 24], [18, 23], [24, 25], [17, 22]]);
   assert.ok(portraits.every(({ completedStudentCount, targetedStudentCount }) => completedStudentCount >= 0 && completedStudentCount <= targetedStudentCount));
-  assert.match(viewSource, /Math\.min\(100, Math\.max\(0, Math\.round\(\(value \/ total\) \* 100\)\)\)/);
-  assert.match(viewSource, /group\.targetedStudentCount === 0 \? "Aucune participation disponible"/);
-  assert.match(viewSource, /`\$\{group\.completedStudentCount\} élèves sur \$\{group\.targetedStudentCount\} ont terminé l’activité, soit \$\{participationPercentage\} %\.`/);
-  assert.match(viewSource, /<strong>\{group\.targetedStudentCount === 0 \? "—" : `\$\{participationPercentage\} %`\}<\/strong>/);
-  assert.match(viewSource, /`\$\{group\.completedStudentCount\} sur \$\{group\.targetedStudentCount\}`/);
-  assert.match(cssSource, /\.teacher-main-grid\{[^}]*grid-template-columns:minmax\(0,2fr\) minmax\(0,3fr\)[^}]*gap:22px/);
-  assert.match(cssSource, /\.briefing-columns,\.briefing-item\{[^}]*grid-template-columns:minmax\(140px,1\.6fr\) minmax\(130px,1\.45fr\) minmax\(80px,110px\) minmax\(80px,110px\)/);
-  assert.match(cssSource, /\.participation-ring\{[^}]*width:62px[^}]*height:62px[^}]*conic-gradient/);
+  assert.match(historySource, /Aucun destinataire actif/);
+  assert.match(historySource, /hd-progress-label.*percent.*done.*total/);
+  assert.match(historySource, /hd-key.*done.*ongoing.*waiting/);
+  assert.match(historyCss, /hd-meter i:first-child/);
+  assert.match(historyCss, /hd-meter i\+i/);
 });

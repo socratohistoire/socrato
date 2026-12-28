@@ -1,7 +1,7 @@
-import { partHint } from "../pedagogical-reference/section-a/index.ts";
+import { partHint, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import { validReview } from "./section-a-state.ts";
 import { createPedagogicalFeedback } from "./feedback.ts";
-import { explicitHelpRequestKind } from "./help-request.ts";
+import { explicitHelpRequestKind, sectionAHelpRequestKind, sectionCHelpRequestKind } from "./help-request.ts";
 import type { PedagogicalClock, ResponseAnalyzer, SummaryProducer, WorkbookReferenceProvider } from "./ports.ts";
 import { produceLocalStructuredSummary } from "./summary.ts";
 import type {
@@ -244,7 +244,9 @@ export async function submitStudentResponse(
   };
   let analysis: StructuredResponseAnalysis;
   let analysisUnavailable = false;
-  const explicitHelpRequest = explicitHelpRequestKind(content);
+  const explicitHelpRequest = question.writingMethod === "ARP" ? sectionCHelpRequestKind(content)
+    : !question.writingMethod && sectionAGuide(question.id)
+    ? sectionAHelpRequestKind(content) : explicitHelpRequestKind(content);
   try {
     analysis = explicitHelpRequest ? neutralAnalysis() : validateStructuredAnalysis(await analyzer.analyze(response, question), question);
   } catch {

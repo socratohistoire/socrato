@@ -88,5 +88,5 @@ test("le brouillon partagé garde la correction unique et restaure les anciens b
 
 test("l’activité apparaît dans le catalogue et est accessible en aperçu et pour une assignation", () => {
   assert.equal(getSectionBActivity("section-b:boers")?.periodId, "1896-1945");
-  for (const path of ["app/activites/boers-partie-b/page.tsx", "app/teacher/activities/boers-partie-b/page.tsx", "app/eleve/activite/[activityId]/page.tsx"]) assert.match(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"), /BoersPartieB/);
+  for (const path of ["app/activites/boers-partie-b/page.tsx", "app/teacher/activities/boers-partie-b/page.tsx", "app/components/section-b-session.tsx"]) assert.match(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"), /BoersPartieB/);
 });

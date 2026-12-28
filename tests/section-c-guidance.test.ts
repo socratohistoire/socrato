@@ -24,6 +24,22 @@ for (const q of PEDAGOGICAL_QUESTION_CATALOG.filter(q=>q.format==="development-1
     const response={sessionId:"test",activityId:"test",questionId:d.id,notionId:d.notionId,primaryOperationId:d.primaryOperationId,operationIds:d.operationIds,historicalKnowledgeIds:d.historicalKnowledgeIds,documentIds:d.documentIds,attemptNumber:1,hintLevel:0 as const,content};
     const check=()=>reviewWriting({substantive:true,axes},response,d,()=>false);
     assert.equal(check().pedagogicalOutcome,"satisfactory");
+    assert.equal(check().sectionCScore?.total,8);
+    const original= response.content;
+    response.content=axes.map(a=>[a.reason.quote,a.affirmation.quote,a.evidence.quote].join(" ")).join("\n");
+    assert.equal(check().sectionCScore?.total,8);
+    if (plan.every((axis,i)=> !axis.preuvesPossibles.some(p=>p.document===axes[1-i].document))) {
+      const inverted=()=>reviewWriting({substantive:true,axes:[...axes].reverse()},response,d,()=>false);
+      assert.equal(inverted().sectionCScore?.total,8);
+      assert.equal(inverted().arpAnalysis![0].affirmation.quote,axes[0].affirmation.quote);
+      const saved=axes[0].evidence;
+      axes[0].evidence=axes[1].evidence;
+      axes[1].evidence=saved;
+      assert.notEqual(inverted().sectionCScore?.total,8);
+      axes[1].evidence=axes[0].evidence;
+      axes[0].evidence=saved;
+    }
+    response.content=original;
     axes[0].evidence.controle="equivalent";
     assert.equal(check().pedagogicalOutcome,"satisfactory");
     axes[0].evidence.status="incorrect";

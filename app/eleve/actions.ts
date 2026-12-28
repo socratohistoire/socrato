@@ -24,7 +24,7 @@ export async function leaveStudentSpace(): Promise<void> {
     await getStudentAccessRuntime().sessions.revokeByToken(token);
   }
 
-  cookieStore.delete(STUDENT_SESSION_COOKIE);
+  cookieStore.delete({ name: STUDENT_SESSION_COOKIE, path: "/eleve" });
   redirect("/eleve");
 }
 

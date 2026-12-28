@@ -31,10 +31,9 @@ test("les neuf questions ouvertes transmettent leurs critères et indices au cor
   assert.equal(migrationsRequiredDocuments("question:politique-nationale:document-interpretation-001"), undefined);
 });
 
-test("les documents de contexte et distracteurs restent visibles sans devenir tous des preuves obligatoires", () => {
+test("les renseignements utiles sont conservés sans le texte intrus", () => {
   const q = definition("short-answer-002");
-  assert.equal(q.documentIds.length, 2);
-  assert.ok(q.documentIds.includes("MIG-T-005"));
+  assert.deepEqual(q.documentIds, ["MIG-T-003"]);
   assert.deepEqual(q.requiredDocumentIds, ["MIG-T-003"]);
   assert.deepEqual(definition("short-answer-006").requiredDocumentIds, []);
   assert.equal(definition("short-answer-006").documentIds.length, 2);

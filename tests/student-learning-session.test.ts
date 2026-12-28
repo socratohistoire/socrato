@@ -29,7 +29,7 @@ test("réaffiche le bilan lorsqu’une activité terminée est rouverte", () => 
 
 test("intègre le bouton du bilan dans la dernière intervention de Socrato", () => {
   assert.match(viewSource, /className="message message-socrato local-session-summary"/);
-  assert.match(viewSource, /<strong>Socrato<\/strong><h3>/);
+  assert.match(viewSource, /!compact && <strong>Socrato<\/strong>\}\s*<h3>/);
   assert.match(viewSource, /Consulter mon bilan<\/Link>/);
   assert.match(viewSource, /region\.scrollTo\(\{ top: region\.scrollHeight/);
   assert.doesNotMatch(viewSource, /<div className="session-completion-footer"><SessionCompletionLink/);
@@ -206,7 +206,7 @@ test("rend la zone de réponse compacte dans un encadré intégré", () => {
   assert.match(viewSource, /textarea\.style\.height = compact \? "0px" : "auto"/);
   assert.match(viewSource, /Math\.min\(Math\.max\(textarea\.scrollHeight, minimumHeight\), maximumHeight\)/);
   assert.match(viewSource, /textarea\.style\.overflowY = textarea\.scrollHeight > \(conversationEnlarged \? textarea\.clientHeight : maximumHeight\) \? "auto" : "hidden"/);
-  assert.match(viewSource, /rows=\{3\}/);
+  assert.match(viewSource, /rows=\{hasWrittenAnswer \? 1 : 3\}/);
   assert.match(cssSource, /\.response-composer-shell:focus-within \{[^}]*border-color:var\(--gold\)[^}]*box-shadow:/);
   assert.match(cssSource, /\.learning-session \.response-composer textarea:focus,\.learning-session \.response-composer textarea:focus-visible \{ border:0; outline:0; box-shadow:none; \}/);
 });
@@ -265,7 +265,7 @@ test("retire le bouton d’indice de toutes les questions", () => {
 test("conserve la question à gauche et compacte la ligne du temps dans le volet documentaire", () => {
   assert.doesNotMatch(viewSource, /session-layout--timeline-development|conversation--timeline-dock|Afficher la conversation/);
   assert.match(viewSource, /const useStackedDocuments = questionDocuments\.length > 0/);
-  assert.match(viewSource, /<DocumentContent document=\{document\} highlightScope=\{highlightScope\} compact onExpand=\{button => expandStackedDocument\(document\.id, button\)\} \/>/);
+  assert.match(viewSource, /<DocumentContent document=\{document\} highlightScope=\{highlightScope\} compact imageOnLeft=\{fitAll\} onExpand=\{button => expandStackedDocument\(document\.id, button\)\} \/>/);
   assert.match(viewSource, /<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} expanded imageZoom=\{imageZoom\} onImageZoomChange=\{setImageZoom\} \/>/);
 });
 
@@ -289,7 +289,7 @@ test("affiche uniquement l’opération principale explicitement définie près 
 
 test("place le numéro et l’opération dans la carte de question", () => {
   assert.match(viewSource, /<div[^\n]*className=\{`session-layout\$\{isInteractive \? " session-layout--timeline" : ""\}[\s\S]*session-layout--choice-no-documents/);
-  assert.match(viewSource, /<section className="question-pane" aria-labelledby="question-section-title">\s*<div className="question-module">\s*<div className=\{`question-card\$\{isShortAnswerWithoutDocuments[\s\S]*?<div className="question-card-meta">/);
+  assert.match(viewSource, /<section className="question-pane" aria-labelledby="question-section-title">\s*<div className=\{hasWrittenRubric \? "question-module rubric-question" : "question-module"\}>\s*<div className=\{`question-card\$\{isShortAnswerWithoutDocuments[\s\S]*?<div className="question-card-meta">/);
   assert.match(viewSource, /<div className="documents-heading">[\s\S]*?<h2 id="documents-title"[\s\S]*?<DocumentsPane/);
   assert.doesNotMatch(viewSource, /className="session-progress"/);
   assert.match(viewSource, /<aside className="documents-pane" aria-labelledby="documents-title">\s*<div className="documents-module">/);
@@ -421,7 +421,7 @@ test("protège la composition, le double envoi et restaure le focus du champ", (
 test("fait défiler uniquement la conversation vers chaque nouveau message", () => {
   assert.match(viewSource, /const messagesRegionRef = useRef<HTMLDivElement>\(null\)/);
   assert.match(viewSource, /const newestMessageRef = useRef<HTMLElement>\(null\)/);
-  assert.match(viewSource, /useEffect\(\(\) => \{[\s\S]*messages\.length <= renderedMessageCountRef\.current[\s\S]*revealNewestConversationMessage\(region, newestMessage\)[\s\S]*\}, \[isDevelopment, messages\]\)/);
+  assert.match(viewSource, /useEffect\(\(\) => \{[\s\S]*messages\.length <= renderedMessageCountRef\.current[\s\S]*revealNewestConversationMessage\(region, newestMessage, hasWrittenRubric\)[\s\S]*\}, \[isDevelopment, messages, hasWrittenRubric\]\)/);
   assert.match(viewSource, /ref=\{messagesRegionRef\} className="message-list"/);
   assert.match(viewSource, /ref=\{index === messages\.length - 1 \? newestMessageRef : undefined\}/);
   const scrollHelper = viewSource.match(/function revealNewestConversationMessage[\s\S]*?\n\}/)?.[0] ?? "";
@@ -761,7 +761,7 @@ test("réunit le numéro et l’intitulé visible dans l’en-tête de chaque do
 
 test("compacte uniquement la hiérarchie typographique documentaire", () => {
   assert.match(cssSource, /\.column-title \{[^}]*font-size:clamp\(1\.25rem,1\.6vw,1\.6rem\)[^}]*font-weight:700[^}]*line-height:1\.15/);
-  assert.match(cssSource, /\.documents-heading-copy > span,\.question-heading-accent \{[^}]*width:28px[^}]*height:1px[^}]*margin-top:4px/);
+  assert.doesNotMatch(cssSource, /\.documents-heading-copy > span/);
   assert.match(cssSource, /\.document-preview \{[^}]*margin-top:10px/);
   assert.match(cssSource, /\.document-thumbnails button strong \{[^}]*font-size:\.82rem[^}]*line-height:1\.15/);
   assert.match(cssSource, /\.document-thumbnails button span \{[^}]*overflow:hidden[^}]*font-size:\.75rem[^}]*line-height:1\.15[^}]*-webkit-line-clamp:2/);
@@ -775,7 +775,7 @@ test("affiche les choix A à D et remplace la réponse libre pour une question �
   assert.match(viewSource, /Vérifier ma réponse/);
   assert.match(viewSource, /className="multiple-choice-check"/);
   assert.match(cssSource, /\.multiple-choice-options button \{/);
-  assert.match(viewSource, /isMultipleChoice && questionDocuments\.length === 0 \? null : <div className="documents-heading-copy">/);
+  assert.match(viewSource, /<div className="documents-heading-copy">\s*<h2 id="documents-title"/);
   assert.match(viewSource, /<strong>Socrato<\/strong><p>\{SOCRATO_INITIAL_RESPONSE_PROMPT\}<\/p>/);
   assert.match(viewSource, /isMultipleChoice \? \(question\.answerOptions\?\.some\(option => option\.imageUrl\)/);
   assert.match(viewSource, /\{questionDocuments\.length === 0 \|\| usesEmbeddedCauseDocumentBank \? null : <>/);
@@ -784,8 +784,7 @@ test("affiche les choix A à D et remplace la réponse libre pour une question �
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents\{[^}]*max-width:1600px[^}]*grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents \.question-pane\{[^}]*grid-column:1[^}]*width:100%/);
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents \.documents-heading,[^}]*\.documents-pane\{display:none\}/);
-  assert.match(viewSource, /Vérifie qui adopte ces lois et quelles céréales bénéficient d’un avantage tarifaire/);
-  assert.match(viewSource, /Repère les partenaires de l’entente et distingue plusieurs produits naturels de l’ensemble des produits/);
+  assert.match(viewSource, /sectionARetry\(question.id, nextAttempt\)/);
   assert.match(viewSource, /Réponse attendue : \$\{question\.answerExplanation\}/);
   assert.doesNotMatch(viewSource, /demande un indice/iu);
   assert.match(cssSource, /\.choice-feedback-correct \{[^}]*max-height:min\(42vh,360px\)[^}]*overflow-y:auto[^}]*scrollbar-gutter:stable/);
@@ -813,7 +812,7 @@ test("empile tous les documents associés sans vignettes et adapte leur réparti
   assert.match(viewSource, /stacked \? <div ref=\{stackedListRef\} className="stacked-document-list" style=\{\{ gridTemplateRows: `repeat\(\$\{documents\.length\}, minmax\(0, 1fr\)\)` \}\}>\{documents\.map/);
   assert.match(viewSource, /closest\("button, details, a, \.question-selectable-text"\)[\s\S]*expandStackedDocument\(document\.id, event.currentTarget.querySelector<HTMLButtonElement>\("\.expand-document"\)\)/);
   assert.match(cssSource, /\.stacked-document \.document-content-compact\{user-select:none;-webkit-user-select:none\}/);
-  assert.match(viewSource, /<DocumentContent document=\{document\} highlightScope=\{highlightScope\} compact onExpand=/);
+  assert.match(viewSource, /<DocumentContent document=\{document\} highlightScope=\{highlightScope\} compact imageOnLeft=\{fitAll\} onExpand=/);
   assert.match(cssSource, /\.stacked-document-list\{[^}]*display:grid/);
   assert.match(cssSource, /\.document-content-compact blockquote\{[^}]*-webkit-line-clamp:4/);
   assert.match(viewSource, /compactTextLength <= 300 \? " document-content-compact--short"/);
@@ -932,9 +931,17 @@ test("guide l’élève sous la chaîne après une tentative imparfaite", () => 
   assert.match(cssSource, /\.causal-chain-socrato-help\{[^}]*border-radius:18px/);
 });
 
-test("place la caricature complète de La Fontaine à gauche de sa traduction dans la fiche et la vue agrandie", () => {
-  assert.match(cssSource, /\.stacked-document \.historical-document-figure\[data-document-id="GR-I-006"\],\s*\.document-modal \.historical-document-figure\[data-document-id="GR-I-006"\] \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\)/);
-  assert.match(cssSource, /\[data-document-id="GR-I-006"\] > \.historical-document-image \{[^}]*height: 100%;[^}]*object-fit: contain/);
+test("place la légende à droite des images de la section A hors activités interactives et conserve le format de la visionneuse", () => {
+  assert.match(viewSource, /image\.naturalHeight > image\.naturalWidth/);
+  assert.match(viewSource, /return <figure data-side-caption=\{portrait \|\| undefined\}>/);
+  assert.doesNotMatch(cssSource, /\.document-content-group-visual\s*\{[^}]*padding-left: var\(--image-column\)/);
+  assert.match(cssSource, /\.document-content-group-visual \.document-visual-viewport \.historical-document-figure\[data-side-caption\] \{\s*grid-template-columns: minmax\(0, var\(--image-column\)\) minmax\(0, 1fr\)/);
+  assert.match(viewSource, /const fitAllDocuments = questionDocuments\.length > 0 && !isDevelopment && !isInteractive;/);
+  assert.match(viewSource, /compact imageOnLeft=\{fitAll\}/);
+  assert.match(viewSource, /const sideCaption = imageOnLeft \|\| portrait \|\| document\.id === "PN-I-003";/);
+  assert.match(viewSource, /data-document-id=\{document\.id\} data-side-caption=\{sideCaption \|\| undefined\}/);
+  assert.match(cssSource, /figure\[data-side-caption\] \{\s*display: grid;\s*grid-template-columns:[^}]*\.historical-document-image \{[^}]*object-fit: contain/);
+  assert.match(cssSource, /historical-document-figure:not\(\[data-side-caption\]\) \{\s*display: flex;\s*flex-direction: column/);
   assert.match(cssSource, /\.stacked-document \.historical-document-image\[src\$="gr-here-we-go\.jpg"\][^{]*\{width:100%;height:96px[^}]*object-fit:cover;object-position:center 43%\}/);
 });
 
@@ -957,7 +964,9 @@ test("le dossier développé de section C laisse la molette et le toucher faire 
 test("la projection de la question et de la conversation reste propre au mode classe et à la question active", () => {
   assert.match(viewSource, /canExpandConversation = classroomMode && !isInteractive && !isMultipleChoice/);
   assert.match(viewSource, /conversationEnlarged = canExpandConversation && expandedQuestionId === question\?\.id/);
-  assert.match(viewSource, /className="question-card-meta">[\s\S]*canExpandConversation && <button[^>]*className="classroom-expand"[\s\S]*!classroomMode && <button type="button" className="question-highlight-indicator"/);
+  assert.match(viewSource, /className="question-card-meta">[\s\S]*canExpandConversation && <button[^>]*className="classroom-expand"/);
+  assert.doesNotMatch(viewSource, /question-highlight-indicator/);
+  assert.match(viewSource, /<QuestionTextHighlighter text=\{question\.prompt\}/);
   assert.match(viewSource, /event\.key !== "Escape"[\s\S]*setExpandedQuestionId\(null\)/);
   assert.match(cssSource, /\.classroom-session \.question-card-meta \.classroom-expand \{ grid-column:3; grid-row:1; justify-self:end/);
   assert.match(cssSource, /\.classroom-session\[data-writing-expanded\] \.session-layout > :not\(\.question-pane\)[^{]*\{ display:none/);

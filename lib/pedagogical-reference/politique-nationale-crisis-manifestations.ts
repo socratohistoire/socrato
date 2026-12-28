@@ -118,13 +118,14 @@ export const POLITIQUE_NATIONALE_CRISIS_DATA_TABLES = {
   },
 } as const;
 
-const POLITIQUE_NATIONALE_CRISIS_SOURCES = POLITIQUE_NATIONALE_CRISIS_MANIFESTATION_DOCUMENTS.map((document): ReferenceSource => ({
+const crisisDocuments = [POLITIQUE_NATIONALE_CATTLE_PRICES_DOCUMENT, POLITIQUE_NATIONALE_BUSINESS_FAILURES_DOCUMENT];
+const POLITIQUE_NATIONALE_CRISIS_SOURCES = crisisDocuments.map((document): ReferenceSource => ({
   id: `document-source:${document.id}`,
   kind: "government",
   title: document.title,
   creator: document.creator,
   publisher: document.holdingInstitution,
-  publicationYear: document.id === "PN-S-002" ? 1887 : document.id === "PN-S-003" ? 2015 : 1983,
+  publicationYear: document.id === "PN-S-002" ? 1887 : 1983,
   url: document.sourceUrl,
   locator: document.sourceLocator,
   rightsNote: document.rightsStatement,
@@ -141,21 +142,20 @@ export const POLITIQUE_NATIONALE_CRISIS_MANIFESTATIONS_QUESTION = {
   historicalRecordId: "historical-record:politique-nationale",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Relève deux manifestations de la crise commencée en 1873 : une dans chaque tableau pertinent, appuyée sur une comparaison de données.",
-  instruction: "Formule une manifestation de la crise à partir de chacun des deux documents pertinents et appuie-les sur des données précises.",
-  expectedAnswer: "Deux tendances, chacune avec deux données pertinentes, suffisent. Les prix agricoles diminuent : par exemple, les bouvillons passent de 7,21 cents la livre en 1873 à 4,61 en 1879. Les montants associés aux faillites augmentent sur la période : de 12 334 000 $ en 1873 à 29 347 000 $ en 1879, ou à 28 843 000 $ en 1875. D’autres comparaisons chronologiques fidèles sont recevables, y compris avec des chiffres arrondis. Ne pas exiger toutes les valeurs ni un pourcentage. La hausse n’est pas continue chaque année. Le montant des faillites n’est pas un nombre d’entreprises; le tableau de 1929-1933 ne renseigne pas la crise de 1873 et son rejet n’a pas à être expliqué.",
-  historicalDocumentIds: POLITIQUE_NATIONALE_CRISIS_MANIFESTATION_DOCUMENTS.map(({ id }) => id),
+  prompt: "Relève deux manifestations de la crise commencée en 1873 : une dans chaque tableau, appuyée sur une comparaison de données.",
+  instruction: "Formule une manifestation de la crise à partir de chacun des deux documents et appuie-les sur des données précises.",
+  expectedAnswer: "Deux tendances, chacune avec deux données pertinentes, suffisent. Les prix agricoles diminuent : par exemple, les bouvillons passent de 7,21 cents la livre en 1873 à 4,61 en 1879. Les montants associés aux faillites augmentent sur la période : de 12 334 000 $ en 1873 à 29 347 000 $ en 1879, ou à 28 843 000 $ en 1875. D’autres comparaisons chronologiques fidèles sont recevables, y compris avec des chiffres arrondis. Ne pas exiger toutes les valeurs ni un pourcentage. La hausse n’est pas continue chaque année. Le montant des faillites n’est pas un nombre d’entreprises.",
+  historicalDocumentIds: crisisDocuments.map(({ id }) => id),
   commonErrors: [
-    "Utiliser le document de 1929-1933 comme preuve de la crise commencée en 1873.",
     "Donner deux valeurs sans formuler les tendances qu’elles montrent.",
     "Présenter le montant des faillites comme le nombre d’entreprises en faillite.",
     "Nommer seulement la crise sans relever deux de ses manifestations.",
   ],
-  distractors: [GREAT_DEPRESSION_CPI_DISTRACTOR_DOCUMENT.id],
+  distractors: [],
   operationId: "establish_facts",
   sourceIds: POLITIQUE_NATIONALE_CRISIS_SOURCES.map(({ id }) => id),
   sourceCatalog: POLITIQUE_NATIONALE_CRISIS_SOURCES,
-  rationale: "Deux séries économiques permettent de relever la baisse des prix agricoles et l’augmentation des montants associés aux faillites. Un troisième tableau, portant sur 1929-1933, oblige l’élève à vérifier la date avant de retenir un document.",
+  rationale: "Comparer les données sur les prix agricoles et les faillites pour établir deux manifestations de la crise de 1873.",
   review: {
     documented: true,
     historicallyVerified: true,

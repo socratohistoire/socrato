@@ -52,3 +52,56 @@ test("section A — chaque question du catalogue a un exemple destiné à l’é
   assert.equal(report.priorities.length,2);
   assert.equal(report.operations.reduce((n,op)=>n+op.counts.to_work_on,0),ids.length);
 });
+
+test("les conseils reprennent les questions de la séance sans emprunter un exemple à une autre opération", () => {
+  const ids = ["question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931",
+    "question:premiere-guerre-mondiale:identifier-conscription-1917"];
+  const { questions } = createCatalogLearningSessionQuestions(ids, true);
+  const report = createSectionAReport(questions, ids.map(questionId => ({ ...base, questionId, resultStatus:"to_work_on" })))!;
+  assert.deepEqual(report.operations.map(op => ({ number:op.sample?.number, text:op.sample?.text })), ids.map((id,i) => ({ number:i+1, text:sectionAExamples[id].example })));
+  assert.ok(report.priorities.every(p => p.focus.length < 90));
+  const sameOperation = [questions[0], { ...questions[1], primaryOperationId: questions[0].primaryOperationId }];
+  const next = createSectionAReport(sameOperation, [{ ...base, questionId:ids[0] },{ ...base, questionId:ids[1], resultStatus:"to_work_on" }])!;
+  assert.equal(next.operations.length, 1);
+  assert.equal(next.operations[0].sample?.number, 2);
+});
+
+test("chaque question sur les changements distingue les trois moments dans son propre exemple", () => {
+  const ids = PEDAGOGICAL_QUESTION_CATALOG.filter(q=>q.operationId === "changes_and_continuities").map(q=>q.id);
+  const { questions } = createCatalogLearningSessionQuestions(ids);
+  for (const q of questions) {
+    const report = createSectionAReport([q], [{ ...base, questionId:q.id }])!;
+    const change = report.operations[0].sample?.change;
+    assert.ok(change && change.steps.length === 3 && change.steps.every(step=>step.trim().length > 0), q.id);
+    if (q.id.endsWith("westminster-autonomie-1931")) {
+      assert.match(change.steps[1], /1931/);
+      assert.match(change.steps[2], /encore.*Constitution/);
+    }
+  }
+});
+
+test("Westminster distingue l’acquis et le critère factuel à retravailler", () => {
+  const questionId = "question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931";
+  const {questions} = createCatalogLearningSessionQuestions([questionId],true);
+  const strength = "Tu as reconnu l’autonomie législative du Canada.";
+  const state: State = {...base,questionId,resultStatus:"to_work_on",lastAnalysis:{
+    responseDisposition:"substantive", confidence:"high", historicalAccuracy:"partial", pedagogicalOutcome:"partially_satisfactory",
+    observedStrengths:[strength,strength,"Tu as bien situé le changement en 1931."],
+    sectionA:{questionId,difficulty:"fact",target:1,clarify:false,items:[
+      {status:"accepted",level:0,error:"",evidence:"autonomie"},
+      {status:"incorrect",level:1,error:"rapatriement en 1931",evidence:""},
+    ]},
+  } as State["lastAnalysis"]};
+  const report = createSectionAReport(questions,[state])!;
+  assert.deepEqual(report.strengths,[strength,"Tu as bien situé le changement en 1931."]);
+  assert.match(report.revisionFocus!["Le Statut de Westminster"],/Constitution/);
+  state.lastAnalysis!.confidence = "low";
+  assert.deepEqual(createSectionAReport(questions,[state])!.revisionFocus,{});
+});
+
+test("le bilan nomme le fait reconnu dans un QCM réussi sans l’attribuer à une réponse erronée", () => {
+  const questionId = "question:acte-union:multiple-choice-003";
+  const {questions} = createCatalogLearningSessionQuestions([questionId],true);
+  assert.match(createSectionAReport(questions,[{...base,questionId}])!.strengths[0],/autant de députés/);
+  assert.deepEqual(createSectionAReport(questions,[{...base,questionId,resultStatus:"to_work_on"}])!.strengths,[]);
+});

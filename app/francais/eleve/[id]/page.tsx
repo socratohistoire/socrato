@@ -1,21 +1,5 @@
-import { redirect, notFound } from "next/navigation";
-import { studentId, loadPaper } from "@/lib/francais/store";
-import { Atelier } from "../atelier";
-import "../../writing.css";
-export default async function StudentPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const student = await studentId();
-  if (!student) redirect("/eleve");
-  const paper = await loadPaper(
-    (await params).id,
-    student,
-    undefined,
-    false,
-    true,
-  );
-  if (!paper) notFound();
-  return <Atelier paper={paper} />;
+import { redirect } from "next/navigation";
+
+export default async function LegacyWritingPage({ params }: { params: Promise<{ id: string }> }) {
+  redirect("/eleve/francais/" + encodeURIComponent((await params).id));
 }

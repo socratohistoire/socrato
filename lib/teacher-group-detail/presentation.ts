@@ -12,10 +12,17 @@ export function studentProgressPercentage(completed: boolean, current: number | 
   return total && total > 0 ? Math.max(0, Math.min(99, Math.round(((current ?? 0) / total) * 100))) : 0;
 }
 
-export function filterTeacherGroupStudents(students: readonly TeacherGroupStudent[], priority: TeacherGroupPriorityFilter, state: TeacherGroupStateFilter) {
+function normalizedName(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+export function filterTeacherGroupStudents(students: readonly TeacherGroupStudent[], priority: TeacherGroupPriorityFilter, state: TeacherGroupStateFilter, search = "") {
+  const query = normalizedName(search);
   return students.filter((student) => {
+    if (query && !normalizedName(student.displayLabel).includes(query)) return false;
     if (priority !== "all" && student.priority !== priority) return false;
     if (state === "in_progress" && student.ongoingActivities) return student.ongoingActivities.length > 0;
+    if (state === "idle") return !student.ongoingActivities?.length;
     if (state === "group_in_progress") return student.activityState === "in_progress";
     return state === "all" || student.activityState === state;
   }).sort(compareStudentsByFamilyName);

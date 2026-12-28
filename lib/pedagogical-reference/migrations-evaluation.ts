@@ -1,7 +1,7 @@
 type Accompaniment = { criteria: readonly string[]; hint: string };
 const GUIDES: Readonly<Record<string, Accompaniment>> = {
   "document-interpretation-001": {
-    criteria: ["Décrire le financement ou l’aménagement gouvernemental d’un chemin de colonisation qui facilite l’établissement de familles dans une région québécoise plutôt que leur émigration aux États-Unis. L’exemple de Kenogami ou d’une route vers le Lac-Saint-Jean suffit comme appui; nom exact, montant de 40 000 dollars et commentaire des deux textes sont facultatifs. L’intervention cherche à freiner les départs, elle n’interdit pas légalement d’émigrer."],
+    criteria: ["Décrire le financement ou l’aménagement gouvernemental d’un chemin de colonisation qui facilite l’établissement de familles dans une région québécoise plutôt que leur émigration aux États-Unis. L’exemple de Kenogami ou d’une route vers le Lac-Saint-Jean suffit comme appui; le nom exact et le montant de 40 000 dollars sont facultatifs. L’intervention cherche à freiner les départs, elle n’interdit pas légalement d’émigrer."],
     hint: "Dans le texte sur le Lac-Saint-Jean, quelle infrastructure le gouvernement finance-t-il et quelle destination offre-t-elle aux familles?",
   },
   "short-answer-001": {
@@ -9,7 +9,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quel déplacement entre campagnes et villes contribue à faire augmenter la part de la population urbaine?",
   },
   "short-answer-002": {
-    criteria: ["Expliquer deux facteurs distincts du rapport : dettes qui forcent la vente des biens; récoltes ou agriculture qui procurent trop peu de ressources; accès difficile aux marchés qui empêche de tirer profit du travail. Deux liens au départ suffisent sans les trois facteurs, toutes les conséquences ou une citation. Marchés éloignés et absence de routes peuvent exprimer le même problème. Les emplois américains sont une attraction historiquement recevable mais ne sont pas décrits dans ce rapport; ne pas les attribuer faussement à son texte. Le document sur les communautés établies ne prouve pas les causes et n’a pas à être discuté."],
+    criteria: ["Expliquer deux facteurs distincts du rapport : dettes qui forcent la vente des biens; récoltes ou agriculture qui procurent trop peu de ressources; accès difficile aux marchés qui empêche de tirer profit du travail. Deux liens au départ suffisent sans les trois facteurs, toutes les conséquences ou une citation. Marchés éloignés et absence de routes peuvent exprimer le même problème. Les emplois américains sont une attraction historiquement recevable mais ne sont pas décrits dans ce rapport; ne pas les attribuer faussement à son texte."],
     hint: "Choisis deux difficultés différentes dans le rapport. Comment chacune réduit-elle les possibilités de vivre de l’agriculture?",
   },
   "short-answer-003": {
@@ -17,7 +17,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Pourquoi financer des chemins vers des régions québécoises lorsqu’on veut freiner les départs vers les États-Unis? Explique ce que ces chemins rendent possible.",
   },
   "short-answer-004": {
-    criteria: ["Expliquer que la famine pousse à quitter l’Irlande et traverser l’Atlantique vers le Québec, puis relier l’arrivée à UNE fonction sanitaire de Grosse-Île : inspection, quarantaine/isolement ou soins. Une seule fonction précise suffit. Ne pas réclamer l’ensemble des fonctions, les chiffres, le typhus, les détails du voyage ou une attraction agricole vers le Canada après cette chaîne juste. Le simple mot sanitaire sans fonction reste vague. Grosse-Île n’est pas un projet d’interdiction de toute immigration et les attentes des passagers ne prouvent pas que tous les soins sont immédiatement fournis. Le journal est celui de l’immigrant Robert Whyte, pas du médecin inspecteur qu’il décrit."],
+    criteria: ["Expliquer que la famine pousse à quitter l’Irlande et traverser l’Atlantique vers le Québec, puis relier l’arrivée à UNE fonction sanitaire de Grosse-Île : inspection, quarantaine/isolement ou soins. Une seule fonction précise suffit. Ne pas réclamer l’ensemble des fonctions, les chiffres, le typhus, ou les détails du voyage après cette chaîne juste. Le simple mot sanitaire sans fonction reste vague. Grosse-Île n’est pas un projet d’interdiction de toute immigration et les attentes des passagers ne prouvent pas que tous les soins sont immédiatement fournis. Le journal est celui de l’immigrant Robert Whyte, pas du médecin inspecteur qu’il décrit."],
     hint: "Quel problème pousse les familles à traverser l’Atlantique? À l’arrivée, que fait précisément la station pour la santé des voyageurs?",
   },
   "short-answer-005": {
@@ -54,6 +54,6 @@ export function migrationsRequiredDocuments(questionId: string): readonly string
 }
 export const MIGRATIONS_ACCEPTANCE_RULES = [
   "Évaluer la consigne réelle et accepter les formulations équivalentes de quatrième secondaire, les synonymes et les données arrondies fidèles. Un fait documentaire peut être paraphrasé sans citation ni numéro de document; les exemples du corrigé ne sont pas tous obligatoires.",
-  "Distinguer départ, attraction, moyen de déplacement et conséquence. Respecter l’origine et la destination de chaque mouvement. Les précisions historiques facultatives ne doivent pas bloquer une réponse complète qui ne les contredit pas; ne pas demander de justifier le rejet d’un distracteur.",
+  "Distinguer départ, attraction, moyen de déplacement et conséquence. Respecter l’origine et la destination de chaque mouvement. Les précisions historiques facultatives ne doivent pas bloquer une réponse complète qui ne les contredit pas.",
   "Conserver les acquis des tours précédents, cibler une seule correction essentielle à la fois et orienter vers les documents réellement associés. Ne pas fournir immédiatement toute la réponse ni faire recopier le texte. Ne pas féliciter un fait faux; les questions courtes n’utilisent pas ARP.",
 ] as const;

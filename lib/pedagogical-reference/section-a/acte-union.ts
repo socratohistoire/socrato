@@ -2,12 +2,12 @@ import type { GuideBank } from "./types.ts";
 
 export default {
   "question:acte-union:001": [
-    ["Revendication des Patriotes, implicite si le refus est précisé", ["PAT-T-002"], "Que cherchent à obtenir les élus?", "Repère un pouvoir que les Patriotes souhaitent donner à la Chambre."],
-    ["Réponse britannique liée à la revendication", ["PAT-T-003"], "Quelle suite Londres donne-t-elle à cette demande?", "Compare les pouvoirs souhaités à ceux que les résolutions Russell maintiennent ou accordent."],
+    ["Revendication des Patriotes, implicite si le refus est précisé", ["PAT-T-002"], "Que cherchent à obtenir les élus?", "Quel pouvoir les Patriotes souhaitent-ils donner à la Chambre ?"],
+    ["Réponse britannique liée à la revendication", ["PAT-T-003"], "Quelle suite Londres donne-t-elle à cette demande?", "Comment les résolutions Russell répondent-elles à la demande de la Chambre concernant ce pouvoir ?"],
     ["Lien entre refus et radicalisation", ["PAT-T-007"], "Comment ce refus modifie-t-il les moyens d’action envisagés?", "Pourquoi certains Patriotes perdent-ils confiance dans les démarches parlementaires et se tournent-ils vers la résistance?"],
   ],
   "question:acte-union:short-answer-001": [
-    ["Nom du territoire", [], "Quel nom reçoit la colonie réunie?", "Cherche le nom commun au Canada-Est et au Canada-Ouest en 1841."],
+    ["Nom du territoire", [], "Quel nom reçoit la colonie réunie?", "Quel nom désigne à la fois le Canada-Est et le Canada-Ouest en 1841 ?"],
   ],
   "question:acte-union:short-answer-002": [
     ["Réponse justifiée sur la responsabilité ministérielle", [], "Qui choisit les ministres au moment de l’entrée en vigueur de l’Acte d’Union?", "À quelle date ou devant qui les ministres deviennent-ils responsables?"],
@@ -18,63 +18,63 @@ export default {
     ["Avantage du partage pour le Haut-Canada", ["AU-G-001", "AU-G-002"], "Qui doit maintenant contribuer à payer la dette la plus élevée?", "Quel avantage la colonie la plus endettée tire-t-elle du nombre d’habitants de l’autre colonie?"],
   ],
   "question:acte-union:short-answer-004": [
-    ["Premier motif de La Fontaine", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Que reproche La Fontaine au projet?", "Relève une décision qu’il juge injuste envers le Bas-Canada."],
-    ["Second motif distinct", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Quelle autre critique formule-t-il?", "Cherche une objection portant sur un autre aspect du projet, par exemple la langue ou la représentation."],
+    ["Premier motif de La Fontaine", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Que reproche La Fontaine au projet?", "Quelle décision juge-t-il injuste envers le Bas-Canada ?"],
+    ["Second motif distinct", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Quelle autre critique formule-t-il?", "Quel autre aspect du projet critique-t-il, par exemple à propos de la langue ou de la représentation ?"],
   ],
   "question:acte-union:short-answer-005": [
     ["Étape de 1840", [], "Quelle décision est prise à Londres en 1840?", "Distingue le vote de la loi du moment où elle commence à s’appliquer."],
     ["Étape de 1841", [], "Que se passe-t-il dans les colonies en 1841?", "À partir de quand les deux Canadas fonctionnent-ils sous la nouvelle loi?"],
   ],
   "question:acte-union:document-interpretation-002": [
-    ["Organisation législative avant et après", ["AU-T-001"], "Qui faisait les lois dans chaque colonie?", "Compare le nombre de législatures avant et après l’Union."],
+    ["Organisation législative avant et après", ["AU-T-001"], "Qui faisait les lois dans chaque colonie?", "Comment le nombre de législatures évolue-t-il avec l’Union ?"],
   ],
   "question:acte-union:document-interpretation-003": [
     ["Position de Russell", ["AU-T-002"], "Quel résultat Russell espère-t-il obtenir?", "Comment son argument sur le Parlement commun explique-t-il sa position?"],
     ["Position de La Fontaine en contraste", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Comment La Fontaine juge-t-il le projet?", "Quel reproche adresse-t-il à l’Union et en quoi s’oppose-t-il à Russell?"],
   ],
   "question:acte-union:document-interpretation-004": [
-    ["Recommandation appliquée", ["historical-presentation:acte-union:durham-union-legislative", "AU-T-001"], "Quel projet de Durham reconnais-tu dans la loi?", "Compare l’organisation des deux colonies proposée et celle instaurée."],
-    ["Recommandation différée", ["historical-presentation:acte-union:durham-responsabilite", "AU-T-013"], "Qui contrôle encore le Conseil exécutif?", "Compare l’appui souhaité pour les ministres au pouvoir que garde le gouverneur."],
+    ["Recommandation appliquée", ["historical-presentation:acte-union:durham-union-legislative", "AU-T-001"], "Quel projet de Durham reconnais-tu dans la loi?", "En quoi l’organisation des deux colonies correspond-elle à la proposition ?"],
+    ["Recommandation différée", ["historical-presentation:acte-union:durham-responsabilite", "AU-T-013"], "Qui contrôle encore le Conseil exécutif?", "De quel appui les ministres devraient-ils dépendre et quel pouvoir le gouverneur conserve-t-il ?"],
   ],
   "question:acte-union:document-interpretation-005": [
-    ["Représentation égale avec fait", ["AU-D-001"], "Comment les sièges sont-ils répartis?", "Relève combien de députés représente chaque section."],
-    ["Inégalité financière et contraste", ["AU-G-001"], "Comment les dettes des deux sections se comparent-elles au moment de l’Union?", "Oppose une donnée du graphique à la répartition des sièges."],
+    ["Représentation égale avec fait", ["AU-D-001"], "Comment les sièges sont-ils répartis?", "Combien de députés chaque section envoie-t-elle à l’Assemblée?"],
+    ["Contraste entre la dette plus lourde du Haut-Canada et le même nombre de sièges dans les deux sections", ["AU-G-001"], "Comment les dettes des deux sections se comparent-elles au moment de l’Union?", "Quelle différence remarques-tu entre la répartition de la population dans le graphique et celle des sièges ?"],
   ],
   "question:acte-union:document-interpretation-006": [
-    ["Écart des dettes, chiffres facultatifs", ["AU-G-001"], "Qui doit davantage avant l’Union?", "Quel montant du graphique illustre le déséquilibre?"],
-    ["Contributions inégales au remboursement (la comparaison des populations est facultative)", ["AU-G-002"], "Qui doit contribuer au paiement de la dette après l’Union?", "Comment le partage change-t-il la charge de la colonie moins endettée?"],
+    ["Écart des dettes, chiffres facultatifs", ["AU-G-001"], "Qui doit davantage avant l’Union?", "En comparant les deux dettes, quelle différence constates-tu?"],
+    ["Participation du Bas-Canada au remboursement de la dette du Haut-Canada, sans exiger de comparaison démographique séparée", ["AU-G-002"], "Qui doit contribuer au paiement de la dette après l’Union?", "Comment le partage change-t-il la charge de la colonie moins endettée?"],
     ["Motif d’opposition au partage", ["AU-G-001", "AU-G-002"], "Qui devra contribuer à rembourser la dette de l’autre colonie?", "Pourquoi les habitants du Bas-Canada peuvent-ils trouver cette répartition injuste?"],
   ],
   "question:acte-union:document-interpretation-007": [
     ["Solution politique expliquée", ["historical-presentation:acte-union:durham-union-legislative", "AU-T-003"], "Quel problème l’Union est-elle censée résoudre?", "En quoi une administration commune pourrait-elle aider selon ses partisans?"],
-    ["Injustice expliquée", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Qui estime subir un désavantage?", "Relève une critique de La Fontaine et explique ce qui la rend injuste à ses yeux."],
+    ["Injustice expliquée", ["historical-document:acte-union:lafontaine-terrebonne-1840"], "Qui estime subir un désavantage?", "Quelle mesure La Fontaine critique-t-il et pourquoi la juge-t-il injuste ?"],
   ],
   "question:acte-union:document-interpretation-008": [
     ["Confiance parlementaire et réduction des tensions", ["historical-presentation:acte-union:durham-responsabilite"], "De qui les ministres devraient-ils obtenir l’appui?", "Pourquoi cette dépendance pourrait-elle réduire les affrontements avec les élus?"],
   ],
   "question:acte-union:document-interpretation-009": [
-    ["Moyen politique ou démographique et assimilation", ["historical-presentation:acte-union:durham-anglicisation"], "Que deviendrait le poids des francophones dans l’ensemble envisagé?", "Comment la composition de la population aiderait-elle le projet de Durham?"],
-    ["Deuxième moyen distinct et assimilation", ["historical-presentation:acte-union:durham-anglicisation-avancement"], "Quel autre moyen pourrait favoriser l’assimilation selon Durham?", "Pense à la composition de la population ou aux possibilités d’avancement liées à la langue."],
+    ["Moyen politique ou démographique et assimilation (la mise en minorité par l’Union suffit si la pression linguistique est expliquée pour l’ensemble)", ["historical-presentation:acte-union:durham-anglicisation"], "Que deviendrait le poids des francophones dans l’ensemble envisagé?", "Comment la composition de la population aiderait-elle le projet de Durham?"],
+    ["Autre moyen distinct et assimilation. Accepter une explication commune, y compris si le second moyen complète le premier dans un autre message.", ["historical-presentation:acte-union:durham-anglicisation-avancement"], "Quel autre moyen pourrait favoriser l’assimilation selon Durham?", "Comment la composition de la population ou la langue de travail pourrait-elle favoriser l’assimilation ?"],
   ],
   "question:acte-union:document-interpretation-014": [
-    ["Élément maintenu et justification", ["historical-presentation:acte-union:durham-continuites"], "Qu’est-ce qui existe déjà avant l’Union?", "Choisis une règle ou une institution et montre ce qui reste en vigueur après le changement."],
+    ["Élément maintenu et justification", ["historical-presentation:acte-union:durham-continuites"], "Qu’est-ce qui existe déjà avant l’Union?", "Quelle règle ou institution reste en vigueur malgré le changement ?"],
   ],
   "question:acte-union:document-interpretation-015": [
     ["Premier avantage économique expliqué", ["historical-presentation:acte-union:durham-finances"], "Quelle source de disputes Durham relève-t-il?", "Comment une décision commune pourrait-elle faciliter le partage des ressources?"],
-    ["Autre avantage économique expliqué", ["historical-presentation:acte-union:durham-finances"], "Quel autre problème financier pourrait être résolu?", "Cherche un deuxième effet sur les dettes ou la réalisation de travaux communs."],
+    ["Autre avantage économique expliqué", ["historical-presentation:acte-union:durham-finances"], "Quel autre problème financier pourrait être résolu?", "Quel autre avantage l’Union pourrait-elle apporter pour les dettes ou les travaux communs ?"],
   ],
   "question:acte-union:document-interpretation-010": [
-    ["Réorganisation du territoire", ["document-draft:acte-union:wyld-1842-socrato", "AU-T-001"], "Combien de colonies distinctes y avait-il auparavant?", "Quel ensemble politique englobe désormais les deux sections sur la carte?"],
+    ["Réunion en une seule colonie et appellations des deux sections sur la carte. La correspondance exacte avec les anciens noms est facultative.", ["document-draft:acte-union:wyld-1842-socrato", "AU-T-001"], "Comment la carte distingue-t-elle les deux territoires après l’Union ?", "Quels noms lis-tu sur la carte pour les deux sections réunies par la loi ?"],
   ],
   "question:acte-union:document-interpretation-011": [
-    ["Premier type de conséquence et fait", ["AU-T-006", "AU-T-007", "AU-T-008"], "Qu’est-ce qui change après les soulèvements?", "Choisis un document et montre ce qui arrive à une institution ou à des personnes."],
-    ["Autre type de conséquence expliqué", ["AU-T-006", "AU-T-007", "AU-T-008"], "Quel autre aspect de la vie au Bas-Canada est touché?", "Dans une autre source, cherche un effet d’une nature différente du premier."],
+    ["Premier type de conséquence et fait", ["AU-T-006", "AU-T-007", "AU-T-008"], "Qu’est-ce qui change après les soulèvements?", "Dans le document de ton choix, qu’arrive-t-il à une institution ou à des personnes ?"],
+    ["Autre type de conséquence expliqué", ["AU-T-006", "AU-T-007", "AU-T-008"], "Quel autre aspect de la vie au Bas-Canada est touché?", "Quelle conséquence d’un autre type repères-tu dans une autre source ?"],
   ],
   "question:acte-union:short-answer-007": [
-    ["Statut parlementaire du français", ["AU-T-010"], "Quelle langue fait autorité au Parlement?", "Distingue la langue des documents officiels de celle utilisée dans la vie quotidienne."],
+    ["Statut parlementaire du français", ["AU-T-010"], "Quelle langue fait autorité au Parlement?", "Quelle langue est visée par la règle et dans quels documents s’applique-t-elle ?"],
   ],
   "question:acte-union:understand-causes-consequences": [
-    ["Cause et lien avec les Rébellions", ["PAT-T-LEARN-RUSSELL", "PAT-T-LEARN-REBELLION"], "Pourquoi des Patriotes se mobilisent-ils?", "Relie la réponse de Londres au mécontentement qui précède les troubles."],
+    ["Cause et lien avec les Rébellions", ["PAT-T-LEARN-RUSSELL", "PAT-T-LEARN-REBELLION"], "Pourquoi des Patriotes se mobilisent-ils?", "Comment la réponse de Londres alimente-t-elle le mécontentement des Patriotes avant les troubles ?"],
     ["Conséquence liée au soulèvement", ["PAT-T-LEARN-REBELLION", "PAT-T-LEARN-DURHAM"], "Que fait Londres après les troubles?", "Quelle intervention rapportée par Durham découle des Rébellions?"],
   ],
 } satisfies GuideBank;

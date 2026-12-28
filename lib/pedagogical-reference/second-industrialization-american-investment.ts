@@ -48,7 +48,7 @@ export const AMERICAN_ALUMINUM_INVESTMENT_QUESTION = {
   operationId,
   prompt: "Pourquoi les entreprises américaines choisissent-elles le Québec pour produire de l’aluminium?",
   instruction: "Explique un avantage que le Québec offre à ces entreprises durant la deuxième phase d’industrialisation.",
-  expectedAnswer: "La production d’aluminium exige beaucoup d’électricité. Au Québec, les entreprises ont accès à de l’hydroélectricité à faible coût, ce qui réduit leurs dépenses de production. Autre explication possible pour le Saguenay : les navires peuvent remonter la rivière et acheminer la bauxite importée jusqu’au site industriel, ce qui facilite l’approvisionnement de l’usine.",
+  expectedAnswer: "La production d’aluminium exige beaucoup d’électricité. Au Québec, les entreprises ont accès à de l’hydroélectricité à faible coût, ce qui réduit leurs dépenses de production. Autre explication possible pour le Saguenay : les navires peuvent remonter la rivière et acheminer la bauxite importée jusqu’au site industriel, ce qui facilite l’approvisionnement de l’usine. Une seule de ces explications suffit. Si l’élève évoque le transport, faire préciser ce que les bateaux apportent à l’usine. Ne pas lui réclamer ensuite un argument sur le coût de l’électricité. La bauxite est importée.",
   historicalDocumentIds: [powerStation.id, ALCOA_SAGUENAY_DOCUMENT.id],
   commonErrors: [
     "Confondre l’énergie fournie par les cours d’eau avec la matière première importée.",

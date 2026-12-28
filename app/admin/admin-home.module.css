@@ -78,6 +78,7 @@
 .tile:nth-child(3) { --tone: #c0a1e6; }
 .tile:nth-child(4) { --tone: #9ebfee; }
 .tile:nth-child(5) { --tone: #efab95; }
+.tile:nth-child(8) { --tone: #81cde6; }
 .tile:nth-child(6) { --tone: #bace88; }
 :global([data-theme="light"]) .tile { --accent: color-mix(in srgb, var(--tone) 54%, #281225); }
 .tile::after {

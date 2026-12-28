@@ -18,6 +18,7 @@ export type StudentQuestionRuntimeProgress = {
   observedDifficulties?: string[];
   resultStatus?: StudentProgressResultStatus;
   questionPrompt?: string;
+  missedFields?: string[];
   skippedWithoutEvaluation?: boolean;
 };
 

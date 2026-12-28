@@ -1,3 +1,4 @@
+import { questionTarget } from "../history-revisions/content/targets.ts";
 import { LOCAL_ACADEMIC_CONTEXT } from "../academic-context/index.ts";
 import { normalizePublishedActivityContract, type PublishedActivityContract } from "../activity-contract/index.ts";
 import type { TeacherActor } from "../authentication/teacher-session.ts";
@@ -19,6 +20,7 @@ export async function saveDemoPublishedActivity(value: unknown, teacher: Teacher
   }
   const activity = normalizePublishedActivityContract(value);
   if (!activity || activity.id.startsWith("activity-personal-")) throw new Error("L’activité à publier est invalide.");
+  if (activity.questionIds.some(id => !questionTarget(id))) throw new Error("Une question n’a pas de précision historique.");
   const sql = getSocratoDatabase();
   const ownedGroups = await sql<{ id: string }[]>`
     select id
@@ -70,6 +72,7 @@ export async function savePersonalizedPublishedActivity(value: unknown, teacher:
   if (process.env.SOCRATO_DEMO_DATABASE_WRITES !== "enabled") throw new Error("La publication locale vers Supabase n’est pas activée.");
   const activity = normalizePublishedActivityContract(value);
   if (!activity || activity.targetedGroupIds.length !== 1 || activity.targetedGroupIds[0] !== target.groupId) throw new Error("L’activité personnalisée est invalide.");
+  if (activity.questionIds.some(id => !questionTarget(id))) throw new Error("Une question n’a pas de précision historique.");
   const sql = getSocratoDatabase();
   const owned = await sql<{ id: string }[]>`
     select s.id

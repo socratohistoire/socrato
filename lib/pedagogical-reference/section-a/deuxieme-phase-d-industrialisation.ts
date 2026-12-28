@@ -33,20 +33,20 @@ export function foreignCapitalFollowUp(id: string, evidence: string[], error: st
 
 export default {
   "question:deuxieme-phase-d-industrialisation:facteurs-naturels-hydroelectricite": [
-    ["Réseau ou débit des cours d’eau", ["IND2-HYDRO-ADAMS"], "Quelle ressource naturelle alimente les centrales?", "Que remarques-tu sur le nombre ou le débit des cours d’eau?"],
+    ["Réseau ou débit des cours d’eau", ["IND2-HYDRO-ADAMS"], "Que remarques-tu sur la quantité d’eau disponible pour les centrales?", "Que remarques-tu sur le nombre ou le débit des cours d’eau?"],
     ["Dénivellation du terrain", ["IND2-HYDRO-LIVERNOIS"], "Comment le terrain modifie-t-il le parcours de l’eau?", "Que se passe-t-il quand la hauteur du sol varie brusquement le long de la rivière?"],
   ],
   "question:deuxieme-phase-d-industrialisation:hydroelectricite-implantation-industries": [
     ["Avantage énergétique", ["IND2-IMPLANTATION-CENTRALE"], "Quelle ressource les centrales fournissent-elles?", "Quelle caractéristique de cette énergie intéresse les entreprises?"],
-    ["Lien avec la localisation", ["IND2-IMPLANTATION-CARBURE"], "Pourquoi une usine choisirait-elle ce site?", "Relie ses besoins de production à ce qu’elle peut obtenir sur place."],
+    ["Lien avec la localisation", ["IND2-IMPLANTATION-CARBURE"], "Pourquoi une usine choisirait-elle ce site?", "Que peut obtenir l’usine à cet endroit pour répondre à ses besoins de production ?"],
   ],
   "question:deuxieme-phase-d-industrialisation:changement-sources-energie": [
-    ["Énergie de la première phase", ["IND2-ENERGIE-GRAVEL"], "Qu’est-ce qui fait fonctionner les premières machines?", "Repère la force motrice utilisée pour travailler le bois."],
-    ["Évolution de la source d’énergie", ["IND2-ENERGIE-ALUMINERIE"], "Quelle énergie utilise ensuite l’aluminerie?", "Compare son alimentation à celle des premières machines."],
+    ["Énergie de la première phase", ["IND2-ENERGIE-GRAVEL"], "Qu’est-ce qui fait fonctionner les premières machines?", "Quelle force met en mouvement les machines qui travaillent le bois ?"],
+    ["Évolution de la source d’énergie", ["IND2-ENERGIE-ALUMINERIE"], "Quelle énergie utilise ensuite l’aluminerie?", "En quoi l’énergie qui alimente cette machine diffère-t-elle de celle des premières machines ?"],
   ],
   "question:deuxieme-phase-d-industrialisation:localisation-industries": [
     ["Localisation initiale", ["IND2-LIEUX-RECENSEMENT"], "Où se concentrent les premières manufactures?", "Quel type de centre accueille ces établissements?"],
-    ["Évolution de la localisation", ["IND2-LIEUX-METAUX"], "Où voit-on ensuite apparaître des industries?", "Compare la situation des nouvelles implantations à celle des premiers centres."],
+    ["Évolution de la localisation", ["IND2-LIEUX-METAUX"], "Où voit-on ensuite apparaître des industries?", "Où les nouvelles industries s’installent-elles par rapport aux premiers centres industriels ?"],
   ],
   "question:deuxieme-phase-d-industrialisation:monopoles-consommateurs": [
     ["Une conséquence liée au monopole. Écarts de prix entre villes attribués au monopole = accepted, même sans préciser le mécanisme. Simple constat des écarts sans lien = partial.", ["IND2-MONOPOLE-LAPOINTE", "IND2-MONOPOLE-FACTURES"], "D’après le début du rapport, quel choix ont les familles quand une seule compagnie distribue l’électricité dans leur ville?", "Une famille de Joliette voudrait payer moins cher. Comment l’absence de concurrence dans sa ville limite-t-elle son choix de fournisseur?"],
@@ -57,11 +57,11 @@ export default {
   ],
   "question:deuxieme-phase-d-industrialisation:crise-1929-marche-americain": [
     ["Effet du recul de la demande américaine", ["IND2-CRISE-PAPIER"], "Que se passe-t-il si les acheteurs commandent moins de papier?", "Pourquoi les papetières québécoises sont-elles touchées par une crise à l’étranger?"],
-    ["Conséquence au Québec", ["IND2-CRISE-PAPIER", "IND2-CRISE-MEURLING"], "Comment les entreprises ou les travailleurs sont-ils touchés?", "Relie la baisse des ventes à une décision de production ou à la situation des travailleurs."],
+    ["Conséquence au Québec", ["IND2-CRISE-PAPIER", "IND2-CRISE-MEURLING"], "Comment les entreprises ou les travailleurs sont-ils touchés?", "Comment la baisse des ventes se répercute-t-elle sur la production ou sur les travailleurs ?"],
   ],
   "question:deuxieme-phase-d-industrialisation:production-domestique-manufacturiere": [
     ["Moyen domestique", ["IND2-FILAGE-CAP"], "Quel outil reconnais-tu au foyer?", "Comment la personne actionne-t-elle cet outil?"],
-    ["Différence en manufacture", ["IND2-FILAGE-SHAWINIGAN"], "Que remarques-tu du matériel de l’usine?", "Compare la place des machines dans les deux façons de produire le fil."],
+    ["Différence en manufacture", ["IND2-FILAGE-SHAWINIGAN"], "Que remarques-tu du matériel de l’usine?", "Quelle place les machines occupent-elles dans chacune des deux façons de produire le fil ?"],
   ],
   "question:deuxieme-phase-d-industrialisation:hydro-quebec-1944": [
     ["Évolution du rôle de l’État", ["IND2-HQ-JOURNAL", "IND2-HQ-LOI"], "Comment le rôle de l’État dans le secteur de l’électricité change-t-il en 1944?", "Quelles activités l’État peut-il désormais exercer lui-même grâce à Hydro-Québec?"],
@@ -77,10 +77,10 @@ export default {
   "question:deuxieme-phase-d-industrialisation:causalite-hydroelectricite-aluminium": [
     ["Ressources hydrauliques", ["IND2-ALU-CHUTES"], "Quel avantage naturel offre le site?", "Qu’arrive-t-il à l’eau lorsque la hauteur du terrain varie?"],
     ["Transformation en électricité", ["IND2-ALU-MAURICIE"], "Que fait la centrale avec la force de l’eau?", "Comment cette ressource permet-elle de produire l’énergie nécessaire aux usines?"],
-    ["Choix d’implantation de l’aluminerie", ["IND2-ALU-USINE"], "Pourquoi cette production attire-t-elle une aluminerie?", "Relie les besoins de fabrication de l’aluminium à l’énergie disponible sur place."],
+    ["Choix d’implantation de l’aluminerie", ["IND2-ALU-USINE"], "Pourquoi cette production attire-t-elle une aluminerie?", "En quoi l’énergie disponible sur place répond-elle aux besoins de fabrication de l’aluminium ?"],
   ],
   "question:deuxieme-phase-d-industrialisation:aluminium-entreprises-americaines": [
-    ["Avantage énergétique et besoins de l’aluminium", ["IND2-IMPLANTATION-CENTRALE", "IND2-ALCOA-SAGUENAY"], "Quel avantage lié aux coûts de production attire les alumineries au Québec?", "Pourquoi la quantité ou le coût de l’électricité au Québec intéresse-t-il ces entreprises?"],
+    ["Un avantage expliqué au choix, énergie peu coûteuse ou acheminement de la bauxite importée par le Saguenay", ["IND2-IMPLANTATION-CENTRALE", "IND2-ALCOA-SAGUENAY"], "Quel avantage du Québec facilite la production d’aluminium?", "Comment le coût de l’énergie ou le transport de la matière première peut-il influencer le choix du site?"],
   ],
   "question:deuxieme-phase-d-industrialisation:essor-pates-papiers": [
     ["Première condition régionale et effet", ["IND2-PAPIER-BILLOTS", "IND2-PAPIER-ENERGIE"], "Qu’apportent les forêts aux papetières?", "Comment la disponibilité locale des billots facilite-t-elle la fabrication de la pâte?"],
@@ -88,7 +88,7 @@ export default {
   ],
   "question:deuxieme-phase-d-industrialisation:causalite-industrie-guerre": [
     ["Besoins des Alliés", ["IND2-GUERRE-ALLIES"], "Que demandent les Alliés au Canada?", "Quel matériel devient prioritaire pendant le conflit?"],
-    ["Adaptation de la production", ["IND2-GUERRE-PRODUCTION"], "Comment les usines répondent-elles à ces demandes?", "Relie les commandes militaires à l’évolution de la production du tableau."],
+    ["Adaptation de la production", ["IND2-GUERRE-PRODUCTION"], "Comment les usines répondent-elles à ces demandes?", "Quel lien fais-tu entre les commandes militaires et l’évolution de la production dans le tableau ?"],
     ["Effet sur l’emploi féminin", ["IND2-GUERRE-EMPLOI-FEMMES"], "Comment la hausse de la production se répercute-t-elle sur l’emploi des femmes?", "Comment le besoin de main-d’œuvre explique-t-il l’évolution des effectifs féminins?"],
   ],
 } satisfies GuideBank;
