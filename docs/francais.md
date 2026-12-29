@@ -12,9 +12,11 @@ Tester sur un environnement isolé avec un enseignant et deux codes élèves fic
 
 ## Correction
 
-Le mode classe fournit trois exemples locaux. Les indices sont attachés aux passages de ces exemples et ne constituent pas une analyse linguistique. La correction automatique des productions réelles est désactivée. La grille sommative peut être complétée manuellement puis approuvée par l’enseignant. La remise verrouille la rédaction. La correction de groupe traite les copies rendues sans grille, séquentiellement, tant que l’écran reste ouvert. Une relance reprend les copies restantes.
+Le mode classe permet de préparer un texte ou de passer directement en projection. Un enseignant de français peut choisir le niveau, le genre et les critères à travailler. La démonstration reste dans l’onglet. Le stylet, les changements de taille et les trois temps de discussion utilisent la lecture déjà obtenue. Ils ne lancent aucune analyse supplémentaire.
 
-Le point de branchement est le fournisseur serveur dans `lib/francais/correction.ts`. Fournir une implémentation de CorrectionProvider, conserver les secrets exclusivement sur le serveur et valider le service sur des textes fictifs avant tout usage en classe. Aucune clé d’histoire n’est utilisée. Le contrat exclut les identifiants, la liste de classe, le PDF et le plan. Une copie ou sa consigne peut toutefois contenir des renseignements saisis librement. Prévoir la protection des données, les limites de consommation et l’extraction des sources si l’on souhaite évaluer la fidélité aux documents.
+La vérification collective exige une clé dédiée au français, configurée dans le secret serveur `SOCRATO_FRANCAIS_API_KEY`. Elle ne réutilise jamais la clé d’histoire. Le modèle peut être précisé avec `SOCRATO_FRANCAIS_MODEL`. Le serveur transmet la consigne, le titre, le texte et les paramètres de lecture à la demande de l’enseignant. Ne pas y inclure de renseignements permettant d’identifier un élève.
+
+La correction des copies assignées conserve sa configuration distincte.
 
 ## Sources pédagogiques
 

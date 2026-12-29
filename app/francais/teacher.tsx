@@ -3,7 +3,7 @@ import { GroupTools, type Actions } from "./group-tools";
 import { TeacherRail } from "../teacher/teacher-rail";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  genres,
+  genres, fourthGenres,
   ALL_GROUPS,
   audience,
   type Kind,
@@ -15,12 +15,77 @@ import {
   type Service,
   type Input,
 } from "../../lib/francais/model";
-import { classroom } from "../../lib/francais/example";
+import { defaults, validGuidance } from "../../lib/francais/targets";
+import { isThird, thirdNames, thirdPrompts, type Third } from "../../lib/francais/third";
+import { CorrectionChoices } from "./correction-choices";
+import { classroom } from "../../lib/francais/classroom";
 import { Icon } from "./icons";
 import { Editor } from "./editor";
 import { service } from "./service";
 
-function Art({ symbol }: { symbol: string }) {
+const thirdGenreIcons: Record<Third, ReactNode> = {
+  explication3: (
+    <>
+      <path d="M26 32c0-6-7-7-7-16a13 13 0 0 1 26 0c0 9-7 10-7 16Z" fill="#ffda8d" />
+      <path d="M32 32V21l-5-5m5 5 5-5M27 37h10m-8 4h6M10 16h4m36 0h4M14 4l3 3m30 0 3-3M14 28l3-3m30 0 3 3" />
+    </>
+  ),
+  resume3: (
+    <>
+      <rect x="8" y="5" width="30" height="36" rx="4" fill="white" />
+      <path d="M14 12h17m-17 6h17m-17 6h13m-13 6h8" />
+      <path d="M31 23h12v-6l13 11-13 11v-6H31z" fill="#ffda8d" />
+    </>
+  ),
+  conte3: (
+    <>
+      <path d="M32 41Q20 35 7 37V13q14-2 25 5 11-7 25-5v24q-13-2-25 4Z" fill="#ffda8d" />
+      <path d="M32 39q-9-8-20-8V8q11 0 20 8 9-8 20-8v23q-11 0-20 8ZM32 16v23" fill="white" />
+      <path d="m41 3 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffda8d" strokeWidth="2" />
+    </>
+  ),
+  poesie3: (
+    <>
+      <path d="M14 35Q9 8 38 3q1 8-3 15l-8 3 6 1Q28 33 14 35Z" fill="#ffda8d" />
+      <path d="M9 42 29 14M42 35V19l13-4v16" />
+      <g fill="currentColor">
+        <ellipse cx="38" cy="36" rx="4" ry="3" />
+        <ellipse cx="51" cy="32" rx="4" ry="3" />
+      </g>
+    </>
+  ),
+  justification3: (
+    <>
+      <path d="M14 5h29q6 0 6 6v15q0 6-6 6H25L14 40v-8q-6 0-6-6V11q0-6 6-6Z" fill="white" />
+      <path d="m15 25 6-14 6 14m-10-4h8m7-5q8-3 8 3v6m0-5q-10-2-8 4 3 3 8-1" />
+      <circle cx="48" cy="32" r="11" fill="#ffda8d" />
+      <path d="m43 32 3 3 7-7" />
+    </>
+  ),
+  libre3: (
+    <>
+      <path d="M7 10h30M7 23h25M7 36h17" />
+      <g fill="white">
+        <circle cx="16" cy="10" r="4" />
+        <circle cx="26" cy="23" r="4" />
+        <circle cx="14" cy="36" r="4" />
+      </g>
+      <path d="M32 32 50 9q2-3 5-1l3 2q3 2 1 5L41 38l-12 4Z" fill="#ffda8d" />
+      <path d="m47 13 9 7M32 32l9 6" />
+    </>
+  ),
+};
+
+function Art({ symbol }: { symbol: Genre | Kind }) {
+  if (isThird(symbol)) {
+    return (
+      <svg className="ft-art" viewBox="0 0 64 46" fill="none" stroke="currentColor"
+        strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+        <ellipse cx="32" cy="24" rx="31" ry="19" fill="currentColor" opacity=".09" stroke="none" />
+        {thirdGenreIcons[symbol]}
+      </svg>
+    );
+  }
   return (
     <svg
       className="ft-art"
@@ -97,6 +162,7 @@ function Art({ symbol }: { symbol: string }) {
   );
 }
 const subtitles = {
+  ...thirdPrompts,
   formative: "Correction assistée par Socrato",
   sommative: "Rédaction autonome, évaluée par l’enseignant",
   libre: "Définissez le genre et les consignes.",
@@ -104,17 +170,19 @@ const subtitles = {
   opinion: "Défendre une position à l’aide d’arguments.",
 };
 export function Choices({
+  grade = 4,
   forGenre,
   choose,
 }: {
+  grade?:3|4;
   forGenre: boolean;
   choose: (key: Genre | Kind) => void;
 }) {
   const list: (Genre | Kind)[] = forGenre
-    ? ["libre", "recit", "opinion"]
+    ? grade===3 ? Object.keys(thirdNames) as Third[] : Object.keys(fourthGenres) as Genre[]
     : ["formative", "sommative"];
   return (
-    <div className={"ft-choices " + (forGenre ? "three" : "")}>
+    <div className={"ft-choices " + (forGenre ? grade===3 ? "three ft-third" : "three" : "")}>
       {list.map((k) => (
         <button className={"ft-choice " + k} key={k} onClick={() => choose(k)}>
           <Art symbol={k} />
@@ -182,6 +250,7 @@ function FrenchNavigation({
 
 export function Teacher({
   setup,
+  subjects=[],
   groups: initialGroups,
   codesAction,
   addAction,
@@ -193,6 +262,7 @@ export function Teacher({
   isAdmin = false,
 }: {
   groups: Group[];
+  subjects?:string[];
   setup?: ReactNode;
   tasks: Assignment[];
   name: string;
@@ -201,10 +271,13 @@ export function Teacher({
   preview?: boolean;
   isAdmin?: boolean;
 } & Actions) {
+  const [classGrade,setGrade]=useState<3|4>(subjects.includes("francais3") ? 3 : 4);
+  const both=isAdmin || subjects.includes("francais");
   const [groups, setGroups] = useState(initialGroups);
   const [expanded, expand] = useState(false);
   const [tasks, setTasks] = useState(original);
   const [mode, modeTo] = useState<"create" | "groups" | "class">("create");
+  const grade = mode==="class" ? classGrade : 4;
   const [kind, setKind] = useState<Kind | null>(null),
     [genre, setGenre] = useState<Genre | null>(null);
   const [gid, groupTo] = useState(groups[0]?.id ?? ""),
@@ -214,6 +287,11 @@ export function Teacher({
   const [message, say] = useState(""),
     [pending, wait] = useState(false);
   const [file, setFile] = useState<File>();
+  const [presentation, setPresentation] = useState<{paper:Paper; project:boolean} | null>(null);
+  const [classDraft, setClassDraft] = useState<Paper["draft"]>(null);
+  const [classTitle, setClassTitle] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [guidance, setGuidance] = useState(defaults);
   const [all, setAll] = useState(false);
   const selection = all ? ALL_GROUPS : gid;
   const recipients = audience(groups, selection, student);
@@ -224,7 +302,7 @@ export function Teacher({
     group?.pupils.find((s) => s.id === id)?.name ?? "Élève";
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [mode, genre, kind, paper]);
+  }, [mode, genre, kind, paper, presentation]);
   function go(value: typeof mode, who = "") {
     if (value === "groups" && api.refresh)
       void run(async () => {
@@ -233,6 +311,10 @@ export function Teacher({
       });
     expand(value === "groups");
     setAll(false);
+    setGuidance(defaults);
+    setClassDraft(null);
+    setClassTitle("");
+    setInstructions("");
     modeTo(value);
     setGenre(null);
     setKind(null);
@@ -268,10 +350,17 @@ export function Teacher({
       wait(false);
     }
   }
-  if (mode === "class" && genre)
-    return (
-      <Editor demo paper={classroom(genre)} onBack={() => setGenre(null)} />
-    );
+  function present(project:boolean) {
+    if (!genre || !validGuidance(guidance)) return;
+    const next=classroom(genre,guidance,instructions,classTitle);
+    setPresentation({paper:classDraft ? {...next,draft:classDraft} : next, project});
+  }
+  if (presentation)
+    return <Editor demo paper={presentation.paper} startProjection={presentation.project}
+      newDemo={()=>{setPresentation(null);go("class");}} onBack={(draft) => {
+      setClassDraft(draft ?? null);
+      setPresentation(null);
+    }} />;
   async function assign(data: FormData) {
     if (!kind || !genre || !group || !recipients.count) return;
     const input: Input = {
@@ -322,7 +411,7 @@ export function Teacher({
   const heading = groupMode
     ? "Groupes"
     : classroomMode
-      ? "Mode classe"
+      ? genre ? genres[genre] : "Mode classe"
       : "Créer une activité";
   const brand = <button type="button" className="ft-brand" disabled={pending} onClick={() => go("create")}
     title="Socrato Français" aria-label="Socrato Français – Retour à la création">
@@ -383,20 +472,30 @@ export function Teacher({
       <div className="ft-page">
         <main>
           <header>
-            {classroomMode && <button className="ft-back" onClick={() => go("create")}>← Espace enseignant</button>}
+            {classroomMode && <button className="ft-back" type="button"
+              onClick={() => genre ? setGenre(null) : go("create")}>← Retour</button>}
             <div>
               <small>
-                FRANÇAIS　·　4<sup>e</sup> SECONDAIRE
+                FRANÇAIS　·　{grade}<sup>e</sup> SECONDAIRE
               </small>
               <h1>{heading}</h1>
+              {classroomMode && both && !genre && <div className="ft-grade" role="group" aria-label="Niveau de français">
+                {([3,4] as const).map(n=><button type="button" key={n} disabled={pending}
+                  aria-pressed={n===grade} onClick={()=>{if(n!==grade){go(mode);taskTo("");setGrade(n);}}}>{n}e secondaire</button>)}
+              </div>}
             </div>
-            <span>
+            {classroomMode ? (genre && <div className="ft-launch">
+              <button type="button" className="ft-prepare" disabled={!validGuidance(guidance)}
+                onClick={()=>present(false)}>Préparer le texte</button>
+              <button type="button" className="ft-primary" disabled={!validGuidance(guidance)}
+                onClick={()=>present(true)}><Icon name="project"/>Mode projection</button>
+            </div>) : <span>
               {name
                 .split(" ")
                 .map((s) => s[0])
                 .slice(0, 2)
                 .join("")}
-            </span>
+            </span>}
           </header>
           {setup && !classroomMode && (
             <section className="ft-stage ft-setup">
@@ -407,10 +506,10 @@ export function Teacher({
           {!groupMode && (!setup || classroomMode) && (
             <div className="ft-progress">
               {(classroomMode
-                ? ["Type de texte", "Démonstration"]
+                ? ["Type de texte", "Correction", "Démonstration"]
                 : ["Évaluation", "Type de texte", "Consignes et envoi"]
               ).map((s, i) => {
-                const current = genre ? 2 : kind ? 1 : 0;
+                const current = genre ? (classroomMode ? 1 : 2) : kind ? 1 : 0;
                 return (
                   <div key={s} className={i <= current ? "current" : ""}>
                     <i>{i < current ? "✓" : i + 1}</i>
@@ -427,7 +526,7 @@ export function Teacher({
           )}
           {setup && !classroomMode ? null : !groupMode ? (
             <section key={mode + (genre ?? kind ?? "start")} className="ft-stage">
-              {(kind || genre) && (
+              {!classroomMode && (kind || genre) && (
                 <button
                   className="ft-back"
                   onClick={() => {
@@ -452,22 +551,41 @@ export function Teacher({
                   </h2>
                   <p>
                     {classroomMode
-                      ? "Ouvrez un exemple commenté pour le travailler avec vos élèves."
+                      ? "Choisissez un type de texte, puis les aspects à corriger avec votre classe."
                       : kind
                         ? "Tâche " +
                           kind +
                           " · Le plan de rédaction s’adaptera à votre choix."
                         : "Choisissez le type d’accompagnement offert à vos élèves."}
                   </p>
-                  <Choices
+                  <Choices grade={grade}
                     forGenre={!!kind || classroomMode}
-                    choose={(v) =>
-                      v === "formative" || v === "sommative"
-                        ? setKind(v)
-                        : setGenre(v)
-                    }
+                    choose={(v) => {
+                      if (v === "formative" || v === "sommative") setKind(v);
+                      else {
+                        setGuidance(defaults);
+                        setClassTitle("");
+                        setInstructions("");
+                        setClassDraft(null);
+                        setGenre(v);
+                      }
+                    }}
                   />
                 </>
+              ) : classroomMode ? (
+                <div className="ft-form ft-class-settings">
+                  <label>Titre de la tâche
+                    <input type="text" maxLength={180} value={classTitle} placeholder={genres[genre]}
+                      onChange={e=>setClassTitle(e.target.value)} />
+                  </label>
+                  <CorrectionChoices genre={genre} value={guidance} change={setGuidance} classroom />
+                  <label>Consigne de rédaction (facultatif)
+                    <textarea maxLength={6000} rows={2} value={instructions}
+                      placeholder="Précisez le sujet, le destinataire ou le but du texte."
+                      onChange={e=>setInstructions(e.target.value)} />
+                  </label>
+                  <small>Socrato envoie le texte à l’IA quand vous lancez la vérification. La démonstration n’est pas enregistrée.</small>
+                </div>
               ) : (
                 <form
                   className="ft-form"

@@ -1,4 +1,10 @@
 const icons = {
+  project: "M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5",
+  shrink: "M9 4v5H4m11-5v5h5M4 15h5v5m11-5h-5v5",
+  undo: "M9 5 3 11l6 6M4 11h11a6 6 0 0 1 6 6v2",
+  clear: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7",
+  light: "M9 18h6m-5 3h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8Z",
+  sliders: "M3 7h3m4 0h11M3 17h11m4 0h3M6 4h4v6H6zM14 14h4v6h-4z",
   clock: "M12 3a9 9 0 1 0 .01 0M12 7v5l3 2",
   archive: "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
   arrow: "M4 12h16m-7-7 7 7-7 7",

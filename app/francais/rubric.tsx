@@ -1,3 +1,4 @@
+import { isThird, thirdLanguage } from "../../lib/francais/third";
 import {
   criteria,
   expectations,
@@ -9,6 +10,7 @@ import {
 } from "../../lib/francais/model";
 import { useState, type ReactNode } from "react";
 export function Rubric({
+  embedded,
   genre,
   review,
   edit,
@@ -16,6 +18,7 @@ export function Rubric({
   subtitle,
   focus,
 }: {
+  embedded?: boolean;
   genre: Genre;
   review: Review | null;
   edit?: (r: Review) => void;
@@ -27,9 +30,11 @@ export function Rubric({
   const total = review?.scores.reduce((a, b) => a + b, 0);
   const complete =
     review && review.scores.every((s, i) => scales[i].includes(s));
+  const moderation = edit ? review?.moderation : undefined;
+  const a = moderation?.assessment;
   return (
     <section className="fw-grid">
-      <header>
+      {!embedded && <header>
         <div>
           <h2>{edit ? "Grille de correction" : "Ma grille d’écriture"}</h2>
           <p>{names[genre]}</p>
@@ -53,18 +58,29 @@ export function Rubric({
         >
           {compact ? "+" : "−"}
         </button>
-      </header>
+      </header>}
       {!compact && (
         <div className="fw-rows">
+          {moderation && (
+            <details className="fw-validation" open={moderation.alerts.length > 0}>
+              <summary>{moderation.alerts.length ? "À valider par l’enseignant" : "Repères de correction"}</summary>
+              {moderation.alerts.map(reason => <p key={reason}>{reason}</p>)}
+              {a && <>
+                <p>Consigne {a.task} · Développement {a.development} · Personnalisation {a.voice} · Efficacité {a.persuasion}</p>
+                {a.excerpt && <q>{a.excerpt}</q>}
+                <p>{a.observation}</p>
+              </>}
+            </details>
+          )}
           {criteria.map(([name, long, , help], i) => {
-            const guidance = expectations[genre][i] ?? help;
+            const guidance = expectations[genre][i] ?? (isThird(genre) ? thirdLanguage[i-2] : help);
             const score = review?.scores[i] ?? -1,
               grade = level(i, score);
             return (
               <section key={name} className={"fc" + i}>
                 <div className="fw-criterion" title={long}>
                   <b>C{i + 1}</b>
-                  <button onClick={() => focus?.(i)} disabled={!focus}>
+                  <button onClick={() => focus?.(i)} disabled={!focus || (!!embedded && grade < 0)}>
                     {edit ? long : name}
                   </button>
                   {edit && review ? (
@@ -90,7 +106,7 @@ export function Rubric({
                   )}
                   <span>/ {scales[i][0]}</span>
                 </div>
-                <div className="fw-levels">
+                {embedded && grade < 0 ? <p>Non évalué</p> : <div className="fw-levels">
                   {"ABCDE".split("").map((l, j) => (
                     <b key={l} className={j === grade ? "is-grade" : ""}>
                       {l}
@@ -107,7 +123,7 @@ export function Rubric({
                       ][grade]
                     }
                   </strong>
-                </div>
+                </div>}
                 {edit && review ? (
                   <textarea
                     aria-label={"Commentaire C" + (i + 1)}
@@ -124,12 +140,12 @@ export function Rubric({
                     }
                   />
                 ) : (
-                  <p>{review?.notes[i] || guidance}</p>
+                  (!embedded || grade >= 0) && <p>{review?.notes[i] || guidance}</p>
                 )}
               </section>
             );
           })}
-          <div className="fw-focus">
+          {(!embedded || review) && <div className="fw-focus">
             <b>✓　{edit ? "Priorité de révision" : "Ma priorité"}</b>
             {edit && review ? (
               <textarea
@@ -142,11 +158,11 @@ export function Rubric({
               <p>
                 {review?.priority ||
                   (genre === "opinion"
-                    ? "Vérifie que chaque argument s’appuie sur une preuve précise."
+                    ? "Vérifie comment tes arguments soutiennent ta position et peuvent convaincre ton destinataire."
                     : "Relis les consignes avant de réviser ton texte.")}
               </p>
             )}
-          </div>
+          </div>}
         </div>
       )}
       {children && <footer>{children}</footer>}

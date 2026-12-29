@@ -1,3 +1,4 @@
+import { thirdNames, thirdPrompts, type Third } from "./third";
 import source from "./exemple.json";
 import {
   languageScores,
@@ -85,7 +86,19 @@ export function example(): Paper {
   };
 }
 
+const miniatures: Record<Third,[string,string,string]> = {
+  explication3:["Pourquoi le miroir se couvre-t-il de buée ?","En sortant de la douche, tu vois de petites gouttes sur le miroir. La vapeur d’eau refroidit au contact du verre et se transforme en eau liquide.","Quel lien peux-tu faire entre le refroidissement et les gouttes ?"],
+  resume3:["Une cour plus verte","Le journal de l’école rapporte que les élèves ont planté douze arbres pour rafraîchir la cour. Le comité souhaite étendre le projet au quartier.","Quelle est l’information principale ?"],
+  conte3:["Le lac sans reflet","Un matin, toutes les images du lac avaient disparu. Seule une enfant osa demander au vent où il les avait cachées.","Quel obstacle attend ton personnage ?"],
+  poesie3:["Attente","Ta voix dans le vent / un écho au bout du quai / le silence revient.","Quelle image exprime l’attente ?"],
+  justification3:["L’accord du verbe","Dans « Les feuilles du pommier tombent », le sujet peut être remplacé par elles. Le verbe prend donc la marque du pluriel.","Quel mot commande l’accord ?"],
+  libre3:["Un lieu à découvrir","À la sortie du village, un sentier rejoint la rivière. Viens y écouter le chant des oiseaux.","À qui s’adresse cette invitation ?"],
+};
 const examples = {
+  ...Object.fromEntries((Object.keys(thirdNames) as Third[]).map(k=>{
+    const [title,body,hint]=miniatures[k];
+    return [k,{title,instructions:thirdPrompts[k],plan:Array(8).fill(""),paragraphs:[title,body],marks:[{criterion:0,quote:body,hint}]}];
+  })) as Record<Third,{title:string;instructions:string;plan:string[];paragraphs:string[];marks:Review["marks"]}>,
   recit: {
     title: "Le dernier autobus de Magog",
     instructions:

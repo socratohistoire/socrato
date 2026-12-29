@@ -46,6 +46,7 @@ export default async function FrenchPage() {
         initialSubjects={actor.subjects}
       />
       <Teacher
+        subjects={actor.subjects}
         key={schema}
         {...data}
         setup={schema !== "ready" && <>

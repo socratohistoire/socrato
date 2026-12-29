@@ -8,7 +8,7 @@ import {
   validDraft,
   validReview,
   plans,
-  genres,
+  fourthGenres,
   scales,
   level,
   type Task,
@@ -46,8 +46,8 @@ test("Interdiction de toute aide sommative, même après remise", () => {
       );
     }
 });
-test("Trois parcours et plan à deux arguments", () => {
-  assert.deepEqual(Object.values(genres), [
+test("Trois parcours de 4e et plan à deux arguments", () => {
+  assert.deepEqual(Object.values(fourthGenres), [
     "Tâche d’écriture personnalisée",
     "Nouvelle ou récit",
     "Texte d’opinion argumentée",

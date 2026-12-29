@@ -17,7 +17,7 @@ export async function requireTeacherActor(): Promise<TeacherActor> {
   return {
     id: `teacher-${id}`, identityProviderSubject: id, email, role,
     displayName: typeof metadata.full_name === "string" && metadata.full_name.trim() ? metadata.full_name.trim() : emailName || "Enseignant Socrato",
-    subjects: Array.isArray(metadata.socrato_subjects) ? metadata.socrato_subjects.filter((s:unknown)=>s==="francais"||s==="histoire") : ["histoire"],
+    subjects: Array.isArray(metadata.socrato_subjects) ? metadata.socrato_subjects.filter((s:unknown)=>s==="francais"||s==="francais3"||s==="histoire") : ["histoire"],
     onboardingCompletedAt: typeof metadata.socrato_onboarding_completed_at === "string" ? metadata.socrato_onboarding_completed_at : null,
   };
 }

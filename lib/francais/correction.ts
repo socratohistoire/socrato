@@ -22,6 +22,8 @@ export const rubric = (genre: Task["genre"]) => [
   "Une observation par critère et une priorité concrète. Retourner uniquement un objet JSON avec scores (5 nombres), notes (5 chaînes), priority (chaîne), marks (tableau d’objets {criterion: indice de 0 à 4, quote: extrait exact, hint: indice, punctuation: booléen}).",
 ];
 export type RequestForReview = {
+  opinion?: boolean;
+  coded?: boolean;
   rules: string[];
   title: string;
   instructions: string;

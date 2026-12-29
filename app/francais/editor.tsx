@@ -15,14 +15,22 @@ import {
   type Service,
   type Review,
 } from "../../lib/francais/model";
-import { illustrate } from "../../lib/francais/example";
+import { checkClassText } from "./service";
 import { Autosave, starting } from "../../lib/francais/autosave";
 import { deviceFor } from "./device";
 import { Versions } from "./versions";
 import { service } from "./service";
 import { Icon } from "./icons";
+import { batchState, nextAction } from "../../lib/francais/batch";
+import { displayOptions } from "../../lib/francais/targets";
+import { isThird, lengthGuide } from "../../lib/francais/third";
+import { guided, defaults, type Step } from "../../lib/francais/revision";
+import { Bilan } from "./bilan";
+import { Journey, RevisionActions, RevisionPanel, firstDifficulty, tone, type Selection } from "./revision";
 import { Rubric } from "./rubric";
-import { annotate, clean, restore, clearMarks } from "./document";
+import { ProjectionBar, ProjectionPanel } from "./projection";
+import { projectionPoints } from "../../lib/francais/projection";
+import { annotate, clean, restore, clearMarks, centerCodes, editPassage } from "./document";
 
 const shortScreen = "(max-height: 795px), (max-width: 700px)";
 function onScreenChange(notify: () => void) {
@@ -30,7 +38,15 @@ function onScreenChange(notify: () => void) {
   screen.addEventListener("change", notify);
   return () => screen.removeEventListener("change", notify);
 }
-function Toolbar({ run }: { run: (type: string, value?: string) => void }) {
+function Toolbar({ run, compact }: { compact:boolean; run: (type: string, value?: string) => void }) {
+  const [expanded,expand] = useState(false);
+  const more = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if (!expanded) return;
+    const close = (e:Event)=>{ if (!more.current?.contains(e.target as Node)) expand(false); };
+    document.addEventListener("pointerdown",close);
+    return ()=>document.removeEventListener("pointerdown",close);
+  },[expanded]);
   function button(command: string, name: string, symbol: ReactNode) {
     return (
       <button
@@ -39,12 +55,18 @@ function Toolbar({ run }: { run: (type: string, value?: string) => void }) {
         title={name}
         aria-label={name}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => run(command)}
+        onClick={() => {run(command);expand(false);}}
       >
         {symbol}
       </button>
     );
   }
+  const extras = <>
+    {compact && button("strikeThrough","Barré",<s>S</s>)}
+    {button("insertUnorderedList", "Liste à puces", <Icon name="list" size={20} />)}
+    {button("insertOrderedList", "Liste numérotée", "1. ≡")}
+    {button("removeFormat", "Effacer le format", "Tₓ")}
+  </>;
   return (
     <div role="toolbar" aria-label="Mise en forme" className="fw-tools">
       {button("undo", "Annuler", "↶")}
@@ -73,7 +95,7 @@ function Toolbar({ run }: { run: (type: string, value?: string) => void }) {
       {button("bold", "Gras", <b>B</b>)}
       {button("italic", "Italique", <em>I</em>)}
       {button("underline", "Souligné", <u>U</u>)}
-      {button("strikeThrough", "Barré", <s>S</s>)}
+      {!compact && button("strikeThrough", "Barré", <s>S</s>)}
       <i />
       {(["left", "center", "right", "justify"] as const).map((n, i) =>
         button(
@@ -83,13 +105,13 @@ function Toolbar({ run }: { run: (type: string, value?: string) => void }) {
         ),
       )}
       <i />
-      {button(
-        "insertUnorderedList",
-        "Liste à puces",
-        <Icon name="list" size={20} />,
-      )}
-      {button("insertOrderedList", "Liste numérotée", "1. ≡")}
-      {button("removeFormat", "Effacer le format", "Tₓ")}
+      {compact ? <div className="fr-more" ref={more}
+        onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) expand(false);}}
+        onKeyDown={e=>{if(e.key==="Escape"){expand(false);more.current?.querySelector("button")?.focus();}}}>
+        <button aria-label="Autres options de mise en forme" title="Autres options de mise en forme" aria-expanded={expanded}
+          onMouseDown={e=>e.preventDefault()} onClick={()=>expand(!expanded)}>•••</button>
+        {expanded && <div>{extras}</div>}
+      </div> : extras}
     </div>
   );
 }
@@ -97,6 +119,8 @@ export function Editor({
   paper,
   api = service,
   demo = false,
+  startProjection = false,
+  newDemo,
   onBack,
   teacher,
   teacherLabel,
@@ -106,11 +130,16 @@ export function Editor({
   paper: Paper;
   api?: Service;
   demo?: boolean;
-  onBack: () => void;
+  startProjection?: boolean;
+  newDemo?: () => void;
+  onBack: (draft?: Draft) => void;
   teacher?: boolean;
   approve?: (r: Review) => Promise<void>;
 }) {
   const [initial] = useState(paper.draft ?? blank);
+  const [projecting, project] = useState(demo && startProjection && guided(paper));
+  const [zoom, setZoom] = useState(0);
+  const [tools, showTools] = useState(false);
   const [draft, setDraft] = useState(initial),
     [folded, collapse] = useState<boolean | null>(null);
   const small = useSyncExternalStore(
@@ -118,7 +147,7 @@ export function Editor({
     () => window.matchMedia(shortScreen).matches,
     () => false,
   );
-  const collapsed = folded ?? small;
+  const collapsed = folded ?? (small || (demo && guided(paper)));
   const rail = useRef<HTMLElement>(null);
   useEffect(() => {
     const side = rail.current!;
@@ -152,12 +181,21 @@ export function Editor({
           }
         : null),
   );
+  const staged = demo && !teacher && guided(paper);
+  const options = displayOptions(paper.guidance ?? defaults);
+  const [step, setStep] = useState<Step>(!paper.review?.stages?.language && options.structure ? "structure" : "language");
+  const [report,showReport] = useState(false);
+  const [selection, select] = useState<Selection>(() => firstDifficulty(paper.review, step));
+  const [loading, setLoading] = useState<Step | null>(null);
+  const activeReview = review?.stages && !review.stages.baseline
+    ? {...review, stages:{...review.stages,baseline:initial.text}} : review;
+  const batch = batchState(activeReview, draft.text, draft.revision, options);
   const [saveView, showSave] = useState(starting);
   const [simulate, setSimulate] = useState(false);
   const backup = useRef<Autosave | null>(null);
   const writing = !demo && !teacher && !paper.submitted;
   const [status, setStatus] = useState(
-    demo ? "Exemple de classe" : paper.submitted ? "Texte remis" : "Enregistré",
+    demo ? "Démonstration non enregistrée" : paper.submitted ? "Texte remis" : "Enregistré",
   );
   const [busy, wait] = useState(false),
     [error, warn] = useState(""),
@@ -180,8 +218,53 @@ export function Editor({
     restore(editor.current!, initial.html, initial.text);
   }, [initial]);
   useEffect(() => {
-    if (review) annotate(editor.current!, review.marks);
-  }, [review?.marks, review]);
+    const root = editor.current!;
+    if (!review) return;
+    if (!staged) { annotate(root, review.marks); return; }
+    const section = review.stages?.structure?.sections[selection.section];
+    const content = step === "structure";
+    const marks = content ? (section?.parts ?? []).map(p => ({
+      criterion: tone(section!,p), hint: p.hint, quote: p.quote,
+    })) : review.marks;
+    annotate(root, marks, content);
+    if (projecting) root.querySelectorAll("mark").forEach(m=>m.removeAttribute("title"));
+  }, [review, staged, selection.section, step, projecting]);
+  useEffect(() => {
+    if (!staged || !review) return;
+    const root = editor.current!;
+    root.querySelectorAll("mark.current").forEach(m => m.classList.remove("current"));
+    const targets = root.querySelectorAll<HTMLElement>(`mark[data-index="${selection.part}"]`);
+    const el = targets[0];
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    targets.forEach(m=>m.classList.add("current"));
+    if (projecting) {
+      const viewport = root.getBoundingClientRect();
+      if (rect.top < viewport.top + 34 || rect.bottom > viewport.bottom - 20)
+        root.scrollTop += rect.top - viewport.top - viewport.height * .32;
+      centerCodes(root);
+    } else if (document.activeElement !== root && (rect.top < 90 || rect.bottom > window.innerHeight-115))
+      el.scrollIntoView({block:"center"});
+  }, [review, staged, selection, step, projecting, tools, zoom]);
+  useEffect(() => {
+    if (!staged || !review) return;
+    const prefix = step === "structure" ? "s-"+selection.section+"-" : "l-";
+    editor.current?.querySelectorAll<HTMLElement>("mark").forEach(mark => {
+      mark.classList.toggle("fr-adjusted",batch.statuses[prefix+mark.dataset.index] === "modified");
+    });
+  }, [batch.statuses, staged, review, selection.section, step, projecting]);
+  useEffect(() => {
+    if (!staged || step !== "language" || !review?.marks.length) return;
+    const root = editor.current!;
+    const position = () => centerCodes(root);
+    const observer = new ResizeObserver(position);
+    observer.observe(root);
+    root.addEventListener("input",position);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("input",position);
+    };
+  },[review,staged,step]);
   // A controller belongs to one mounted pupil/task, never to the teacher's preview.
   useEffect(() => {
     if (demo || teacher) return;
@@ -247,11 +330,11 @@ export function Editor({
     setDraft(next);
     warn("");
     setHint("");
-    if (review) {
+    if (review && !staged) {
       clearMarks(editor.current!);
       setReview(null);
     }
-    setStatus(demo ? "Exemple modifié" : "Modifications en attente");
+    setStatus(demo ? "Démonstration non enregistrée" : "Modifications en attente");
   }
   function read() {
     const root = editor.current!;
@@ -263,8 +346,10 @@ export function Editor({
   }
   async function act(
     action: "submit" | "check" | "approve" | "leave" | "save" | "history",
+    stage?: Step,
   ) {
     if (busy) return;
+    if (stage) setLoading(stage);
     wait(true);
     warn("");
     ask(false);
@@ -281,7 +366,7 @@ export function Editor({
         version.current = sync.version;
       }
       if (action === "leave") {
-        onBack();
+        onBack(demo ? { ...latest.current, revision: undefined } : undefined);
       }
       if (action === "submit" && sync?.submitted) {
         rail.current?.scrollIntoView({ block: "nearest" });
@@ -289,14 +374,16 @@ export function Editor({
         setStatus("Texte remis");
       }
       if (action === "check") {
-        const result = demo
-          ? illustrate(draft.text, paper.genre)
+        const result = demo && stage
+          ? await checkClassText(paper, draft.text, stage, review)
           : await api.correct(
               paper.id,
               teacher ? paper.student : "",
               version.current,
               teacher ? undefined : paper.student,
+              stage,
             );
+        if (stage) reveal(stage, result);
         setReview(result);
         count((v) => v + 1);
       }
@@ -304,9 +391,57 @@ export function Editor({
     } catch (e) {
       warn((e as Error).message);
     } finally {
+      setLoading(null);
       wait(false);
     }
   }
+  function toggleProjection() {
+    showTools(false);
+    if (!projecting && review) {
+      const list=projectionPoints(review, step);
+      if (!list.some(p=>p.part===selection.part && p.section===selection.section))
+        select(firstDifficulty(review,step));
+    }
+    project(!projecting);
+  }
+  function reveal(next: Step, result: Review) {
+    if (projecting) showTools(false);
+    setStep(next);
+    select(firstDifficulty(result,next));
+    setHint("");
+    warn("");
+    if (rail.current) {
+      rail.current.scrollTop = 0;
+      if (window.innerWidth <= 850) rail.current.scrollIntoView({block:"start"});
+    }
+  }
+  function selectStep(next: Step) {
+    if (busy || nextAction(batch,next,review) === "blocked") return;
+    if (review?.stages?.[next]) reveal(next, review);
+    else void act("check", next);
+  }
+  const controls = {
+    step, genre:paper.genre, guidance:options, review, batch, loading, selectStep,
+    report: () => showReport(true),
+    edit: () => {
+      const root = editor.current;
+      if (!root || !editable || step !== batch.active) return;
+      const item = step === "structure" ? review?.stages?.structure?.sections[selection.section]?.parts[selection.part] : review?.marks[selection.part];
+      if (!item) return;
+      editPassage(root,selection.part,item.quote,"insertAfter" in item && item.insertAfter === true);
+    },
+    verify: () => {
+      if (batch.canVerify && !busy) void act("check", batch.active);
+    },
+    decide: (id: string, choice: "kept" | "added") => {
+      if (!editable || !batch.statuses[id]) return;
+      const {round, kept, added} = batch.decisions;
+      const revision = {round, kept:kept.filter(k=>k!==id), added:added.filter(k=>k!==id)};
+      if (!batch.decisions[choice].includes(id)) revision[choice].push(id);
+      change({...draft,revision});
+    },
+  };
+  const scene=[step,attempt,selection.section,selection.part].join("-");
   const canReview = formative || teacher || paper.approved;
   const buttons = (
     <>
@@ -355,17 +490,21 @@ export function Editor({
     </>
   );
   return (
-    <div className="fw-page">
-      <header className="fw-top">
+    <div className={projecting ? "fw-page fw-guided fp-page" : staged ? "fw-page fw-guided" : "fw-page"}
+      style={projecting ? {"--fp-zoom":zoom+"px"} as React.CSSProperties : undefined}
+      data-tools={projecting && tools} data-correction={projecting && !!review}>
+      {projecting && <ProjectionBar title={paper.title} tools={tools} toggleTools={()=>showTools(!tools)}
+        zoom={zoom} setZoom={setZoom} scene={scene+"-"+tools+"-"+zoom} exit={toggleProjection}/>}
+      <header className={demo ? "fw-top fw-class-top" : "fw-top"}>
         <button
           onClick={() => act("leave")}
-          aria-label="Retour au tableau de bord"
+          disabled={busy} aria-label={demo ? "Socrato · Retour aux critères" : "Retour au tableau de bord"}
         >
           <span className="fw-symbol" />
           SOCRATO
         </button>
         <span>
-          Français <i>·</i> 4<sup>e</sup> secondaire
+          Français <i>·</i> {isThird(paper.genre)?3:4}<sup>e</sup> secondaire
         </span>
         <b>
           {demo
@@ -411,7 +550,9 @@ export function Editor({
             <span>Versions</span>
           </button>
         )}
-        <button disabled={busy} onClick={() => act("leave")}>
+        {demo && staged && <button className="fp-open" onClick={toggleProjection} disabled={busy}
+          aria-label="Mode projection"><Icon name="project"/>Mode projection</button>}
+        <button className="fw-return" disabled={busy} onClick={() => act("leave")}>
           <Icon name="back" size={19} />
           Retour
         </button>
@@ -431,6 +572,8 @@ export function Editor({
           </button>
         </div>
       )}
+      {report && review && batch.finished && <Bilan newDemo={demo ? newDemo : undefined} review={review} options={options} close={()=>showReport(false)}
+        leave={()=>void act("leave")} busy={busy} error={error}/>}
       <main className="fw-main">
         <section className="fw-task">
           <i>
@@ -438,14 +581,19 @@ export function Editor({
           </i>
           <div>
             <h1>{paper.title}</h1>
-            <p>{paper.instructions}</p>
+            {paper.instructions && <p>{paper.instructions}</p>}
+            {projecting && tools && options.grid && review && <details className="fp-rubric">
+              <summary>Grille d’évaluation</summary>
+              <Rubric genre={paper.genre} review={review} subtitle="Estimation formative" embedded />
+            </details>}
+            {staged && paper.pdf && <a className="fr-download" href={api.pdf(paper.id)} download="Dossier.pdf"><Icon name="download" size={16}/>Télécharger le dossier</a>}
           </div>
         </section>
-        {paper.pdf && !teacher ? (
+        {staged ? <Journey genre={paper.genre} options={options} batch={batch} review={review} loading={loading}/> : paper.pdf && !teacher ? (
           <a
             className="fw-pdf"
             download="Dossier.pdf"
-            href={demo ? "/francais-exemple.pdf" : api.pdf(paper.id)}
+            href={api.pdf(paper.id)}
           >
             <span>
               <Icon name="doc" size={37} />
@@ -487,13 +635,16 @@ export function Editor({
                 <Icon name="up" size={17} />
               </small>
             </button>
+            {!collapsed && staged && options.structure && (
+              <p className="fr-notice">Ce plan est un repère. {paper.genre==="opinion"?"Adapte le nombre et l’ordre de tes arguments à la consigne.":isThird(paper.genre) && (paper.genre==="explication3" || paper.genre==="conte3") ? lengthGuide[paper.genre] : "Adapte-le à la consigne."}</p>
+            )}
             {!collapsed && (
               <div className={"fw-boxes " + paper.genre}>
                 {plans[paper.genre].map((name, i) => (
                   <label key={name}>
                     <strong>
                       <b>{name[0]}</b>
-                      {name}
+                      {staged && options.structure ? name.replace("Preuve ","Preuve ou appui ") : name}
                     </strong>
                     <textarea
                       maxLength={1500}
@@ -517,7 +668,7 @@ export function Editor({
           </section>
           <section className="fw-sheet">
             {!sent && !teacher && (
-              <Toolbar
+              <Toolbar compact={staged}
                 run={(cmd, value) => {
                   if (editable) {
                     editor.current?.focus();
@@ -539,7 +690,10 @@ export function Editor({
               autoCapitalize="off"
               data-placeholder="Commence ton texte ici…"
               ref={editor}
-              onInput={read}
+              onInput={()=>{
+                if (staged && !projecting) editor.current?.querySelectorAll("mark.current").forEach(m=>m.classList.remove("current"));
+                read();
+              }}
               onDrop={(e) => e.preventDefault()}
               onPaste={(e) => {
                 e.preventDefault();
@@ -552,7 +706,9 @@ export function Editor({
               }}
               onClick={(e) => {
                 const m = (e.target as HTMLElement).closest("mark");
-                setHint(m?.title || "");
+                if (projecting) return;
+                if (staged && m) select({section: selection.section, part: Number(m.dataset.index)});
+                else setHint(m?.title || "");
               }}
             />
             {hint && (
@@ -560,13 +716,18 @@ export function Editor({
                 {hint}　×
               </button>
             )}
+            {staged && <div className="fr-dock">
+              {error && <p role="alert" className="fw-error">{error}</p>}
+              {projecting && <span className="fp-count">{words(draft.text)} mots</span>}
+              <RevisionActions classroom={demo} {...controls} disabled={!editable || !draft.text.trim()} />
+            </div>}
             <footer>
               <span>{words(draft.text)} mots</span>
               <span>
                 {sent
                   ? "✓ Remis"
                   : review
-                    ? "✓ Texte vérifié"
+                    ? staged ? batch.finished ? "✓ Révision terminée" : "Révision en cours" : "✓ Texte vérifié"
                     : formative
                       ? "Brouillon"
                       : "Rédaction autonome"}
@@ -575,12 +736,12 @@ export function Editor({
           </section>
         </div>
         <aside ref={rail}>
-          {demo && (
-            <p className="fw-simulation">
-              Exemple interactif · Indices préétablis, sans IA
-            </p>
-          )}
-          {canReview ? (
+          {projecting && review ? (
+            <ProjectionPanel key={scene} {...controls} review={review} selection={selection} select={select}/>
+          ) : staged ? (
+            <RevisionPanel key={step + attempt + String(!!review)} {...controls} length={words(draft.text)}
+              selection={selection} select={select}/>
+          ) : canReview ? (
             <Rubric
               genre={paper.genre}
               review={review}

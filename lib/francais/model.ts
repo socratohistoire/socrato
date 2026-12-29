@@ -1,3 +1,6 @@
+import { thirdCriteria, thirdNames, thirdPlans } from "./third.ts";
+import { validDecisions, type Decisions } from "./batch.ts";
+import type { Guidance, Stages, Step } from "./revision.ts";
 export type Kind = "formative" | "sommative";
 export type Group = {
   id: string;
@@ -5,6 +8,7 @@ export type Group = {
   pupils: { id: string; name: string }[];
 };
 export type Task = {
+  guidance?: Guidance;
   genre: Genre;
   id: string;
   title: string;
@@ -12,7 +16,7 @@ export type Task = {
   kind: Kind;
   pdf: boolean;
 };
-export type Draft = { plan: string[]; text: string; html: string };
+export type Draft = { revision?: Decisions; plan: string[]; text: string; html: string };
 export type Snapshot = { draft: Draft; at: number };
 export type BackupState = {
   version: number;
@@ -22,18 +26,25 @@ export type BackupState = {
   history: Snapshot[];
 };
 export type Mark = {
+  // Identifiant de la faute comptée, distinct de l’occurrence à réviser.
+  unit?: string;
+  insertAfter?: boolean;
+  context?: string;
   criterion: number;
   quote: string;
   hint: string;
   punctuation?: boolean;
 };
 export type Review = {
+  moderation?: import("./assessment.ts").Moderation;
+  stages?: Stages;
   scores: number[];
   notes: string[];
   priority: string;
   marks: Mark[];
 };
 export type Copy = {
+  validation?: string[] | null;
   student: string;
   submitted: boolean;
   approved: boolean;
@@ -103,6 +114,7 @@ export type Service = {
     student: string,
     version: number,
     pupil?: string,
+    step?: Step,
   ) => Promise<Review>;
   approve: (
     id: string,
@@ -164,19 +176,34 @@ export function level(c: number, n: number) {
   const idx = scales[c].indexOf(n);
   return idx < 0 ? -1 : c === 2 ? Math.min(4, idx) : Math.floor(idx / 3);
 }
+export function vocabularyScore(count: number) {
+  return scales[2][[0, 2, 4, 5, 6, Infinity].findIndex(limit=>count <= limit)];
+}
 export function languageScores(counts: number[], length: number) {
   if (length < 401 || length > 450) return null;
-  return [
-    [0, 2, 4, 5, 6, Infinity],
+  return [vocabularyScore(counts[0]), ...[
     [1, 2, 4, 6, 8, 10, 12, 13, 15, 16, 18, 19, 20, 21, Infinity],
     [1, 3, 5, 7, 8, 10, 12, 14, 16, 18, 19, 21, 22, 23, Infinity],
-  ].map((limits, i) => scales[i + 2][limits.findIndex((n) => counts[i] <= n)]);
+  ].map((limits, i) => scales[i + 3][limits.findIndex((n) => counts[i+1] <= n)])];
+}
+// Repères indicatifs 3e secondaire, grille d’écriture (voir docs/francais.md).
+export function thirdLanguageScores(counts:number[], length:number) {
+  if (length >= 351 && length <= 400) return [vocabularyScore(counts[0]), ...[
+    [1,2,4,6,8,10,12,14,16,17,19,20,21,22,Infinity],
+    [2,4,7,9,12,14,16,18,20,23,25,28,29,30,Infinity],
+  ].map((limits,i)=>scales[i+3][limits.findIndex(n=>counts[i+1]<=n)])];
+  if (length < 301 || length > 350) return null;
+  return [vocabularyScore(counts[0]), ...[
+    [1,2,4,6,7,9,11,12,14,15,16,17,18,19,Infinity],
+    [1,4,6,8,10,12,14,15,17,19,22,24,25,26,Infinity],
+  ].map((limits,i)=>scales[i+3][limits.findIndex(n=>counts[i+1]<=n)])];
 }
 export function validLocalDraft(d: Draft) {
   return (
     d &&
     typeof d.text === "string" &&
     typeof d.html === "string" &&
+    (d.revision === undefined || validDecisions(d.revision)) &&
     Array.isArray(d.plan) &&
     d.plan.length === 8 &&
     d.plan.every((p) => typeof p === "string" && p.length <= 1500)
@@ -206,9 +233,12 @@ export function validReview(r: Review, text: string) {
         Number.isInteger(m.criterion) &&
         m.criterion >= 0 &&
         m.criterion <= 4 &&
+        (m.insertAfter === undefined || (m.insertAfter === true && m.punctuation === true)) &&
+        (m.unit === undefined || (typeof m.unit === "string" && m.unit.length <= 12)) &&
         short(m.quote) &&
         m.quote.trim() &&
         text.includes(m.quote) &&
+        (m.context === undefined || (short(m.context) && text.includes(m.context) && m.context.includes(m.quote))) &&
         short(m.hint) &&
         (m.punctuation === undefined || typeof m.punctuation === "boolean"),
     )
@@ -224,18 +254,21 @@ export function allowed(
     ? kind === "sommative" && submitted && !approved
     : kind === "formative" && !submitted && !approved;
 }
-export const genres = {
+export const fourthGenres = {
   libre: "Tâche d’écriture personnalisée",
   recit: "Nouvelle ou récit",
   opinion: "Texte d’opinion argumentée",
 };
+export const genres={...fourthGenres,...thirdNames};
 export type Genre = keyof typeof genres;
 export const names = {
+  ...thirdNames,
   libre: "Écriture personnalisée",
   recit: "Nouvelle ou récit",
   opinion: "Texte d’opinion argumentée",
 };
 export const expectations = {
+  ...thirdCriteria,
   libre: [
     "Respect de l’intention, de la forme et du public indiqués dans les consignes.",
     "Organisation des idées et progression adaptée au genre demandé.",
@@ -247,6 +280,7 @@ export const expectations = {
   opinion: [criteria[0][3], criteria[1][3]],
 };
 export const plans = {
+  ...thirdPlans,
   libre: ["Intention", "Destinataire", "Idées", "Organisation", "Notes"],
   recit: [
     "Situation initiale",

@@ -13,6 +13,12 @@ import {
 } from "@/lib/francais/model";
 import { studentId, loadPaper, teacherData } from "@/lib/francais/store";
 import { evaluate, provider } from "@/lib/francais/correction";
+import { genres } from "@/lib/francais/model";
+import { forStudent } from "@/lib/francais/assessment";
+import { validGuidance } from "@/lib/francais/targets";
+import { classroom } from "@/lib/francais/classroom";
+import { readFrenchStep } from "@/lib/server/francais-openai";
+import { isThird } from "@/lib/francais/third";
 
 const fail = (error = "Accès refusé.", status = 403) =>
   Response.json({ error }, { status });
@@ -132,6 +138,26 @@ export async function POST(req: Request) {
         return fail("PDF trop volumineux.", 413);
       return await assign(await req.formData(), owner);
     }
+    const data = await req.json();
+    if (data?.action === "classroom") {
+      const actor = await requireTeacherActor().catch(() => null);
+      if (!actor) return fail();
+      const { genre, guidance, instructions, title, text, step, finalReading }: Record<string,unknown> = data;
+      if (typeof genre !== "string" || !Object.hasOwn(genres, genre) ||
+          !validGuidance(guidance) || !guidance.codes ||
+          (step !== "structure" && step !== "language") || !guidance[step] ||
+          typeof finalReading !== "boolean" || typeof title !== "string" || title.length > 180 || typeof instructions !== "string" ||
+          instructions.length > 6000 || typeof text !== "string" || !text.trim() || text.length > 30000)
+        return fail("Vérifiez le texte, la consigne et les aspects sélectionnés.", 400);
+      if (actor.role !== "admin" && !actor.subjects?.includes("francais") && !(isThird(genre) && actor.subjects?.includes("francais3")))
+        return fail();
+      const task = classroom(genre as keyof typeof genres, guidance, instructions, title);
+      try {
+        return ok(forStudent(await readFrenchStep(task, text, step, finalReading, process.env)));
+      } catch {
+        return fail("Socrato n’a pas pu analyser le texte. Gardez la page ouverte et réessayez.", 503);
+      }
+    }
     const {
       action,
       id,
@@ -140,7 +166,7 @@ export async function POST(req: Request) {
       version,
       draft,
       review,
-    }: Data = await req.json();
+    }: Data = data;
     if (action === "refresh") {
       const actor = await ownerId();
       return actor ? ok(await teacherData(actor)) : fail();
