@@ -1,0 +1,32 @@
+/* Bibliothèque Redpath, Montréal, vers 1893 — Wm. Notman & Son.
+   https://commons.wikimedia.org/wiki/File:Interior_Peter_Redpath_Library,_McGill_University,_Montreal,_QC,_1893_(%5E).jpg */
+.redpath {
+  isolation: isolate;
+  background: #fcf5eb;
+}
+
+.redpath::before,
+.redpath::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.redpath::before {
+  inset: 0 0 0 35%;
+  background: url("/images/redpath-1893.jpg") center / cover no-repeat;
+  filter: sepia(.41) contrast(.93) brightness(1.05);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 4%) 10%, rgb(0 0 0 / 48%) 27%, #000 51%);
+}
+
+.redpath::after {
+  inset: 0;
+  background: linear-gradient(to top, #fcf5ebde, transparent 14%);
+}
+
+@media (max-width: 1023px) {
+  .redpath::before {
+    left: 0;
+    opacity: .42;
+  }
+}

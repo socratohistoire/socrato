@@ -1,42 +1,38 @@
+import styles from "./redpath.module.css";
 import Image from "next/image";
 import Link from "next/link";
 import { StudentAccessForm } from "./eleve/student-access-form";
 import { LoginThemeDefault } from "./login-theme-default";
+
+const footerButton =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#d7c8b4] bg-[#fffaf2] px-3 py-2 text-center text-xs font-medium leading-tight text-[#193653] shadow-sm transition-colors hover:border-[#a07a41] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-5 sm:text-sm";
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#efefed] p-3 text-[#0d2945] sm:p-5">
       <LoginThemeDefault />
       <div
-        className="relative mx-auto flex min-h-[calc(100vh-24px)] max-w-[1500px] flex-col overflow-hidden rounded-[28px] border border-white/80 bg-[#fbf8f2] shadow-[0_14px_45px_rgba(15,23,42,0.12)] sm:min-h-[calc(100vh-40px)]"
-        style={{
-          backgroundImage:
-            "url('/images/montrealfin1800.png')",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "cover",
-        }}
+        className={`${styles.redpath} relative mx-auto flex min-h-[calc(100vh-24px)] max-w-[1500px] flex-col overflow-hidden rounded-[28px] border border-white/80 bg-[#fbf8f2] shadow-[0_14px_45px_rgba(15,23,42,0.12)] sm:min-h-[calc(100vh-40px)]`}
       >
         {/* Voile pâle sur les petits écrans */}
         <div className="pointer-events-none absolute inset-0 bg-[#fbf8f2]/70 lg:bg-transparent" />
 
         {/* En-tête */}
-        <header className="relative z-10 px-6 pt-6 sm:px-10 sm:pt-8 lg:px-16">
+        <header className="relative z-10 px-4 pt-5 sm:px-10 sm:pt-6 lg:px-[6%]">
           <Link
             href="/"
             className="inline-flex items-center"
             aria-label="Accueil Socrato"
           >
-            {/* Tête de Socrate */}
-<Image
-  src="/logos/socrato-logo-v2.png"
-  alt="Logo Socrato"
-  width={74}
-  height={74}
-  priority
-  unoptimized
-  className="h-[64px] w-[64px] translate-x-2 object-contain sm:h-[74px] sm:w-[74px] sm:translate-x-3"
-/>
+            <Image
+              src="/logos/socrato-logo-v2.png"
+              alt="Logo Socrato"
+              width={74}
+              height={74}
+              priority
+              unoptimized
+              className="h-[64px] w-[64px] translate-x-2 object-contain sm:h-[74px] sm:w-[74px] sm:translate-x-3"
+            />
 
             {/* Nom et sous-titre */}
             <div className="ml-1 flex h-[64px] flex-col justify-center sm:h-[74px]">
@@ -51,73 +47,40 @@ export default function Home() {
           </Link>
         </header>
 
-        {/* Contenu principal */}
-        <section className="relative z-10 flex flex-1 items-center px-6 pb-32 pt-12 sm:px-10 sm:pt-14 lg:px-16 lg:pb-28 lg:pt-16">
-          {/*
-            Ce déplacement remonte le titre, le sous-titre
-            et la carte du code d’accès.
-          */}
-          <div className="w-full max-w-[590px] -translate-y-3 lg:ml-[78px] lg:w-[46%] lg:-translate-y-4">
-            {/* Titre */}
-            <h1 className="font-[family:var(--font-cormorant)] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.025em] text-[#0d2945] sm:text-[3.25rem] lg:text-[3.65rem]">
+        <section className="relative z-10 flex flex-1 items-center px-4 py-6 font-sans [@media(max-height:740px)]:py-2 sm:px-10 lg:px-[7%]">
+          <div className="w-full text-[#071f42]">
+            <h1 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-tight tracking-tight">
               Ton espace élève
             </h1>
-
-            {/* Sous-titre */}
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#0d2945] sm:text-lg">
-              Entre le code de ton enseignant pour retrouver tes activités d’histoire ou de français.
+            <p className="mt-3 font-[family:var(--font-libre)] text-[clamp(1.3rem,2.35vw,2rem)] font-bold leading-tight">
+              Histoire <em className="text-[#956015]">et</em>{" "}
+              <span className="text-[#750d29]">français</span>
+            </p>
+            <p className="mt-5 text-base sm:text-[clamp(1rem,1.55vw,1.4rem)]">
+              Entre ton code pour accéder à tes activités.
             </p>
 
-            {/* Le même formulaire crée la session élève ici et sur /eleve. */}
-            <StudentAccessForm />
+            <div className="[&_form]:bg-[#092038] [&_button]:bg-[#f9d38b] [&_button:hover]:bg-[#ffe1a8]">
+              <StudentAccessForm />
+            </div>
           </div>
         </section>
 
-        {/* Accès professionnels */}
-        <footer className="absolute inset-x-6 bottom-7 z-10 flex items-center gap-4 sm:inset-x-10 lg:inset-x-16">
-          <div className="h-px flex-1 bg-slate-300/90" />
-
-          <Link
-            href="/teacher"
-            className="group flex shrink-0 flex-col items-center gap-1 text-sm text-slate-600 transition hover:text-[#0d2945]"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-6 w-6"
-              stroke="currentColor"
-              strokeWidth="1.7"
-            >
-              <rect
-                x="5"
-                y="10"
-                width="14"
-                height="11"
-                rx="2"
-              />
-
-              <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
-
-              <path d="M12 14v3" />
+        <footer className="relative z-10 flex items-stretch justify-center gap-2 px-2 pb-5 font-sans sm:gap-4 [@media(max-height:740px)]:pb-2">
+          <Link href="/teacher" className={footerButton}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-4 shrink-0 text-[#936b32]" stroke="currentColor" strokeWidth="1.7">
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10M12 14v3" />
             </svg>
-
-            <span className="underline decoration-slate-400 underline-offset-4 group-hover:decoration-[#0d2945]">
-              Enseignant
-            </span>
+            Accès enseignant
           </Link>
-
-          <Link href="/admin" className="group flex shrink-0 flex-col items-center gap-1 text-sm text-slate-600 transition hover:text-[#0d2945]">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-6 w-6" stroke="currentColor" strokeWidth="1.7"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 13h6M9 16h6" /></svg>
-            <span className="underline decoration-slate-400 underline-offset-4 group-hover:decoration-[#0d2945]">Administration</span>
+          <Link href="/politique-de-confidentialite" className={footerButton}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-4 shrink-0 text-[#936b32]" stroke="currentColor" strokeWidth="1.7">
+              <path d="M12 3 5 6v5c0 4.7 2.8 8.1 7 10 4.2-1.9 7-5.3 7-10V6l-7-3Z" />
+              <path d="m9 12 2 2 4-5" />
+            </svg>
+            Politique de confidentialité
           </Link>
-
-          <Link href="/politique-de-confidentialite" className="group flex shrink-0 flex-col items-center gap-1 text-sm text-slate-600 transition hover:text-[#0d2945]">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-6 w-6" stroke="currentColor" strokeWidth="1.7"><path d="M12 3 5 6v5c0 4.7 2.8 8.1 7 10 4.2-1.9 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg>
-            <span className="underline decoration-slate-400 underline-offset-4 group-hover:decoration-[#0d2945]">Politique de confidentialité</span>
-          </Link>
-
-          <div className="h-px flex-1 bg-slate-300/90" />
         </footer>
       </div>
     </main>
