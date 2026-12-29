@@ -15,7 +15,7 @@
 .redpath::before {
   inset: 0 0 0 35%;
   background: url("/images/redpath-1893.jpg") center / cover no-repeat;
-  filter: sepia(.41) contrast(.93) brightness(1.05);
+  filter: sepia(.56) contrast(.93) brightness(1.05);
   mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 4%) 10%, rgb(0 0 0 / 48%) 27%, #000 51%);
 }
 
