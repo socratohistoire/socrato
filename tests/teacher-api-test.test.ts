@@ -20,7 +20,8 @@ test("limite les exigences AANB à la question posée pour le territoire et le c
 test("expose les questions de l’Acte d’Union avec leur contexte de correction Socrato", () => {
   const approved = getQuestionsForKnowledgeHeading("acte-union");
   const catalog = createCatalogLearningSessionQuestions(approved.map(({ id }) => id));
-  assert.equal(catalog.questions.length, 34);
+  assert.equal(catalog.questions.length, 33);
+  assert.ok(!catalog.questions.some(q => q.id === "question:acte-union:timeline-001"));
   for (const [index, question] of catalog.questions.entries()) {
     assert.equal(question.localHint, acteUnionAccompaniment(question.id)?.hint ?? approved[index]?.instruction);
     assert.equal(question.evaluationGuide?.expectedAnswer, approved[index]?.expectedAnswer);
@@ -127,7 +128,7 @@ test("ajoute un second extrait sur l’avancement politique à la question d’a
   const question = approved.find(({ id }) => id === "question:acte-union:document-interpretation-009");
   assert.ok(question);
   assert.deepEqual(question.historicalDocumentIds, ["historical-presentation:acte-union:durham-anglicisation", "historical-presentation:acte-union:durham-anglicisation-avancement"]);
-  assert.match(question.prompt, /assimilation.*deux moyens/);
+  assert.match(question.prompt, /deux changements.*assimilation/);
   const { questions: [student] } = createCatalogLearningSessionQuestions([question.id]);
   assert.doesNotMatch([student.prompt, student.instruction, student.localHint].join(" "), /union législative|majorité anglaise|progression de l’anglais|immigration anglaise|fonctions politiques/);
   assert.deepEqual(student.requiredDocumentIds, []);
@@ -163,11 +164,12 @@ test("ajoute un quatrième document sur l’exécutif à la comparaison Durham�
   assert.equal(question29.historicalDocumentIds[3], "AU-T-013");
 });
 
-test("demande les deux volets de la comparaison Durham–Acte d’Union dès le premier envoi", () => {
+test("distingue changement et continuité de la comparaison Durham–Acte d’Union", () => {
   const question = getQuestionsForKnowledgeHeading("acte-union")
     .find(({ id }) => id === "question:acte-union:development-003");
   assert.ok(question);
-  assert.match(question.instruction, /une similitude et une différence.*150 mots/);
+  assert.match(question.prompt, /un changement et une continuité/);
+  assert.match(question.instruction, /avant et après.*150 mots/);
   assert.doesNotMatch(question.instruction, /^1\.|\b2\./);
 });
 
@@ -183,7 +185,8 @@ test("ajoute le tableau démographique comme troisième document de la question 
     .find(({ id }) => id === "question:acte-union:development-004");
   assert.ok(question);
   assert.deepEqual(question.historicalDocumentIds, ["AU-G-001", "AU-D-001", "AU-G-002"]);
-  assert.match(question.prompt, /trois documents/);
+  assert.doesNotMatch(question.prompt, /dette|représentation/);
+  assert.match(question.instruction, /raison politique et une raison économique/);
   const catalog = createCatalogLearningSessionQuestions([question.id]);
   const populationDocument = catalog.documents.find(({ id }) => id === "AU-G-002");
   assert.equal(populationDocument?.id, "AU-G-002");
@@ -196,8 +199,8 @@ test("ajoute les tableaux des dettes et des populations à la question 10", () =
     .find(({ id }) => id === "question:acte-union:short-answer-003");
   assert.ok(question);
   assert.deepEqual(question.historicalDocumentIds, ["AU-G-001", "AU-G-002"]);
-  assert.match(question.prompt, /compare la population et la dette/);
-  assert.match(question.prompt, /avantage particulièrement le Haut-Canada/);
+  assert.match(question.instruction, /dettes et les populations/);
+  assert.doesNotMatch(question.prompt, /Haut-Canada/);
   const catalog = createCatalogLearningSessionQuestions([question.id]);
   const debtDocument = catalog.documents.find(({ id }) => id === "AU-G-001");
   assert.equal(debtDocument?.content.kind, "comparison_table");
@@ -222,13 +225,13 @@ test("remplace le schéma politique par le tableau des populations à la questio
   assert.doesNotMatch(question.instruction, /schéma de la structure politique/);
 });
 
-test("n’exige pas une relance géographique après une transformation territoriale complète", () => {
+test("demande les deux correspondances territoriales figurant au corrigé", () => {
   const question = getQuestionsForKnowledgeHeading("acte-union")
     .find(({ id }) => id === "question:acte-union:document-interpretation-010");
   assert.ok(question);
-  assert.match(question.expectedAnswer, /Cette réponse est complète même si l’élève ne précise pas explicitement/);
-  assert.match(question.expectedAnswer, /constitue un enrichissement facultatif/);
-  assert.doesNotMatch(question.instruction, /établis la correspondance/);
+  assert.match(question.prompt, /chacune des deux anciennes colonies/);
+  assert.match(question.expectedAnswer, /Haut-Canada correspond au Canada-Ouest.*Bas-Canada au Canada-Est/);
+  assert.doesNotMatch(question.expectedAnswer, /facultatif/);
 });
 
 test("réserve le banc d’essai à l’enseignant et ne touche pas à la progression élève", async () => {

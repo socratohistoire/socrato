@@ -1,3 +1,6 @@
+import { sectionARetry } from "../lib/student-learning-session/section-a-retries.ts";
+import { individualQuestions } from "../lib/teacher-activity-creator/individual.ts";
+import { LocalActivityCreatorProvider } from "../lib/teacher-activity-creator/local-provider.ts";
 import { sectionCPlanColumns } from "../lib/student-learning-session/section-c-writing-plan.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -33,7 +36,7 @@ test("les 23 questions ouvertes transmettent un seuil propre à la consigne et u
 test("les variantes correctes et les justifications alternatives sont explicites dans le dossier API", () => {
   assert.match(definition("short-answer-001").evaluationContext!.evaluationGuide!.expectedAnswer, /Canada-Uni/);
   assert.match(definition("short-answer-002").evaluationContext!.successCriteria.join(" "), /alternatives; ne pas exiger les deux/);
-  assert.match(definition("document-interpretation-010").evaluationContext!.successCriteria.join(" "), /facultatif.*inversée/);
+  assert.match(definition("document-interpretation-010").evaluationContext!.successCriteria.join(" "), /Haut-Canada au Canada-Ouest.*Bas-Canada au Canada-Est.*inversée/);
   assert.match(definition("development-005").evaluationContext!.successCriteria.join(" "), /chiffre absent/);
 });
 
@@ -53,7 +56,8 @@ test("le schéma politique fournit à l’API les faits visibles et pas une simp
 
 test("la comparaison de 150 mots attend tout le texte et réserve ARP à la section C", () => {
   const q = definition("development-003");
-  assert.match(q.instruction!, /similitude et une différence/);
+  assert.match(q.questionPrompt!, /un changement et une continuité/);
+  assert.match(q.instruction!, /avant et après/);
   assert.doesNotMatch(q.instruction!, /Commençons/);
   assert.equal(q.writingMethod, "ARP");
   for (const question of session.questions.filter(q => q.format !== "development-150")) {
@@ -73,14 +77,14 @@ test("une réponse insuffisante ne reçoit pas une formule de réussite ajoutée
   assert.doesNotMatch(feedback.studentFacingText, /Cette observation est juste|Bonne piste|Une partie est juste/);
 });
 
-test("les dix questions interactives conservent des corrigés sans ambiguïté", () => {
+test("les choix et associations gardent leur corrigé, y compris dans les anciennes séances", () => {
   const choices = questions.filter(q => q.format === "multiple-choice");
   assert.equal(choices.length, 8);
   for (const q of choices) {
     assert.equal(q.answerOptions!.filter(o => o.correct).length, 1, q.id);
     assert.equal(new Set(q.answerOptions!.map(o => o.label)).size, 4, q.id);
   }
-  const timeline = session.questions.find(q => q.format === "interactive-timeline")!.timelineInteraction!;
+  const timeline = createCatalogLearningSessionQuestions(["question:acte-union:timeline-001"]).questions[0].timelineInteraction!;
   assert.deepEqual(timeline.entries.map(e => e.date), ["1837-1838", "1839", "1840", "1841", "1841-1842", "1848"]);
   const association = session.questions.find(q => q.format === "interactive-association")!.associationInteraction!;
   assert.deepEqual(new Set(association.targets.map(t => t.correctItemId)), new Set(association.items.map(i => i.id)));
@@ -92,8 +96,9 @@ test("l’Acte d’Union distingue changement législatif, statut du français e
   assert.match(law.questionPrompt!, /pouvoir législatif/);
   assert.match(law.evaluationContext!.evaluationGuide!.expectedAnswer, /un seul Parlement/);
   const language = definition("short-answer-007");
-  assert.match(language.questionPrompt!, /statut du français/);
-  assert.match(language.evaluationContext!.evaluationGuide!.expectedAnswer, /documents parlementaires/);
+  assert.match(language.questionPrompt!, /valeur officielle.*traduction française/);
+  assert.equal(language.primaryOperationId, "differences_and_similarities");
+  assert.match(language.evaluationContext!.evaluationGuide!.expectedAnswer, /Seul le compte rendu anglais fait foi/);
   const confidence = definition("document-interpretation-008");
   assert.equal(confidence.primaryOperationId, "causes_and_consequences");
   assert.equal(confidence.documentIds.length, 2);
@@ -115,9 +120,49 @@ test("les cinq plans de l’Union transmettent à la correction les mêmes deux 
   }
   const timeline = definition("development-001");
   assert.doesNotMatch(timeline.instruction!, /six étapes/);
-  assert.match(timeline.questionPrompt!, /Rébellions.*union des deux Canadas.*alliance des réformistes/);
+  assert.match(timeline.questionPrompt!, /cause de l’union des deux Canadas.*conséquence.*réformistes/);
   const opposition = definition("development-005");
   assert.match(opposition.questionPrompt!, /Durham.*La Fontaine/);
   assert.equal(opposition.documentIds.length, 4);
   assert.deepEqual(opposition.requiredDocumentIds, [opposition.documentIds[0], opposition.documentIds[3]]);
+});
+
+test("les quatre retraits s’appliquent aux nouvelles activités, sans perdre les anciennes", async () => {
+  const provider = new LocalActivityCreatorProvider("test");
+  const bank = individualQuestions(await provider.getCatalog()).filter(q => q.notionId === "acte-union");
+  assert.equal(bank.length, 22);
+  const removed = ["multiple-choice-004", "document-interpretation-006", "multiple-choice-006", "multiple-choice-007"].map(key => "question:acte-union:" + key);
+  const archived = await provider.getCatalog(removed);
+  for (const id of removed) {
+    assert.ok(!bank.some(q => q.id === id));
+    assert.ok(archived.questions.some(q => q.id === id));
+  }
+});
+
+test("le mélange préserve les cinq solutions et ne présente pas les réponses dans l’ordre", () => {
+  for (let run = 0; run < 20; run++) {
+    const q = createCatalogLearningSessionQuestions(["question:acte-union:interactive-association-001"]).questions[0];
+    const { items, targets } = q.associationInteraction!;
+    assert.notDeepEqual(items.map(i => i.id), targets.map(t => t.correctItemId));
+    assert.deepEqual(items.map(i => i.id).sort(), targets.map(t => t.correctItemId).sort());
+  }
+});
+
+test("chaque distracteur du rapport Durham appelle une piste distincte", () => {
+  const id = "question:acte-union:multiple-choice-002";
+  for (const [label, subject] of Object.entries({ A: /ministres/, B: /lois|parlements/, D: /langue|objectif/ })) {
+    const first = sectionARetry(id, 1, label);
+    const next = sectionARetry(id, 2, label);
+    assert.match(first, subject);
+    assert.match(next, subject);
+    assert.notEqual(first, next);
+  }
+});
+
+test("les preuves alternatives restent possibles et le plan d’opposition ne donne pas les réponses", () => {
+  const rebellion = definition("development-002");
+  assert.match(rebellion.evaluationContext!.successCriteria.join(" "), /une seule conséquence/);
+  assert.deepEqual(rebellion.requiredDocumentIds, []);
+  assert.deepEqual(sectionCPlanColumns("question:acte-union:development-004"), ["Une raison politique", "Une raison économique"]);
+  assert.match(definition("short-answer-003").evaluationContext!.successCriteria.join(" "), /sans chiffre/);
 });

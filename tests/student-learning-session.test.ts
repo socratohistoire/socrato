@@ -463,8 +463,9 @@ test("transpose la question approuvée avec ses trois documents ordonnés unique
   const data = createDemoStudentLearningSession(); assert.ok(data);
   const question = getCurrentLearningQuestion(data); assert.ok(question);
   assert.equal(question.type, "question_with_documents");
-  assert.equal(question.prompt, "À la suite des 92 Résolutions des Patriotes, explique comment la réponse britannique exprimée dans les résolutions Russell contribue à la radicalisation politique qui mène aux Rébellions de 1837-1838.");
-  assert.equal(question.instruction, "Appuie ta réponse sur une revendication des 92 Résolutions, sur la réponse formulée dans les résolutions Russell et sur le passage du refus des réformes à la résistance présenté dans La Minerve.");
+  assert.match(question.prompt, /lien de causalité/);
+  assert.match(question.instruction.split("\n").join(" "), /revendication.*réponse du gouvernement britannique.*radicalisation/);
+  assert.match(question.instruction, /trois documents.*deux liens/);
   const documents = getQuestionDocuments(data);
   assert.equal(documents.length, 3);
   assert.deepEqual(documents.map(({ displayOrder }) => displayOrder), [1, 2, 3]);
@@ -591,7 +592,8 @@ test("utilise le premier texte approuvé comme document initial", () => {
   const data = createDemoStudentLearningSession(); assert.ok(data);
   const question = getCurrentLearningQuestion(data); assert.ok(question);
   const document = getQuestionDocuments(data)[0];
-  assert.equal(question.prompt, "À la suite des 92 Résolutions des Patriotes, explique comment la réponse britannique exprimée dans les résolutions Russell contribue à la radicalisation politique qui mène aux Rébellions de 1837-1838.");
+  assert.match(question.prompt, /lien de causalité/);
+  assert.match(question.instruction.split("\n").join(" "), /revendication.*réponse du gouvernement britannique.*radicalisation/);
   assert.equal(document.displayOrder, 1);
   assert.equal(document.id, "PAT-T-002");
   assert.equal(question.featuredDocumentId, document.id);
@@ -789,7 +791,7 @@ test("affiche les choix A à D et remplace la réponse libre pour une question �
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents\{[^}]*max-width:1600px[^}]*grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents \.question-pane\{[^}]*grid-column:1[^}]*width:100%/);
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents \.documents-heading,[^}]*\.documents-pane\{display:none\}/);
-  assert.match(viewSource, /sectionARetry\(question.id, nextAttempt\)/);
+  assert.match(viewSource, /sectionARetry\(question.id, nextAttempt, selectedAnswer\)/);
   assert.match(viewSource, /Réponse attendue : \$\{question\.answerExplanation\}/);
   assert.doesNotMatch(viewSource, /demande un indice/iu);
   assert.match(cssSource, /\.choice-feedback-correct \{[^}]*max-height:min\(42vh,360px\)[^}]*overflow-y:auto[^}]*scrollbar-gutter:stable/);

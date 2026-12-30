@@ -8,8 +8,8 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
       { hint: "Que recommande Durham après les soulèvements et que décide Londres ensuite ?", facts: {
         "AU-D-002": "Rébellions, enquête de Durham, recommandation de 1839, loi de 1840 appliquée en 1841. Distinguer adoption et entrée en vigueur.",
       } },
-      { hint: "Comment la majorité obtenue par les réformistes change-t-elle le choix des ministres ?", facts: {
-        "AU-D-002": "La Fontaine et Baldwin réunissent les réformistes des deux sections. En 1848 le ministère doit garder la confiance des élus.",
+      { hint: "Pourquoi les réformistes des deux sections ont-ils intérêt à travailler ensemble après l’Union ?", facts: {
+        "AU-D-002": "En 1841-1842, La Fontaine et Baldwin s’allient pour former une majorité dans l’Assemblée commune. Les événements de 1848 sont un prolongement facultatif.",
       } },
     ],
   },
@@ -20,35 +20,35 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
         "PAT-T-002": "Les élus réclament un conseil législatif électif ou une influence sur l’exécutif.",
         "PAT-T-003": "Les résolutions Russell refusent ces demandes. Relier cette impasse au recours aux armes.",
       } },
-      { hint: "Que changent les événements pour les élus et pour les personnes arrêtées ?", facts: {
-        "AU-T-006": "La suspension du régime représentatif prive les élus de leur rôle. Si les deux conséquences sont énoncées correctement en A mais qu’une phrase explique leur mécanisme à l’envers, isoler ce raisonnement en R sans effacer A.",
-        "AU-T-009": "512 Patriotes emprisonnés à Montréal. Attendre deux effets distincts, institutionnel et humain. La privation de liberté est une déduction légitime.",
+      { hint: "Que change la mesure que tu as choisie pour les personnes concernées ?", facts: {
+        "AU-T-006": "Option politique. La suspension du régime représentatif prive les habitants de leur représentation par des élus. Le gouverneur et le Conseil spécial gouvernent.",
+        "AU-T-009": "Option humaine. Des Patriotes sont emprisonnés à Montréal et privés de liberté. Le chiffre de 512 est facultatif. Une seule des deux options suffit.",
       } },
     ],
   },
   "question:acte-union:development-003": {
     precisions: [1,2], sections: ["mono-durham","mono-adoption","mono-structure"],
     axes: [
-      { hint: "Quelle organisation commune est proposée puis adoptée ?", facts: {
-        "historical-presentation:acte-union:durham-union-legislative": "Durham veut réunir les gouvernements.",
-        "AU-T-001": "La loi crée une seule province et une seule législature.",
+      { hint: "Comment se fait le vote des lois avant et après l’Union ?", facts: {
+        "historical-presentation:acte-union:durham-union-legislative": "Durham propose un Parlement commun. Distinguer cette proposition de sa mise en œuvre par la loi.",
+        "AU-T-001": "La loi réunit les colonies pour faire les lois ensemble, alors qu’elles légiféraient séparément.",
       } },
-      { hint: "De qui dépendent les conseillers dans le projet puis dans la loi ?", facts: {
-        "historical-presentation:acte-union:durham-responsabilite": "Durham préconise la responsabilité devant le Parlement.",
-        "AU-T-013": "Le gouverneur exerce les pouvoirs avec le Conseil exécutif que la reine peut nommer. L’exécutif ne dépend pas de la confiance des élus. Distinguer le pouvoir du gouverneur de la nomination attribuée à la reine par le texte. Ne pas anticiper 1848.",
+      { hint: "Quels pouvoirs exercés avant l’Union retrouve-t-on dans le dernier document ?", facts: {
+        "historical-presentation:acte-union:durham-responsabilite": "Durham souhaite la responsabilité des ministres devant le Parlement. La proposition seule ne prouve pas une continuité.",
+        "AU-T-013": "Le gouverneur de la province conserve les pouvoirs des anciens gouverneurs. La reine peut nommer le Conseil exécutif. L’exécutif ne dépend pas de la confiance des élus. Distinguer le pouvoir du gouverneur de la nomination attribuée à la reine par le texte. Ne pas anticiper 1848.",
       } },
     ],
   },
   "question:acte-union:development-004": {
     precisions: [1,2,3], sections: ["mono-administration","mono-representation","mono-reactions"],
     axes: [
-      { hint: "Quelle colonie doit assumer une dette qu’elle a peu contribué à créer ?", facts: {
-        "AU-G-001": "Dette du Bas-Canada d’environ 133 000 £ contre 1 540 000 £ au Haut-Canada. La charge commune suscite l’opposition.",
-        "AU-G-002": "Poids de la population du Bas-Canada dans le partage.",
-      } },
       { hint: "Comment le nombre de sièges se compare-t-il au nombre d’habitants ?", facts: {
         "AU-D-001": "Chaque section élit 42 députés.",
         "AU-G-002": "650 000 habitants contre 450 000, donc sous-représentation de la plus peuplée.",
+      } },
+      { hint: "Quelle colonie doit assumer une dette qu’elle a peu contribué à créer ?", facts: {
+        "AU-G-001": "Dette du Bas-Canada d’environ 133 000 £ contre 1 540 000 £ au Haut-Canada. La charge commune suscite l’opposition.",
+        "AU-G-002": "Poids de la population du Bas-Canada dans le partage.",
       } },
     ],
   },

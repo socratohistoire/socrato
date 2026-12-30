@@ -1163,7 +1163,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
       ? `Bonne réponse ! ${question.answerExplanation ?? "Cet ordre respecte la succession chronologique des événements."}`
       : exhausted
         ? `Tu as fait trois essais sérieux. Ce point reste à consolider. ${question.answerExplanation ? `Réponse attendue : ${question.answerExplanation}` : "Compare maintenant les choix avec les documents avant de poursuivre."}`
-        : "Pas tout à fait. " + sectionARetry(question.id, nextAttempt));
+        : "Pas tout à fait. " + sectionARetry(question.id, nextAttempt, selectedAnswer));
     if (correct) {
       setTimelineCompleted(true);
       await completeObjectiveQuestion(true, nextAttempt);

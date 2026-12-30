@@ -248,11 +248,11 @@ test("réserve les questions de 150 mots au développement de section C", async 
   assert.equal(catalog.questions.filter(({ format }) => format === "development-150").every(({ prompt, instruction }) => /150 mots/.test(`${prompt} ${instruction}`)), true);
   const allDevelopment = Array.from({ length: 5 }, (_, variant) => createLocalActivityPreview({ ...developmentConfig, operationId: null }, catalog, variant));
   assert.equal(new Set(allDevelopment.map(({ question }) => question)).size, 5);
-  const timelineQuestion = allDevelopment.find(({ question }) => question.startsWith("À l’aide de la ligne du temps"));
+  const timelineQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-001");
   assert.deepEqual(timelineQuestion?.documents.map(({ id }) => id), ["AU-D-002"]);
   const debtQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-004");
   assert.deepEqual(debtQuestion?.documents.map(({ id }) => id), ["AU-G-001", "AU-D-001", "AU-G-002"]);
-  const comparisonQuestion = allDevelopment.find(({ question }) => question.startsWith("Compare les recommandations"));
+  const comparisonQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-003");
   assert.deepEqual(comparisonQuestion?.documents.map(({ id }) => id), ["historical-presentation:acte-union:durham-union-legislative", "historical-presentation:acte-union:durham-responsabilite", "AU-T-001", "AU-T-013"]);
 });
 
@@ -270,7 +270,8 @@ test("compose une activité équilibrée et diversifie les opérations", async (
   for (const questionCount of [5, 10, 20]) {
     const questions = getActivityQuestionSelection({ ...baseConfig, questionCount }, catalog);
     const multipleChoiceQuestions = questions.filter(({ format }) => getActivityQuestionCategory(format) === "multiple-choice");
-    assert.equal(multipleChoiceQuestions.length, Math.round(questionCount * 0.2));
+    assert.equal(multipleChoiceQuestions.length, Math.min(2, Math.round(questionCount * 0.2)));
+    assert.equal(questions.length, Math.min(questionCount, getEligibleActivityQuestions(baseConfig, catalog).length));
   }
   assert.equal(getEligibleActivityQuestions(baseConfig, catalog).some(({ format }) => format === "development-150"), false);
   assert.match(viewSource, /`\$\{currentQuestionNumber\} sur \$\{activityQuestionCount\}`/);
@@ -317,11 +318,12 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   const second = createLocalActivityPreview(unlimitedRevisionConfig, catalog);
   assert.deepEqual(first, second);
   assert.deepEqual(first.documents.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
-  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 23);
+  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 19);
   assert.equal(catalog.questions.some(({ id }) => id === "question:acte-union:document-interpretation-005"), false);
   assert.equal(first.operationLabel, "Établir des liens de causalité");
   assert.equal(first.question, catalog.questions.find(({ id }) => id === first.questionId)?.prompt);
-  assert.match(first.question, /réponse britannique.*Rébellions/);
+  assert.match(first.question, /lien de causalité/);
+  assert.match(first.instruction, /réponse du gouvernement britannique/);
   assert.equal(first.guidance[0], "Je suis prêt à t’aider…");
   assert.equal(first.questionId, getEligibleActivityQuestions(unlimitedRevisionConfig, catalog)[0]?.id);
 });
@@ -370,13 +372,13 @@ test("conserve les cinq questions retirées du gouvernement responsable uniqueme
   }
 });
 
-test("retire la chronologie et cinq doublons des nouvelles révisions et conserve les Rébellions et la question sur les dettes", async () => {
+test("retire la chronologie et les anciennes questions des nouvelles révisions et conserve les Rébellions et la question sur les dettes", async () => {
   const provider = new LocalActivityCreatorProvider("test");
   const catalog = await provider.getCatalog();
   const active = getEligibleActivityQuestions(baseConfig, catalog).map(q => q.id);
-  const retired = ["multiple-choice-001", "timeline-001", "short-answer-001", "multiple-choice-005", "document-interpretation-007", "multiple-choice-008"].map(key => "question:acte-union:" + key);
+  const retired = ["multiple-choice-001", "timeline-001", "short-answer-001", "multiple-choice-005", "document-interpretation-007", "multiple-choice-008", "multiple-choice-004", "document-interpretation-006", "multiple-choice-006", "multiple-choice-007"].map(key => "question:acte-union:" + key);
   for (const id of retired) assert.ok(!active.includes(id), id);
-  for (const key of ["001", "short-answer-003", "document-interpretation-011", "multiple-choice-006", "understand-causes-consequences"]) {
+  for (const key of ["001", "short-answer-003", "document-interpretation-011", "multiple-choice-002", "understand-causes-consequences"]) {
     assert.ok(active.includes("question:acte-union:" + key), key);
   }
   const existing = await provider.getCatalog(retired.slice(0, 1));

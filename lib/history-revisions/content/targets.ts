@@ -53,7 +53,7 @@ const links: Record<string, PrecisionCode | Target> = {
   "question:acte-union:001": "1a",
   "question:acte-union:development-001": { primary: "1a", parts: ["1a", "3a"] },
   "question:acte-union:development-002": { primary: "1a", parts: ["1a", "1a"] },
-  "question:acte-union:development-003": { primary: "1b", parts: ["1b", "3b"] },
+  "question:acte-union:development-003": { primary: "1b", parts: ["1b", "1b"] },
   "question:acte-union:development-004": { primary: "1c", parts: ["1c", "1c"] },
   "question:acte-union:development-005": { primary: "1a", parts: ["1a", "1c"] },
   "question:acte-union:document-interpretation-002": "1b",

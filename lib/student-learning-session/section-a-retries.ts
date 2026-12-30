@@ -11,8 +11,8 @@ export const sectionARetries: Readonly<Record<string, readonly [string, string?]
     "Quel choix décrit une loi adoptée à Londres plutôt qu’un rapport ou une alliance politique ?",
   ],
   "question:acte-union:multiple-choice-002": [
-    "Dans quel contexte Durham enquête-t-il sur les deux Canadas ?",
-    "Quel choix distingue les recommandations de Durham de la loi adoptée ensuite ?",
+    "Quelle organisation politique Durham propose-t-il pour les deux Canadas ?",
+    "De quel appui les ministres ont-ils besoin selon Durham ?",
   ],
   "question:acte-union:multiple-choice-003": [
     "Comment les sièges sont-ils répartis entre les deux parties de la province ?",
@@ -119,7 +119,18 @@ export const sectionARetries: Readonly<Record<string, readonly [string, string?]
   ],
 };
 
-export function sectionARetry(id: string, attempt = 1) {
+// Les trois distracteurs de Durham comportent chacun une seule erreur.
+const durhamHints: Partial<Record<string, [string, string]>> = {
+  A: ["De quel appui les ministres ont-ils besoin selon Durham ?", "À qui les ministres devraient-ils rendre compte de leurs décisions selon la fin du rapport ?"],
+  B: ["Comment Durham propose-t-il de faire les lois pour les deux Canadas ?", "Combien de parlements Durham prévoit-il dans son projet d’union législative ?"],
+  D: ["Quel avenir Durham souhaite-t-il pour la langue au Bas-Canada ?", "Quel objectif Durham annonce-t-il dès la première phrase du document ?"],
+};
+
+export function sectionARetry(id: string, attempt = 1, selectedAnswer?: string | null) {
+  if (id === "question:acte-union:multiple-choice-002" && selectedAnswer) {
+    const targeted = durhamHints[selectedAnswer];
+    if (targeted) return targeted[attempt > 1 ? 1 : 0];
+  }
   const hints = sectionARetries[id];
   if (!hints) return "Quel indice de la consigne peux-tu utiliser pour revoir ton choix ?";
   return attempt > 1 && hints[1] ? hints[1] : hints[0];

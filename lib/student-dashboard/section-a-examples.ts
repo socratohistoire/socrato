@@ -202,8 +202,8 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     example: "La Couronne nomme le gouverneur, qui la représente, nomme les conseils et participe à la sanction des lois. Le Conseil exécutif conseille le gouverneur et administre la colonie sans dépendre initialement de la confiance des élus. Le Conseil législatif est une chambre nommée qui examine les projets de loi. À l’Assemblée législative, en revanche, les députés sont élus. Ils débattent des projets de loi et votent les fonds publics.",
   },
   "question:acte-union:short-answer-007": {
-    example: "Le français perd son statut officiel dans les documents parlementaires.",
-    focus: ["Précise le statut du français dans les documents parlementaires."],
+    example: "Seul le compte rendu anglais a une valeur officielle. On peut consulter sa traduction française, mais elle ne fait pas foi.",
+    focus: ["Compare la valeur officielle des deux versions."],
   },
   "question:economie-coloniale:document-interpretation-001": {
     example: "Le Royaume-Uni passe du protectionnisme au libre-échange. Il cesse de favoriser le blé canadien en imposant le même droit de douane au blé canadien et au blé étranger.",

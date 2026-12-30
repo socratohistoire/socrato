@@ -14,6 +14,10 @@ export function isLocalActivityCreatorEnabled(environment = process.env.NODE_ENV
 
 // Conserver ces identifiants pour la lecture et la modification des activités déjà assignées.
 const retiredQuestions = new Set([
+  "question:acte-union:multiple-choice-004",
+  "question:acte-union:document-interpretation-006",
+  "question:acte-union:multiple-choice-006",
+  "question:acte-union:multiple-choice-007",
   "question:acte-union:document-interpretation-005",
   "question:acte-union:multiple-choice-001",
   "question:acte-union:short-answer-001",

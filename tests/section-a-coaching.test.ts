@@ -28,8 +28,10 @@ test("Section A — correspondance avec le choix de l’enseignant et le dossier
     workType: "revision", notionIds: catalog.notions.map(n => n.id), operationId: null, questionValidated: true,
   }, catalog);
   const ids = selection.filter(q => !q.causalChainInteraction && ["short-answer", "document-interpretation"].includes(q.format)).map(q => q.id);
-  assert.deepEqual(Object.keys(studentCases).sort(), ids.sort());
-  assert.deepEqual(Object.keys(sectionAReferences).sort(), ids);
+  // Les anciennes assignations sur l’opposition au partage conservent leur accompagnement.
+  const supported = [...ids, "question:acte-union:document-interpretation-006"].sort();
+  assert.deepEqual(Object.keys(studentCases).sort(), supported);
+  assert.deepEqual(Object.keys(sectionAReferences).sort(), supported);
   for (const id of ids) {
     const [q] = sessionFor(id).questions;
     const { approvedDocuments, referenceMonograph: mono } = q.evaluationContext!;

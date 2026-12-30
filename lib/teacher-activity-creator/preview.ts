@@ -1,3 +1,4 @@
+import { sessionAssociation } from "../student-learning-session/association-order.ts";
 import type { ActivityConfiguration, ActivityCreatorCatalog, ActivityPreview } from "./types.ts";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 
@@ -173,7 +174,7 @@ export function createLocalActivityPreview(config: ActivityConfiguration, catalo
     guidance: [SOCRATO_INITIAL_RESPONSE_PROMPT],
     documents: previewDocuments,
     timelineInteraction: catalogQuestion?.timelineInteraction,
-    associationInteraction: catalogQuestion?.associationInteraction,
+    associationInteraction: sessionAssociation(catalogQuestion),
     causalChainInteraction: catalogQuestion?.causalChainInteraction,
   };
 }

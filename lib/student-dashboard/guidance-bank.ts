@@ -84,6 +84,13 @@ type Entry = {
 }[keyof typeof patterns];
 
 const bank: Record<string, Record<string, Entry>> = {
+  changes_and_continuities: {
+    "question:acte-union:development-003": ["arp",
+      "L’autorité britannique sur le pouvoir exécutif se maintient après l’Union.",
+      "[En effet], les gouverneurs sont remplacés par un seul gouverneur, [mais] celui-ci conserve leurs pouvoirs.",
+      "[Ainsi], l’Acte d’Union lui confie les pouvoirs des anciens gouverneurs et permet à la reine de nommer le Conseil exécutif.",
+    ],
+  },
   causal_connections: {
     "question:industrie-forestiere:scieries-villages-saguenay": ["chaine",
       "Les scieries offrent du travail.",
@@ -235,11 +242,6 @@ const bank: Record<string, Record<string, Entry>> = {
       "Des États veulent [donc] éviter une autre guerre.",
       "Ils créent [ainsi] la Société des Nations pour régler les conflits par la négociation.",
     ],
-    "question:acte-union:development-001": ["arp",
-      "L’alliance des réformistes favorise l’obtention du gouvernement responsable.",
-      "[En effet], en réunissant leurs forces à l’Assemblée commune, les réformistes des deux sections peuvent obtenir la confiance de la majorité des députés.",
-      "[Ainsi], en 1848, Elgin confie à La Fontaine et à Baldwin la formation d’un ministère soutenu par les élus.",
-    ],
     "question:acte-union:development-005": ["arp",
       "En 1840, La Fontaine s’oppose aux conditions de l’Union.",
       "Il juge la représentation proposée injuste [parce que] le poids politique du Bas-Canada ne refléterait pas sa population.",
@@ -272,6 +274,16 @@ const bank: Record<string, Record<string, Entry>> = {
     ],
   },
   causes_and_consequences: {
+    "question:acte-union:development-004": ["arp",
+      "La mise en commun des dettes suscite de l’opposition au Canada-Est.",
+      "[En effet], ses habitants doivent contribuer au remboursement d’une dette surtout contractée par le Haut-Canada.",
+      "Le graphique montre [ainsi] un écart considérable. Le Haut-Canada doit environ 1 540 000 £, [contre] 133 000 £ pour le Bas-Canada.",
+    ],
+    "question:acte-union:development-001": ["arp",
+      "L’Union encourage les réformistes des deux sections à s’allier.",
+      "[En effet], ils doivent maintenant obtenir une majorité dans une Assemblée commune.",
+      "[Ainsi], en 1841-1842, La Fontaine et Baldwin unissent leurs forces.",
+    ],
     "question:premiere-phase-d-industrialisation:canal-lachine-manufactures": ["facteurs",
       "Les bateaux livrent les matières premières aux quais du canal de Lachine.",
       "[De plus], la force de l’eau actionne les machines.",
@@ -349,10 +361,6 @@ const bank: Record<string, Record<string, Entry>> = {
       "Elgin sanctionne la loi d’indemnisation en 1849.",
       "[En réaction], des opposants manifestent à Montréal.",
       "Des émeutiers incendient [ensuite] le Parlement.",
-    ],
-    "question:acte-union:short-answer-007": ["cause",
-      "L’Acte d’Union impose l’anglais dans les documents officiels du Parlement.",
-      "Le français perd [donc] son statut officiel dans ces documents.",
     ],
     "question:affaires-indiennes:document-interpretation-003": ["cause",
       "Le pensionnat éloigne les enfants de leurs familles. Une clôture sépare l’école du campement.",
@@ -504,6 +512,10 @@ const bank: Record<string, Record<string, Entry>> = {
     ],
   },
   differences_and_similarities: {
+    "question:acte-union:short-answer-007": ["contraste",
+      "Le compte rendu rédigé en anglais a une valeur officielle.",
+      "La traduction française, [en revanche], peut être consultée sans avoir cette valeur.",
+    ],
     "question:politique-interieure-canadienne:reglement-17-positions": ["contraste",
       "Le gouvernement ontarien limite l’usage du français comme langue d’enseignement,",
       "[alors que] ses défenseurs veulent conserver le droit d’étudier en français.",
@@ -614,11 +626,6 @@ const bank: Record<string, Record<string, Entry>> = {
     "question:seconde-guerre-mondiale:entree-en-guerre-1914-1939": ["contraste",
       "En 1914, le Canada entre automatiquement en guerre lorsque le Royaume-Uni déclare la guerre.",
       "En 1939, [en revanche], le Canada décide lui-même d’entrer en guerre après un débat à son Parlement.",
-    ],
-    "question:acte-union:development-003": ["arp",
-      "L’Acte d’Union ne donne pas immédiatement suite à la recommandation de Durham sur le gouvernement responsable.",
-      "[En effet], Durham souhaite que les ministres aient la confiance de la législature.",
-      "[Or], dans le régime établi par l’Acte d’Union, les membres de l’exécutif demeurent sous l’autorité du gouverneur qui les nomme.",
     ],
   },
   establish_facts: {
@@ -811,11 +818,6 @@ const bank: Record<string, Record<string, Entry>> = {
       "Les autorités cherchent à assimiler les enfants des Premières Nations.",
       "[Par exemple], elles les éloignent de leurs familles pour affaiblir la transmission des traditions.",
     ],
-    "question:acte-union:development-004": ["arp",
-      "La mise en commun des dettes suscite de l’opposition au Canada-Est.",
-      "[En effet], ses habitants doivent contribuer au remboursement d’une dette surtout contractée par le Haut-Canada.",
-      "Le graphique montre [ainsi] un écart considérable. Le Haut-Canada doit environ 1 540 000 £, [contre] 133 000 £ pour le Bas-Canada.",
-    ],
   },
   time_and_space: {
     // Ancienne assignation seulement. Cette question n’est plus proposée à la création.
@@ -958,7 +960,7 @@ export type GuidanceCard = {
 };
 
 export function guidanceCard(operationId: string, questionId: string): GuidanceCard | undefined {
-  if (operationId === "changes_and_continuities") {
+  if (operationId === "changes_and_continuities" && !bank[operationId]?.[questionId]) {
     const example = changeExamples[questionId];
     if (!example?.steps) return;
     return {

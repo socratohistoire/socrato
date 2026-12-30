@@ -5,8 +5,8 @@ type Accompaniment = { criteria: readonly string[]; hint: string };
 // Seuils propres aux consignes : les exemples du corrigé ne sont pas tous obligatoires.
 const GUIDES: Readonly<Record<string, Accompaniment>> = {
   "001": {
-    criteria: ["Relier une revendication patriote, son refus par Russell et la résistance évoquée par Papineau à la radicalisation qui contribue aux Rébellions. Une seule revendication correctement reliée suffit; ne pas demander les trois revendications ni l’expression exacte « moyens parlementaires ». Ne pas exiger d’énumérer d’autres causes lorsque l’élève ne prétend pas que Russell est la cause unique."],
-    hint: "Compare une demande du document 1 à la réponse du document 2. Dans le document 3, quelle réaction Papineau propose-t-il devant ce refus?",
+    criteria: ["Attendre deux liens. Une demande précise des Patriotes se heurte à la réponse britannique, ce qui conduit certains Patriotes à envisager la résistance. Accepter une demande intégrée au refus et des synonymes de radicalisation. Ne pas exiger toutes les demandes, le nom de Papineau ou une cause unique."],
+    hint: "Quel effet la réponse de Londres a-t-elle sur les moyens d’action envisagés dans le document 3 ?",
   },
   "short-answer-001": {
     criteria: ["Nommer la Province du Canada suffit. Accepter également Canada-Uni ou Canada uni, appellation courante du même territoire. Une appellation seule est recevable; ne pas imposer une phrase complète ni une explication. Canada seul est trop vague; Dominion ou fédération de 1867 sont erronés."],
@@ -17,8 +17,8 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Distingue la recommandation de Durham de ce que la loi accorde immédiatement. Quand les ministres doivent-ils effectivement conserver l’appui des élus?",
   },
   "short-answer-003": {
-    criteria: ["Comparer les populations et les dettes à l’aide d’au moins une donnée de chaque tableau, puis expliquer que le Haut-Canada, moins peuplé mais beaucoup plus endetté, bénéficie du paiement désormais commun de sa dette. Accepter les chiffres arrondis fidèles et les écarts relatifs justes; ne pas imposer la récitation des quatre chiffres."],
-    hint: "Quelle colonie est la plus peuplée? Laquelle est la plus endettée? Qui participera maintenant au remboursement de cette dette?",
+    criteria: ["Identifier le Haut-Canada, moins peuplé et plus endetté, puis expliquer que les habitants du Bas-Canada participent désormais au remboursement. Accepter une comparaison exacte de chaque tableau sans chiffre, ou des valeurs arrondies fidèles. Ne pas exiger l’opinion du Bas-Canada. Si la colonie est déjà identifiée, cibler seulement la comparaison ou le mécanisme manquant."],
+    hint: "Comment le partage modifie-t-il la charge des habitants de la colonie la plus endettée ?",
   },
   "short-answer-004": {
     criteria: ["Deux motifs distincts tirés de La Fontaine suffisent : absence de consentement, représentation insuffisante, recul officiel du français ou partage d’une dette non contractée par le Bas-Canada. Aucun chiffre ni aucune citation ne sont exigés. La menace d’assimilation peut être acceptée comme interprétation si elle est reliée à une de ces critiques, mais elle ne constitue pas un cinquième motif directement nommé dans l’extrait."],
@@ -29,12 +29,12 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quelle différence y a-t-il entre adopter une loi et la mettre en application? Associe ensuite chaque étape à son année.",
   },
   "short-answer-007": {
-    criteria: ["Accepter que le français perd son statut officiel dans les documents parlementaires ou, de façon équivalente, que seul le texte anglais fait foi. Le contexte parlementaire peut être implicite. La mention des traductions, l’année et le numéro d’article sont facultatifs. Si l’élève parle d’une interdiction totale du français, signaler seulement cette généralisation et le renvoyer au passage sur les traductions."],
-    hint: "Quelle valeur la loi accorde-t-elle à la traduction française d’un document du Parlement ?",
+    criteria: ["Accepter que seul le texte anglais fait foi ou que la traduction française n’a pas la même valeur officielle que l’original anglais. Un contraste implicite clair suffit. Une simple mention de la langue utilisée ou d’une traduction permise ne suffit pas. Corriger toute généralisation aux débats oraux."],
+    hint: "Quelle différence la loi fait-elle entre pouvoir consulter une version et lui reconnaître une valeur officielle ?",
   },
   "document-interpretation-002": {
-    criteria: ["Accepter le passage de deux législatures à une seule ou une formulation simple comme « Désormais, les deux Canadas font leurs lois ensemble ». Une législature commune suffit, sans exiger le nom du territoire, une date ni une description du gouvernement. Si l’élève indique seulement que les colonies sont réunies, reconnaître cet acquis et demander ce qui change pour les lois."],
-    hint: "Dans l’extrait, que doivent désormais faire ensemble les deux anciennes colonies sur le plan législatif ?",
+    criteria: ["Comparer deux législatures distinctes à une seule commune. Accepter une transition implicite claire comme « Désormais les deux Canadas font leurs lois ensemble ». Ne pas exiger de date. Si seul le résultat est décrit, rappeler que la situation antérieure vient des connaissances."],
+    hint: "Avant l’Union, comment les deux colonies faisaient-elles leurs lois ?",
   },
   "document-interpretation-003": {
     criteria: ["Indiquer que Russell est favorable à l’Union et La Fontaine opposé, puis donner un argument documentaire pertinent pour chacun. Un seul argument par auteur suffit. Ne pas exiger une phrase finale répétant leur opposition. Si un argument manque, conserver les positions et l’argument déjà justes; demander seulement l’autre."],
@@ -65,12 +65,12 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quel changement Durham espère-t-il provoquer chez les Canadiens français par le moyen que tu as repéré ?",
   },
   "document-interpretation-010": {
-    criteria: ["Nommer une seule colonie, Province du Canada ou Canada-Uni, et les deux sections Canada-Est et Canada-Ouest suffit. Associer chaque ancien Canada à sa nouvelle section est facultatif; si la correspondance est donnée et inversée, signaler seulement cette inversion."],
-    hint: "Compare la colonie nommée dans le texte aux deux sections repérées sur la carte. Qu’est-ce qui est réuni et quelles distinctions territoriales restent visibles?",
+    criteria: ["Nommer la Province du Canada ou Canada-Uni et associer le Haut-Canada au Canada-Ouest et le Bas-Canada au Canada-Est. Une liste de noms sans correspondance ne suffit pas. Accepter une association exprimée par « respectivement » ou par la position géographique. Si une association est inversée, cibler seulement cette confusion."],
+    hint: "À quelle section de la carte correspond chacune des anciennes colonies ?",
   },
   "document-interpretation-011": {
-    criteria: ["Expliquer deux types distincts de conséquences, avec un fait tiré d’au moins deux documents. Accepter une conséquence politique ou institutionnelle et une conséquence humaine ou répressive. L’emprisonnement, l’exil ou la déportation peuvent illustrer cette dernière. Le troisième document est facultatif : ne pas exiger d’en citer trois, ni de fournir un nombre exact ou les deux destinations d’exil."],
-    hint: "Distingue ce qui arrive aux institutions politiques de ce qui arrive aux personnes poursuivies. Choisis un fait documentaire pour chaque type de conséquence.",
+    criteria: ["Expliquer un effet politique sur la représentation des habitants et un effet humain sur les personnes emprisonnées, exilées ou déportées. Appuyer chaque effet sur un fait issu d’un document différent. Le troisième document est facultatif. Ne pas confondre deux destinations d’exil avec deux types de conséquences. Aucun chiffre ni numéro de document exigé."],
+    hint: "Quel effet le fait que tu as relevé a-t-il sur les habitants ou sur les personnes poursuivies ?",
   },
   "document-interpretation-014": {
     criteria: ["Nommer le maintien provisoire des lois ou institutions, OU celui des garanties de l’Église catholique, et expliquer que cette réalité existe avant l’Union et doit rester après. Une seule continuité suffit. Il s’agit d’un maintien prévu par Durham, non d’une preuve que toutes ses recommandations sont appliquées."],
@@ -81,20 +81,20 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quel problème économique chacune des mesures envisagées par Durham aiderait-elle à résoudre ?",
   },
   "development-001": {
-    criteria: ["Évaluer deux liens. D’abord, la crise des Rébellions conduit à la recherche d’une solution politique, illustrée par la recommandation d’union de Durham ou sa mise en œuvre. Ensuite, l’alliance des réformistes leur permet de réunir une majorité et de former un gouvernement appuyé par les élus. Un fait pertinent de la ligne du temps par lien suffit. Ne pas exiger les six étapes, toutes les dates ou le nom du gouverneur. Une chronologie sans explication reste incomplète."],
-    hint: "Pour le lien qui reste à expliquer, quel événement de la ligne du temps montre comment le changement politique a été rendu possible ?",
+    criteria: ["Premier volet : expliquer comment la crise des Rébellions amène Londres à envisager l’Union. Second volet : expliquer comment l’Assemblée commune incite les réformistes des deux sections à s’allier pour réunir une majorité. Un fait de la chronologie par volet suffit. Ne pas exiger le gouvernement responsable ni 1848. Une liste de dates ne suffit pas."],
+    hint: "Quel lien peux-tu faire entre le nouveau Parlement et la stratégie des réformistes des deux sections ?",
   },
   "development-002": {
-    criteria: ["Relier une revendication patriote au refus britannique et à la radicalisation, puis expliquer une conséquence politique et une conséquence humaine avec les documents. La mention de 512 emprisonnements est un exemple documentaire, non un chiffre obligatoire. Conserver les éléments déjà réussis pendant une correction locale."],
-    hint: "Vérifie d’abord le lien revendication–réponse britannique, puis distingue les effets sur les institutions des effets sur les personnes.",
+    criteria: ["Une cause politique expliquée, par exemple le refus d’une revendication qui alimente la résistance, et une seule conséquence au choix, politique OU humaine. Accepter la perte de représentation ou la privation de liberté expliquée. Un fait du dossier par volet suffit. Ne jamais demander une seconde conséquence ni le nombre exact de prisonniers."],
+    hint: "Comment le fait choisi change-t-il la vie des personnes touchées ou la représentation des habitants ?",
   },
   "development-003": {
-    criteria: ["Développer une similitude (union législative proposée et appliquée) et une différence (gouvernement responsable proposé mais non immédiatement instauré), en expliquant les deux avec les documents. L’élève rédige l’ensemble du texte; ne pas rétablir un guidage en deux soumissions successives ni exiger la date de 1848."],
-    hint: "Compare le sort de deux recommandations dans la loi : laquelle est appliquée et laquelle reste à obtenir?",
+    criteria: ["Comparer la situation avant et après 1841 pour chaque volet. Accepter notamment le passage de deux législatures à une seule et le maintien de l’autorité britannique sur l’exécutif. Accepter aussi le maintien des pouvoirs des gouverneurs transférés au nouveau gouverneur. Les connaissances servent à établir la situation antérieure. Une proposition de Durham n’est pas une preuve de la situation antérieure. Un fait documentaire par volet suffit, sans exiger 1848 ni une comparaison des recommandations."],
+    hint: "Qu’est-ce que la loi change ou maintient par rapport aux pouvoirs exercés avant l’Union ?",
   },
   "development-004": {
-    criteria: ["Expliquer deux sources d’opposition : partage de dettes très inégales et égalité de représentation malgré une population plus nombreuse au Canada-Est. Un fait pertinent du tableau de dette, du tableau de population et du schéma doit soutenir ces liens. Ne pas exiger les quatre chiffres des tableaux : données arrondies et comparaisons précises sont recevables."],
-    hint: "Relie chaque inégalité aux objections possibles des habitants du Canada-Est : contribution financière d’une part, poids à l’Assemblée d’autre part.",
+    criteria: ["Volet politique : relier la représentation égale malgré l’écart de population à une perte de poids relatif. Volet économique : expliquer l’injustice ressentie devant le partage de dettes inégales. Accepter un fait du dossier pertinent par raison, par exemple le même nombre de sièges ou l’écart entre les dettes. Ne pas imposer de chiffres ni l’utilisation des trois documents. Respecter l’ordre des axes du plan même si le texte présente d’abord la raison économique."],
+    hint: "Pourquoi cette mesure peut-elle sembler injuste à une partie de la population du Bas-Canada ?",
   },
   "development-005": {
     criteria: ["Évaluer deux explications. Pour Durham, relier l’union politique à la mise en minorité des Canadiens français et au projet d’assimilation. Pour La Fontaine, expliquer une injustice liée au consentement, à la représentation, au français ou au partage des dettes. Un fait du dossier par volet suffit. Les documents 1 et 4 peuvent suffire. Ne pas exiger les quatre sources ni le chiffre absent des extraits. Distinguer l’objectif de Durham du texte de la loi et de ses effets réels."],
@@ -121,6 +121,12 @@ export function acteUnionRequiredDocuments(questionId: string): string[] | undef
       return ["historical-presentation:acte-union:durham-responsabilite"];
     case "question:acte-union:document-interpretation-009":
       return []; // Les deux moyens peuvent provenir du même extrait.
+    case "question:acte-union:document-interpretation-011":
+      return ["AU-T-006"]; // Le fait humain peut venir de l’un ou l’autre des deux autres documents.
+    case "question:acte-union:development-002":
+    case "question:acte-union:development-003":
+    case "question:acte-union:development-004":
+      return []; // Les preuves sont évaluées par volet, avec plusieurs choix de sources.
     case "question:acte-union:development-005":
       return ["historical-presentation:acte-union:durham-anglicisation", "historical-document:acte-union:lafontaine-terrebonne-1840"];
   }

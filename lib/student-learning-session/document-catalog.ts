@@ -1239,7 +1239,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
     sourceUrls: [ACTE_UNION_MAP_ADAPTATION_DRAFT.sourceUrl, ACTE_UNION_MAP_ADAPTATION_DRAFT.cartographicReferenceUrl],
     rightsLabel: ACTE_UNION_MAP_ADAPTATION_DRAFT.rightsAssessment,
     editorialNote: "Carte de Wyld modifiée à des fins pédagogiques; les aplats et les frontières représentées sont approximatifs.",
-    content: { kind: "historical_image", localSrc: ACTE_UNION_MAP_ADAPTATION_DRAFT.previewUrl, alt: "Carte de Wyld modifiée montrant le Canada-Est, le Canada-Ouest, la Terre de Rupert, le Nouveau-Brunswick et les États-Unis.", description: "Le Canada-Est et le Canada-Ouest sont représentés comme deux sections territoriales de la Province du Canada." },
+    content: { kind: "historical_image", localSrc: ACTE_UNION_MAP_ADAPTATION_DRAFT.previewUrl, alt: "Carte de Wyld modifiée montrant le Canada-Est, le Canada-Ouest, la Terre de Rupert, le Nouveau-Brunswick et les États-Unis.", description: "Les couleurs de la carte distinguent les territoires au lendemain de l’Union." },
     historicalKnowledgeIds: ["acte-union-1840", "province-du-canada", "canada-est-canada-ouest"],
     intellectualOperationIds: ["time_and_space", "establish_facts"],
   },

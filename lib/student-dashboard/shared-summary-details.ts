@@ -21,11 +21,11 @@ const describesInstructionOmission = (value: string) => /\b(deuxième|second(?:e
 
 const unionStrengths: Readonly<Record<string, string>> = {
   "question:acte-union:document-interpretation-002": "Comprendre la mise en place d’un Parlement commun",
-  "question:acte-union:short-answer-007": "Expliquer le changement de statut du français au Parlement",
+  "question:acte-union:short-answer-007": "Comparer la valeur officielle des deux versions du compte rendu",
   "question:acte-union:document-interpretation-008": "Relier la confiance du Parlement à la réduction des tensions",
   "question:acte-union:document-interpretation-009": "Expliquer le projet d’assimilation de Durham",
   "question:acte-union:document-interpretation-015": "Expliquer les avantages économiques attendus par Durham",
-  "question:acte-union:development-001": "Expliquer le passage des Rébellions à l’Union puis au gouvernement responsable",
+  "question:acte-union:development-001": "Expliquer une cause de l’Union et son effet sur les réformistes",
   "question:acte-union:development-005": "Distinguer l’objectif de Durham et l’opposition de La Fontaine",
 };
 

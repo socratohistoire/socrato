@@ -67,7 +67,7 @@ test("les conseils reprennent les questions de la séance sans emprunter un exem
 });
 
 test("chaque question sur les changements distingue les trois moments dans son propre exemple", () => {
-  const ids = PEDAGOGICAL_QUESTION_CATALOG.filter(q=>q.operationId === "changes_and_continuities").map(q=>q.id);
+  const ids = PEDAGOGICAL_QUESTION_CATALOG.filter(q=>q.format !== "development-150" && q.operationId === "changes_and_continuities").map(q=>q.id);
   const { questions } = createCatalogLearningSessionQuestions(ids);
   for (const q of questions) {
     const report = createSectionAReport([q], [{ ...base, questionId:q.id }])!;

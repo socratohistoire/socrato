@@ -1,12 +1,12 @@
 // Seuil de réussite des questions où les notes de correction détaillent aussi des enrichissements.
 export const minimumAnswer: Readonly<Record<string, string>> = {
   "question:role-des-femmes:short-answer-009": "Deux objectifs distincts suffisent, même sans exemple d’action. Deux moyens servant un seul but ne font pas deux objectifs.",
-  "question:acte-union:001": "Une réponse britannique pertinente et son lien avec la radicalisation suffisent. Le refus peut intégrer implicitement la demande initiale.",
+  "question:acte-union:001": "Relier une revendication au refus britannique, puis ce refus à la radicalisation. Le refus peut intégrer implicitement la demande initiale.",
   "question:acte-union:short-answer-003": "Comparer les populations et les dettes, puis expliquer en quoi le partage avantage le Haut-Canada. Les comparaisons exactes des deux tableaux suffisent sans chiffres. Accepter les arrondis fidèles.",
-  "question:acte-union:document-interpretation-003": "Deux points de vue opposés correctement attribués suffisent. Les arguments tirés des textes sont utiles mais facultatifs.",
-  "question:acte-union:document-interpretation-004": "Une recommandation appliquée et une différée suffisent. Aucune preuve additionnelle.",
+  "question:acte-union:document-interpretation-003": "Deux positions opposées correctement attribuées et un argument du texte pour chacune, même exprimé dans la même phrase.",
+  "question:acte-union:document-interpretation-004": "Une recommandation appliquée et une différée, chacune soutenue par une information du dossier. Une reformulation précise suffit.",
   "question:acte-union:document-interpretation-006": "Le Bas-Canada, moins endetté, doit contribuer au remboursement de la dette plus élevée du Haut-Canada. Accepter ce lien avec le sentiment d’injustice sans exiger de chiffres ni une comparaison démographique séparée.",
-  "question:acte-union:document-interpretation-011": "Deux types distincts de conséquences expliqués. Aucune obligation de citer deux documents.",
+  "question:acte-union:document-interpretation-011": "Une conséquence politique et une conséquence humaine expliquées, avec un fait de deux sources différentes. Les numéros des documents sont facultatifs.",
   "question:gouvernement-responsable:document-interpretation-002": "Deux conséquences distinctes suffisent dans tout ordre, par exemple manifestation, jets de projectiles, émeute, destruction du mobilier ou incendie. Ne demander ni motif des Tories ni chaîne causale. Ne pas attribuer l’incendie à La Fontaine.",
   "question:relations-federales-provinciales:document-interpretation-006": "Une concession sur le français OU l’enseignement religieux sous conditions, et le maintien du réseau public non confessionnel. Accepter aussi le refus de rétablir le réseau catholique séparé comme continuité. Aucune citation exigée.",
   "question:relations-federales-provinciales:document-interpretation-009": "Deux causes distinctes dans tout ordre. Regrouper l’arpentage et l’arrivée de colons dans le même problème foncier. Accepter les démarches pacifiques restées sans résultat. L’exécution de Riel est postérieure au soulèvement. Les numéros des documents sont facultatifs.",

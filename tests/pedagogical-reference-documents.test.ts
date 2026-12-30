@@ -441,7 +441,7 @@ test("crée une ligne du temps illustrée de 1837 au gouvernement responsable", 
   const reformAlliance = ACTE_UNION_STUDENT_TIMELINE.entries.find(({ date }) => date === "1841-1842");
   assert.ok(reformAlliance);
   assert.match(reformAlliance.description, /s’allient/);
-  assert.match(reformAlliance.imageUrl, /lafontaine-baldwin-portraits\.svg/);
+  assert.match(reformAlliance.imageUrl, /gr-lafontaine-portrait\.jpg/);
   assert.match(reformAlliance.credit, /domaine public/);
   assert.ok(ACTE_UNION_STUDENT_TIMELINE.entries.every(({ imageUrl, sourceUrl }) => imageUrl && sourceUrl));
   assert.doesNotMatch(JSON.stringify(ACTE_UNION_STUDENT_TIMELINE.entries), /1849/);

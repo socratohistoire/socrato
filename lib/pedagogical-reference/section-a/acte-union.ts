@@ -54,7 +54,7 @@ export default {
   ],
   "question:acte-union:document-interpretation-009": [
     ["Moyen politique ou démographique et assimilation (la mise en minorité par l’Union suffit si la pression linguistique est expliquée pour l’ensemble)", ["historical-presentation:acte-union:durham-anglicisation"], "Que deviendrait le poids des francophones dans l’ensemble envisagé?", "Comment la composition de la population aiderait-elle le projet de Durham?"],
-    ["Autre moyen distinct et assimilation. Accepter une explication commune, y compris si le second moyen complète le premier dans un autre message.", ["historical-presentation:acte-union:durham-anglicisation-avancement"], "Quel autre moyen pourrait favoriser l’assimilation selon Durham?", "Comment la composition de la population ou la langue de travail pourrait-elle favoriser l’assimilation ?"],
+    ["Autre moyen distinct et assimilation. Accepter une explication commune, y compris si le second moyen complète le premier dans un autre message.", ["historical-presentation:acte-union:durham-anglicisation", "historical-presentation:acte-union:durham-anglicisation-avancement"], "Quel autre moyen pourrait favoriser l’assimilation selon Durham?", "Quel autre changement Durham envisage-t-il pour la population ou l’usage de l’anglais ?"],
   ],
   "question:acte-union:document-interpretation-014": [
     ["Élément maintenu et justification", ["historical-presentation:acte-union:durham-continuites"], "Qu’est-ce qui existe déjà avant l’Union?", "Quelle règle ou institution reste en vigueur malgré le changement ?"],
@@ -64,14 +64,15 @@ export default {
     ["Autre avantage économique expliqué", ["historical-presentation:acte-union:durham-finances"], "Quel autre problème financier pourrait être résolu?", "Quel autre avantage l’Union pourrait-elle apporter pour les dettes ou les travaux communs ?"],
   ],
   "question:acte-union:document-interpretation-010": [
-    ["Réunion en une seule colonie et appellations des deux sections sur la carte. La correspondance exacte avec les anciens noms est facultative.", ["document-draft:acte-union:wyld-1842-socrato", "AU-T-001"], "Comment la carte distingue-t-elle les deux territoires après l’Union ?", "Quels noms lis-tu sur la carte pour les deux sections réunies par la loi ?"],
+    ["Nom de la colonie créée en 1841", ["AU-T-001"], "Comment la loi nomme-t-elle la nouvelle colonie ?", "Quel nom lis-tu à la fin du document 2 ?"],
+    ["Correspondance entre le Haut-Canada et le Canada-Ouest et entre le Bas-Canada et le Canada-Est", ["document-draft:acte-union:wyld-1842-socrato"], "À quelle section correspond chaque ancienne colonie ?", "En partant de l’ancien Haut-Canada, quelle section repères-tu à l’ouest sur la carte ?"],
   ],
   "question:acte-union:document-interpretation-011": [
-    ["Premier type de conséquence et fait", ["AU-T-006", "AU-T-007", "AU-T-008"], "Qu’est-ce qui change après les soulèvements?", "Dans le document de ton choix, qu’arrive-t-il à une institution ou à des personnes ?"],
-    ["Autre type de conséquence expliqué", ["AU-T-006", "AU-T-007", "AU-T-008"], "Quel autre aspect de la vie au Bas-Canada est touché?", "Quelle conséquence d’un autre type repères-tu dans une autre source ?"],
+    ["Conséquence politique expliquée par un fait", ["AU-T-006"], "Qu’est-ce qui change pour les élus ?", "Quel effet la décision de Londres a-t-elle sur la représentation des habitants ?"],
+    ["Conséquence humaine expliquée par un fait au choix", ["AU-T-007", "AU-T-008"], "Qu’arrive-t-il à certains Patriotes après les soulèvements ?", "Que change pour eux la décision rapportée dans l’un des deux derniers documents ?"],
   ],
   "question:acte-union:short-answer-007": [
-    ["Statut parlementaire du français", ["AU-T-010"], "Quelle langue fait autorité au Parlement?", "Quelle langue est visée par la règle et dans quels documents s’applique-t-elle ?"],
+    ["Valeur officielle de l’original anglais comparée à celle de la traduction française", ["AU-T-010"], "Quelle version fait autorité au Parlement ?", "Quelle distinction la dernière phrase fait-elle entre les deux versions ?"],
   ],
   "question:acte-union:understand-causes-consequences": [
     ["Cause et lien avec les Rébellions", ["PAT-T-LEARN-RUSSELL", "PAT-T-LEARN-REBELLION"], "Pourquoi des Patriotes se mobilisent-ils?", "Comment la réponse de Londres alimente-t-elle le mécontentement des Patriotes avant les troubles ?"],

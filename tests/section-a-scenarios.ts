@@ -114,13 +114,13 @@ export const studentCases: Readonly<Record<string, readonly [start: string, fini
     "Chaque colonie conserve son parlement indépendant après l’Union.",
   ],
   "question:acte-union:document-interpretation-003": [
-    "Russell est pour l’Union.",
-    "La Fontaine la refuse.",
+    "Russell est pour l’Union parce qu’elle pourrait régler les difficultés politiques.",
+    "La Fontaine la refuse car elle est imposée sans l’accord des habitants.",
     "Les deux soutiennent l’Union sans réserve.",
   ],
   "question:acte-union:document-interpretation-004": [
-    "Durham obtient l’union législative.",
-    "Le gouvernement responsable doit attendre.",
+    "Londres réunit les deux colonies sous un Parlement commun comme le souhaite Durham.",
+    "La responsabilité des ministres devant les élus doit attendre, la reine peut encore nommer le Conseil exécutif.",
     "L’Union applique immédiatement le gouvernement responsable.",
   ],
   "question:acte-union:document-interpretation-006": [
@@ -185,7 +185,7 @@ export const studentCases: Readonly<Record<string, readonly [start: string, fini
   ],
   "question:acte-union:short-answer-007": [
     "Le statut du français change.",
-    "Le français perd son statut officiel dans les textes parlementaires.",
+    "Seul le texte anglais fait foi, pas sa traduction française.",
     "Il devient interdit de parler français partout.",
   ],
   "question:economie-coloniale:document-interpretation-001": [

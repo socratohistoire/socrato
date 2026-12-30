@@ -1,3 +1,4 @@
+import { sessionAssociation } from "./association-order.ts";
 import { getSectionBActivity } from "../section-b-activities.ts";
 import { SECONDARY_FOUR_KNOWLEDGE_HEADINGS, SECONDARY_FOUR_PERIODS } from "../pedagogical-reference/secondary-four.ts";
 import { domesticPolicyGuide } from "../pedagogical-reference/domestic-policy-evaluation.ts";
@@ -121,7 +122,7 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
       answerExplanation: question.expectedAnswer,
       evaluationGuide: { expectedAnswer: question.expectedAnswer, commonErrors: [...question.commonErrors] },
       timelineInteraction: question.timelineInteraction,
-      associationInteraction: question.associationInteraction,
+      associationInteraction: sessionAssociation(question),
       causalChainInteraction: question.causalChainInteraction,
     };
   });
@@ -827,7 +828,7 @@ export function createDemoStudentLearningSession(
         requiredDocumentIds: [],
         localHint: isCompetencyAssociationPrototype ? "L’article 91 énumère les compétences fédérales. L’article 92 énumère les compétences provinciales; l’éducation est précisée à l’article 93." : "Distingue d’abord les institutions élues des institutions nommées, puis repère celles qui conseillent ou représentent la Couronne.",
         initialMessages: [{ id: "association-welcome", author: "socrato", content: SOCRATO_INITIAL_RESPONSE_PROMPT }],
-        associationInteraction: associationQuestion.associationInteraction,
+        associationInteraction: sessionAssociation(associationQuestion),
       } : isTimelinePrototype ? {
         id: timelineQuestion.id,
         type: "interactive_timeline",
