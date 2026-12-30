@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" role="img" aria-labelledby="title desc">
+  <title id="title">La confiance de l’Assemblée</title>
+  <desc id="desc">Pour rester en fonction, les ministres doivent conserver la confiance de la majorité des députés élus.</desc>
+  <rect width="480" height="280" rx="20" fill="#fffbef"/>
+  <rect x="6" y="6" width="468" height="80" rx="15" fill="#143652"/>
+  <rect x="6" y="194" width="468" height="80" rx="15" fill="#17594e"/>
+  <path d="M75 91v70H53l33 28 33-28H97V91Z" fill="#9a6014"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" fill="white">
+    <text x="240" y="63" font-size="49">Assemblée élue</text>
+    <text x="287" y="131" font-size="40" fill="#62400f">accorde sa</text>
+    <text x="287" y="175" font-size="40" fill="#62400f">confiance aux</text>
+    <text x="240" y="253" font-size="54">Ministres</text>
+  </g>
+</svg>

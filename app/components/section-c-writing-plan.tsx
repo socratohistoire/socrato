@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { parseSectionCPlan, sectionCPlanColumns, type SectionCPlan, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
 import "./section-c-writing-plan.css";
 
-export function SectionCWritingPlan({ questionId, storageKey, backup }: { questionId: string; storageKey: string; backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void } }) {
+export function SectionCWritingPlan({ questionId, storageKey, backup, projected = false }: { projected?: boolean; questionId: string; storageKey: string; backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void } }) {
   const [localPlan, setPlan] = useState(() => parseSectionCPlan(null));
   const plan = backup?.plan ?? localPlan;
   const [collapsed, setCollapsed] = useState(false);
@@ -17,6 +17,7 @@ export function SectionCWritingPlan({ questionId, storageKey, backup }: { questi
   const columns = sectionCPlanColumns(questionId);
 
   useLayoutEffect(() => {
+    if (projected) return;
     const frame = window.requestAnimationFrame(() => {
       let saved: string | null = null;
       try { saved = window.sessionStorage.getItem(storageKey); } catch { /* Stockage indisponible. */ }
@@ -25,7 +26,7 @@ export function SectionCWritingPlan({ questionId, storageKey, backup }: { questi
       setLoadedKey(storageKey);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [storageKey]);
+  }, [storageKey, projected]);
   useEffect(() => {
     if (loadedKey !== storageKey || backup) return;
     try { window.sessionStorage.setItem(storageKey, JSON.stringify(plan)); } catch { /* Les notes restent dans la page. */ }
@@ -44,6 +45,7 @@ export function SectionCWritingPlan({ questionId, storageKey, backup }: { questi
   }, [plan, collapsed]);
 
   useEffect(() => {
+    if (projected) return;
     const slot = slotRef.current;
     const panel = panelRef.current;
     const conversation = slot?.closest<HTMLElement>(".conversation");
@@ -77,7 +79,7 @@ export function SectionCWritingPlan({ questionId, storageKey, backup }: { questi
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
     };
-  }, [collapsed]);
+  }, [collapsed, projected]);
 
   const cell = (field: SectionCPlanField, column: number, kind: "affirmation" | "reason" | "evidence") => {
     const labels = { affirmation: "A — Affirmation", reason: "R — Raison", evidence: "P — Preuve" };

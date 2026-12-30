@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useHistoryProjection } from "./history-projection";
 import { SectionBScore } from "./section-b-score";
 import { useHistoryBackup } from "./history-backup";
 import { restoreFields, schemaFields, sectionBScope, type Fields } from "@/lib/history-draft";
@@ -13,6 +14,7 @@ export const SectionBCompletion = createContext<((correct: boolean | null, attem
 export function useSectionBValidation<T extends SectionBBatchDraft & { choices: Readonly<Fields> }>(
   template: SectionBTemplate, scope: string, draft: T, setDraft: Dispatch<SetStateAction<T>>, ready: boolean,
 ) {
+  const projection = useHistoryProjection();
   const [checking, setBusy] = useState(false);
   const [failedAnswers, setFailedAnswers] = useState<T["answers"] | null>(null);
   const inFlight = useRef(false);
@@ -91,7 +93,7 @@ export function useSectionBValidation<T extends SectionBBatchDraft & { choices: 
   const actions = progress.complete
     ? <div role="status" className="partieb-batch-result">{progress.selfCheck
       ? "Compare tes réponses avec le corrigé. Les cases en autocorrection ne sont pas évaluées."
-      : progress.allCorrect ? "Bravo ! Toutes tes réponses sont justes." : "Correction terminée. Consulte les réponses proposées sous les cases à revoir."} <a href="#b-classement">Voir mon classement des documents</a></div>
+      : progress.allCorrect ? "Bravo ! Toutes tes réponses sont justes." : "Correction terminée. Consulte les réponses proposées sous les cases à revoir."} <a href="#b-classement" onClick={projection ? event => { event.preventDefault(); projection.showDocuments(); } : undefined}>Voir mon classement des documents</a></div>
     : <div className="partieb-batch" aria-busy={busy}>
       {failed ? <p role="alert">Socrato n’a pas pu vérifier tes réponses. Cet essai ne compte pas. Voir le corrigé termine le schéma sans évaluer les cases restantes.</p>
         : draft.submitted && !busy ? <p>Modifie toutes les cases signalées avant de valider.</p> : null}
@@ -105,6 +107,7 @@ export function useSectionBValidation<T extends SectionBBatchDraft & { choices: 
         {draft.submitted ? "Repérer les corrections restantes" : "Repérer les cases vides"}
       </button>}
     </div>;
-  return { actions: <>{actions}{draft.submitted && !progress.selfCheck && <SectionBScore template={template} draft={draft} />}</>,
+  const score = draft.submitted && !progress.selfCheck && <SectionBScore template={template} draft={draft} />;
+  return { actions: <>{actions}{projection && score ? <details className="hp-rubric"><summary>Grille d’évaluation · 8 points</summary>{score}</details> : score}</>,
     backup: backup.status, busy, complete: progress.complete };
 }

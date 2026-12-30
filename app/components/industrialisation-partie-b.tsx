@@ -16,10 +16,12 @@ import "./industrialisation-partie-b.css";
 
 export function IndustrialisationPartieB({ teacherMode = false, backHref, storageScope = "practice" }: { teacherMode?: boolean; backHref?: string; storageScope?: string }) {
   const [draft, setDraft] = useState<IndustrialisationDraft>(emptyIndustrialisationDraft);
-  const [ready, setReady] = useState(false);
+  const projected = storageScope.startsWith("projection-");
+  const [ready, setReady] = useState(projected);
   const [notice, setNotice] = useState("");
   const storageKey = `socrato:${INDUSTRIALISATION_ACTIVITY_ID}:${storageScope}`;
   useEffect(() => {
+    if (projected) return;
     const frame = requestAnimationFrame(() => {
     try {
       const saved = sessionStorage.getItem(storageKey);
@@ -29,9 +31,9 @@ export function IndustrialisationPartieB({ teacherMode = false, backHref, storag
     setReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [storageKey]);
+  }, [storageKey, projected]);
   useEffect(() => {
-    if (!ready) return;
+    if (projected || !ready) return;
     const save = () => {
       try { sessionStorage.setItem(storageKey, JSON.stringify(draft)); }
       catch { setNotice("La sauvegarde dans cet onglet est indisponible. Garde cette page ouverte pour conserver tes réponses à l’écran."); }
@@ -39,7 +41,7 @@ export function IndustrialisationPartieB({ teacherMode = false, backHref, storag
     const timer = window.setTimeout(save, 150);
     window.addEventListener("pagehide", save);
     return () => { window.clearTimeout(timer); window.removeEventListener("pagehide", save); };
-  }, [draft, ready, storageKey]);
+  }, [draft, ready, storageKey, projected]);
 
   function highlightText(text: string, part: string) {
     return <QuestionTextHighlighter text={text} storageKey={`${storageKey}:highlights:${part}`} />;

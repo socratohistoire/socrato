@@ -28,11 +28,13 @@ import "./migrations-partie-b.css";
 
 export function MigrationsPartieB({ teacherMode = false, backHref, storageScope = "evaluation", children }: { teacherMode?: boolean; backHref?: string; storageScope?: string; children?: ReactNode }) {
   const [draft, setDraft] = useState<MigrationsDraft>(emptyMigrationsDraft);
-  const [ready, setReady] = useState(false);
+  const projected = storageScope.startsWith("projection-");
+  const [ready, setReady] = useState(projected);
   const [notice, setNotice] = useState("");
   const storageKey = `socrato:${MIGRATIONS_ACTIVITY_ID}:${storageScope}`;
 
   useEffect(() => {
+    if (projected) return;
     const frame = requestAnimationFrame(() => {
       try {
         const saved = sessionStorage.getItem(storageKey);
@@ -44,10 +46,10 @@ export function MigrationsPartieB({ teacherMode = false, backHref, storageScope 
       setReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [storageKey]);
+  }, [storageKey, projected]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (projected || !ready) return;
     const save = () => {
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(draft));
@@ -61,7 +63,7 @@ export function MigrationsPartieB({ teacherMode = false, backHref, storageScope 
       window.clearTimeout(timer);
       window.removeEventListener("pagehide", save);
     };
-  }, [draft, ready, storageKey]);
+  }, [draft, ready, storageKey, projected]);
 
   function highlightText(text: string, part: string) {
     return <QuestionTextHighlighter text={text} storageKey={`${storageKey}:highlights:${part}`} />;

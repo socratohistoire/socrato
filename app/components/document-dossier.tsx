@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useHistoryProjection } from "./history-projection";
 import { DocumentCard } from "./document-card";
 import { DocumentPhoto, ZoomableDocumentImage } from "./zoomable-document-image";
 import styles from "./document-dossier.module.css";
@@ -16,12 +17,13 @@ export type DossierItem = {
 };
 
 export function DocumentDossier({ items, section }: { items: DossierItem[]; section: "B" | "C" }) {
+  const projection = useHistoryProjection();
   const [active, setActive] = useState<number | null>(null);
   return <div className={section === "C" ? styles.development : undefined}>
     <div className={`${styles.grid} ${section === "B" ? "partieb-documents" : ""}`}>
       {items.map(({ id, label, text, image, notes, controls }, index) => {
         const position = index + 1;
-        const open = () => setActive(index);
+        const open = () => projection ? projection.open(items,index) : setActive(index);
         return <DocumentCard key={id} onOpen={open} data-dossier-document="" data-document-number={position}
           className={`${styles.card} ${section === "B" ? "partieb-document" : ""}`}>
           <header><span>Document {position}</span>{label && <small>{label}</small>}</header>

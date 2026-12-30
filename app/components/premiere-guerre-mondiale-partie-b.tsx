@@ -27,24 +27,26 @@ export function PremiereGuerreMondialePartieB(props: { storageScope?: string; ba
 
 export function SectionBSchemaActivity({ activity, storageScope = "evaluation", backHref = "/eleve/tableau-de-bord" }: { activity: SectionBSchemaActivityDefinition; storageScope?: string; backHref?: string }) {
   const [draft, setDraft] = useState<SectionBSchemaDraft>(() => emptySectionBSchemaDraft(activity));
-  const [ready, setReady] = useState(false);
+  const projected = storageScope.startsWith("projection-");
+  const [ready, setReady] = useState(projected);
   const [storageError, setStorageError] = useState(false);
   const key = `socrato:${activity.id}:${storageScope}`;
   useEffect(() => {
+    if (projected) return;
     const frame = requestAnimationFrame(() => {
       try { const saved = sessionStorage.getItem(key); setDraft(saved ? restoreSectionBSchemaDraft(activity, JSON.parse(saved)) : emptySectionBSchemaDraft(activity)); }
       catch { setStorageError(true); }
       setReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [key, activity]);
+  }, [key, activity, projected]);
   useEffect(() => {
-    if (!ready) return;
+    if (projected || !ready) return;
     const save = () => { try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch { setStorageError(true); } };
     const timer = setTimeout(save, 150);
     window.addEventListener("pagehide", save);
     return () => { clearTimeout(timer); window.removeEventListener("pagehide", save); };
-  }, [draft, key, ready]);
+  }, [draft, key, ready, projected]);
   function highlightText(text: string, part: string) {
     return <QuestionTextHighlighter text={text} storageKey={`${key}:highlights:${part}`} />;
   }

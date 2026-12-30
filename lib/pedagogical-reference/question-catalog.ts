@@ -282,10 +282,10 @@ const timelineSources = ACTE_UNION_STUDENT_TIMELINE.entries.map((entry, index) =
   id: `acte-union-timeline-source-${index + 1}`,
   kind: index === 0 ? "museum-or-archive" as const : index === 2 ? "government" as const : "other" as const,
   title: entry.title,
-  publisher: index === 0 ? "Bibliothèque et Archives Canada" : index === 2 ? "PrimaryDocuments.ca" : "Wikimedia Commons",
+  publisher: entry.date === "1848" ? "Socrato" : index === 0 ? "Bibliothèque et Archives Canada" : index === 2 ? "PrimaryDocuments.ca" : "Wikimedia Commons",
   url: entry.sourceUrl,
   locator: entry.credit,
-  rightsNote: "Document ancien du domaine public ou texte officiel; conserver le crédit et le lien de la notice.",
+  rightsNote: entry.date === "1848" ? "Schéma pédagogique original de Socrato." : "Document ancien du domaine public ou texte officiel; conserver le crédit et le lien de la notice.",
   verificationStatus: "verified" as const,
 }));
 
@@ -335,7 +335,7 @@ export const ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION = {
   timelineInteraction: {
     documentId: ACTE_UNION_STUDENT_TIMELINE.id,
     dates: ACTE_UNION_STUDENT_TIMELINE.entries.map(({ date }) => date),
-    entries: ACTE_UNION_STUDENT_TIMELINE.entries.map((entry, index) => ({ id: `timeline-entry-${index + 1}`, date: entry.date, title: entry.title, description: entry.description, imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, credit: entry.credit })),
+    entries: ACTE_UNION_STUDENT_TIMELINE.entries.map((entry, index) => ({ id: `timeline-entry-${index + 1}`, date: entry.date, title: entry.title, description: entry.description, imageUrl: entry.imageUrl, imageUrls: "imageUrls" in entry ? entry.imageUrls : undefined, imageAlt: entry.imageAlt, credit: entry.credit })),
   },
   review: { documented: true, historicallyVerified: true, pedagogicallyVerified: true, biasAndLanguageReviewed: true, approvedBy: "David Hinse", approvedVersion: "1.0", approvedAt: "2026-08-02T00:00:00.000-04:00" },
 } as const satisfies ApprovedQuestion;

@@ -391,9 +391,9 @@ test("réserve Entrée au saut de ligne et conserve l’envoi par le formulaire"
   assert.match(sharedSender, /activeAttemptLimit !== null && activeQuestionState\.attemptNumber >= activeAttemptLimit/);
 });
 
-test("limite aussi les choix multiples à trois essais", () => {
+test("limite les choix multiples à trois essais pour les élèves et laisse le professeur animer en classe", () => {
   assert.match(viewSource, /const nextAttempt = activeQuestionState\.attemptNumber \+ 1/);
-  assert.match(viewSource, /const exhausted = !correct && nextAttempt >= MAX_PEDAGOGICAL_ATTEMPTS/);
+  assert.match(viewSource, /const exhausted = !projection && !correct && nextAttempt >= MAX_PEDAGOGICAL_ATTEMPTS/);
   assert.match(viewSource, /await completeObjectiveQuestion\(false, nextAttempt\)/);
   assert.match(viewSource, /recordObjectiveAttempt\(nextAttempt\)/);
   assert.match(viewSource, /Tu as fait trois essais sérieux/);
@@ -477,6 +477,11 @@ test("isole le prototype de ligne du temps sans modifier la question textuelle",
   const question = getCurrentLearningQuestion(data); assert.ok(question);
   assert.equal(question.type, "interactive_timeline");
   assert.equal(question.timelineInteraction?.entries.length, 6);
+  const alliance = question.timelineInteraction?.entries.find(e => e.date === "1841-1842");
+  assert.deepEqual(alliance?.imageUrls, ["/historical-documents/gr-lafontaine-portrait.jpg", "/historical-documents/gr-baldwin-portrait.jpg"]);
+  const government = question.timelineInteraction?.entries.find(e => e.date === "1848");
+  assert.equal(government?.imageUrl, "/historical-documents/gr-confiance-assemblee.svg");
+  assert.match(readFileSync("public" + government?.imageUrl, "utf8"), /confiance/);
   assert.deepEqual(question.timelineInteraction?.dates, ["1837-1838", "1839", "1840", "1841", "1841-1842", "1848"]);
   assert.equal(question.documentRelations.length, 0);
   assert.equal(data.documentCatalog.length, 0);
@@ -798,7 +803,9 @@ test("rend visible la rétroaction Socrato après une longue question à choix",
 
 test("regroupe actions, navigation et quatre vignettes dans l’encadré documentaire local", () => {
   assert.match(viewSource, /<div className=\{`document-system-card\$\{stacked[\s\S]*<DocumentContent document=\{selected\} highlightScope=\{highlightScope\} onExpand=[\s\S]*<div className="document-separator"[\s\S]*<div className="document-navigation"[\s\S]*<div className="document-thumbnails"/);
-  assert.match(viewSource, /<div className="document-actions">[\s\S]*className="expand-document"[\s\S]*Agrandir[\s\S]*<details className="document-details">\s*<summary><span className="document-details-label">Détails<\/span><span className="document-details-close-label">Fermer les détails<\/span><\/summary>/);
+  assert.match(viewSource, /const expandAction = onExpand[\s\S]*className="expand-document"[\s\S]*Agrandir/);
+  assert.match(viewSource, /const inlineAction = !!projection && !!onExpand[\s\S]*<h3 [^\n]*\s*\{inlineAction [^\n]*\{expandAction\}/);
+  assert.match(viewSource, /<div className="document-actions">\s*\{!inlineAction && expandAction\}\s*<details className="document-details">\s*<summary><span className="document-details-label">Détails<\/span><span className="document-details-close-label">Fermer les détails<\/span><\/summary>/);
   assert.match(cssSource, /\.document-actions \{[^}]*width:100%[^}]*display:flex[^}]*flex-wrap:wrap[^}]*justify-content:flex-start[^}]*align-items:center/);
   assert.match(cssSource, /\.document-system-card \{[^}]*border:1px solid[^}]*border-radius:14px/);
   assert.match(cssSource, /\.document-thumbnails \{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
@@ -963,11 +970,22 @@ test("le dossier développé de section C laisse la molette et le toucher faire 
 
 test("la projection de la question et de la conversation reste propre au mode classe et à la question active", () => {
   assert.match(viewSource, /canExpandConversation = classroomMode && !isInteractive && !isMultipleChoice/);
-  assert.match(viewSource, /conversationEnlarged = canExpandConversation && expandedQuestionId === question\?\.id/);
+  assert.match(viewSource, /conversationEnlarged = canExpandConversation && !!projection\?\.wide/);
   assert.match(viewSource, /className="question-card-meta">[\s\S]*canExpandConversation && <button[^>]*className="classroom-expand"/);
   assert.doesNotMatch(viewSource, /question-highlight-indicator/);
   assert.match(viewSource, /<QuestionTextHighlighter text=\{question\.prompt\}/);
-  assert.match(viewSource, /event\.key !== "Escape"[\s\S]*setExpandedQuestionId\(null\)/);
+  assert.match(viewSource, /event\.key !== "Escape"[\s\S]*setWide\?\.\(false\)/);
   assert.match(cssSource, /\.classroom-session \.question-card-meta \.classroom-expand \{ grid-column:3; grid-row:1; justify-self:end/);
   assert.match(cssSource, /\.classroom-session\[data-writing-expanded\] \.session-layout > :not\(\.question-pane\)[^{]*\{ display:none/);
+});
+
+test("le mode classe limite les validations interactives au résultat et laisse les relances aux élèves", () => {
+  const projection = readFileSync("app/components/history-projection.tsx", "utf8");
+  assert.match(projection, /wide && <button className="hp-return"/);
+  assert.match(projection, /const \[wide, setWide\] = useState\(false\)/);
+  assert.match(viewSource, /const projected = !!useHistoryProjection\(\)/);
+  assert.match(viewSource, /if \(projected\) \{\s*setFeedback\(correctAnswerCount\(count, total\)\)/);
+  assert.equal(viewSource.match(/const nextAttempt = validate\(correctCount, [^;]+;\s*if \(projected\) return;/g)?.length, 4);
+  assert.match(viewSource, /!projected && !completed && stepsToReview/);
+  assert.match(viewSource, /projected \? "Associe chaque événement à la bonne date." : question.prompt/);
 });
