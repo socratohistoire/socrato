@@ -5,7 +5,8 @@ import { individualQuestions, individualSelection } from "@/lib/teacher-activity
 import { domesticPolicyGuide } from "@/lib/pedagogical-reference/domestic-policy-evaluation";
 import { acteUnionAccompaniment, acteUnionRequiredDocuments } from "@/lib/pedagogical-reference/acte-union-evaluation";
 import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-four";
-import { notFound } from "next/navigation";
+import { ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION } from "@/lib/pedagogical-reference/question-catalog";
+import { notFound, redirect } from "next/navigation";
 import { StudentLearningSessionView } from "@/app/eleve/activite/[activityId]/session-view";
 import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
 import { createCatalogLearningSessionQuestions, createDemoStudentLearningSession } from "@/lib/student-learning-session/demo-provider";
@@ -17,7 +18,8 @@ export default async function StudentActivityPreviewPage({ searchParams }: { sea
   const { guidance, fromReport, individual, notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
   const data = createDemoStudentLearningSession("demo-activity-acte-union", notion, "teacher-assigned");
   if (!data) notFound();
-  const requestedIds = questionIds?.split(",").filter(Boolean) ?? [];
+  const requestedIds = questionIds?.split(",").filter(id => id && id !== ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id) ?? [];
+  if (questionIds && !requestedIds.length) redirect(individual === "classroom" ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new");
   const isClassroom = individual === "classroom";
   if (isClassroom || individual === "1" || individual === "group") {
     await requireTeacherActor();

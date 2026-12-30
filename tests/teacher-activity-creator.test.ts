@@ -261,10 +261,10 @@ test("compose une activité équilibrée et diversifie les opérations", async (
   const fourQuestions = getActivityQuestionSelection({ ...baseConfig, questionCount: 4 }, catalog);
   const fiveQuestions = getActivityQuestionSelection({ ...baseConfig, questionCount: 5 }, catalog);
   const sixQuestions = getActivityQuestionSelection({ ...baseConfig, questionCount: 6 }, catalog);
-  assert.equal(fourQuestions[0]?.format, "interactive-timeline");
-  assert.deepEqual(fourQuestions.map(({ format }) => getActivityQuestionCategory(format)), ["document-interpretation", "multiple-choice", "short-answer", "document-interpretation"]);
-  assert.deepEqual(fiveQuestions.map(({ format }) => getActivityQuestionCategory(format)), ["document-interpretation", "multiple-choice", "short-answer", "document-interpretation", "short-answer"]);
-  assert.deepEqual(sixQuestions.map(({ format }) => getActivityQuestionCategory(format)), ["document-interpretation", "multiple-choice", "short-answer", "document-interpretation", "short-answer", "document-interpretation"]);
+  assert.ok(!fourQuestions.some(q => q.id === "question:acte-union:timeline-001"));
+  assert.deepEqual(fourQuestions.map(({ format }) => getActivityQuestionCategory(format)), ["multiple-choice", "document-interpretation", "short-answer", "document-interpretation"]);
+  assert.deepEqual(fiveQuestions.map(({ format }) => getActivityQuestionCategory(format)), ["multiple-choice", "document-interpretation", "short-answer", "document-interpretation", "short-answer"]);
+  assert.deepEqual(sixQuestions.map(({ format }) => getActivityQuestionCategory(format)), ["multiple-choice", "document-interpretation", "short-answer", "document-interpretation", "short-answer", "document-interpretation"]);
   assert.equal(new Set(fiveQuestions.map(({ operationId }) => operationId)).size >= 3, true);
   assert.equal(new Set(fiveQuestions.map(({ id }) => id)).size, fiveQuestions.length);
   for (const questionCount of [5, 10, 20]) {
@@ -290,11 +290,11 @@ test("permet de réutiliser toutes les questions en révision et évite les rép
   const config = { ...baseConfig, workType: "enrichment" as const, questionCount: 5 };
   const firstPractice = getActivityQuestionSelection(config, catalog);
   const secondPractice = getActivityQuestionSelection(config, catalog, firstPractice.map(({ id }) => id));
-  assert.equal(firstPractice[0]?.format, "interactive-timeline");
+  assert.ok(firstPractice.length);
   assert.equal(secondPractice.some(({ id }) => firstPractice.some((question) => question.id === id)), false);
   assert.notEqual(secondPractice[0]?.format, "interactive-timeline");
   const revision = getActivityQuestionSelection({ ...baseConfig, questionCount: 5 }, catalog, firstPractice.map(({ id }) => id));
-  assert.equal(revision[0]?.format, "interactive-timeline");
+  assert.equal(revision[0]?.id, firstPractice[0]?.id);
 });
 
 test("laisse Changer parcourir la banque admissible sans reproposer une question déjà choisie", async () => {
@@ -317,7 +317,7 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   const second = createLocalActivityPreview(unlimitedRevisionConfig, catalog);
   assert.deepEqual(first, second);
   assert.deepEqual(first.documents.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
-  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 24);
+  assert.equal(getEligibleActivityQuestions(unlimitedRevisionConfig, catalog).length, 23);
   assert.equal(catalog.questions.some(({ id }) => id === "question:acte-union:document-interpretation-005"), false);
   assert.equal(first.operationLabel, "Établir des liens de causalité");
   assert.equal(first.question, catalog.questions.find(({ id }) => id === first.questionId)?.prompt);
@@ -370,13 +370,13 @@ test("conserve les cinq questions retirées du gouvernement responsable uniqueme
   }
 });
 
-test("retire cinq doublons des nouvelles révisions et conserve les Rébellions et la question sur les dettes", async () => {
+test("retire la chronologie et cinq doublons des nouvelles révisions et conserve les Rébellions et la question sur les dettes", async () => {
   const provider = new LocalActivityCreatorProvider("test");
   const catalog = await provider.getCatalog();
   const active = getEligibleActivityQuestions(baseConfig, catalog).map(q => q.id);
-  const retired = ["multiple-choice-001", "short-answer-001", "multiple-choice-005", "document-interpretation-007", "multiple-choice-008"].map(key => "question:acte-union:" + key);
+  const retired = ["multiple-choice-001", "timeline-001", "short-answer-001", "multiple-choice-005", "document-interpretation-007", "multiple-choice-008"].map(key => "question:acte-union:" + key);
   for (const id of retired) assert.ok(!active.includes(id), id);
-  for (const key of ["001", "timeline-001", "short-answer-003", "document-interpretation-011", "multiple-choice-006", "understand-causes-consequences"]) {
+  for (const key of ["001", "short-answer-003", "document-interpretation-011", "multiple-choice-006", "understand-causes-consequences"]) {
     assert.ok(active.includes("question:acte-union:" + key), key);
   }
   const existing = await provider.getCatalog(retired.slice(0, 1));
@@ -426,7 +426,7 @@ test("les boutons de navigation font circuler les questions approuvées et leurs
   const selectedQuestion = catalog.questions.find(({ prompt }) => prompt === second.question);
   assert.notEqual(second.question, first.question);
   assert.ok(selectedQuestion);
-  assert.equal(second.format, "interactive-timeline");
+  assert.equal(second.format, selectedQuestion.format);
   assert.deepEqual(second.timelineInteraction, selectedQuestion.timelineInteraction);
   assert.equal(second.operationLabel, catalog.operations.find(({ id }) => id === selectedQuestion.operationId)?.label);
 });
@@ -450,12 +450,12 @@ test("raccorde l’opposition de La Fontaine à son document historique", async 
   assert.deepEqual(preview.documents.map(({ id }) => id), ["historical-document:acte-union:lafontaine-terrebonne-1840"]);
 });
 
-test("raccorde les deux questions interactives à l’aperçu élève", async () => {
+test("conserve l’association et retire la chronologie de l’Union de l’aperçu élève", async () => {
   const catalog = await new LocalActivityCreatorProvider("test").getCatalog();
   const eligible = Array.from({ length: catalog.questions.length }, (_, variant) => createLocalActivityPreview(unlimitedRevisionConfig, catalog, variant));
   const timeline = eligible.find(({ format }) => format === "interactive-timeline");
   const association = eligible.find(({ format }) => format === "interactive-association");
-  assert.equal(timeline?.timelineInteraction?.entries.length, 6);
+  assert.equal(timeline, undefined);
   assert.equal(association?.associationInteraction?.items.length, 5);
   assert.match(studentPreviewSource, /preview\.format === "interactive-timeline" \? "interactive_timeline"/);
   assert.match(studentPreviewSource, /preview\.format === "interactive-association" \? "interactive_association"/);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
+import { ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION, ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
 import { CAUSES_CONSEQUENCES_LEARNING_QUESTION } from "../lib/teacher-activity-creator/intellectual-operation-learning.ts";
 import { validateApprovedQuestion } from "../lib/pedagogical-reference/approved-question.ts";
 import { sectionAGuide } from "../lib/pedagogical-reference/section-a/index.ts";
@@ -18,7 +18,7 @@ import { DatabaseStudentDashboardProvider } from "../lib/student-dashboard/datab
 import { createDemoPedagogicalDefinition } from "../lib/pedagogical-session-engine/demo-definition.ts";
 import { createPedagogicalSession } from "../lib/pedagogical-session-engine/engine.ts";
 
-const questions: import("../lib/pedagogical-reference/types.ts").ApprovedQuestion[] = [...PEDAGOGICAL_QUESTION_CATALOG, CAUSES_CONSEQUENCES_LEARNING_QUESTION, ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION];
+const questions: import("../lib/pedagogical-reference/types.ts").ApprovedQuestion[] = [...PEDAGOGICAL_QUESTION_CATALOG, CAUSES_CONSEQUENCES_LEARNING_QUESTION, ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION];
 test("Chaque question, schéma et ancienne assignation retrouve une fiche et sa notion officielle", () => {
   const ids = new Set([...questions.map(q => q.id), ...SECTION_B_ACTIVITIES.map(b => "section-b:" + b.id)]);
   assert.deepEqual(new Set(Object.values(targets).flat()), ids);

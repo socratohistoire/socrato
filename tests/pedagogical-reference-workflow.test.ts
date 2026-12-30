@@ -611,10 +611,11 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   assert.ok(PEDAGOGICAL_REFERENCE_PILOTS.every(({ questionDraft }) => questionDraft.status === "not-started" && !questionDraft.prompt));
   const ids = PEDAGOGICAL_QUESTION_CATALOG.map(question => question.id);
   assert.equal(new Set(ids).size, ids.length, "Un identifiant par question");
-  assert.ok(ids.length >= 200, "Les questions du catalogue de référence restent disponibles");
-  assert.equal(PEDAGOGICAL_QUESTION_CATALOG.filter(({ status }) => status === "approved").length, 34);
+  assert.ok(!ids.includes(ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id));
+  assert.ok(ids.length >= 199, "Les questions du catalogue de référence restent disponibles");
+  assert.equal(PEDAGOGICAL_QUESTION_CATALOG.filter(({ status }) => status === "approved").length, 33);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.every((question) => Object.keys(validateApprovedQuestion(question)).length === 0));
-  assert.equal(getQuestionsForKnowledgeHeading("acte-union").length, 34);
+  assert.equal(getQuestionsForKnowledgeHeading("acte-union").length, 33);
   assert.equal(getQuestionsForKnowledgeHeading("gouvernement-responsable").length, 14);
   const indianAffairsQuestions = getQuestionsForKnowledgeHeading("affaires-indiennes");
   assert.equal(indianAffairsQuestions.length, 11);

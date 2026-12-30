@@ -1,3 +1,4 @@
+import { ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION } from "@/lib/pedagogical-reference/question-catalog";
 import { isGuidance } from "@/lib/teacher-activity-creator/guidance";
 import { HistoryWorkspace } from "@/app/teacher/history-workspace";
 import { ActivityPicker } from "./individual-creator";
@@ -37,16 +38,17 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
     editId && /^activity-[a-z0-9-]+$/.test(editId) ? getStoredTeacherActivityForEditing(teacher.id, editId) : sourceId ? getStoredTeacherActivityForEditing(teacher.id, sourceId) : Promise.resolve(null),
   ]);
   const wrap = (content: React.ReactNode) => <HistoryWorkspace section="create" teacher={teacher} groups={storedGroups}>{content}</HistoryWorkspace>;
-  const catalog = await new LocalActivityCreatorProvider().getCatalog(editingActivity?.question_ids);
+  const retainedIds = editingActivity?.question_ids.filter(id => id !== ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id) ?? [];
+  const catalog = await new LocalActivityCreatorProvider().getCatalog(retainedIds);
   if (sourceId) {
     if (!editingActivity) notFound();
     const questions = individualQuestions(catalog);
     const available = new Set(questions.map(q => q.id));
-    if (!editingActivity.question_ids.every(id => available.has(id))) notFound();
+    if (!retainedIds.every(id => available.has(id))) notFound();
     return wrap(<ActivityPicker key={(requested.reuse ? "reuse:" : "copy:") + sourceId}
       groups={storedGroups} initialGroups={[]} questions={questions}
       seed={{ sourceId, title: requested.reuse ? editingActivity.title : ("Copie de " + editingActivity.title).slice(0,150),
-        ids: editingActivity.question_ids, assign: !!requested.reuse }}/>);
+        ids: retainedIds, assign: !!requested.reuse && retainedIds.length === editingActivity.question_ids.length }}/>);
   }
   const safeTargetIds = requested.consolidationStudent && requested.consolidationGroup
     && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requested.consolidationStudent)
@@ -71,10 +73,10 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
     const initialGroups = editingActivity?.targeted_group_ids ?? requestedGroupIds;
     return wrap(<ActivityPicker key={editId ?? "groups:" + initialGroups.join(",") + ":" + (initialQuestionId ?? "")}
       groups={storedGroups} initialGroups={initialGroups} initialId={initialQuestionId ?? undefined}
-      editing={editingActivity ? { id: editingActivity.id, title: editingActivity.title, ids: editingActivity.question_ids } : undefined}
+      editing={editingActivity ? { id: editingActivity.id, title: editingActivity.title, ids: retainedIds } : undefined}
       questions={individualQuestions(catalog)} />);
   }
-  return wrap(<TeacherActivityCreatorView initialQuestionId={initialQuestionId} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: editingActivity.question_ids, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
+  return wrap(<TeacherActivityCreatorView initialQuestionId={initialQuestionId} editingActivity={editingActivity ? { id: editingActivity.id, title: editingActivity.title, workType: editingActivity.work_type, notionIds: editingActivity.notion_ids, operationId: editingActivity.operation_id, questionIds: retainedIds, targetedGroupIds: editingActivity.targeted_group_ids, publishedAt: editingActivity.published_at.toISOString() } : null} catalog={{
     ...catalog,
     groups: storedGroups.map(({ id, name }) => ({ id, name })),
   }} />);

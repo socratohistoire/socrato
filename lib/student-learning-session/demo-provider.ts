@@ -69,7 +69,7 @@ const DEMO_ACTIVITIES = new Set([
 ]);
 
 const PUBLISHED_TEST_QUESTION_IDS = [
-  "question:acte-union:timeline-001",
+  ACTE_UNION_POLITICAL_INSTITUTIONS_ASSOCIATION_QUESTION.id,
   "question:acte-union:multiple-choice-006",
   "question:acte-union:001",
   "question:acte-union:short-answer-007",
@@ -81,6 +81,7 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
     const question: ApprovedQuestion | undefined = id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID
       ? CAUSES_CONSEQUENCES_LEARNING_QUESTION
       : id === ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION.id ? ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION
+      : id === ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id ? ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION
       : PEDAGOGICAL_QUESTION_CATALOG.find((candidate) => candidate.id === id);
     return question ? [question] : [];
   });
@@ -228,7 +229,8 @@ export function createDemoStudentLearningSession(
   const isCompetencyAssociationPrototype = activityId === "demo-activity-federal-provincial-competencies";
   const isAssociationPrototype = activityId === "demo-activity-association" || isCompetencyAssociationPrototype;
   const isCausalChainPrototype = activityId === "demo-activity-causal-chain";
-  const timelineQuestion = notionId === "gouvernement-responsable" ? RESPONSIBLE_GOVERNMENT_TIMELINE_SHORT_ANSWER_QUESTION : notionId === "acte-de-l-amerique-du-nord-britannique" ? TRANSVERSAL_FEDERAL_CHRONOLOGY_QUESTION : ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION;
+  if (isTimelinePrototype && notionId !== "gouvernement-responsable" && notionId !== "acte-de-l-amerique-du-nord-britannique") return null;
+  const timelineQuestion = notionId === "gouvernement-responsable" ? RESPONSIBLE_GOVERNMENT_TIMELINE_SHORT_ANSWER_QUESTION : TRANSVERSAL_FEDERAL_CHRONOLOGY_QUESTION;
   const associationQuestion = isCompetencyAssociationPrototype ? FEDERAL_PROVINCIAL_RELATIONS_COMPETENCIES_ASSOCIATION_QUESTION : ACTE_UNION_POLITICAL_INSTITUTIONS_ASSOCIATION_QUESTION;
   const associationOperation = INTELLECTUAL_OPERATIONS.find(({ id }) => id === associationQuestion.operationId);
 

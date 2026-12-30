@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { StudentSession, StudentSessionRepository } from "../lib/student-access/session.ts";
 import { loadAuthorizedStudentLearningSession } from "../lib/student-learning-session/access.ts";
-import { createDemoStudentLearningSession } from "../lib/student-learning-session/demo-provider.ts";
+import { createCatalogLearningSessionQuestions, createDemoStudentLearningSession } from "../lib/student-learning-session/demo-provider.ts";
 import { getCurrentLearningQuestion, getInitialQuestionDocument, getLearningSessionHeading, getLearningSessionProgress, getQuestionDocuments } from "../lib/student-learning-session/presentation.ts";
 import type { StudentLearningSessionProvider } from "../lib/student-learning-session/provider.ts";
 import type { StudentLearningSessionData } from "../lib/student-learning-session/types.ts";
@@ -472,9 +472,10 @@ test("transpose la question approuvée avec ses trois documents ordonnés unique
   assert.deepEqual(documents.map(({ id }) => id), ["PAT-T-002", "PAT-T-003", "PAT-T-007"]);
 });
 
-test("isole le prototype de ligne du temps sans modifier la question textuelle", () => {
-  const data = createDemoStudentLearningSession("demo-activity-timeline", "acte-union", "teacher-assigned"); assert.ok(data);
-  const question = getCurrentLearningQuestion(data); assert.ok(question);
+test("la chronologie de l’Union reste lisible pour les anciennes activités seulement", () => {
+  assert.equal(createDemoStudentLearningSession("demo-activity-timeline", "acte-union", "teacher-assigned"), null);
+  const data = createCatalogLearningSessionQuestions(["question:acte-union:timeline-001"]);
+  const question = data.questions[0]; assert.ok(question);
   assert.equal(question.type, "interactive_timeline");
   assert.equal(question.timelineInteraction?.entries.length, 6);
   const alliance = question.timelineInteraction?.entries.find(e => e.date === "1841-1842");
@@ -483,8 +484,7 @@ test("isole le prototype de ligne du temps sans modifier la question textuelle",
   assert.equal(government?.imageUrl, "/historical-documents/gr-confiance-assemblee.svg");
   assert.match(readFileSync("public" + government?.imageUrl, "utf8"), /confiance/);
   assert.deepEqual(question.timelineInteraction?.dates, ["1837-1838", "1839", "1840", "1841", "1841-1842", "1848"]);
-  assert.equal(question.documentRelations.length, 0);
-  assert.equal(data.documentCatalog.length, 0);
+  assert.deepEqual(data.documents.map(d=>d.id), question.documentRelations.map(d=>d.documentId));
   assert.match(viewSource, /InteractiveTimelineQuestion/);
   assert.match(viewSource, /Vérifier mes réponses/);
   assert.match(viewSource, /Placer ici sous/);
