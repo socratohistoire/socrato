@@ -2,8 +2,8 @@
 
 import { HistoryProjection, useHistoryProjection } from "@/app/components/history-projection";
 import { useHistoryBackup } from "@/app/components/history-backup";
-import { SectionCRubric } from "@/app/components/section-c-rubric";
-import { sectionCPlanColumns, parseSectionCPlan, type SectionCPlan } from "@/lib/student-learning-session/section-c-writing-plan";
+import { SchemaScoreHelp, SchemaTotal, SectionCRubric } from "@/app/components/section-c-rubric";
+import { sectionCPlanColumns, sectionCSchema, parseSectionCPlan, type SectionCPlan } from "@/lib/student-learning-session/section-c-writing-plan";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -27,7 +27,7 @@ import { getCurrentLearningQuestion, getInitialQuestionDocument, getLearningSess
 import type { LearningSessionDocument, LearningSessionMessage, LearningSessionQuestion, StudentLearningSessionData } from "@/lib/student-learning-session/types";
 import { createResponseRevision, type ResponseRevision } from "@/lib/student-learning-session/response-revision";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "@/lib/student-learning-session/initial-message";
-import { applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
+import { schemaAppuiText, schemaReviewRoles, schemaReviewStatus, applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_ROLES, ARP_LABELS, ARP_STATUS_LABELS, type ARPReview, type ARPRole } from "@/lib/student-learning-session/arp-review";
 import { sectionARetry } from "@/lib/student-learning-session/section-a-retries";
 import { checkChoice, checkPlacements, unverifiableAnswer } from "@/lib/student-learning-session/closed-answer-check";
 import { matchesCausalChainAnswer } from "@/lib/student-learning-session/causal-chain-answers";
@@ -151,7 +151,7 @@ function ARPStatusIcon({ success }: { success: boolean }) {
 
 type ARPRevisionResult = { success: boolean; feedback: string; allSucceeded: boolean };
 
-function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, onDraft, onRevise }: { onDraft: (text: string) => void; review: ARPReview; editable: boolean; busy: boolean; pausedParts: string[]; onStartWriting: (index: number, role: ARPRole) => void; onRevise: (elementIndex: number, role: ARPRole, value: string) => Promise<ARPRevisionResult | null> }) {
+function ARPTextReview({ review, plan, editable, busy, pausedParts, onStartWriting, onDraft, onRevise }: { plan?: ReturnType<typeof sectionCSchema>; onDraft: (text: string) => void; review: ARPReview; editable: boolean; busy: boolean; pausedParts: string[]; onStartWriting: (index: number, role: ARPRole) => void; onRevise: (elementIndex: number, role: ARPRole, value: string) => Promise<ARPRevisionResult | null> }) {
   const projection = useHistoryProjection();
   const [editing, setEditing] = useState<{ index: number; role: ARPRole } | null>(null);
   const [draft, setDraft] = useState("");
@@ -162,7 +162,7 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
   const [showFinal, setShowFinal] = useState(false);
   const feedbackRef = useRef<HTMLElement>(null);
   const allComplete = review.elements.length === 2 && review.elements.every((element) => element.coherence.status === "sound" && ARP_ROLES.every((role) => element[role].status === "present"));
-  const congratulations = "Bravo ! 🎉 Tu as bien ciblé les affirmations, les raisons et les preuves nécessaires pour répondre à la question.";
+  const congratulations = plan ? "Bravo ! Tu as bien expliqué les deux éléments à l’aide de faits." : "Bravo ! 🎉 Tu as bien ciblé les affirmations, les raisons et les preuves nécessaires pour répondre à la question.";
   useEffect(() => {
     if (phase !== "feedback") return;
     const frame = window.requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
@@ -199,36 +199,49 @@ function ARPTextReview({ review, editable, busy, pausedParts, onStartWriting, on
       setShowCards(true);
     }
   };
-  const score = review.score && <SectionCRubric labels={review.elements.map(e => e.label)} score={review.score} initial={review.initial} previous={review.previous} />;
-  return <section ref={feedbackRef} className="arp-text-review arp-correction-review" aria-label="Accompagnement ARP">
+  const score = !plan && review.score && <SectionCRubric labels={review.elements.map(e => e.label)} score={review.score} initial={review.initial} previous={review.previous} />;
+  return <section ref={feedbackRef} className="arp-text-review arp-correction-review" aria-label={plan ? "Accompagnement du schéma" : "Accompagnement ARP"}>
+    {plan && review.score && <SchemaTotal score={review.score} initial={review.initial} />}
     {projection && score ? <details className="hp-rubric"><summary>Grille d’évaluation · 8 points</summary>{score}</details> : score}
-    {phase === "review" && !allComplete && <div className="arp-wide-feedback arp-wide-feedback--review" role="status"><strong>Socrato</strong><p>{review.score?.total === 8 ? "Tes faits expliquent bien tes deux idées. Pour terminer l’exercice, précise les éléments ARP signalés." : "Reprends les cases marquées d’un point d’exclamation. Tu peux les corriger une à la fois."}</p></div>}
+    {phase === "review" && !allComplete && <div className="arp-wide-feedback arp-wide-feedback--review" role="status"><strong>Socrato</strong><p>{!plan && review.score?.total === 8 ? "Tes faits expliquent bien tes deux idées. Pour terminer l’exercice, précise les éléments ARP signalés." : "Reprends les cases marquées d’un point d’exclamation. Tu peux les corriger une à la fois."}</p></div>}
     {phase === "analyzing" ? <div className="arp-analysis-stage" role="status"><strong>Socrato</strong><AnalysisWaiting label="Je vérifie ta correction" /></div> : null}
     {phase === "feedback" && feedback ? <div className={`arp-wide-feedback arp-wide-feedback--${feedback.allSucceeded || feedback.success ? "success" : "review"}`} role="status"><strong>Socrato</strong><p>{feedback.allSucceeded ? congratulations : feedback.success ? `${feedback.feedback} Passe à la prochaine case marquée d’un point d’exclamation.` : `Pas encore. ${feedback.feedback}`}</p></div> : null}
     {phase === "review" && allComplete ? <div className="arp-wide-feedback arp-wide-feedback--success" role="status"><strong>Socrato</strong><p>{congratulations}</p></div> : null}
     {phase !== "analyzing" && allComplete ? <div className="arp-final"><button type="button" className="arp-edit-button" aria-expanded={showFinal} onClick={() => setShowFinal(!showFinal)}>{showFinal ? "Masquer mon texte" : "Voir mon texte amélioré"}</button>{showFinal ? <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>{review.sourceText}</p> : null}</div> : null}
-    {phase !== "analyzing" && showCards ? <div key={feedback ? `${review.sourceText}-${feedback.success}` : "initial"} className={`arp-checks${feedback ? " arp-checks--reappear" : ""}`}>
+    {phase !== "analyzing" && showCards ? <div key={feedback ? `${review.sourceText}-${feedback.success}` : "initial"} data-schema={plan ? "true" : undefined} className={`arp-checks${feedback ? " arp-checks--reappear" : ""}`}>
       <p className="arp-status-legend"><span className="arp-legend-success">✓ Repéré et juste</span><span>·</span><span className="arp-legend-error">! Manquant ou à corriger</span></p>
       {review.elements.map((element, index) => <div key={index} className="arp-element-check">
-        <h5><span className="arp-element-number">{index + 1}</span> {element.label}</h5>
-        <ul>{ARP_ROLES.map((role) => {
+        <h5><span className="arp-element-number">{index + 1}</span> {plan?.elements[index] ?? element.label}</h5>
+        <ul>{(plan ? schemaReviewRoles(element) : ARP_ROLES).map((role) => {
           const part = element[role];
           const linkIssue = element.coherence.status !== "sound" && role === "reason" && ARP_ROLES.every((key) => element[key].status === "present");
           const needsWork = part.status !== "present" || linkIssue;
           const isEditing = editable && editing?.index === index && editing.role === role;
-          const markerSuggestion = arpRelationMarkerSuggestion(review, index, role);
-          return <li key={role} className={`arp-check arp-${role} arp-check--${needsWork ? "needs-work" : "present"}${needsWork && !pausedParts.includes(`${index}:${role}`) ? " arp-check--echo" : ""}`}>
-            <div className="arp-card-status"><ARPStatusIcon key={`${part.quote}-${needsWork}`} success={!needsWork} /><span>{ARP_LABELS[role]} : {linkIssue ? "lien à revoir" : ARP_STATUS_LABELS[part.status]}</span></div>
+          const markerSuggestion = plan ? null : arpRelationMarkerSuggestion(review, index, role);
+          const criterion = plan ? (role === "affirmation" ? "indication" : "appui") : undefined;
+          const label = plan ? (criterion === "indication" ? "Idée" : "Appui par des faits") : ARP_LABELS[role];
+          const excerpt = plan && role !== "affirmation" ? schemaAppuiText(review, index) : arpPartDisplayText(review, index, role);
+          return <li key={role} data-schema-part={criterion} className={`arp-check arp-${role} arp-check--${needsWork ? "needs-work" : "present"}${needsWork && !pausedParts.includes(`${index}:${role}`) ? " arp-check--echo" : ""}`}>
+            <div className="arp-card-status">
+              <ARPStatusIcon key={`${part.quote}-${needsWork}`} success={!needsWork} />
+              <span>{label} : {linkIssue ? "lien à revoir" : plan ? schemaReviewStatus(role, part.status) : ARP_STATUS_LABELS[part.status]}</span>
+              {plan && criterion && review.score?.axes[index] && (
+                <SchemaScoreHelp axis={review.score.axes[index]} criterion={criterion} element={plan.elements[index]}
+                  previous={review.previous?.axes[index]} uncertain={review.score.aVerifier} />
+              )}
+            </div>
             {editable && needsWork ? <button type="button" className="arp-edit-button" disabled={busy} aria-expanded={isEditing} aria-controls={`arp-edit-${index}-${role}`} onClick={() => { if (isEditing) document.getElementById(`arp-edit-${index}-${role}`)?.focus(); else openEditor(index, role); }}>{part.status === "missing" ? "Ajouter ma réponse" : "Modifier ma réponse"}</button> : null}
             {isEditing ? <form className="arp-card-editor" onSubmit={sendRevision}>
-              <label htmlFor={`arp-edit-${index}-${role}`}>{part.status === "missing" ? "Ajoute" : "Modifie"} seulement {role === "affirmation" ? "ton affirmation" : role === "reason" ? "ta raison" : "ta preuve"}</label>
-              <textarea id={`arp-edit-${index}-${role}`} aria-label={`${element.label} — ${ARP_LABELS[role]} — ma correction`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(event) => { const value = event.target.value;
+              <label htmlFor={`arp-edit-${index}-${role}`}>{plan && criterion === "appui" && part.status !== "missing"
+                ? "Corrige seulement le passage indiqué dans ton appui."
+                : <>{part.status === "missing" ? "Ajoute" : "Modifie"} seulement {plan ? role === "affirmation" ? "ton idée" : role === "reason" ? "ton explication" : "ton fait" : role === "affirmation" ? "ton affirmation" : role === "reason" ? "ta raison" : "ta preuve"}</>}</label>
+              <textarea id={`arp-edit-${index}-${role}`} aria-label={`${plan?.elements[index] ?? element.label} — ${label} — ma correction`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(event) => { const value = event.target.value;
                 setDraft(value); onStartWriting(index, role);
                 try { onDraft(applyARPRevision(review, index, role, value)); }
                 catch { onDraft(value.trim() ? review.sourceText + "\n" + value : review.sourceText); } }} disabled={busy} />
               {error ? <p role="alert">{error}</p> : null}
               <div className="arp-editor-actions"><button type="submit" disabled={busy || !draft.trim()}>{busy ? "Vérification…" : "Envoyer cet élément"}</button><button type="button" disabled={busy} onClick={() => { setEditing(null); onDraft(review.sourceText); }}>Annuler</button></div>
-            </form> : part.quote ? <blockquote className="arp-card-answer"><span>Ta réponse</span>{arpPartDisplayText(review, index, role)}</blockquote> : <p className="arp-card-answer arp-card-answer--empty">{part.status === "present" ? "Élément validé dans ta réponse précédente." : "Aucun élément ajouté pour le moment."}</p>}
+            </form> : excerpt ? <blockquote className="arp-card-answer"><span>Ta réponse</span>{excerpt}</blockquote> : <p className="arp-card-answer arp-card-answer--empty">{part.status === "present" ? "Élément validé dans ta réponse précédente." : "Aucun élément ajouté pour le moment."}</p>}
             {needsWork ? <div className="arp-card-guidance"><p>{linkIssue ? element.coherence.comment : part.comment}</p></div> : null}
             {markerSuggestion ? <aside className="arp-marker-suggestion" aria-label={`Marqueurs de relation pour ${role === "reason" ? "la raison" : "la preuve"}`}><strong>{markerSuggestion.label}</strong><span>Marqueurs possibles — facultatif</span><ul>{markerSuggestion.examples.map((example) => <li key={example}>{example}</li>)}</ul></aside> : null}
           </li>;
@@ -326,6 +339,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   const isInteractive = isInteractiveAssociation || isInteractiveCausalChain || isInteractiveTimeline;
   const isMultipleChoice = question?.type === "multiple_choice";
   const isDevelopment = question?.format === "development-150";
+  const schemaPlan = isDevelopment && data.sectionCMethod === "schema" ? sectionCSchema(question.id) : undefined;
   const schema = question && getSectionBActivity(question.id);
   const canExpandConversation = classroomMode && !isInteractive && !isMultipleChoice && !schema && !isDevelopment;
   const conversationEnlarged = canExpandConversation && !!projection?.wide;
@@ -408,7 +422,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   const [submitting, setSubmitting] = useState(false);
   const activeQuestionState = engineState.questionStates[engineState.currentQuestionIndex];
   const [savedPlan, setSavedPlan] = useState<{ key: string; plan: SectionCPlan } | null>(null);
-  const planKey = `socrato:section-c-plan:${data.id}:${data.activityId}:${question?.id}`;
+  const planKey = `socrato:section-c-plan:${data.id}:${data.activityId}:${question?.id}${schemaPlan ? ":schema" : ""}`;
   const assignedWriting = data.draftPupil && question && !schema && !isInteractive && !isMultipleChoice && !teacherPreview && !teacherApiTest && !classroomMode
     && data.source === "server" && persistProgress && engineState.status !== "completed" && !pendingNextState && activeQuestionState.status !== "completed";
   const backup = useHistoryBackup(assignedWriting ? {
@@ -1319,7 +1333,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
                   <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>
                     {question.instruction.split("\n").slice(1).map((instruction, index) => <li key={`${index}:${instruction}`}><QuestionTextHighlighter text={instruction} storageKey={`${questionHighlightKey}:instruction:${index}`} /></li>)}
                   </ul>
-                  {latestARPReviewIndex < 0 && <SectionCRubric labels={sectionCPlanColumns(question.id)} />}
+                  {!schemaPlan && latestARPReviewIndex < 0 && <SectionCRubric labels={sectionCPlanColumns(question.id)} />}
                 </div>
               ) : question.primaryOperationId === "causal_connections" && question.instruction.includes("\n") ? (
                 <div className="causal-question-instructions">
@@ -1362,7 +1376,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
                       <Image className="conscription-avatar" src="/logos/socrato-logo-blanc-recadre.png" alt="" width={40} height={40} unoptimized />
                     )}
                   {!message.arpReview && <strong>{message.author === "student" ? "Toi" : "Socrato"}</strong>}
-                  {isDevelopment && message.arpReview ? <ARPTextReview onDraft={text => backup.update({ response: text })} review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
+                  {isDevelopment && message.arpReview ? <ARPTextReview plan={schemaPlan} onDraft={text => backup.update({ response: text })} review={message.arpReview} pausedParts={arpWriting?.sourceText === message.arpReview.sourceText ? arpWriting.parts : []} onStartWriting={(elementIndex, role) => {
                     const sourceText = message.arpReview!.sourceText;
                     const partKey = `${elementIndex}:${role}`;
                     setArpWriting((current) => current?.sourceText === sourceText && current.parts.includes(partKey) ? current : { sourceText, parts: [...(current?.sourceText === sourceText ? current.parts : []), partKey] });
@@ -1374,12 +1388,12 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
                     const part = element[role];
                     const linkIssue = role === "reason" && element.coherence.status === "to_review" && ARP_ROLES.every((key) => element[key].status === "present");
                     const success = part.status === "present" && !linkIssue;
-                    const successMessages = { affirmation: "Ton affirmation répond bien à cet élément de la question.", reason: "Ta raison explique bien ton affirmation.", evidence: "Ce fait appuie bien ton explication." };
+                    const successMessages = schemaPlan ? { affirmation: "Ton élément de réponse est juste.", reason: "Ton explication est juste.", evidence: "Ce fait appuie bien ton explication." } : { affirmation: "Ton affirmation répond bien à cet élément de la question.", reason: "Ta raison explique bien ton affirmation.", evidence: "Ce fait appuie bien ton explication." };
                     const allSucceeded = analysis.pedagogicalOutcome === "satisfactory" && analysis.arpAnalysis!.every((item) => item.coherence.status === "sound" && ARP_ROLES.every((key) => item[key].status === "present"));
                     return { success, allSucceeded, feedback: success ? successMessages[role] : (linkIssue ? element.coherence.comment : part.comment) };
                   }} /> : null}
-                  {!message.arpReview && !message.arpAnnotation ? <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content) : message.content} revision={message.revision} /> : null}
-                  {!projection && isDevelopment && index === 0 && message.author === "socrato" ? <SectionCWritingPlan key={question.id} questionId={question.id} storageKey={planKey} backup={planBackup} /> : null}
+                  {!message.arpReview && !message.arpAnnotation ? <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content, data.sectionCMethod) : message.content} revision={message.revision} /> : null}
+                  {!projection && isDevelopment && (!schemaPlan || latestARPReviewIndex < 0) && index === 0 && message.author === "socrato" ? <SectionCWritingPlan method={data.sectionCMethod} key={question.id} questionId={question.id} storageKey={planKey} backup={planBackup} /> : null}
                   {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className={isDevelopment ? "socrato-next-question" : "socrato-next-question section-a-next"} onClick={continueAfterSocratoFeedback}>
                     {isDevelopment ? "Continuer avec la question suivante →" : "Question suivante →"}
                   </button> : null}

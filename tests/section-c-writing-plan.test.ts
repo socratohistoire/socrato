@@ -27,3 +27,22 @@ test("restaure les notes séparément et ignore les champs étrangers ou invalid
   assert.equal(result.secondElement, "");
   for (const raw of ["{", "[]", "null", "42"]) assert.deepEqual(parseSectionCPlan(raw), parseSectionCPlan(null));
 });
+
+import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
+import { sectionCSchema, sectionCSchemas } from "../lib/student-learning-session/section-c-writing-plan.ts";
+
+test("chaque rédaction de la section C a deux éléments et deux consignes spécifiques, sans question ni réponse préremplie", () => {
+  const ids = PEDAGOGICAL_QUESTION_CATALOG.filter(q => q.format === "development-150").map(q => q.id);
+  assert.deepEqual(Object.keys(sectionCSchemas).sort(), ids.sort());
+  for (const id of ids) {
+    const { elements, explanations } = sectionCSchema(id);
+    assert.equal(new Set(elements).size, 2);
+    assert.equal(explanations.length, 2);
+    for (const title of [...elements, ...explanations]) assert.doesNotMatch(title, /\?|\bARP\b|document \d/i);
+    for (const instruction of explanations) assert.match(instruction, /^Explique /);
+  }
+  const message = sectionCOpeningMessage("development-150", SOCRATO_INITIAL_RESPONSE_PROMPT, "schema");
+  assert.match(message, /schéma/);
+  assert.doesNotMatch(message, /ARP/);
+  assert.equal(sectionCOpeningMessage("short-answer", SOCRATO_INITIAL_RESPONSE_PROMPT, "schema"), SOCRATO_INITIAL_RESPONSE_PROMPT);
+});

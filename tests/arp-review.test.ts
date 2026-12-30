@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { arpTextSegments, arpChangedTextRange, applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_SYMBOLS, type ARPReview } from "../lib/student-learning-session/arp-review.ts";
+import { schemaAppuiText, schemaReviewRoles, schemaReviewStatus, arpTextSegments, arpChangedTextRange, applyARPRevision, arpPartDisplayText, arpRelationMarkerSuggestion, ARP_SYMBOLS, type ARPReview } from "../lib/student-learning-session/arp-review.ts";
 import type { ARPElement } from "../lib/pedagogical-session-engine/types.ts";
 const element: ARPElement = {
   label: "Cause politique", affirmation: { quote: "Les gouvernements changent.", status: "present", comment: "" },
@@ -8,6 +8,25 @@ const element: ARPElement = {
   evidence: { quote: "", status: "missing", comment: "Ajoute un fait précis." },
   coherence: { status: "incomplete", comment: "Preuve absente." },
 };
+test("le schéma garde deux cases par élément et cible uniquement le fait erroné dans l’appui", () => {
+  const item: ARPElement = {
+    ...element,
+    reason: { status: "present", quote: "Les majorités sont fragiles.", comment: "" },
+    evidence: { status: "incorrect", quote: "Il y a 18 gouvernements.", comment: "Revérifie le nombre." },
+  };
+  const sourceText = [item.affirmation.quote, item.reason.quote, item.evidence.quote].join(" ");
+  const review = { sourceText, elements: [item] };
+  assert.equal(schemaReviewStatus("affirmation", "present"), "juste");
+  assert.equal(schemaReviewStatus("evidence", "missing"), "fait manquant");
+  assert.equal(schemaReviewStatus("reason", "missing"), "explication manquante");
+  assert.deepEqual(schemaReviewRoles(item), ["affirmation", "evidence"]);
+  assert.equal(schemaAppuiText(review, 0), "Les majorités sont fragiles. Il y a 18 gouvernements.");
+  assert.equal(applyARPRevision(review, 0, "evidence", "Les gouvernements se succèdent rapidement."),
+    "Les gouvernements changent. Les majorités sont fragiles. Les gouvernements se succèdent rapidement.");
+  assert.deepEqual(schemaReviewRoles(element), ["affirmation", "reason"]);
+  assert.equal(schemaAppuiText({ sourceText, elements: [{ ...item, evidence: item.reason }] }, 0), item.reason.quote);
+});
+
 test("annote le texte intégral sans changer un caractère ni dupliquer les passages partagés", () => {
   const sourceText = "Les gouvernements changent. Cela favorise l’union.\n\nMa conclusion.";
   const segments = arpTextSegments({ sourceText, elements: [element] });

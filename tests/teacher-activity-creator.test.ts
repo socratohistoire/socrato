@@ -246,10 +246,9 @@ test("réserve les questions de 150 mots au développement de section C", async 
   assert.equal(revisionQuestions.some(({ format }) => format === "development-150"), false);
   assert.equal(enrichmentQuestions.some(({ format }) => format === "development-150"), false);
   assert.equal(catalog.questions.filter(({ format }) => format === "development-150").every(({ prompt, instruction }) => /150 mots/.test(`${prompt} ${instruction}`)), true);
-  const allDevelopment = Array.from({ length: 5 }, (_, variant) => createLocalActivityPreview({ ...developmentConfig, operationId: null }, catalog, variant));
-  assert.equal(new Set(allDevelopment.map(({ question }) => question)).size, 5);
-  const timelineQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-001");
-  assert.deepEqual(timelineQuestion?.documents.map(({ id }) => id), ["AU-D-002"]);
+  const allDevelopment = Array.from({ length: 4 }, (_, variant) => createLocalActivityPreview({ ...developmentConfig, operationId: null }, catalog, variant));
+  assert.equal(new Set(allDevelopment.map(({ question }) => question)).size, 4);
+  assert.ok(!catalog.questions.some(q => q.id === "question:acte-union:development-001"));
   const debtQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-004");
   assert.deepEqual(debtQuestion?.documents.map(({ id }) => id), ["AU-G-001", "AU-D-001", "AU-G-002"]);
   const comparisonQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-003");
@@ -383,7 +382,7 @@ test("retire la chronologie et les anciennes questions des nouvelles révisions 
   }
   const existing = await provider.getCatalog(retired.slice(0, 1));
   assert.deepEqual(existing.questions.filter(q => retired.includes(q.id)).map(q => q.id), [retired[0]]);
-  assert.equal(getEligibleActivityQuestions({ ...baseConfig, workType: "development" }, catalog).length, 5);
+  assert.equal(getEligibleActivityQuestions({ ...baseConfig, workType: "development" }, catalog).length, 4);
 });
 
 test("Socrato attend la réponse pour toutes les réponses courtes", async () => {

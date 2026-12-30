@@ -6,9 +6,58 @@ import { createPedagogicalQuestionDefinition } from "../lib/pedagogical-session-
 import { reviewWriting, writingContext, writingQuote, writingHint } from "../lib/pedagogical-session-engine/section-c-review.ts";
 import { writingGuides } from "../lib/pedagogical-reference/section-c-proofs.ts";
 import { safeQuestion } from "../lib/pedagogical-session-engine/guided-question.ts";
-import { applyARPRevision } from "../lib/student-learning-session/arp-review.ts";
+import { applyARPRevision, arpRelationMarkerSuggestion, schemaReviewRoles } from "../lib/student-learning-session/arp-review.ts";
 
 for (const q of PEDAGOGICAL_QUESTION_CATALOG.filter(q=>q.format==="development-150")) {
+  test(q.id+" — faits exacts mais associés au mauvais élément, dans les deux plans", () => {
+    const { questions, documents } = createCatalogLearningSessionQuestions([q.id]);
+    const d = createPedagogicalQuestionDefinition(questions[0],q.knowledgeHeadingId,"test",documents);
+    const plan = writingContext(d);
+    const part = (quote: string, status = "present") => ({
+      quote, status, controle: status === "present" ? "explicite" : "manque", comment: "", contradiction: false,
+    });
+    const axes = plan.map((_, i) => ({
+      document: plan[1-i].preuvesPossibles[0].document,
+      affirmation: part(`Idée ${i}.`), reason: part("", "missing"),
+      evidence: part(`Fait de l’autre thème ${i}.`, "other_axis"), appui: "partiel",
+    }));
+    const response = {sessionId:"test",activityId:"test",questionId:d.id,notionId:d.notionId,primaryOperationId:d.primaryOperationId,operationIds:d.operationIds,historicalKnowledgeIds:d.historicalKnowledgeIds,documentIds:d.documentIds,attemptNumber:1,hintLevel:0 as const,content:""};
+    const check = () => reviewWriting({substantive:true, axes}, {
+      ...response, content:axes.map(a=>[a.affirmation.quote,a.reason.quote,a.evidence.quote].join(" ")).join("\n"),
+    }, d, ()=>false);
+    const result = check();
+    assert.equal(result.sectionCScore?.total,4);
+    assert.equal(result.historicalAccuracy,"demonstrated");
+    assert.equal(result.pedagogicalOutcome,"partially_satisfactory");
+    if (plan.every((p,i) => !p.preuvesPossibles.some(f => f.document === axes[i].document))) {
+      // Même une validation erronée du modèle est arrêtée si la source est exclusive à l’autre élément.
+      for (const axis of axes) axis.evidence = part(axis.evidence.quote);
+      assert.equal(check().sectionCScore?.total,4);
+      for (const axis of axes) axis.evidence = part(axis.evidence.quote,"other_axis");
+    }
+    for (const [i, item] of result.arpAnalysis!.entries()) {
+      assert.equal(item.affirmation.status,"present");
+      assert.equal(item.evidence.status,"unrelated");
+      assert.ok(item.evidence.comment.includes(writingGuides[d.id]!.axes[1-i].topic));
+      assert.match(item.evidence.comment,/^Ce fait est exact.*\?$/u);
+      assert.equal(item.evidence.comment.split("?").length,2);
+      assert.deepEqual(schemaReviewRoles(item), ["affirmation","evidence"]);
+      assert.equal(arpRelationMarkerSuggestion({sourceText:"",elements:result.arpAnalysis!},i,"evidence"),null);
+    }
+    axes[0].reason = part("Un mécanisme pertinent.");
+    axes[0].evidence = part("Un exemple lié au bon élément.");
+    axes[0].document = plan[0].preuvesPossibles[0].document;
+    axes[0].appui = "explique";
+    assert.equal(check().sectionCScore?.total,6);
+    axes[1].reason = part("Un fait exact, mais qui ne répond pas à cette idée.", "other_axis");
+    axes[1].evidence = part("", "missing");
+    const reasonOnly = check();
+    assert.equal(reasonOnly.sectionCScore?.axes[1].appui,0);
+    assert.equal(reasonOnly.arpAnalysis![1].reason.status,"unrelated");
+    assert.match(reasonOnly.arpAnalysis![1].reason.comment,/^Ce fait est exact/);
+    axes[1].reason = part("Une explication pertinente mais incomplète.", "partial");
+    assert.equal(check().sectionCScore?.total,7);
+  });
   test(q.id+" — les deux axes, les passages, la reprise et les six cases",()=>{
     const { questions,documents }=createCatalogLearningSessionQuestions([q.id]);
     const d=createPedagogicalQuestionDefinition(questions[0],q.knowledgeHeadingId,"test",documents);

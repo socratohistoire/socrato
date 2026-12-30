@@ -3111,3 +3111,34 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
     padding: 0;
   }
 }
+
+/* Le schéma conserve ses deux colonnes et ses deux rangées après l’envoi. */
+.arp-text-review .arp-check[data-schema-part] {
+  --arp-color:var(--schema-color);
+  --arp-tint:color-mix(in srgb,var(--schema-color) 15%,transparent);
+  background:var(--arp-tint);
+  border-color:var(--arp-color);
+}
+.arp-checks[data-schema] .arp-element-check > ul { grid-template-columns:minmax(0,1fr); }
+.arp-checks[data-schema] .arp-card-status { flex-wrap:wrap; }
+.arp-checks[data-schema] .arp-card-status > span:nth-child(2) { flex:1 1 110px; }
+@media (min-width:721px) {
+  .arp-checks[data-schema] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+  }
+  .arp-checks[data-schema] .arp-status-legend { grid-column:1 / -1; margin-bottom:0; }
+  .arp-checks[data-schema] .arp-element-check {
+    display:grid;
+    grid-row:span 3;
+    grid-template-rows:subgrid;
+    margin-top:0;
+  }
+  .arp-checks[data-schema] .arp-element-check h5 { margin:0; }
+  .arp-checks[data-schema] .arp-element-check > ul {
+    grid-row:span 2;
+    grid-template-rows:subgrid;
+    align-items:stretch;
+  }
+}

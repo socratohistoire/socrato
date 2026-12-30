@@ -394,3 +394,40 @@ body:has(.individual dialog[open]){overflow:hidden}
   .ind-picker .practice-section-letter { padding:4px 6px; font-size:14px }
   .ind-picker .exam-simulation strong { font-size:14px }
 }
+.individual dialog.ind-plan-wizard { width:min(920px,94vw); padding:clamp(14px,2vw,26px); gap:12px; }
+.ind-plan-wizard header strong { color:var(--accent); }
+.individual .ind-plan-wizard h2 { font-size:clamp(1.25rem,2.2vw,1.65rem); }
+.ind-plan-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr)); gap:14px; }
+.individual .ind-plan-options button { display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; padding:18px; background:var(--raised); border:2px solid var(--edge); transition:transform .16s; }
+.ind-plan-options button:enabled:hover { transform:translateY(-2px); }
+.ind-plan-options button > strong {
+  width:100%;
+  text-align:center;
+  text-wrap:balance;
+  font-size:clamp(1.25rem,2.6vw,1.5rem);
+  line-height:1.2;
+  font-weight:700;
+}
+.ind-plan-options button > span:not(.ind-plan-example) { color:var(--accent); }
+.ind-plan-subject { margin-top:4px; }
+.ind-plan-example { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; margin-top:auto; min-height:212px; font-size:.86rem; line-height:1.25; }
+.ind-plan-column { display:grid; grid-template-rows:1fr 1.4fr; gap:6px; }
+.ind-plan-column:has(.ind-plan-heading) { grid-template-rows:auto repeat(3,1fr); }
+.ind-plan-heading { text-align:center; align-self:center; min-height:2.5em; display:grid; align-items:center; }
+.ind-plan-cell { background:var(--surface); border:1px solid var(--edge); border-radius:7px; padding:8px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+.ind-plan-cell::after { content:""; border-bottom:1px solid var(--edge); }
+.ind-plan-cell[data-schema-part] {
+  border-left:4px solid var(--schema-color);
+  background:color-mix(in srgb,var(--schema-color) 13%,var(--surface));
+}
+.ind-plan-heading + span { border-left:3px solid #539edd; }
+.ind-plan-heading + span + span { border-left:3px solid #d79c47; }
+.ind-plan-heading + span + span + span { border-left:3px solid #46b198; }
+@media(max-width:440px){
+  .individual .ind-plan-options button { padding:10px; }
+  .ind-plan-example { font-size:.8rem; gap:5px; }
+  .ind-plan-cell { padding:6px; overflow-wrap:anywhere; }
+}
+.ind-plan-options small { font-size:.96rem; font-weight:400; }
+.ind-plan-wizard p { color:var(--muted); }
+@media(prefers-reduced-motion:reduce){.ind-plan-options button:enabled:hover{transform:none}}

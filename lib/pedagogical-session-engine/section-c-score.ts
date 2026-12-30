@@ -13,6 +13,14 @@ function scoreAxis(axis: ARPElement, support?: SupportLevel): AxisScore {
   const indication = a.status === "present" && a.quote ? 2 : a.status === "partial" && a.quote ? 1 : 0;
   const reason = r.status === "present" && !!r.quote;
   const fact = p.status === "present" && !!p.quote;
+  // Un fait exact utilisé pour la mauvaise idée ne rapporte rien à cette idée.
+  // Un autre passage pertinent et distinct peut toutefois soutenir un appui partiel.
+  if (r.status === "unrelated" || p.status === "unrelated") {
+    const other = r.status === "unrelated" ? p : r;
+    const distinct = r.quote.trim() !== p.quote.trim();
+    const relevant = other.status === "present" || (other.status === "partial" && support === "partiel" && indication > 0);
+    return { indication, appui: distinct && relevant && other.quote.trim() ? 1 : 0 };
+  }
   // Même sans élément identifiable, un fait juste et pertinent peut valoir un point.
   if (!indication) return { indication, appui: fact || (reason && !!support && support !== "aucun") ? 1 : 0 };
   if (reason && fact) return { indication, appui: 2 };

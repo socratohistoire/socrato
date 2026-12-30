@@ -145,8 +145,9 @@ export async function listStoredTeacherActivities(teacherId: string, activityId?
 export async function getStoredTeacherActivityForEditing(teacherId: string, activityId: string) {
   try {
     const sql = getSocratoDatabase();
-    const rows = await sql<{ id: string; title: string; work_type: "revision" | "enrichment" | "development"; notion_ids: string[]; operation_id: string | null; question_ids: string[]; published_at: Date; targeted_group_ids: string[] }[]>`
+    const rows = await sql<{ id: string; title: string; work_type: "revision" | "enrichment" | "development"; notion_ids: string[]; operation_id: string | null; question_ids: string[]; section_c_method: "arp" | "schema" | null; published_at: Date; targeted_group_ids: string[] }[]>`
       select a.id, a.title, a.work_type, a.notion_ids, a.operation_id, a.question_ids, a.published_at,
+        a.section_c_method,
         array_agg(aga.group_id order by aga.group_id) as targeted_group_ids
       from socrato.activities a join socrato.activity_group_assignments aga on aga.activity_id = a.id
       where a.id = ${activityId} and a.teacher_id = ${teacherId}

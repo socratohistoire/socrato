@@ -5,6 +5,10 @@
   --foreground: #171717;
 }
 
+/* Même repère dans le choix de l’enseignant, le schéma et sa correction. */
+[data-schema-part="indication"] { --schema-color: #398ed0; }
+[data-schema-part="appui"] { --schema-color: #a479d9; }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -1,5 +1,6 @@
 "use client";
 
+import { sectionCSchema, type SectionCMethod as PlanMethod } from "@/lib/student-learning-session/section-c-writing-plan";
 import { SHOW_ADVANCED_CREATOR } from "@/lib/teacher-activity-creator/visibility";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +9,7 @@ import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-fo
 import type { IndividualQuestion, PracticeSection } from "@/lib/teacher-activity-creator/individual";
 import { drawQuestions, filterIndividualQuestions, groupByNotion, moveQuestion } from "@/lib/teacher-activity-creator/question-search";
 import { AssignmentRecipients, type Recipient } from "./assignment-recipients";
-import { assignGroupActivity, assignIndividualActivity } from "./actions";
+import { assignGroupActivity, assignIndividualActivity, chooseSectionCMethod } from "./actions";
 import { HistoricalPeriodPicker } from "@/app/teacher/historical-period-picker";
 import "./individual-creator.css";
 
@@ -34,7 +35,27 @@ function countLabel(n: number) {
   return n + (n > 1 ? " questions" : " question");
 }
 
+function PlanExample({ method }: { method: PlanMethod }) {
+  const example = sectionCSchema("question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development");
+  return <span className="ind-plan-example" aria-hidden="true">
+    {example.elements.map((element, i) => (
+      <span key={element} className="ind-plan-column">
+        {method === "schema" ? <>
+          <span className="ind-plan-cell" data-schema-part="indication">{element}</span>
+          <span className="ind-plan-cell" data-schema-part="appui">{example.explanations[i]}</span>
+        </> : <>
+          <span className="ind-plan-heading">{element}</span>
+          {["A — Affirmation", "R — Raison", "P — Preuve"].map(label =>
+            <span className="ind-plan-cell" key={label}>{label}</span>
+          )}
+        </>}
+      </span>
+    ))}
+  </span>;
+}
+
 type PickerProps = {
+  planChoice?: PlanMethod;
   questions: IndividualQuestion[];
   initialId?: string;
   seed?: { sourceId: string; title: string; ids: string[]; assign: boolean };
@@ -58,10 +79,10 @@ type PickerProps = {
   groupName?: never;
   groups: { id: string; name: string; studentCount: number }[];
   initialGroups: string[];
-  editing?: { id: string; title: string; ids: string[] };
+  editing?: { id: string; title: string; ids: string[]; method: PlanMethod };
 });
 
-export function ActivityPicker({ classroomMode, target, groupName, groups, initialGroups, questions, initialId, editing, seed }: PickerProps) {
+export function ActivityPicker({ planChoice, classroomMode, target, groupName, groups, initialGroups, questions, initialId, editing, seed }: PickerProps) {
   const router = useRouter();
   const initial = questions.find(q => q.id === initialId);
   const [light, setLight] = useState(!classroomMode && !target && !editing && !seed);
@@ -85,7 +106,16 @@ export function ActivityPicker({ classroomMode, target, groupName, groups, initi
   const previewFrame = useRef<HTMLIFrameElement>(null);
   const [previewReady, setPreviewReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const canConfirm = !classroomMode && !!selected.length && (!!target || !!groupIds.length) && !busy
+  const hasC = selected.some(q => q.section === "C");
+  const fixedPlan = editing && questions.some(q => q.section === "C" && editing.ids.includes(q.id)) ? editing.method : undefined;
+  const [chosenPlan, setMethod] = useState<PlanMethod>();
+  const method = fixedPlan ?? planChoice ?? chosenPlan;
+  const needsChoice = hasC && !method;
+  const wizard = useRef<HTMLDialogElement>(null);
+  const [savingChoice, setSavingChoice] = useState(false);
+  const [choiceError, setChoiceError] = useState(false);
+  const previewPlan: Record<string,string> = method === "schema" ? { sectionCMethod: "schema" } : {};
+  const canConfirm = !classroomMode && !needsChoice && !!selected.length && (!!target || !!groupIds.length) && !busy
     && (!student || (!editing && groupIds.length === 1 && student.groupId === groupIds[0]));
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -118,6 +148,36 @@ export function ActivityPicker({ classroomMode, target, groupName, groups, initi
   const previewIndex = typeof preview === "number" ? preview : 0;
   const current = preview === null ? null : single ?? selected[previewIndex];
   const minutes = estimatedMinutes(selected);
+  const needsWizard = !method && (hasC || section === "C" || scope === "C" || current?.section === "C");
+  useEffect(() => {
+    const modal = wizard.current;
+    if (needsWizard && !modal?.open) modal?.showModal();
+    if (!needsWizard && modal?.open) modal.close();
+  }, [needsWizard]);
+
+  async function choosePlan(value: PlanMethod) {
+    if (savingChoice) return;
+    setSavingChoice(true);
+    setChoiceError(false);
+    try {
+      setMethod(await chooseSectionCMethod(value));
+      router.refresh();
+    } catch { setChoiceError(true); }
+    finally { setSavingChoice(false); }
+  }
+
+  function leaveWizard() {
+    if (savingChoice) return;
+    dialog.current?.close();
+    setPreview(null);
+    setChoiceError(false);
+    if (seed || initial?.section === "C") {
+      router.replace("/teacher/activities/new" + (classroomMode ? "?mode=classroom" : ""));
+      return;
+    }
+    setSelected(items => items.filter(q => q.section !== "C"));
+    navigate({ by: "section" });
+  }
 
   // La séance peut aussi avancer depuis le bouton « Question suivante » de l’élève.
   useEffect(() => {
@@ -190,10 +250,11 @@ export function ActivityPicker({ classroomMode, target, groupName, groups, initi
     if (!dialog.current?.open) dialog.current?.showModal();
   }
   function launchClassroom() {
-    if (!classroomMode || !selected.length) return;
+    if (!classroomMode || !selected.length || needsChoice) return;
     const params = new URLSearchParams({
       individual: "classroom",
       questionIds: selected.map(q => q.id).join(","),
+      ...previewPlan,
     });
     router.push("/teacher/activities/new/student-preview?" + params);
   }
@@ -373,8 +434,9 @@ export function ActivityPicker({ classroomMode, target, groupName, groups, initi
           </button>}
         </nav>}
         <button disabled={busy} aria-label="Fermer" onClick={() => dialog.current?.close()}>×</button></header>
-      {current ? <iframe ref={previewFrame} key={single?.id ?? "selection"} title="Activité en mode élève" src={"/teacher/activities/new/student-preview?" + new URLSearchParams({
+      {current && needsWizard ? null : current ? <iframe ref={previewFrame} key={single?.id ?? "selection"} title="Activité en mode élève" src={"/teacher/activities/new/student-preview?" + new URLSearchParams({
         ...(target ? { individual: "1" } : { individual: "group", title: title.trim() }),
+        ...previewPlan,
         questionIds: single ? single.id : selected.map(q => q.id).join(","),
       })} /> : <>
         {review || classroomMode ? null : target ? <p><strong>{target.displayLabel}</strong> {groupName && " · " + groupName} · {countLabel(selected.length)}</p> : <>
@@ -401,6 +463,31 @@ export function ActivityPicker({ classroomMode, target, groupName, groups, initi
         </footer> : <footer><button disabled={busy} onClick={() => dialog.current?.close()}>Annuler</button>
         <button className="ind-primary" disabled={!canConfirm} onClick={confirm}>{busy ? "Envoi en cours…" : editing ? "Enregistrer les modifications" : recipient ? "Assigner à l’élève" : "Assigner aux élèves"}</button></footer>}
       </>}
+    </dialog>
+    <dialog ref={wizard} className="ind-plan-wizard" aria-labelledby="section-c-choice"
+      onCancel={event => { event.preventDefault(); leaveWizard(); }}>
+      <header><strong>Section C · Première utilisation</strong>
+        <button aria-label="Fermer sans choisir" disabled={savingChoice} onClick={leaveWizard}>×</button>
+      </header>
+      <h2 id="section-c-choice">Choisissez le plan de rédaction de vos élèves</h2>
+      <p>Ce choix s’appliquera à toutes vos prochaines activités de section C, y compris en mode classe.</p>
+      <strong className="ind-plan-subject">Exemple · Les causes de la fédération canadienne de 1867</strong>
+      <div className="ind-plan-options">
+        <button disabled={savingChoice} onClick={() => choosePlan("schema")}>
+          <strong>Schéma inspiré du Ministère</strong>
+          <span>4 cases</span>
+          <small>Deux éléments de réponse, chacun accompagné d’une explication appuyée sur des faits.</small>
+          <PlanExample method="schema" />
+        </button>
+        <button disabled={savingChoice} onClick={() => choosePlan("arp")}>
+          <strong>Plan ARP</strong>
+          <span>6 cases</span>
+          <small>Une affirmation, une raison et une preuve pour chaque élément de réponse.</small>
+          <PlanExample method="arp" />
+        </button>
+      </div>
+      {savingChoice && <p role="status">Enregistrement du choix…</p>}
+      {choiceError && <p role="alert">Impossible d’enregistrer votre choix. Réessayez dans un instant.</p>}
     </dialog>
   </main>;
 }

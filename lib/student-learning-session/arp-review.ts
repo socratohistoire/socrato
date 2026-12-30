@@ -6,8 +6,40 @@ export type ARPRole = typeof ARP_ROLES[number];
 export type ARPReview = { sourceText: string; elements: ARPElement[]; score?: SectionCScore; initial?: number; previous?: SectionCScore; correctionQuote?: string };
 export type ARPSegment = { text: string; roles: ARPRole[]; needsReview: boolean };
 export const ARP_LABELS = { affirmation: "A — Affirmation", reason: "R — Raison", evidence: "P — Preuve (fait)" };
-export const ARP_SYMBOLS: Record<ARPPart["status"], string> = { present: "✓", missing: "!", incorrect: "!", partial: "!" };
-export const ARP_STATUS_LABELS: Record<ARPPart["status"], string> = { present: "repéré", missing: "manquant", incorrect: "à corriger", partial: "à compléter" };
+
+// Une case d’appui, une seule modification ciblée à la fois. Ne pas remplacer
+// l'explication juste lorsqu'un fait manque (ou l'inverse).
+export function schemaReviewRoles(element: ARPElement): readonly ARPRole[] {
+  // Rendre visible le fait mal associé même si l’explication reste à ajouter.
+  const targetEvidence = element.reason.status === "present" && element.evidence.status !== "present"
+    || element.evidence.status === "unrelated" && element.reason.status !== "unrelated";
+  return ["affirmation", targetEvidence ? "evidence" : "reason"];
+}
+
+export function schemaReviewStatus(role: ARPRole, status: ARPPart["status"]) {
+  if (status === "present") return "juste";
+  if (status === "missing") return {
+    affirmation: "à ajouter", reason: "explication manquante", evidence: "fait manquant",
+  }[role];
+  return ARP_STATUS_LABELS[status];
+}
+
+export function schemaAppuiText(review: ARPReview, index: number) {
+  const parts = (["reason", "evidence"] as const)
+    .map(role => arpPartDisplayText(review, index, role)).filter(Boolean);
+  if (parts.length < 2) return parts[0] ?? "";
+  const [a, b] = parts.sort((x,y) => review.sourceText.indexOf(x) - review.sourceText.indexOf(y));
+  if (a.includes(b)) return a;
+  if (b.includes(a)) return b;
+  const start = review.sourceText.indexOf(a);
+  const next = review.sourceText.indexOf(b);
+  if (start >= 0 && next >= start && !/[\p{L}\d]/u.test(review.sourceText.slice(start + a.length, next))) {
+    return review.sourceText.slice(start, next + b.length);
+  }
+  return a + " […] " + b;
+}
+export const ARP_SYMBOLS: Record<ARPPart["status"], string> = { present: "✓", missing: "!", incorrect: "!", partial: "!", unrelated: "!" };
+export const ARP_STATUS_LABELS: Record<ARPPart["status"], string> = { present: "repéré", missing: "manquant", incorrect: "à corriger", partial: "à compléter", unrelated: "lien à revoir" };
 
 // Le texte est découpé sans jamais le réécrire. Les fonctions qui se chevauchent
 // restent visibles sur un seul passage; une citation ambiguë n’est pas surlignée.
@@ -78,7 +110,7 @@ export function applyARPRevision(review: ARPReview, elementIndex: number, role: 
 export function arpRelationMarkerSuggestion(review: ARPReview, elementIndex: number, role: ARPRole): { label: string; examples: string[] } | null {
   if (role === "affirmation") return null;
   const part = review.elements[elementIndex]?.[role];
-  if (!part || (!part.quote && part.status === "present")) return null;
+  if (!part || part.status === "unrelated" || (!part.quote && part.status === "present")) return null;
   // Le repérage peut commencer après le marqueur : regarde aussi le début de la phrase.
   const start = part.quote ? review.sourceText.indexOf(part.quote) : -1;
   const prefix = start >= 0 ? review.sourceText.slice(Math.max(0, start - 160), start) : "";

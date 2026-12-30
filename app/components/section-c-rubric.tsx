@@ -1,7 +1,51 @@
 import type { SectionCScore } from "@/lib/pedagogical-session-engine/section-c-score";
+import { HelpPopover } from "./operation-help";
 import styles from "./section-c-rubric.module.css";
 
 type Props = { labels: readonly string[]; score?: SectionCScore; initial?: number; previous?: SectionCScore };
+
+type Axis = SectionCScore["axes"][number];
+
+const levels = {
+  indication: [
+    "L’idée est absente ou inexacte.",
+    "L’idée va dans le bon sens, mais elle manque de précision ou reste incomplète.",
+    "L’idée est juste, claire et complète.",
+  ],
+  appui: [
+    "Aucun fait juste et pertinent ne vient expliquer l’idée.",
+    "L’appui est partiel. Un fait ou une partie de l’explication est juste, mais le lien reste à préciser.",
+    "Les faits sont justes et expliquent clairement l’idée.",
+  ],
+};
+
+export function SchemaScoreHelp({ axis, criterion, element, previous, uncertain }: {
+  axis: Axis; criterion: keyof Axis; element: string; previous?: Axis; uncertain: boolean;
+}) {
+  const value = axis[criterion];
+  const before = previous?.[criterion];
+  const label = criterion === "indication" ? "Idée" : "Appui par des faits";
+  const capped = criterion === "appui" && axis.indication === 0;
+  return <HelpPopover title={`${label} · ${value}/2`} trigger={`${value}/2`}
+    accessibleLabel={`${value}/2 — Détail des points pour « ${element} » — ${label}`} className={styles.points}>
+    <div>{element}</div>
+    {uncertain && <div className={styles.notice}>Estimation à vérifier</div>}
+    {before !== undefined && before !== value && <div className={styles.notice}>Avant ta correction, tu avais {before}/2.</div>}
+    <div className={styles.scale}>
+      {[2, 1, 0].map(mark => <div key={mark} aria-current={mark === value ? "true" : undefined}>
+        <b>{mark}/2</b>
+        <span>{capped && mark === 1 ? "Si l’idée vaut 0, un fait juste et pertinent peut encore rapporter 1 point au maximum." : levels[criterion][mark]}</span>
+      </div>)}
+    </div>
+  </HelpPopover>;
+}
+
+export function SchemaTotal({ score, initial }: { score: SectionCScore; initial?: number }) {
+  return <div className={styles.summary} role="status" aria-atomic="true">
+    {initial !== undefined && <span>Au départ {initial}/8</span>}
+    <b className={styles.total}>{score.aVerifier ? "Estimation à vérifier" : "Note formative"} · {score.total}/8</b>
+  </div>;
+}
 
 function Mark({ value, before }: { value?: number; before?: number }) {
   const gain = value !== undefined && before !== undefined ? value - before : 0;

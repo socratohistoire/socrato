@@ -74,6 +74,16 @@ test("deux preuves jugées justes ou ambiguës à tort sont corrigées dans le m
   assert.match(arp[1].evidence.comment,/Document 5 — L’ordre de grandeur/);
 });
 
+test("un fait de l’autre axe reste soumis à la vérification numérique avant d’être reconnu exact", () => {
+  const axes = cases.map((a,i)=>({
+    ...a, document:cases[1-i].document, donnees:cases[1-i].donnees,
+    evidence:{...cases[1-i].evidence, status:"other_axis", controle:"manque"},
+  }));
+  const analyze=()=>reviewWriting({substantive:true,axes},response,q,()=>false);
+  assert.deepEqual(analyze().arpAnalysis!.map(a=>a.evidence.status),["incorrect","incorrect"]);
+  for (const item of analyze().arpAnalysis!) assert.doesNotMatch(item.evidence.comment,/fait est exact/);
+});
+
 test("absence de paire, puis correction des deux preuves séparément",()=>{
   const axes=cases.map(a=>({...a,donnees:[]}));
   const r={...response};

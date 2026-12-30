@@ -68,3 +68,17 @@
 }
 
 html:has(.section-c-plan--collapsed) #documents-title { scroll-margin-top:88px; }
+
+.section-c-plan td.schema-field {
+  vertical-align:bottom;
+  border-left:5px solid var(--schema-color);
+  background:color-mix(in srgb,var(--schema-color) 21%,var(--surface));
+  padding:6px;
+}
+.section-c-plan .schema-field label { font-size:15px; line-height:1.25; margin-bottom:5px; text-wrap:balance; }
+.section-c-plan tr+tr .schema-field { border-top:0; }
+.section-c-plan tr+tr .schema-field textarea { min-height:56px; }
+.section-c-plan--pinned:has(.schema-field) { max-height:calc(100dvh - 96px); overflow-y:auto; }
+@media(max-height:800px),(max-width:720px){
+  .section-c-plan .schema-field label { font-size:14px; }
+}

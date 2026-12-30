@@ -121,6 +121,7 @@ export type StudentLearningSessionData = {
   id: string;
   activityId: string;
   activityTitle: string;
+  sectionCMethod?: import("./section-c-writing-plan.ts").SectionCMethod;
   sectionBScope?: string;
   draftPupil?: string;
   consolidationStrategyLabel?: string;

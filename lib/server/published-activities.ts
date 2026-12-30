@@ -1,7 +1,8 @@
-import { ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION } from "../pedagogical-reference/question-catalog.ts";
+import { isRetiredUnionTimeline } from "../pedagogical-reference/question-catalog.ts";
 import { questionTarget } from "../history-revisions/content/targets.ts";
 import { LOCAL_ACADEMIC_CONTEXT } from "../academic-context/index.ts";
 import { normalizePublishedActivityContract, type PublishedActivityContract } from "../activity-contract/index.ts";
+import type { SectionCMethod } from "../student-learning-session/section-c-writing-plan.ts";
 import type { TeacherActor } from "../authentication/teacher-session.ts";
 import { getSocratoDatabase } from "./database.ts";
 
@@ -15,13 +16,13 @@ export function validateDemoPublishedActivity(value: unknown): PublishedActivity
   return activity;
 }
 
-export async function saveDemoPublishedActivity(value: unknown, teacher: TeacherActor) {
+export async function saveDemoPublishedActivity(value: unknown, teacher: TeacherActor, method?: SectionCMethod) {
   if (process.env.SOCRATO_DEMO_DATABASE_WRITES !== "enabled") {
     throw new Error("La publication locale vers Supabase n’est pas activée.");
   }
   const activity = normalizePublishedActivityContract(value);
   if (!activity || activity.id.startsWith("activity-personal-")) throw new Error("L’activité à publier est invalide.");
-  if (activity.questionIds.includes(ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id)) throw new Error("La ligne du temps de l’Acte d’Union a été retirée. Actualisez votre sélection.");
+  if (activity.questionIds.some(isRetiredUnionTimeline)) throw new Error("La ligne du temps de l’Acte d’Union a été retirée. Actualisez votre sélection.");
   if (activity.questionIds.some(id => !questionTarget(id))) throw new Error("Une question n’a pas de précision historique.");
   const sql = getSocratoDatabase();
   const ownedGroups = await sql<{ id: string }[]>`
@@ -58,6 +59,7 @@ export async function saveDemoPublishedActivity(value: unknown, teacher: Teacher
       returning id
     `;
     if (!stored.length) throw new Error("Impossible de modifier cette activité.");
+    if (method) await transaction`update socrato.activities set section_c_method = ${method} where id = ${activity.id} and teacher_id = ${teacher.id} and section_c_method is null`;
     await transaction`delete from socrato.activity_group_assignments where activity_id = ${activity.id}`;
     for (const groupId of activity.targetedGroupIds) {
       await transaction`
@@ -70,11 +72,11 @@ export async function saveDemoPublishedActivity(value: unknown, teacher: Teacher
   return activity;
 }
 
-export async function savePersonalizedPublishedActivity(value: unknown, teacher: TeacherActor, target: { groupId: string; studentId: string }) {
+export async function savePersonalizedPublishedActivity(value: unknown, teacher: TeacherActor, target: { groupId: string; studentId: string }, method?: SectionCMethod) {
   if (process.env.SOCRATO_DEMO_DATABASE_WRITES !== "enabled") throw new Error("La publication locale vers Supabase n’est pas activée.");
   const activity = normalizePublishedActivityContract(value);
   if (!activity || activity.targetedGroupIds.length !== 1 || activity.targetedGroupIds[0] !== target.groupId) throw new Error("L’activité personnalisée est invalide.");
-  if (activity.questionIds.includes(ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id)) throw new Error("La ligne du temps de l’Acte d’Union a été retirée. Actualisez votre sélection.");
+  if (activity.questionIds.some(isRetiredUnionTimeline)) throw new Error("La ligne du temps de l’Acte d’Union a été retirée. Actualisez votre sélection.");
   if (activity.questionIds.some(id => !questionTarget(id))) throw new Error("Une question n’a pas de précision historique.");
   const sql = getSocratoDatabase();
   const owned = await sql<{ id: string }[]>`
@@ -91,6 +93,7 @@ export async function savePersonalizedPublishedActivity(value: unknown, teacher:
       insert into socrato.activities (id, schema_version, teacher_id, title, work_type, notion_ids, operation_id, question_ids, publication_status, published_at, updated_at)
       values (${activity.id}, ${activity.schemaVersion}, ${teacher.id}, ${activity.title}, ${activity.workType}, ${activity.notionIds}, ${activity.operationId}, ${activity.questionIds}, ${activity.publicationStatus}, ${activity.publishedAt}, ${activity.updatedAt})
     `;
+    if (method) await transaction`update socrato.activities set section_c_method = ${method} where id = ${activity.id} and teacher_id = ${teacher.id}`;
     await transaction`
       insert into socrato.activity_group_assignments (id, activity_id, group_id)
       values (${`personal-${activity.id}-${target.studentId}`}, ${activity.id}, ${target.groupId})

@@ -1,5 +1,8 @@
 "use server";
 
+import { chooseSectionCOnce, teacherSectionCChoice } from "@/lib/server/section-c-method";
+import type { SectionCMethod } from "@/lib/student-learning-session/section-c-writing-plan";
+import { sectionCSchemas } from "@/lib/student-learning-session/section-c-writing-plan";
 import { getSocratoDatabase } from "@/lib/server/database";
 import { compareStudentsByFamilyName } from "@/lib/student-display-order";
 import { LocalActivityCreatorProvider } from "@/lib/teacher-activity-creator";
@@ -36,6 +39,18 @@ async function copiedQuestions(teacherId: string, sourceId?: string) {
   return source.question_ids;
 }
 
+export async function chooseSectionCMethod(method: SectionCMethod) {
+  const teacher = await requireTeacherActor();
+  return chooseSectionCOnce(teacher.id, method);
+}
+
+async function assignedMethod(teacherId: string, ids: string[]) {
+  if (!ids.some(id => Object.hasOwn(sectionCSchemas, id))) return undefined;
+  const method = await teacherSectionCChoice(teacherId);
+  if (!method) throw new Error("Choisissez d’abord le plan de la section C.");
+  return method;
+}
+
 export async function assignIndividualActivity(target: { studentId: string; groupId: string }, ids: string[], title = "", sourceId?: string) {
   const teacher = await requireTeacherActor();
   if (![target?.studentId, target?.groupId].every(id => typeof id === "string" && /^[a-z0-9-]{1,100}$/.test(id))) {
@@ -45,7 +60,7 @@ export async function assignIndividualActivity(target: { studentId: string; grou
   const selection = individualSelection(individualQuestions(catalog), ids);
   if (!selection || typeof title !== "string" || title.trim().length > 150) throw new Error("Sélection invalide.");
   const activity = createLocalPublishedActivity({ ...selection, title: title.trim() || selection.title, targetedGroupIds: [target.groupId] });
-  await savePersonalizedPublishedActivity({ ...activity, id: "activity-personal-" + crypto.randomUUID() }, teacher, target);
+  await savePersonalizedPublishedActivity({ ...activity, id: "activity-personal-" + crypto.randomUUID() }, teacher, target, await assignedMethod(teacher.id, ids));
 }
 
 export async function assignGroupActivity(groupIds: string[], ids: string[], title: string, editId?: string, sourceId?: string) {
@@ -60,6 +75,6 @@ export async function assignGroupActivity(groupIds: string[], ids: string[], tit
   const saved = await saveDemoPublishedActivity({
     ...activity, id: existing?.id ?? "activity-group-" + crypto.randomUUID(),
     publishedAt: existing?.published_at.toISOString() ?? activity.publishedAt,
-  }, teacher);
+  }, teacher, existing?.question_ids.some(id => Object.hasOwn(sectionCSchemas, id)) ? undefined : await assignedMethod(teacher.id, ids));
   return saved.id;
 }

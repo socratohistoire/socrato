@@ -27,6 +27,24 @@ test("MEQ • l’indication et l’appui sont deux critères distincts",()=>{
   assert.deepEqual(grade(axis("present","missing","present"),"explique"),{indication:2,appui:1});
   assert.deepEqual(grade(axis("present","present","incorrect"),"explique"),{indication:2,appui:1});
 });
+test("un fait exact hors sujet ne devient pas un demi-point et ne supprime pas un autre appui pertinent",()=>{
+  for (const level of ["aucun","partiel","explique"] as const) {
+    assert.equal(grade(axis("present","missing","unrelated"),level).appui,0);
+    assert.equal(grade(axis("present","unrelated","missing"),level).appui,0);
+    assert.equal(grade(axis("missing","unrelated","unrelated"),level).appui,0);
+    assert.equal(grade(axis("present","present","unrelated"),level).appui,0); // même extrait
+    const mixed = axis("present","present","unrelated");
+    mixed.reason.quote = "Une autre explication qui convient.";
+    assert.equal(grade(mixed,level).appui,1);
+    const mismatch = axis("present","unrelated","unrelated");
+    const score = scoreSectionC([mismatch,full],[level,"explique"],false);
+    assert.equal(score.total,6);
+    assert.equal(validSectionCScore(score,[mismatch,full]),true);
+    score.axes[0].appui=1;
+    score.total=7;
+    assert.equal(validSectionCScore(score,[mismatch,full]),false);
+  }
+});
 test("les points suivent les corrections sans additionner les tentatives",()=>{
   const wrong = axis("present","present","incorrect");
   const totals = [[wrong,wrong],[full,wrong],[full,full],[full,full]].map(elements=>{

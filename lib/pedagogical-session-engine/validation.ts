@@ -98,7 +98,8 @@ export function validateStructuredAnalysis(
         const part = element[key];
         if (!part || typeof part !== "object" || Object.keys(part).some((field) => !["quote", "status", "comment"].includes(field))
           || typeof part.quote !== "string" || part.quote.length > 2000 || typeof part.comment !== "string" || part.comment.length > 600
-          || !["present", "missing", "incorrect", "partial"].includes(part.status)
+          || !["present", "missing", "incorrect", "partial", "unrelated"].includes(part.status)
+          || (part.status === "unrelated" && (key === "affirmation" || !part.quote.trim()))
           || (part.status === "missing" && part.quote !== "")
           || (sourceText !== undefined && part.quote && !sourceText.includes(part.quote))) throw new InvalidAnalysisError("Le repérage ARP doit citer le texte réel de l’élève.");
       }

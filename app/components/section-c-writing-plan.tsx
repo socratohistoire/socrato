@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { parseSectionCPlan, sectionCPlanColumns, type SectionCPlan, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
+import { parseSectionCPlan, sectionCPlanColumns, sectionCSchema, type SectionCMethod, type SectionCPlan, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
 import "./section-c-writing-plan.css";
 
-export function SectionCWritingPlan({ questionId, storageKey, backup, projected = false }: { projected?: boolean; questionId: string; storageKey: string; backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void } }) {
+export function SectionCWritingPlan({ questionId, storageKey, backup, method, projected = false }: { method?: SectionCMethod; projected?: boolean; questionId: string; storageKey: string; backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void } }) {
   const [localPlan, setPlan] = useState(() => parseSectionCPlan(null));
   const plan = backup?.plan ?? localPlan;
   const [collapsed, setCollapsed] = useState(false);
@@ -14,7 +14,8 @@ export function SectionCWritingPlan({ questionId, storageKey, backup, projected 
   const panelRef = useRef<HTMLElement>(null);
   const pinnedRef = useRef(false);
   const naturalHeightRef = useRef(0);
-  const columns = sectionCPlanColumns(questionId);
+  const schema = method === "schema" ? sectionCSchema(questionId) : null;
+  const columns = schema?.elements ?? sectionCPlanColumns(questionId);
 
   useLayoutEffect(() => {
     if (projected) return;
@@ -84,22 +85,23 @@ export function SectionCWritingPlan({ questionId, storageKey, backup, projected 
   const cell = (field: SectionCPlanField, column: number, kind: "affirmation" | "reason" | "evidence") => {
     const labels = { affirmation: "A — Affirmation", reason: "R — Raison", evidence: "P — Preuve" };
     const placeholders = { affirmation: "Présente ton idée.", reason: "Explique pourquoi ou comment.", evidence: "Note un fait précis du dossier qui appuie ton explication." };
-    return <td className={`arp-${kind}`}>
-      <label htmlFor={`${questionId}-${field}`}>{labels[kind]}</label>
-      <textarea id={`${questionId}-${field}`} aria-label={`${columns[column]} — ${labels[kind]}`} rows={2} maxLength={2000} value={plan[field]} disabled={backup?.disabled} onChange={(event) => (backup?.change ?? setPlan)({ ...plan, [field]: event.target.value })} placeholder={placeholders[kind]} />
+    const caption = schema && (kind === "affirmation" ? columns[column] : schema.explanations[column]);
+    return <td className={schema ? "schema-field" : `arp-${kind}`} data-schema-part={schema ? (kind === "affirmation" ? "indication" : "appui") : undefined}>
+      <label htmlFor={`${questionId}-${field}`}>{caption ?? labels[kind]}</label>
+      <textarea id={`${questionId}-${field}`} aria-label={caption ? (kind === "affirmation" ? caption : `${columns[column]} — ${caption}`) : `${columns[column]} — ${labels[kind]}`} rows={2} maxLength={2000} value={plan[field]} disabled={backup?.disabled} onChange={(event) => (backup?.change ?? setPlan)({ ...plan, [field]: event.target.value })} placeholder={schema ? undefined : placeholders[kind]} />
     </td>;
   };
 
   return <div ref={slotRef} className="section-c-plan-slot" style={pinned ? { minHeight: pinned.height } : undefined}>
     <section ref={panelRef} className={`section-c-plan${pinned ? " section-c-plan--pinned" : ""}${collapsed ? " section-c-plan--collapsed" : ""}`} style={pinned ? { left: pinned.left, width: pinned.width, top: `calc(${pinned.top ?? 4}px + env(safe-area-inset-top))` } : undefined} aria-label="Plan de rédaction — non évalué">
-      <header><h4>Mon plan ARP</h4><button type="button" className="section-c-plan-toggle" aria-expanded={!collapsed} aria-controls={`${questionId}-plan-fields`} onClick={() => setCollapsed((current) => !current)}><span aria-hidden="true">{collapsed ? "+" : "−"}</span> {collapsed ? "Ouvrir mon plan" : "Réduire le plan"}</button></header>
+      <header><h4>{schema ? "Schéma facultatif" : "Mon plan ARP"}</h4><button type="button" className="section-c-plan-toggle" aria-expanded={!collapsed} aria-controls={`${questionId}-plan-fields`} onClick={() => setCollapsed((current) => !current)}><span aria-hidden="true">{collapsed ? "+" : "−"}</span> {collapsed ? "Ouvrir mon plan" : "Réduire le plan"}</button></header>
       <div id={`${questionId}-plan-fields`} hidden={collapsed}>
       <table>
-        <thead><tr><th scope="col">{columns[0]}</th><th scope="col">{columns[1]}</th></tr></thead>
+        {!schema && <thead><tr><th scope="col">{columns[0]}</th><th scope="col">{columns[1]}</th></tr></thead>}
         <tbody>
           <tr>{cell("firstElement", 0, "affirmation")}{cell("secondElement", 1, "affirmation")}</tr>
           <tr>{cell("firstExplanation", 0, "reason")}{cell("secondExplanation", 1, "reason")}</tr>
-          <tr>{cell("firstEvidence", 0, "evidence")}{cell("secondEvidence", 1, "evidence")}</tr>
+          {!schema && <tr>{cell("firstEvidence", 0, "evidence")}{cell("secondEvidence", 1, "evidence")}</tr>}
         </tbody>
       </table>
       </div>

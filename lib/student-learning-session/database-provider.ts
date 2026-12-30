@@ -8,6 +8,7 @@ import type { StudentLearningSessionData } from "./types.ts";
 import { activityTitleWithoutStudentIdentity } from "../activity-title.ts";
 
 type AssignedActivityRow = {
+  section_c_method: string | null;
   title: string;
   notion_ids: string[];
   question_ids: string[];
@@ -46,7 +47,7 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(activityId) || activityId.length > 100) return null;
     const sql = getSocratoDatabase();
     const rows = await sql<AssignedActivityRow[]>`
-      select a.title, a.notion_ids, a.question_ids, g.id as group_id, p.session_id, p.progress_state,
+      select a.title, a.notion_ids, a.question_ids, a.section_c_method, g.id as group_id, p.session_id, p.progress_state,
         p.current_question_index, p.total_questions, p.completed_question_ids, p.operation_results,
         p.historical_knowledge_results, p.question_runtime, p.started_at, p.updated_at, p.completed_at
       from socrato.group_memberships gm
@@ -97,6 +98,7 @@ export class DatabaseStudentLearningSessionProvider implements StudentLearningSe
     return {
       id: `session-${anonymousStudentId}-${activityId}`,
       activityId,
+      sectionCMethod: activity.section_c_method === "schema" ? "schema" : "arp",
       draftPupil: anonymousStudentId,
       sectionBScope: mixed ? activityId + "-" + anonymousStudentId : undefined,
       activityTitle: activityTitleWithoutStudentIdentity(activity.title),

@@ -19,6 +19,40 @@
 .total {padding:4px 10px;background:color-mix(in srgb,var(--gold) 17%,transparent);border-radius:7px}
 .rubric table {width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:inherit;color:inherit;}
 .rubric :is(td,th) {border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:6px 3px;text-align:center;overflow-wrap:anywhere}
+.summary {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  margin-block:8px;
+  font-variant-numeric:tabular-nums;
+}
+button.points {
+  margin-left:auto;
+  min-height:36px;
+  gap:6px;
+  padding:4px 9px;
+  font-size:1rem;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.notice {font-size:.9em;margin-top:4px}
+.scale {display:grid;gap:4px;margin-top:10px}
+.scale > div {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:10px;
+  padding:8px 10px;
+  border-left:4px solid transparent;
+  border-radius:7px;
+  font-size:.94em;
+}
+.scale > div[aria-current] {
+  background:color-mix(in srgb,var(--schema-color) 18%,transparent);
+  border-color:var(--schema-color);
+  font-weight:600;
+}
 .rubric th:first-child {text-align:left;width:44%}
 .rubric th:nth-child(3) {width:24%}
 .rubric td span {display:inline-block;border-radius:6px;padding:2px 8px;font-weight:750}

@@ -51,7 +51,7 @@ export type ResponseCorrectionPassage = {
 
 export type ARPPart = {
   quote: string;
-  status: "present" | "missing" | "incorrect" | "partial";
+  status: "present" | "missing" | "incorrect" | "partial" | "unrelated";
   comment: string;
 };
 export type ARPElement = {

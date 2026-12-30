@@ -5,7 +5,7 @@ import { individualQuestions, individualSelection } from "@/lib/teacher-activity
 import { domesticPolicyGuide } from "@/lib/pedagogical-reference/domestic-policy-evaluation";
 import { acteUnionAccompaniment, acteUnionRequiredDocuments } from "@/lib/pedagogical-reference/acte-union-evaluation";
 import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-four";
-import { ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION } from "@/lib/pedagogical-reference/question-catalog";
+import { isRetiredUnionTimeline } from "@/lib/pedagogical-reference/question-catalog";
 import { notFound, redirect } from "next/navigation";
 import { StudentLearningSessionView } from "@/app/eleve/activite/[activityId]/session-view";
 import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
@@ -14,11 +14,12 @@ import { createLocalActivityPreview, getEligibleActivityQuestions, LocalActivity
 import "../../../../eleve/activite/[activityId]/session.css";
 import "./student-preview.css";
 
-export default async function StudentActivityPreviewPage({ searchParams }: { searchParams: Promise<{ guidance?: string; fromReport?: string; individual?: string; notion?: string; notions?: string; title?: string; variant?: string; workType?: string; operation?: string; questionIds?: string; questionNumber?: string; published?: string; embedded?: string; activityId?: string; publishedActivityId?: string; classroom?: string; apiUnavailable?: string }> }) {
-  const { guidance, fromReport, individual, notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
+export default async function StudentActivityPreviewPage({ searchParams }: { searchParams: Promise<{ sectionCMethod?: string; guidance?: string; fromReport?: string; individual?: string; notion?: string; notions?: string; title?: string; variant?: string; workType?: string; operation?: string; questionIds?: string; questionNumber?: string; published?: string; embedded?: string; activityId?: string; publishedActivityId?: string; classroom?: string; apiUnavailable?: string }> }) {
+  const { sectionCMethod, guidance, fromReport, individual, notion = "acte-union", notions, title, variant, workType, operation, questionIds, questionNumber, published, embedded, activityId, publishedActivityId, classroom, apiUnavailable } = await searchParams;
   const data = createDemoStudentLearningSession("demo-activity-acte-union", notion, "teacher-assigned");
   if (!data) notFound();
-  const requestedIds = questionIds?.split(",").filter(id => id && id !== ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id) ?? [];
+  if (sectionCMethod === "schema") data.sectionCMethod = "schema";
+  const requestedIds = questionIds?.split(",").filter(id => id && !isRetiredUnionTimeline(id)) ?? [];
   if (questionIds && !requestedIds.length) redirect(individual === "classroom" ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new");
   const isClassroom = individual === "classroom";
   if (isClassroom || individual === "1" || individual === "group") {

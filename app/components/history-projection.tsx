@@ -4,7 +4,7 @@ import { Activity, createContext, useContext, useEffect, useRef, useState, type 
 import Link from "next/link";
 import type { StudentLearningSessionData } from "@/lib/student-learning-session/types";
 import { getSectionBActivity } from "@/lib/section-b-activities";
-import { sectionCPlanColumns } from "@/lib/student-learning-session/section-c-writing-plan";
+import { sectionCPlanColumns, sectionCSchema } from "@/lib/student-learning-session/section-c-writing-plan";
 import { ThemeToggle } from "../eleve/tableau-de-bord/theme-toggle";
 import { SectionCWritingPlan } from "./section-c-writing-plan";
 import type { DossierItem } from "./document-dossier";
@@ -100,7 +100,7 @@ function Slide({ data, zoom, setZoom, reset, next, top, navigation, children }: 
   const stage = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const close = useRef<HTMLButtonElement>(null);
-  const views: Record<string,string> = b ? viewsB : c ? viewsC : {};
+  const views: Record<string,string> = b ? viewsB : c ? (data.sectionCMethod === "schema" ? { ...viewsC, plan: "Schéma facultatif" } : viewsC) : {};
   const branch = view === "first" || view === "second";
   const side = branch && source;
   function go(view: View) {
@@ -149,10 +149,10 @@ function Slide({ data, zoom, setZoom, reset, next, top, navigation, children }: 
           {c && <section className="hp-plan" hidden={view!=="plan"}>
             <h2>{prompt}</h2>
             <div className="hp-tabs">
-              {["Les deux éléments",...sectionCPlanColumns(q.id)].map((title,i) =>
+              {["Les deux éléments",...(data.sectionCMethod === "schema" ? sectionCSchema(q.id).elements : sectionCPlanColumns(q.id))].map((title,i) =>
                 <button key={i} aria-pressed={column===i} onClick={() => focusColumn(i)}>{title}</button>)}
             </div>
-            <SectionCWritingPlan projected questionId={q.id} storageKey={"plan-classe:"+data.id} />
+            <SectionCWritingPlan key={q.id} projected method={data.sectionCMethod} questionId={q.id} storageKey={["plan-classe",data.id,q.id,data.sectionCMethod].join(":")} />
           </section>}
           {side && <aside className="hp-side">
             <div className="hp-tabs"><button onClick={event => { trigger.current = event.currentTarget; read(side); }}>Agrandir</button><button onClick={() => setSource(null)}>Fermer</button></div>

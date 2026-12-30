@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { INTELLECTUAL_OPERATIONS } from "@/lib/pedagogical-reference/intellectual-operations";
 import { OPERATION_HELP, SECTION_B_HELP, type OperationHelpText } from "@/lib/student-learning-session/operation-help";
 import styles from "./operation-help.module.css";
@@ -16,6 +16,18 @@ export function SectionBHelp() {
 }
 
 function HelpButton({ title, help }: { title: string; help: OperationHelpText }) {
+  return <HelpPopover title={title} trigger={title} accessibleLabel={`Aide — ${title}`} className="operation-chip">
+    <div>{help.description}</div>
+    <div className={styles.tip}>
+      <div className={styles.tipTitle}><i aria-hidden="true">💡</i> Truc de Socrato</div>
+      {help.tip}
+    </div>
+  </HelpPopover>;
+}
+
+export function HelpPopover({ title, trigger, accessibleLabel, className, children }: {
+  title: string; trigger: string; accessibleLabel: string; className: string; children: ReactNode;
+}) {
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -62,9 +74,9 @@ function HelpButton({ title, help }: { title: string; help: OperationHelpText })
   }, []);
 
   return <>
-    <button type="button" className={`operation-chip ${styles.trigger}`} ref={triggerRef}
-      popoverTarget={id} aria-controls={id} aria-label={`Aide — ${title}`}>
-      {title}
+    <button type="button" className={`${className} ${styles.trigger}`} ref={triggerRef}
+      popoverTarget={id} aria-controls={id} aria-label={accessibleLabel}>
+      {trigger}
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9.5" /><path d="M12 11v5M12 7.5v.2" />
       </svg>
@@ -74,11 +86,7 @@ function HelpButton({ title, help }: { title: string; help: OperationHelpText })
         <div id={id + "-title"}>{title}</div>
         <button type="button" popoverTarget={id} popoverTargetAction="hide" aria-label="Fermer l’aide" className={styles.close}>×</button>
       </div>
-      <div>{help.description}</div>
-      <div className={styles.tip}>
-        <div className={styles.tipTitle}><i aria-hidden="true">💡</i> Truc de Socrato</div>
-        {help.tip}
-      </div>
+      {children}
     </div>
   </>;
 }
