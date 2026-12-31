@@ -107,10 +107,21 @@ export function applyARPRevision(review: ARPReview, elementIndex: number, role: 
   return before + (before && !/\s$/.test(before) ? " " : "") + replacement + (after && !/^\s/.test(after) ? " " : "") + after;
 }
 
+export const SECTION_C_MARKERS = {
+  start: { label: "Présenter la première idée", examples: ["D’abord, …", "En premier lieu, …"] },
+  explain: { label: "Expliquer pourquoi", examples: ["En effet, …", "… parce que …"] },
+  effect: { label: "Montrer une conséquence", examples: ["Ainsi, …", "Par conséquent, …"] },
+  fact: { label: "Introduire un fait", examples: ["Par exemple, …", "Selon le document …, …"] },
+  transition: { label: "Passer à la deuxième idée", examples: ["Ensuite, …", "Par ailleurs, …"] },
+};
+
 export function arpRelationMarkerSuggestion(review: ARPReview, elementIndex: number, role: ARPRole): { label: string; examples: string[] } | null {
-  if (role === "affirmation") return null;
   const part = review.elements[elementIndex]?.[role];
   if (!part || part.status === "unrelated" || (!part.quote && part.status === "present")) return null;
+  if (role === "affirmation") {
+    if (part.status !== "missing") return null;
+    return elementIndex === 0 ? SECTION_C_MARKERS.start : SECTION_C_MARKERS.transition;
+  }
   // Le repérage peut commencer après le marqueur : regarde aussi le début de la phrase.
   const start = part.quote ? review.sourceText.indexOf(part.quote) : -1;
   const prefix = start >= 0 ? review.sourceText.slice(Math.max(0, start - 160), start) : "";
@@ -118,11 +129,11 @@ export function arpRelationMarkerSuggestion(review: ARPReview, elementIndex: num
   const text = (prefix.slice(boundary + 1) + part.quote).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").toLowerCase();
   if (role === "reason") {
     if (/\b(?:parce que|parce qu'|car|puisque|puisqu'|en effet|effectivement|cela s'explique par|ceci s'explique par|c'est pourquoi|en raison de|a cause de|etant donne que|etant donne qu'|donc|ainsi|par consequent|en consequence|ce qui|de sorte que|si bien que|comme)\b/u.test(text)) return null;
-    return { label: "Pour relier ta raison à ton affirmation", examples: ["En effet, …", "Cela s’explique par …", "parce que …"] };
+    return { label: "Relier ton explication à ton idée", examples: ["En effet, …", "… parce que …", "Ainsi, …"] };
   }
   if (/\b(?:par exemple|ainsi|en effet|selon|d'apres|comme le montre|comme l'indique|dans (?:le|les|ce|cet) (?:document|tableau|texte|extrait))\b/u.test(text)
     || /\b(?:le|ce) (?:document|tableau|texte).{0,45}\b(?:indique|montre|precise|revele)\b/u.test(text)) return null;
-  return { label: "Pour introduire ton fait", examples: ["Par exemple, …", "Selon le document…, …", "Comme le montre le document…, …"] };
+  return SECTION_C_MARKERS.fact;
 }
 
 // Garde visible le marqueur de l’élève même si le repérage commence juste après.

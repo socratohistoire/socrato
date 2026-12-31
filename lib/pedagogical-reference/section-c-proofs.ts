@@ -1,6 +1,6 @@
 // Exemples internes par document, jamais une liste fermée de formulations.
-type Axis = { topic: string; hint: string; facts: Record<string, string> };
-export type WritingGuide = { precisions: number[]; sections: string[]; axes: [Axis, Axis] };
+type Axis = { topic: string; hint: string; facts: Record<string, string>; reasonHints?: Record<string, string> };
+export type WritingGuide = { criteria?: string[]; precisions: number[]; sections: string[]; axes: [Axis, Axis] };
 export const writingGuides: Partial<Record<string, WritingGuide>> = {
   "question:acte-union:development-001": {
     precisions: [1,2], sections: ["mono-secondary-three-bridge","mono-durham","mono-structure"],
@@ -106,6 +106,29 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
       } },
     ],
   },
+  "question:milieux-urbains:developpement-services": {
+    precisions: [1, 2, 3], sections: ["mono:milieux-urbains:eau", "mono:milieux-urbains:mobilite", "mono:milieux-urbains:urbanisation"],
+    criteria: [
+      "A = la transformation seule. Si l’élève indique que la Ville désinfecte désormais l’eau ou que le réseau permet de passer d’une ligne de tramway à une autre, cette idée est complète (present, explicite). R = comment cette transformation améliore le quotidien. Si cet effet manque, relancer uniquement en R, sans pénaliser A ni y demander l’effet. P = un fait pertinent du dossier par volet, sans chiffre ni date obligatoires.",
+      "Accepter notamment la désinfection ou la filtration pour le volet sanitaire, le prolongement des lignes ou les correspondances pour le transport. Respecter la chronologie et distinguer prolongement d’une ligne et changement de ligne.",
+      "Le recensement situe la croissance de Montréal. Cette croissance seule ne démontre aucune amélioration des conditions de vie.",
+    ],
+    axes: [
+      { topic: "les infrastructures sanitaires", hint: "Quel effet le traitement de l’eau peut-il avoir sur les familles qui la boivent ?", facts: {
+        "MU-C-CANAL": "En 1915–1917, on élargit le canal qui achemine l’eau du Saint-Laurent vers les installations municipales. La photographie ne montre pas les filtres.",
+        "MU-C-TYPHOIDE": "Toute l’eau de l’aqueduc est désinfectée depuis 1910. 225 cas de typhoïde en octobre 1909, 68 en octobre 1910. Ce sont des cas, pas des décès. La filtration à Atwater est postérieure. Ces chiffres ne prouvent pas que la désinfection explique à elle seule toute la baisse.",
+        "MU-C-FILTRES": "En 1928, des ouvriers équipent les tuyaux du système de filtration à Atwater. En 1920, environ les trois quarts de l’eau traversent un préfiltre puis du sable avant le réservoir. Distinguer la date de la photo de celle du rapport sans exiger ces dates.",
+      } },
+      { topic: "le transport en commun", hint: "Comment ce changement facilite-t-il les déplacements quotidiens des Montréalais ?",
+        reasonHints: {
+          "MU-C-CORRESPONDANCES": "Que permet la correspondance à une personne dont le travail se trouve sur une autre ligne de tramway ?",
+        },
+        facts: {
+          "MU-C-CORRESPONDANCES": "Le contrat de 1918 prévoit des correspondances aux croisements des lignes ou aux endroits désignés. Selon le cas, elles sont gratuites ou payantes. Un même billet ne permet pas le retour. Accepter l’accès à des lieux non desservis par la première ligne, une marche moins longue ou une économie si la correspondance est gratuite. Le contrat ne date pas la création des correspondances et ne précise pas les horaires.",
+          "MU-C-LIGNES": "Deux lignes prolongées en 1921 avec 2,62 milles (environ 4,2 km) de voie simple. Les 13,38 milles (environ 21,5 km) de voies remises en état peuvent appuyer une explication de la fiabilité du service, mais ne sont pas des voies nouvelles. Les prolongements de 1922 sont des projets.",
+      } },
+    ],
+  },
   "question:deuxieme-phase-d-industrialisation:developpement-consequences": {
     precisions: [1,2], sections: ["mono:deuxieme-phase-d-industrialisation:ressources","mono:deuxieme-phase-d-industrialisation:production"],
     axes: [
@@ -118,7 +141,8 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
         "IND2-C-POPULATION": "Shawinigan Falls passe de 4 265 habitants en 1911 à 10 625 en 1921. La hausse ne prouve pas seule la cause.",
         "IND2-C-HABITATIONS": "La compagnie réserve des terrains aux usines et organise les environs.",
         "IND2-C-ARVIDA": "Maisons en chantier à Arvida au moment de l’implantation industrielle.",
-      } },
+        },
+      },
     ],
   },
   "question:migrations:developpement-causes-migrations": {

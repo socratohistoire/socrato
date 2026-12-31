@@ -14,13 +14,13 @@ import type { StructuredResponseAnalysis } from "../lib/pedagogical-session-engi
 const questions = PEDAGOGICAL_QUESTION_CATALOG.filter(q => q.knowledgeHeadingId === "acte-union");
 const session = createCatalogLearningSessionQuestions(questions.map(q => q.id));
 function definition(suffix: string) {
-  const question = session.questions.find(q => q.id === `question:acte-union:${suffix}`)!;
+  const [question] = createCatalogLearningSessionQuestions([`question:acte-union:${suffix}`]).questions;
   return createPedagogicalQuestionDefinition(question, "acte-union", "Acte d’Union", session.documents);
 }
 
-test("les 23 questions ouvertes transmettent un seuil propre à la consigne et un indice distinct", () => {
+test("les 21 questions ouvertes transmettent un seuil propre à la consigne et un indice distinct", () => {
   const open = session.questions.filter(q => ["short-answer", "document-interpretation", "development-150"].includes(q.format!));
-  assert.equal(open.length, 23);
+  assert.equal(open.length, 21);
   for (const q of open) {
     const guide = acteUnionAccompaniment(q.id);
     assert.ok(guide, q.id);
@@ -109,7 +109,7 @@ test("l’Acte d’Union distingue changement législatif, statut du français e
   assert.match(economy.evaluationContext!.successCriteria.join(" "), /Deux avantages économiques distincts/);
 });
 
-test("les cinq plans de l’Union transmettent à la correction les mêmes deux volets que ceux du plan élève", () => {
+test("les trois plans de l’Union transmettent à la correction les mêmes deux volets que ceux du plan élève", () => {
   for (const q of session.questions.filter(q => q.format === "development-150")) {
     const columns = sectionCPlanColumns(q.id);
     const context = definition(q.id.split(":").at(-1)!).evaluationContext!;
@@ -130,7 +130,7 @@ test("les cinq plans de l’Union transmettent à la correction les mêmes deux 
 test("les quatre retraits s’appliquent aux nouvelles activités, sans perdre les anciennes", async () => {
   const provider = new LocalActivityCreatorProvider("test");
   const bank = individualQuestions(await provider.getCatalog()).filter(q => q.notionId === "acte-union");
-  assert.equal(bank.length, 22);
+  assert.equal(bank.length, 20);
   const removed = ["multiple-choice-004", "document-interpretation-006", "multiple-choice-006", "multiple-choice-007"].map(key => "question:acte-union:" + key);
   const archived = await provider.getCatalog(removed);
   for (const id of removed) {

@@ -20,7 +20,7 @@ test("limite les exigences AANB à la question posée pour le territoire et le c
 test("expose les questions de l’Acte d’Union avec leur contexte de correction Socrato", () => {
   const approved = getQuestionsForKnowledgeHeading("acte-union");
   const catalog = createCatalogLearningSessionQuestions(approved.map(({ id }) => id));
-  assert.equal(catalog.questions.length, 33);
+  assert.equal(catalog.questions.length, 31);
   assert.ok(!catalog.questions.some(q => q.id === "question:acte-union:timeline-001"));
   for (const [index, question] of catalog.questions.entries()) {
     assert.equal(question.localHint, acteUnionAccompaniment(question.id)?.hint ?? approved[index]?.instruction);
@@ -57,7 +57,7 @@ test("date la création de l’alliance politique Baldwin–La Fontaine", () => 
 test("analyse les questions du gouvernement responsable avec leur propre monographie", () => {
   const approved = getQuestionsForKnowledgeHeading("gouvernement-responsable");
   const catalog = createCatalogLearningSessionQuestions(approved.map(({ id }) => id));
-  assert.equal(catalog.questions.length, 14);
+  assert.equal(catalog.questions.length, 13);
   for (const question of catalog.questions) {
     const definition = createPedagogicalQuestionDefinition(question, "gouvernement-responsable", "Gouvernement responsable", catalog.documents);
     assert.equal(definition.evaluationContext?.referenceMonograph.id, "historical-record:gouvernement-responsable");
@@ -135,11 +135,10 @@ test("ajoute un second extrait sur l’avancement politique à la question d’a
   assert.match(acteUnionAccompaniment(question.id)!.criteria.join(" "), /Deux moyens distincts.*immigration anglaise.*vie politique/);
 });
 
-test("distingue les titres visibles des documents 3 et 4 de la question 28", () => {
-  const approved = getQuestionsForKnowledgeHeading("acte-union");
-  const question = approved.find(({ id }) => id === "question:acte-union:development-002");
-  assert.ok(question);
-  const catalog = createCatalogLearningSessionQuestions([question.id]);
+test("conserve les documents des anciennes rédactions retirées des nouvelles activités", () => {
+  const id = "question:acte-union:development-002";
+  assert.ok(!getQuestionsForKnowledgeHeading("acte-union").some(q => q.id === id));
+  const catalog = createCatalogLearningSessionQuestions([id]);
   const documents = new Map(catalog.documents.map((document) => [document.id, document.typeLabel]));
   assert.equal(documents.get("AU-T-006"), "Suspension du régime représentatif");
   assert.equal(documents.get("AU-T-009"), "Données sur les Patriotes emprisonnés");

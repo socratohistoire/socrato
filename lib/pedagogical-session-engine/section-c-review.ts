@@ -176,7 +176,13 @@ export function reviewWriting(raw: unknown, response: StudentResponse, q: Pedago
         status === "unrelated" ? "Cette idée ne répond pas à cet aspect de la consigne." :
         status === "repeated" ? "Ta raison répète ton affirmation." :
         status === "unclear" ? "Je ne suis pas certain du sens de ce passage." : "";
-      const hint = instability && role === "reason" && status === "missing"
+      // Laisser l’élève déduire l’effet du fait relevé, même si la relance proposée le dévoile.
+      const reasonHint = validRef && role === "reason" && !copy
+        && (status === "missing" || status === "partial" || status === "repeated")
+        ? writingGuides[q.id]?.axes[i].reasonHints?.[q.documentIds[number - 1]] : undefined;
+      const hint = reasonHint
+        ? writingHint(reasonHint, piste, response.priorTurn?.missingElements ?? [], true)
+        : instability && role === "reason" && status === "missing"
         ? "Pourquoi les changements fréquents de gouvernement poussent-ils les élus à envisager l’union ?"
         : writingHint(disputed ? "" : value.comment, fallback, response.priorTurn?.missingElements ?? [], !!prefix);
       const comment = [prefix, number ? "Document " + number + " —" : "", hint].filter(Boolean).join(" ");

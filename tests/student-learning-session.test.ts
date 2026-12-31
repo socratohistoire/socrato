@@ -216,7 +216,7 @@ test("la conversation grandit naturellement puis fait défiler uniquement les me
   assert.match(cssSource, /@media \(min-width:1120px\) and \(min-height:700px\)[\s\S]*\.message-list \{ min-height:0; max-height:none; flex:1; \}/);
   assert.match(cssSource, /\.message-list \{[^}]*overflow-y:auto[^}]*overflow-x:hidden/);
   assert.match(cssSource, /\.response-composer \{[^}]*flex:0 0 auto/);
-  assert.match(viewSource, /<section[^>]*className=\{`conversation[\s\S]*<div[^>]*className="message-list"[\s\S]*<form[^\n]*className=\{`response-composer/);
+  assert.match(viewSource, /<section[^>]*className=\{`conversation[\s\S]*<div[^>]*className="message-list"[\s\S]*<form[^\n]*className="response-composer"/);
   assert.match(cssSource, /\.question-card \{[^}]*padding:12px 20px/);
   assert.doesNotMatch(cssSource, /\.question-card \{[^}]*min-height/);
   assert.match(cssSource, /@media \(min-width:1120px\) and \(min-height:700px\)[\s\S]*\.conversation \{ min-height:0; height:100%; flex:1/);

@@ -5,9 +5,10 @@ import { individualQuestions, individualSelection } from "@/lib/teacher-activity
 import { domesticPolicyGuide } from "@/lib/pedagogical-reference/domestic-policy-evaluation";
 import { acteUnionAccompaniment, acteUnionRequiredDocuments } from "@/lib/pedagogical-reference/acte-union-evaluation";
 import { SECONDARY_FOUR_PERIODS } from "@/lib/pedagogical-reference/secondary-four";
-import { isRetiredUnionTimeline } from "@/lib/pedagogical-reference/question-catalog";
+import { isArchivedActivityQuestion } from "@/lib/pedagogical-reference/question-catalog";
 import { notFound, redirect } from "next/navigation";
 import { StudentLearningSessionView } from "@/app/eleve/activite/[activityId]/session-view";
+import { URBAN_DEVELOPMENT_QUESTION } from "@/lib/pedagogical-reference/milieux-urbains-development";
 import { sectionAGuide } from "@/lib/pedagogical-reference/section-a";
 import { createCatalogLearningSessionQuestions, createDemoStudentLearningSession } from "@/lib/student-learning-session/demo-provider";
 import { createLocalActivityPreview, getEligibleActivityQuestions, LocalActivityCreatorProvider, type ActivityConfiguration, type WorkType } from "@/lib/teacher-activity-creator";
@@ -19,7 +20,7 @@ export default async function StudentActivityPreviewPage({ searchParams }: { sea
   const data = createDemoStudentLearningSession("demo-activity-acte-union", notion, "teacher-assigned");
   if (!data) notFound();
   if (sectionCMethod === "schema") data.sectionCMethod = "schema";
-  const requestedIds = questionIds?.split(",").filter(id => id && !isRetiredUnionTimeline(id)) ?? [];
+  const requestedIds = questionIds?.split(",").filter(id => id && !isArchivedActivityQuestion(id)) ?? [];
   if (questionIds && !requestedIds.length) redirect(individual === "classroom" ? "/teacher/activities/new?mode=classroom" : "/teacher/activities/new");
   const isClassroom = individual === "classroom";
   if (isClassroom || individual === "1" || individual === "group") {
@@ -71,7 +72,7 @@ export default async function StudentActivityPreviewPage({ searchParams }: { sea
     : [Number.parseInt(variant ?? "0", 10) || 0];
   const previews = variants.map((previewVariant) => createLocalActivityPreview(config, catalog, previewVariant));
   // Les questions à deux indices utilisent directement les mêmes paramètres que l’activité assignée.
-  const guidedIds = previews.flatMap(({ questionId }) => questionId && sectionAGuide(questionId) ? [questionId] : []);
+  const guidedIds = previews.flatMap(({ questionId }) => questionId && (sectionAGuide(questionId) || questionId === URBAN_DEVELOPMENT_QUESTION.id) ? [questionId] : []);
   const guidedQuestions = new Map(createCatalogLearningSessionQuestions(guidedIds).questions.map(question => [question.id, question]));
   const questions = previews.map((preview, index) => ({
     id: preview.questionId ?? `teacher-preview-${variants[index] ?? index}`,

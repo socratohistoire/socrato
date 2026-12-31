@@ -12,10 +12,10 @@ function definition(id: string) {
   return createPedagogicalQuestionDefinition(q, "gouvernement-responsable", "Gouvernement responsable", session.documents);
 }
 
-test("les onze questions ouvertes transmettent un indice et un seuil adaptés à leur consigne", () => {
-  assert.equal(catalog.length, 14);
+test("les dix questions ouvertes transmettent un indice et un seuil adaptés à leur consigne", () => {
+  assert.equal(catalog.length, 13);
   const open = session.questions.filter(q => q.type !== "interactive_causal_chain" && !["interactive-timeline", "multiple-choice"].includes(q.format!));
-  assert.equal(open.length, 11);
+  assert.equal(open.length, 10);
   for (const q of open) {
     const guide = responsibleGovernmentAccompaniment(q.id);
     assert.ok(guide, q.id);

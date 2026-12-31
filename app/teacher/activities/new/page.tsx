@@ -1,4 +1,4 @@
-import { isRetiredUnionTimeline } from "@/lib/pedagogical-reference/question-catalog";
+import { isArchivedActivityQuestion } from "@/lib/pedagogical-reference/question-catalog";
 import { isGuidance } from "@/lib/teacher-activity-creator/guidance";
 import { teacherSectionCChoice } from "@/lib/server/section-c-method";
 import { HistoryWorkspace } from "@/app/teacher/history-workspace";
@@ -40,7 +40,7 @@ export default async function TeacherActivityCreatorPage({ searchParams }: { sea
     editId && /^activity-[a-z0-9-]+$/.test(editId) ? getStoredTeacherActivityForEditing(teacher.id, editId) : sourceId ? getStoredTeacherActivityForEditing(teacher.id, sourceId) : Promise.resolve(null),
   ]);
   const wrap = (content: React.ReactNode) => <HistoryWorkspace section="create" teacher={teacher} groups={storedGroups}>{content}</HistoryWorkspace>;
-  const retainedIds = editingActivity?.question_ids.filter(id => !isRetiredUnionTimeline(id)) ?? [];
+  const retainedIds = editingActivity?.question_ids.filter(id => !isArchivedActivityQuestion(id)) ?? [];
   const catalog = await new LocalActivityCreatorProvider().getCatalog(retainedIds);
   if (sourceId) {
     if (!editingActivity) notFound();

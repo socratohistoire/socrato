@@ -111,3 +111,14 @@ test("limite la nouvelle animation au passage ajouté ou remplacé", () => {
   assert.deepEqual(arpChangedTextRange("ABC", "ABC"), { start: 3, end: 3 });
   assert.deepEqual(arpChangedTextRange("AB", "AXB"), { start: 1, end: 2 });
 });
+
+test("les amorces de rédaction restent facultatives et distinguent les deux idées du texte", () => {
+  const items = [structuredClone(element), structuredClone(element)];
+  for (const item of items) item.affirmation = { quote: "", status: "missing", comment: "" };
+  const review: ARPReview = { sourceText: "", elements: items };
+  assert.ok(arpRelationMarkerSuggestion(review, 0, "affirmation")?.examples.includes("D’abord, …"));
+  assert.ok(arpRelationMarkerSuggestion(review, 1, "affirmation")?.examples.includes("Par ailleurs, …"));
+  items[1].affirmation = { quote: "Ensuite, la compagnie prolonge deux lignes.", status: "present", comment: "" };
+  assert.equal(arpRelationMarkerSuggestion(review, 1, "affirmation"), null);
+  assert.equal(review.sourceText, "");
+});

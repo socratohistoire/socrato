@@ -107,6 +107,7 @@ const links: Record<string, PrecisionCode | Target> = {
   "question:deuxieme-phase-d-industrialisation:changement-sources-energie": "18a",
   "question:deuxieme-phase-d-industrialisation:crise-1929-marche-americain": "18g",
   "question:deuxieme-phase-d-industrialisation:demande-americaine-papier-journal": "18g",
+  "question:milieux-urbains:developpement-services": { primary: "19a", parts: ["19a", "19c"] },
   "question:deuxieme-phase-d-industrialisation:developpement-consequences": { primary: "18a", parts: ["18a", "19b"] },
   "question:deuxieme-phase-d-industrialisation:essor-pates-papiers": "18a",
   "question:deuxieme-phase-d-industrialisation:facteurs-naturels-hydroelectricite": "18a",

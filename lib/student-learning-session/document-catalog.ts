@@ -33,6 +33,7 @@ import { FORESTRY_CHANGE_DOCUMENTS } from "../pedagogical-reference/forestry-cha
 import { FORESTRY_DEVELOPMENT_FACTORS_DOCUMENTS } from "../pedagogical-reference/forestry-development-factors.ts";
 import { INDUSTRIALIZATION_URBANIZATION_HOUSING_DOCUMENTS } from "../pedagogical-reference/industrialization-urbanization-housing.ts";
 import { MIGRATIONS_DEVELOPMENT_DOCUMENTS } from "../pedagogical-reference/migrations-development.ts";
+import { URBAN_DEVELOPMENT_DOCUMENTS } from "../pedagogical-reference/milieux-urbains-development.ts";
 import { SECOND_INDUSTRIALIZATION_DOCUMENTS } from "../pedagogical-reference/second-industrialization-development.ts";
 import { HYDROELECTRICITY_DOCUMENTS } from "../pedagogical-reference/second-industrialization-hydroelectricity.ts";
 import { INDUSTRIAL_LOCATION_DOCUMENTS } from "../pedagogical-reference/second-industrialization-location.ts";
@@ -182,6 +183,7 @@ export const ACTE_UNION_DOCUMENTS: LearningSessionDocument[] = ([...FIRST_WORLD_
   ...INDUSTRIALIZATION_WORKER_ORGANIZING_DOCUMENTS,
   ...INDUSTRIALIZATION_LACHINE_CANAL_DOCUMENTS,
   ...INDUSTRIALIZATION_ECONOMIC_DOCUMENTS,
+  ...URBAN_DEVELOPMENT_DOCUMENTS,
   ...SECOND_INDUSTRIALIZATION_DOCUMENTS,
   ...HYDROELECTRICITY_DOCUMENTS,
   ...INDUSTRIAL_LOCATION_DOCUMENTS,

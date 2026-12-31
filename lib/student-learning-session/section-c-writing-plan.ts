@@ -21,6 +21,10 @@ export const sectionCSchemas: Readonly<Record<string, SectionCSchema>> = {
     elements: ["Une difficulté du retour des soldats à la vie civile", "Un changement dans la place du Canada sur la scène internationale"],
     explanations: ["Explique pourquoi les soldats rencontrent cette difficulté.", "Explique pourquoi ce changement se produit."],
   },
+  "question:milieux-urbains:developpement-services": {
+    elements: ["Une transformation des infrastructures sanitaires", "Une transformation du transport en commun"],
+    explanations: ["Explique comment cette transformation améliore les conditions de vie des Montréalais.", "Explique comment cette transformation améliore les conditions de vie des Montréalais."],
+  },
   "question:deuxieme-phase-d-industrialisation:developpement-consequences": {
     elements: ["Une conséquence sur la production industrielle", "Une conséquence sur le développement des villes"],
     explanations: ["Explique pourquoi cela se produit.", "Explique pourquoi cela se produit."],
@@ -37,10 +41,6 @@ export const sectionCSchemas: Readonly<Record<string, SectionCSchema>> = {
     elements: ["Une difficulté vécue en Irlande", "Un type d’emploi offert en Nouvelle-Angleterre"],
     explanations: ["Explique comment cette difficulté pousse des familles à quitter l’Irlande.", "Explique pourquoi cet emploi attire des familles canadiennes-françaises."],
   },
-  "question:acte-union:development-002": {
-    elements: ["Une cause politique", "Une conséquence des soulèvements"],
-    explanations: ["Explique comment cette cause contribue aux soulèvements.", "Explique comment les soulèvements entraînent cette conséquence."],
-  },
   "question:acte-union:development-003": {
     elements: ["Un changement politique", "Une continuité politique"],
     explanations: ["Explique la différence entre la situation avant et après l’Union.", "Explique ce qui demeure semblable avant et après l’Union."],
@@ -53,6 +53,13 @@ export const sectionCSchemas: Readonly<Record<string, SectionCSchema>> = {
     elements: ["Le raisonnement de lord Durham", "Une objection de Louis-Hippolyte La Fontaine"],
     explanations: ["Explique comment l’Union devait favoriser l’assimilation selon Durham.", "Explique pourquoi La Fontaine s’oppose à l’Union proposée."],
   },
+};
+
+const archivedSchemas: Readonly<Record<string, SectionCSchema>> = {
+  "question:acte-union:development-002": {
+    elements: ["Une cause politique", "Une conséquence des soulèvements"],
+    explanations: ["Explique comment cette cause contribue aux soulèvements.", "Explique comment les soulèvements entraînent cette conséquence."],
+  },
   "question:gouvernement-responsable:development-001": {
     elements: ["L’obtention du gouvernement responsable", "Les crises politiques et la formation de la Grande Coalition"],
     explanations: ["Explique comment l’alliance La Fontaine–Baldwin contribue à ce changement après l’Union.", "Explique comment les crises politiques mènent à la Grande Coalition."],
@@ -60,7 +67,7 @@ export const sectionCSchemas: Readonly<Record<string, SectionCSchema>> = {
 };
 
 export function sectionCSchema(questionId: string): SectionCSchema {
-  return sectionCSchemas[questionId] ?? {
+  return sectionCSchemas[questionId] ?? archivedSchemas[questionId] ?? {
     elements: sectionCPlanColumns(questionId),
     explanations: ["Explique le premier élément à l’aide de faits.", "Explique le deuxième élément à l’aide de faits."],
   };
@@ -68,7 +75,7 @@ export function sectionCSchema(questionId: string): SectionCSchema {
 
 export function sectionCOpeningMessage(format: string | undefined, original: string, method?: SectionCMethod) {
   if (method === "schema" && format === "development-150" && original === SOCRATO_INITIAL_RESPONSE_PROMPT) {
-    return "Consulte le dossier documentaire. Tu peux préparer tes idées dans le schéma avant de rédiger ton texte. Seul ton texte sera évalué.";
+    return "Consulte le dossier documentaire. Tu peux organiser tes idées dans ton plan avant de rédiger ton texte. Seul ton texte sera évalué.";
   }
   return format === "development-150" && original === SOCRATO_INITIAL_RESPONSE_PROMPT ? SECTION_C_PLANNING_GREETING : original;
 }
@@ -81,6 +88,7 @@ export function sectionCPlanColumns(questionId: string): readonly [string, strin
     "question:acte-union:development-003": ["Un changement politique", "Une continuité politique"],
     "question:acte-union:development-004": ["Une raison politique", "Une raison économique"],
     "question:acte-union:development-005": ["L’objectif de Durham", "L’opposition de La Fontaine"],
+    "question:milieux-urbains:developpement-services": ["Les infrastructures sanitaires", "Le transport en commun"],
     "question:deuxieme-phase-d-industrialisation:developpement-consequences": ["La production industrielle", "Le développement des villes"],
     "question:premiere-guerre-mondiale:developpement-consequences": ["Le retour à la vie civile", "La place du Canada dans le monde"],
     "question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development": ["Une cause politique", "Une cause économique"],

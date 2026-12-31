@@ -28,8 +28,22 @@ test("restaure les notes séparément et ignore les champs étrangers ou invalid
   for (const raw of ["{", "[]", "null", "42"]) assert.deepEqual(parseSectionCPlan(raw), parseSectionCPlan(null));
 });
 
-import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/question-catalog.ts";
+import { PEDAGOGICAL_QUESTION_CATALOG, isArchivedActivityQuestion } from "../lib/pedagogical-reference/question-catalog.ts";
+import { createCatalogLearningSessionQuestions } from "../lib/student-learning-session/demo-provider.ts";
 import { sectionCSchema, sectionCSchemas } from "../lib/student-learning-session/section-c-writing-plan.ts";
+
+test("les deux rédactions retirées restent lisibles uniquement dans les anciennes assignations", () => {
+  const ids = ["question:gouvernement-responsable:development-001", "question:acte-union:development-002"];
+  assert.ok(ids.every(isArchivedActivityQuestion));
+  for (const id of ids) {
+    assert.equal(Object.hasOwn(sectionCSchemas, id), false);
+    assert.equal(PEDAGOGICAL_QUESTION_CATALOG.some(q => q.id === id), false);
+    assert.doesNotMatch(sectionCSchema(id).explanations.join(" "), /premier élément/);
+  }
+  const previous = createCatalogLearningSessionQuestions(ids, true);
+  assert.deepEqual(previous.questions.map(q => q.id), ids);
+  assert.ok(previous.questions.every(q => q.documentRelations.length > 0));
+});
 
 test("chaque rédaction de la section C a deux éléments et deux consignes spécifiques, sans question ni réponse préremplie", () => {
   const ids = PEDAGOGICAL_QUESTION_CATALOG.filter(q => q.format === "development-150").map(q => q.id);
@@ -42,7 +56,8 @@ test("chaque rédaction de la section C a deux éléments et deux consignes spé
     for (const instruction of explanations) assert.match(instruction, /^Explique /);
   }
   const message = sectionCOpeningMessage("development-150", SOCRATO_INITIAL_RESPONSE_PROMPT, "schema");
-  assert.match(message, /schéma/);
+  assert.match(message, /ton plan/);
+  assert.doesNotMatch(message, /schéma/i);
   assert.doesNotMatch(message, /ARP/);
   assert.equal(sectionCOpeningMessage("short-answer", SOCRATO_INITIAL_RESPONSE_PROMPT, "schema"), SOCRATO_INITIAL_RESPONSE_PROMPT);
 });

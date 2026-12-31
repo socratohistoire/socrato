@@ -32,14 +32,13 @@ const WORK_TYPES: { id: WorkType; label: string }[] = [
 ];
 
 const SECTION_C_QUESTION_TITLES: Record<string, string> = {
+  "question:milieux-urbains:developpement-services": "Les services urbains à Montréal de 1900 à 1931",
   "question:deuxieme-phase-d-industrialisation:developpement-consequences": "Les conséquences de la deuxième phase d’industrialisation",
   "question:premiere-guerre-mondiale:developpement-consequences": "Les conséquences de la Première Guerre mondiale",
   "question:acte-union:development-001": "Des Rébellions au gouvernement responsable",
-  "question:acte-union:development-002": "Les causes et les conséquences des Rébellions",
   "question:acte-union:development-003": "Le rapport Durham et l’Acte d’Union",
   "question:acte-union:development-004": "Les dettes et la représentation politique",
   "question:acte-union:development-005": "Les objectifs de Durham et l’opposition à l’Acte d’Union",
-  "question:gouvernement-responsable:development-001": "Du gouvernement responsable à la Grande Coalition",
   "question:acte-de-l-amerique-du-nord-britannique:causes-politiques-economiques-development": "Les causes de la fédération canadienne",
   "question:premiere-phase-d-industrialisation:developpement-economie": "L’industrialisation : la production et l’emploi",
   "question:migrations:developpement-causes-migrations": "Les causes des migrations",

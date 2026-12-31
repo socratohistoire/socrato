@@ -118,7 +118,7 @@ function successCriteria(question: LearningSessionQuestion) {
   ];
   if (question.requiredDocumentIds?.length) criteria.push("Justifie avec le contenu des documents requis; une reformulation fidèle compte autant qu’une citation et leur titre n’a pas à être nommé.");
   if (question.format === "development-150") criteria.push("Développe une justification cohérente; la cible de longueur demeure indicative.");
-  return criteria;
+  return [...criteria, ...(writingGuides[question.id]?.criteria ?? [])];
 }
 
 function referenceMonograph(notionId: string, questionId: string) {

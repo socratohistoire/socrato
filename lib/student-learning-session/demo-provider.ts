@@ -6,6 +6,7 @@ import { firstWorldWarAccompaniment, firstWorldWarRequiredDocuments } from "../p
 import { britishEmpireAccompaniment, britishEmpireRequiredDocuments } from "../pedagogical-reference/british-empire-evaluation.ts";
 import { agricultureAccompaniment, agricultureRequiredDocuments } from "../pedagogical-reference/agriculture-evaluation.ts";
 import { forestryAccompaniment, forestryRequiredDocuments } from "../pedagogical-reference/forestry-evaluation.ts";
+import { URBAN_DEVELOPMENT_QUESTION } from "../pedagogical-reference/milieux-urbains-development.ts";
 import { industrializationAccompaniment, industrializationRequiredDocuments } from "../pedagogical-reference/industrialization-evaluation.ts";
 import { socioculturalAccompaniment } from "../pedagogical-reference/sociocultural-evaluation.ts";
 import { churchPresenceAccompaniment } from "../pedagogical-reference/church-presence-evaluation.ts";
@@ -24,7 +25,7 @@ import type { StudentLearningSessionProvider } from "./provider.ts";
 import { isLocalStudentDemoEnabled } from "../student-access/local-runtime.ts";
 import type { LearningSessionQuestion, StudentLearningSessionData } from "./types.ts";
 import { ACTE_UNION_CAUSAL_PILOT_DOCUMENTS, ACTE_UNION_DOCUMENTS } from "./document-catalog.ts";
-import { ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, ACTE_UNION_CAUSAL_PILOT_QUESTION, ACTE_UNION_POLITICAL_INSTITUTIONS_ASSOCIATION_QUESTION, ACTE_UNION_TIMELINE_CAUSAL_DEVELOPMENT_QUESTION, ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION, FEDERAL_PROVINCIAL_RELATIONS_COMPETENCIES_ASSOCIATION_QUESTION, PEDAGOGICAL_QUESTION_CATALOG, RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION, RESPONSIBLE_GOVERNMENT_TIMELINE_SHORT_ANSWER_QUESTION } from "../pedagogical-reference/question-catalog.ts";
+import { ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION, ACTE_UNION_CAUSAL_PILOT_QUESTION, ACTE_UNION_POLITICAL_INSTITUTIONS_ASSOCIATION_QUESTION, ARCHIVED_ACTIVITY_QUESTIONS, FEDERAL_PROVINCIAL_RELATIONS_COMPETENCIES_ASSOCIATION_QUESTION, PEDAGOGICAL_QUESTION_CATALOG, RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION, RESPONSIBLE_GOVERNMENT_TIMELINE_SHORT_ANSWER_QUESTION } from "../pedagogical-reference/question-catalog.ts";
 import { INTELLECTUAL_OPERATIONS } from "../pedagogical-reference/intellectual-operations.ts";
 import type { ApprovedQuestion } from "../pedagogical-reference/types.ts";
 import { CAUSES_CONSEQUENCES_LEARNING_QUESTION, CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID, INTELLECTUAL_OPERATION_LEARNING_DOCUMENTS } from "../teacher-activity-creator/intellectual-operation-learning.ts";
@@ -82,9 +83,8 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
     const question: ApprovedQuestion | undefined = id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID
       ? CAUSES_CONSEQUENCES_LEARNING_QUESTION
       : id === ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION.id ? ACTE_UNION_1840_1841_SHORT_ANSWER_QUESTION
-      : id === ACTE_UNION_TIMELINE_CAUSAL_DEVELOPMENT_QUESTION.id ? ACTE_UNION_TIMELINE_CAUSAL_DEVELOPMENT_QUESTION
-      : id === ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION.id ? ACTE_UNION_TIMELINE_PROTOTYPE_QUESTION
-      : PEDAGOGICAL_QUESTION_CATALOG.find((candidate) => candidate.id === id);
+      : PEDAGOGICAL_QUESTION_CATALOG.find((candidate) => candidate.id === id)
+        ?? ARCHIVED_ACTIVITY_QUESTIONS.find((candidate) => candidate.id === id);
     return question ? [question] : [];
   });
   const questions: LearningSessionQuestion[] = approvedQuestions.map((question, index) => {
@@ -115,7 +115,7 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
       intellectualOperations: [{ id: question.operationId, label: operation?.officialLabel ?? question.operationId }],
       historicalKnowledgeIds,
       documentRelations: documents.map(({ id: documentId }, documentIndex) => ({ documentId, displayOrder: documentIndex + 1 })),
-      requiredDocumentIds: [...(domesticPolicy?.requiredDocumentIds ?? acteUnionRequiredDocuments(question.id) ?? firstWorldWarRequiredDocuments(question.id) ?? britishEmpireRequiredDocuments(question.id) ?? agricultureRequiredDocuments(question.id) ?? forestryRequiredDocuments(question.id) ?? industrializationRequiredDocuments(question.id) ?? womenRoleRequiredDocuments(question.id) ?? migrationsRequiredDocuments(question.id) ?? nationalPolicyRequiredDocuments(question.id) ?? federalProvincialRequiredDocuments(question.id) ?? documents.map(({ id: documentId }) => documentId))],
+      requiredDocumentIds: question.id === URBAN_DEVELOPMENT_QUESTION.id ? [] : [...(domesticPolicy?.requiredDocumentIds ?? acteUnionRequiredDocuments(question.id) ?? firstWorldWarRequiredDocuments(question.id) ?? britishEmpireRequiredDocuments(question.id) ?? agricultureRequiredDocuments(question.id) ?? forestryRequiredDocuments(question.id) ?? industrializationRequiredDocuments(question.id) ?? womenRoleRequiredDocuments(question.id) ?? migrationsRequiredDocuments(question.id) ?? nationalPolicyRequiredDocuments(question.id) ?? federalProvincialRequiredDocuments(question.id) ?? documents.map(({ id: documentId }) => documentId))],
       localHint: domesticPolicy?.hints[1] ?? firstWorldWarAccompaniment(question.id)?.hint ?? britishEmpireAccompaniment(question.id)?.hint ?? agricultureAccompaniment(question.id)?.hint ?? forestryAccompaniment(question.id)?.hint ?? industrializationAccompaniment(question.id)?.hint ?? socioculturalAccompaniment(question.id)?.hint ?? churchPresenceAccompaniment(question.id)?.hint ?? womenRoleAccompaniment(question.id)?.hint ?? migrationsAccompaniment(question.id)?.hint ?? nationalPolicyAccompaniment(question.id)?.hint ?? federalProvincialAccompaniment(question.id)?.hint ?? aanbAccompaniment(question.id)?.hint ?? indianAffairsAccompaniment(question.id)?.hint ?? colonialEconomyAccompaniment(question.id)?.hint ?? responsibleGovernmentAccompaniment(question.id)?.hint ?? acteUnionAccompaniment(question.id)?.hint ?? (question.developmentContext ? question.initialGuidance ?? question.instruction : question.instruction),
       initialMessages: [{ id: `published-test-welcome-${index}`, author: "socrato", content: SOCRATO_INITIAL_RESPONSE_PROMPT }],
       maxAttempts: question.id === CAUSES_CONSEQUENCES_LEARNING_QUESTION_ID ? null : undefined,

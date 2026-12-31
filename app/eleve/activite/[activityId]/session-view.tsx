@@ -34,10 +34,11 @@ import { matchesCausalChainAnswer } from "@/lib/student-learning-session/causal-
 import { OperationHelp } from "@/app/components/operation-help";
 import { QuestionTextHighlighter } from "@/app/components/question-text-highlighter";
 import { ZoomableDocumentImage } from "@/app/components/zoomable-document-image";
-import { ClassroomDocuments, DocumentCard } from "@/app/components/document-card";
+import { ClassroomDocuments, DocumentCard, DocumentExpandIcon } from "@/app/components/document-card";
 import { DocumentDossier } from "@/app/components/document-dossier";
 import dossierStyles from "@/app/components/document-dossier.module.css";
-import { SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
+import { SectionCEditor } from "@/app/components/section-c-editor";
+import { MarkerBulb, SectionCWritingPlan } from "@/app/components/section-c-writing-plan";
 import { sectionCOpeningMessage } from "@/lib/student-learning-session/section-c-writing-plan";
 import { HistoricalComparisonChart } from "@/app/components/historical-comparison-chart";
 import { sectionARubric, changeWithTimeReference, type RubricColumn } from "@/lib/student-learning-session/section-a-rubrics";
@@ -200,7 +201,7 @@ function ARPTextReview({ review, plan, editable, busy, pausedParts, onStartWriti
     }
   };
   const score = !plan && review.score && <SectionCRubric labels={review.elements.map(e => e.label)} score={review.score} initial={review.initial} previous={review.previous} />;
-  return <section ref={feedbackRef} className="arp-text-review arp-correction-review" aria-label={plan ? "Accompagnement du schéma" : "Accompagnement ARP"}>
+  return <section ref={feedbackRef} className="arp-text-review arp-correction-review" aria-label={plan ? "Accompagnement du plan" : "Accompagnement ARP"}>
     {plan && review.score && <SchemaTotal score={review.score} initial={review.initial} />}
     {projection && score ? <details className="hp-rubric"><summary>Grille d’évaluation · 8 points</summary>{score}</details> : score}
     {phase === "review" && !allComplete && <div className="arp-wide-feedback arp-wide-feedback--review" role="status"><strong>Socrato</strong><p>{!plan && review.score?.total === 8 ? "Tes faits expliquent bien tes deux idées. Pour terminer l’exercice, précise les éléments ARP signalés." : "Reprends les cases marquées d’un point d’exclamation. Tu peux les corriger une à la fois."}</p></div>}
@@ -217,7 +218,7 @@ function ARPTextReview({ review, plan, editable, busy, pausedParts, onStartWriti
           const linkIssue = element.coherence.status !== "sound" && role === "reason" && ARP_ROLES.every((key) => element[key].status === "present");
           const needsWork = part.status !== "present" || linkIssue;
           const isEditing = editable && editing?.index === index && editing.role === role;
-          const markerSuggestion = plan ? null : arpRelationMarkerSuggestion(review, index, role);
+          const markerSuggestion = needsWork ? arpRelationMarkerSuggestion(review, index, role) : null;
           const criterion = plan ? (role === "affirmation" ? "indication" : "appui") : undefined;
           const label = plan ? (criterion === "indication" ? "Idée" : "Appui par des faits") : ARP_LABELS[role];
           const excerpt = plan && role !== "affirmation" ? schemaAppuiText(review, index) : arpPartDisplayText(review, index, role);
@@ -230,7 +231,7 @@ function ARPTextReview({ review, plan, editable, busy, pausedParts, onStartWriti
                   previous={review.previous?.axes[index]} uncertain={review.score.aVerifier} />
               )}
             </div>
-            {editable && needsWork ? <button type="button" className="arp-edit-button" disabled={busy} aria-expanded={isEditing} aria-controls={`arp-edit-${index}-${role}`} onClick={() => { if (isEditing) document.getElementById(`arp-edit-${index}-${role}`)?.focus(); else openEditor(index, role); }}>{part.status === "missing" ? "Ajouter ma réponse" : "Modifier ma réponse"}</button> : null}
+            {editable && needsWork ? <button type="button" className="arp-edit-button" disabled={busy} aria-expanded={isEditing} aria-controls={`arp-edit-${index}-${role}`} onClick={() => { if (isEditing) document.getElementById(`arp-edit-${index}-${role}`)?.focus(); else openEditor(index, role); }}>Modifier ma réponse</button> : null}
             {isEditing ? <form className="arp-card-editor" onSubmit={sendRevision}>
               <label htmlFor={`arp-edit-${index}-${role}`}>{plan && criterion === "appui" && part.status !== "missing"
                 ? "Corrige seulement le passage indiqué dans ton appui."
@@ -242,8 +243,14 @@ function ARPTextReview({ review, plan, editable, busy, pausedParts, onStartWriti
               {error ? <p role="alert">{error}</p> : null}
               <div className="arp-editor-actions"><button type="submit" disabled={busy || !draft.trim()}>{busy ? "Vérification…" : "Envoyer cet élément"}</button><button type="button" disabled={busy} onClick={() => { setEditing(null); onDraft(review.sourceText); }}>Annuler</button></div>
             </form> : excerpt ? <blockquote className="arp-card-answer"><span>Ta réponse</span>{excerpt}</blockquote> : <p className="arp-card-answer arp-card-answer--empty">{part.status === "present" ? "Élément validé dans ta réponse précédente." : "Aucun élément ajouté pour le moment."}</p>}
-            {needsWork ? <div className="arp-card-guidance"><p>{linkIssue ? element.coherence.comment : part.comment}</p></div> : null}
-            {markerSuggestion ? <aside className="arp-marker-suggestion" aria-label={`Marqueurs de relation pour ${role === "reason" ? "la raison" : "la preuve"}`}><strong>{markerSuggestion.label}</strong><span>Marqueurs possibles — facultatif</span><ul>{markerSuggestion.examples.map((example) => <li key={example}>{example}</li>)}</ul></aside> : null}
+            {needsWork && <aside className="arp-card-guidance" aria-label="Indice de Socrato">
+              <strong><MarkerBulb /> Indice de Socrato</strong>
+              <p>{linkIssue ? element.coherence.comment : part.comment}</p>
+              {markerSuggestion && <div className="arp-marker-suggestion">
+                <span>{markerSuggestion.label} <small>· facultatif</small></span>
+                <ul aria-label="Marqueurs de relation">{markerSuggestion.examples.map(example => <li key={example}>{example}</li>)}</ul>
+              </div>}
+            </aside>}
           </li>;
         })}</ul>
       </div>)}
@@ -453,143 +460,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   const pendingSubmissionRef = useRef<{ id: string; questionId: string; questionIndex: number; content: string } | null>(null);
   const restoreResponseFocusRef = useRef(false);
   const conversationRef = useRef<HTMLElement>(null);
-  const composerSlotRef = useRef<HTMLDivElement>(null);
-  const composerFormRef = useRef<HTMLFormElement>(null);
-  const [followingComposerBounds, setFollowingComposerBounds] = useState<{ left: number; width: number; height: number; bottom: number } | null>(null);
-  const developmentComposerFollowing = !classroomMode && isDevelopment && !conversationEnlarged && Boolean(response.trim()) && !submitting && engineState.status !== "completed";
-  useEffect(() => {
-    if (!developmentComposerFollowing) {
-      setFollowingComposerBounds(null);
-      return;
-    }
-    const slot = composerSlotRef.current;
-    const form = composerFormRef.current;
-    if (!slot || !form) return;
-    let frame = 0;
-    let followingStarted = false;
-    let previousScrollY = window.scrollY;
-    let downwardIntentAt = Number.NEGATIVE_INFINITY;
-    let touchY = 0;
-    const isEditingTarget = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("textarea,input,[contenteditable=true]"));
-    const canScrollInside = (target: EventTarget | null, direction: 1 | -1 = 1) => {
-      let element = target instanceof Element ? target : null;
-      while (element && element !== document.body && element !== document.documentElement) {
-        if (element instanceof HTMLElement) {
-          const style = getComputedStyle(element);
-          const scrollable = /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
-          const hasRoom = direction > 0 ? element.scrollTop + element.clientHeight < element.scrollHeight - 1 : element.scrollTop > 1;
-          if (scrollable && (hasRoom || /contain|none/.test(style.overscrollBehaviorY))) return true;
-        }
-        element = element.parentElement;
-      }
-      return false;
-    };
-    const noteWheelIntent = (event: WheelEvent) => {
-      if (event.deltaY <= 0 || canScrollInside(event.target)) {
-        downwardIntentAt = Number.NEGATIVE_INFINITY;
-        if (event.deltaY < 0 && !canScrollInside(event.target, -1)) reconnectIfHomeVisible();
-        return;
-      }
-      downwardIntentAt = performance.now();
-      startFollowing();
-    };
-    const noteScrollbarIntent = (event: PointerEvent) => {
-      if (event.button === 0 && event.clientX >= document.documentElement.clientWidth && !isEditingTarget(event.target)) downwardIntentAt = performance.now();
-    };
-    const noteTouchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
-    const noteTouchIntent = (event: TouchEvent) => {
-      const nextY = event.touches[0]?.clientY ?? touchY;
-      if (Math.abs(nextY - touchY) > 2) {
-        downwardIntentAt = nextY < touchY && !canScrollInside(event.target) ? performance.now() : Number.NEGATIVE_INFINITY;
-        if (downwardIntentAt !== Number.NEGATIVE_INFINITY) startFollowing();
-        else if (nextY > touchY && !canScrollInside(event.target, -1)) reconnectIfHomeVisible();
-      }
-      touchY = nextY;
-    };
-    const noteKeyboardIntent = (event: KeyboardEvent) => {
-      if (!isEditingTarget(event.target) && (["ArrowUp", "PageUp", "Home"].includes(event.key) || (event.key === " " && event.shiftKey))) {
-        downwardIntentAt = Number.NEGATIVE_INFINITY;
-        if (!canScrollInside(event.target, -1)) reconnectIfHomeVisible();
-      }
-      if (["ArrowDown", "PageDown", "End", " "].includes(event.key) && !event.shiftKey && !isEditingTarget(event.target) && !canScrollInside(event.target)) {
-        if (event.key === " " && event.target instanceof Element && event.target.closest("button,a,[role=button]")) return;
-        downwardIntentAt = performance.now();
-        startFollowing();
-      }
-    };
-    const measure = () => {
-      if (!followingStarted) return;
-      const bounds = slot.getBoundingClientRect();
-      const viewport = window.visualViewport;
-      const next = {
-        left: bounds.left,
-        width: bounds.width,
-        height: form.getBoundingClientRect().height,
-        bottom: 12 + Math.max(0, window.innerHeight - (viewport ? viewport.height + viewport.offsetTop : window.innerHeight)),
-      };
-      setFollowingComposerBounds((current) => current && Object.keys(next).every((key) => current[key as keyof typeof next] === next[key as keyof typeof next]) ? current : next);
-    };
-    const scheduleMeasure = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        measure();
-      });
-    };
-    const startFollowing = () => {
-      if (followingStarted) return;
-      followingStarted = true;
-      // Mesure immédiate au premier geste vers le bas, sans attendre la fin du défilement.
-      measure();
-    };
-    const reconnectIfHomeVisible = () => {
-      const pageTop = Math.max(0, document.querySelector(".teacher-preview-navigation")?.getBoundingClientRect().bottom ?? 0);
-      if (!followingStarted || slot.getBoundingClientRect().top < pageTop + 12) return;
-      followingStarted = false;
-      downwardIntentAt = Number.NEGATIVE_INFINITY;
-      window.cancelAnimationFrame(frame);
-      frame = 0;
-      setFollowingComposerBounds(null);
-    };
-    const handlePageScroll = () => {
-      const nextY = window.scrollY;
-      const now = performance.now();
-      // En remontant, le champ reprend sa place dès que son emplacement revient à l’écran.
-      if (nextY < previousScrollY - 1) {
-        downwardIntentAt = Number.NEGATIVE_INFINITY;
-        reconnectIfHomeVisible();
-      }
-      // Un déplacement automatique dû à la saisie ne déclenche jamais le suivi.
-      if (nextY > previousScrollY && now - downwardIntentAt < 1000) startFollowing();
-      previousScrollY = nextY;
-      if (followingStarted) scheduleMeasure();
-    };
-    const observer = new ResizeObserver(scheduleMeasure);
-    observer.observe(slot);
-    observer.observe(form);
-    window.addEventListener("resize", scheduleMeasure);
-    window.addEventListener("scroll", handlePageScroll, { passive: true });
-    window.addEventListener("wheel", noteWheelIntent, { passive: true });
-    window.addEventListener("pointerdown", noteScrollbarIntent, { passive: true });
-    window.addEventListener("touchstart", noteTouchStart, { passive: true });
-    window.addEventListener("touchmove", noteTouchIntent, { passive: true });
-    window.addEventListener("keydown", noteKeyboardIntent);
-    window.visualViewport?.addEventListener("resize", scheduleMeasure);
-    window.visualViewport?.addEventListener("scroll", scheduleMeasure);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("resize", scheduleMeasure);
-      window.removeEventListener("scroll", handlePageScroll);
-      window.removeEventListener("wheel", noteWheelIntent);
-      window.removeEventListener("pointerdown", noteScrollbarIntent);
-      window.removeEventListener("touchstart", noteTouchStart);
-      window.removeEventListener("touchmove", noteTouchIntent);
-      window.removeEventListener("keydown", noteKeyboardIntent);
-      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
-      window.visualViewport?.removeEventListener("scroll", scheduleMeasure);
-    };
-  }, [developmentComposerFollowing]);
+  const writingWorkspace = isDevelopment && !classroomMode;
   useEffect(() => {
     if (!isDevelopment || !submitting) return;
     const frame = window.requestAnimationFrame(() => conversationRef.current?.scrollIntoView({ behavior: "auto", block: "start" }));
@@ -1038,6 +909,27 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   const responseUnavailable = backup.blocked || !!pendingNextState || submitting || engineState.status === "completed" || (activeAttemptLimit !== null && activeQuestionState.attemptNumber >= activeAttemptLimit);
   const sendUnavailable = !response.trim() || responseUnavailable;
   const latestARPReviewIndex = messages.findLastIndex((message) => Boolean(message.arpReview));
+  const drafting = writingWorkspace && latestARPReviewIndex < 0 && engineState.status !== "completed" && !pendingNextState;
+  const taskContext = question.developmentContext ? <p className={writingWorkspace ? "section-c-context" : undefined}><QuestionTextHighlighter text={question.developmentContext} storageKey={`${questionHighlightKey}:context`} /></p> : null;
+  const [taskIntro, ...taskSteps] = isDevelopment ? question.instruction.split("\n") : [];
+  const taskNote = isDevelopment && <p><QuestionTextHighlighter text={taskIntro} storageKey={`${questionHighlightKey}:instruction`} /></p>;
+  const taskItems = taskSteps.map((instruction, index) => instruction.trim() &&
+    <li key={`${index}:${instruction}`}><QuestionTextHighlighter text={instruction} storageKey={`${questionHighlightKey}:instruction:${index}`} /></li>);
+  // Keep an introduction such as “Tu dois …” together with its list.
+  const noteFirst = /:\s*$/.test(taskIntro);
+  const taskInstructions = writingWorkspace ? <div className="section-c-instructions">
+    {noteFirst && taskNote}
+    {taskSteps.length > 0 && <ol>{taskItems}</ol>}
+    {!noteFirst && taskNote}
+  </div> : isDevelopment && <>
+    {taskNote}
+    {taskSteps.length > 0 && <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>{taskItems}</ul>}
+  </>;
+  const taskReminder = writingWorkspace && <SectionCTaskReminder>
+    {taskContext}
+    <h3><QuestionTextHighlighter text={question.prompt} storageKey={`${questionHighlightKey}:prompt`} /></h3>
+    {taskInstructions}
+  </SectionCTaskReminder>;
   const usesEmbeddedCauseDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.causeDocuments?.length);
   const usesEmbeddedAssociationDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.items.some(({ documentId }) => documentId));
   const fitAllDocuments = questionDocuments.length > 0 && !isDevelopment && !isInteractive;
@@ -1297,7 +1189,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
       </header>
       {persistenceMessage && !analysisUnavailable ? <div className="session-data-error" role="alert"><p>{persistenceMessage}</p></div> : null}
 
-      <div style={developmentComposerFollowing && followingComposerBounds ? { paddingBottom: followingComposerBounds.height + 36 } : undefined} className={`session-layout${isInteractive ? " session-layout--timeline" : ""}${fitAllDocuments ? " session-layout--fit-documents" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
+      <div data-writing-workspace={writingWorkspace || undefined} className={`session-layout${isInteractive ? " session-layout--timeline" : ""}${fitAllDocuments ? " session-layout--fit-documents" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
         {isInteractiveCausalChain && question.causalChainInteraction ? (
           <InteractiveCausalChainQuestion key={question.id} {...interactiveProps} />
         ) : isInteractiveTimeline && question.timelineInteraction ? (
@@ -1323,16 +1215,13 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
                   {conversationEnlarged ? "Réduire" : "Agrandir"}
                 </button>}
               </div>
-              {question.developmentContext ? <p><QuestionTextHighlighter text={question.developmentContext} storageKey={`${questionHighlightKey}:context`} /></p> : null}
+              {taskContext}
               <div className="question-card-heading-row">
                 <h3 id="question-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${questionHighlightKey}:prompt`} /></h3>
               </div>
               {isDevelopment ? (
                 <div style={{ marginTop: 8 }}>
-                  <p><QuestionTextHighlighter text={question.instruction.split("\n")[0]} storageKey={`${questionHighlightKey}:instruction`} /></p>
-                  <ul style={{ listStyle: "disc", paddingInlineStart: 20, marginBlockStart: 6 }}>
-                    {question.instruction.split("\n").slice(1).map((instruction, index) => <li key={`${index}:${instruction}`}><QuestionTextHighlighter text={instruction} storageKey={`${questionHighlightKey}:instruction:${index}`} /></li>)}
-                  </ul>
+                  {taskInstructions}
                   {!schemaPlan && latestARPReviewIndex < 0 && <SectionCRubric labels={sectionCPlanColumns(question.id)} />}
                 </div>
               ) : question.primaryOperationId === "causal_connections" && question.instruction.includes("\n") ? (
@@ -1363,13 +1252,25 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
               {currentHint ? <p className="local-hint" role="status">{currentHint}</p> : null}
             </div>
 
+            {writingWorkspace && questionDocuments.length > 0 && (
+              <a className="section-c-dossier" href="#documents-title">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+                  <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14" />
+                </svg>
+                <strong>Dossier documentaire</strong>
+                <span>{questionDocuments.length} document{questionDocuments.length > 1 ? "s" : ""} ↓</span>
+              </a>
+            )}
             {isMultipleChoice ? (question.answerOptions?.some(option => option.imageUrl) ? (choiceFeedback ? renderMultipleChoiceResponse() : null) : questionDocuments.length === 0 ? renderMultipleChoiceResponse(true) : choiceFeedback ? renderMultipleChoiceResponse() : null) : (
             <div className={`conversation-frame${isDevelopment ? " development-conversation-frame" : ""}`}>
 
             <section id="question-conversation" ref={conversationRef} className={`conversation${developmentConversationExpanded ? " conversation--expanded" : ""}`} aria-label="Conversation avec Socrato">
-            {isDevelopment && questionDocuments.length > 0 ? <div className="documentary-dossier-toolbar"><a className="documentary-dossier-link" href="#documents-title"><span aria-hidden="true">▤</span><span><strong>Dossier documentaire</strong><small>{questionDocuments.length} documents sous la conversation</small></span><span>Voir les documents ↓</span></a></div> : null}
+            {isDevelopment && !writingWorkspace && questionDocuments.length > 0 ? <div className="documentary-dossier-toolbar"><a className="documentary-dossier-link" href="#documents-title"><span aria-hidden="true">▤</span><span><strong>Dossier documentaire</strong><small>{questionDocuments.length} documents sous la conversation</small></span><span>Voir les documents ↓</span></a></div> : null}
             <div ref={messagesRegionRef} className="message-list" aria-live="polite" aria-relevant="additions">
-              {messages.map((message, index) => isDevelopment && message.author === "student" && message.arpAnnotation ? null : (
+              {messages.map((message, index) => (
+                (isDevelopment && message.author === "student" && message.arpAnnotation) ||
+                (writingWorkspace && index === 0 && message.author === "socrato" && message.content === SOCRATO_INITIAL_RESPONSE_PROMPT && !message.arpReview)
+              ) ? null : (
                 <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${message.id.startsWith("socrato-analysis-unavailable-") ? " message--analysis-error" : ""}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
                   {isConscriptionQuestion && engineState.currentQuestionIndex === 0 && index === 0 &&
                     message.author === "socrato" && message.content === SOCRATO_INITIAL_RESPONSE_PROMPT && (
@@ -1393,7 +1294,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
                     return { success, allSucceeded, feedback: success ? successMessages[role] : (linkIssue ? element.coherence.comment : part.comment) };
                   }} /> : null}
                   {!message.arpReview && !message.arpAnnotation ? <ConversationMessageContent content={index === 0 ? sectionCOpeningMessage(question.format, message.content, data.sectionCMethod) : message.content} revision={message.revision} /> : null}
-                  {!projection && isDevelopment && (!schemaPlan || latestARPReviewIndex < 0) && index === 0 && message.author === "socrato" ? <SectionCWritingPlan method={data.sectionCMethod} key={question.id} questionId={question.id} storageKey={planKey} backup={planBackup} /> : null}
+                  {!projection && !writingWorkspace && isDevelopment && (!schemaPlan || latestARPReviewIndex < 0) && index === 0 && message.author === "socrato" ? <SectionCWritingPlan method={data.sectionCMethod} key={question.id} questionId={question.id} storageKey={planKey} backup={planBackup} /> : null}
                   {message.author === "socrato" && index === messages.length - 1 && pendingNextState ? <button type="button" className={isDevelopment ? "socrato-next-question" : "socrato-next-question section-a-next"} onClick={continueAfterSocratoFeedback}>
                     {isDevelopment ? "Continuer avec la question suivante →" : "Question suivante →"}
                   </button> : null}
@@ -1407,9 +1308,18 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
               {!hasWrittenRubric && completionAction}
             </div>
             {backup.status}
-            {hasWrittenRubric && completionAction ? completionAction : (
-              <div ref={composerSlotRef} className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { minHeight: followingComposerBounds.height } : undefined}>
-              <form ref={composerFormRef} className={`response-composer${developmentComposerFollowing && followingComposerBounds ? " response-composer--following" : ""}`} style={developmentComposerFollowing && followingComposerBounds ? { left: followingComposerBounds.left, width: followingComposerBounds.width, bottom: `calc(${followingComposerBounds.bottom}px + env(safe-area-inset-bottom))` } : undefined} onSubmit={submitLocalResponse}>
+            {hasWrittenRubric && completionAction ? completionAction : writingWorkspace ? (
+              drafting && (
+                <div className="section-c-writing" key={question.id}>
+                  <SectionCWritingPlan startClosed method={data.sectionCMethod} questionId={question.id} storageKey={planKey} backup={planBackup} taskReminder={taskReminder} />
+                  <SectionCEditor value={response} disabled={!interactiveEnhancementsReady || responseUnavailable} busy={submitting}
+                    onChange={text => { setResponse(text); backup.update({ response: text }); }}
+                    onConfirm={() => void sendLocalResponse()} />
+                </div>
+              )
+            ) : (
+              <div className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`}>
+              <form className="response-composer" onSubmit={submitLocalResponse}>
                 <div className="response-composer-shell">
                   <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => { setResponse(event.target.value); backup.update({ response: event.target.value }); }} rows={hasWrittenAnswer ? 1 : 3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
                   <div className="composer-toolbar">
@@ -1432,8 +1342,9 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
         {questionDocuments.length === 0 || usesEmbeddedCauseDocumentBank ? null : <>
         <div className="documents-heading">
           <div className="documents-heading-copy">
-            <h2 id="documents-title" className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>
-            {isDevelopment && <a className="documentary-return-link" href="#question-conversation">↑ Revenir à mon texte</a>}
+            <h2 id="documents-title" tabIndex={writingWorkspace ? -1 : undefined} className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>
+            {!drafting && taskReminder}
+            {isDevelopment && <a className="documentary-return-link" href={drafting ? "#top" : "#question-conversation"}>↑ Revenir à mon texte</a>}
           </div>
         </div>
         {isDevelopment ? <DevelopmentDocuments key={question.id} documents={questionDocuments} highlightScope={questionHighlightKey} /> :
@@ -2603,6 +2514,31 @@ function projectionItems(documents: OrderedDocument[], highlightScope?: string) 
   });
 }
 
+function SectionCTaskReminder({ children }: { children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return <>
+    <button type="button" className="section-c-plan-toggle section-c-task-toggle" aria-haspopup="dialog"
+      onClick={() => dialog.current?.showModal()}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7 3h10l4 4v14H3V3h4Zm1 6h8M8 13h8M8 17h5" />
+      </svg>
+      Revoir la tâche
+    </button>
+    <dialog ref={dialog} className="section-c-task-dialog" aria-label="Ma tâche"
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+      }}>
+      <div className="section-c-task-heading">
+        <strong>Ma tâche</strong>
+        <button type="button" onClick={() => dialog.current?.close()}>Fermer ×</button>
+      </div>
+      <div className="section-c-task-body">{children}</div>
+    </dialog>
+  </>;
+}
+
 function DevelopmentDocuments({ documents, highlightScope }: { documents: OrderedDocument[]; highlightScope?: string }) {
   const items = projectionItems(documents, highlightScope);
   return <aside className="development-dossier" aria-labelledby="documents-title">
@@ -2633,10 +2569,6 @@ function ClassificationFigure({ content, title, caption, onOpen }: {
     </button>
     <figcaption>{caption}</figcaption>
   </figure>;
-}
-
-function DocumentExpandIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>;
 }
 
 function DocumentContent({ document, expanded = false, compact = false, imageOnLeft = false, hideHeadingLabel = false, onExpand, imageZoom = 1, onImageZoomChange, highlightScope }: { document: OrderedDocument; expanded?: boolean; compact?: boolean; imageOnLeft?: boolean; hideHeadingLabel?: boolean; onExpand?: (button: HTMLButtonElement) => void; imageZoom?: number; onImageZoomChange?: (zoom: number) => void; highlightScope?: string }) {

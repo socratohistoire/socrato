@@ -165,7 +165,7 @@ test("expose dans l’ordre les 56 rubriques de connaissances du programme minis
   assert.deepEqual(catalog.notions.slice(-3).map(({ title }) => title), ["Dévitalisation de localités", "Relations internationales", "Ère de l’information"]);
 });
 
-test("répartit les 9 questions actives du gouvernement responsable entre les sections A et C", async () => {
+test("conserve les 8 questions du gouvernement responsable en A et retire la rédaction de C", async () => {
   const catalog = await new LocalActivityCreatorProvider("test").getCatalog();
   const config = { ...baseConfig, notionIds: ["gouvernement-responsable"], questionCount: 8 };
   const eligible = getEligibleActivityQuestions(config, catalog);
@@ -173,7 +173,7 @@ test("répartit les 9 questions actives du gouvernement responsable entre les se
   assert.equal(eligible.length, 8);
   assert.equal(eligible.filter(({ status }) => status === "approved").length, 1);
   assert.equal(eligible.filter(({ status }) => status === "ready-for-review").length, 7);
-  assert.equal(getEligibleActivityQuestions({ ...config, workType: "development" }, catalog).length, 1);
+  assert.equal(getEligibleActivityQuestions({ ...config, workType: "development" }, catalog).length, 0);
   assert.ok(eligible.every(({ historicalDocumentIds }) => historicalDocumentIds.every((id) => documentIds.has(id))));
 });
 
@@ -246,9 +246,12 @@ test("réserve les questions de 150 mots au développement de section C", async 
   assert.equal(revisionQuestions.some(({ format }) => format === "development-150"), false);
   assert.equal(enrichmentQuestions.some(({ format }) => format === "development-150"), false);
   assert.equal(catalog.questions.filter(({ format }) => format === "development-150").every(({ prompt, instruction }) => /150 mots/.test(`${prompt} ${instruction}`)), true);
-  const allDevelopment = Array.from({ length: 4 }, (_, variant) => createLocalActivityPreview({ ...developmentConfig, operationId: null }, catalog, variant));
-  assert.equal(new Set(allDevelopment.map(({ question }) => question)).size, 4);
+  const allDevelopment = Array.from({ length: 3 }, (_, variant) => createLocalActivityPreview({ ...developmentConfig, operationId: null }, catalog, variant));
+  assert.equal(new Set(allDevelopment.map(({ question }) => question)).size, 3);
   assert.ok(!catalog.questions.some(q => q.id === "question:acte-union:development-001"));
+  for (const id of ["question:acte-union:development-002", "question:gouvernement-responsable:development-001"]) {
+    assert.ok(!catalog.questions.some(q => q.id === id));
+  }
   const debtQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-004");
   assert.deepEqual(debtQuestion?.documents.map(({ id }) => id), ["AU-G-001", "AU-D-001", "AU-G-002"]);
   const comparisonQuestion = allDevelopment.find(({ questionId }) => questionId === "question:acte-union:development-003");
@@ -382,7 +385,7 @@ test("retire la chronologie et les anciennes questions des nouvelles révisions 
   }
   const existing = await provider.getCatalog(retired.slice(0, 1));
   assert.deepEqual(existing.questions.filter(q => retired.includes(q.id)).map(q => q.id), [retired[0]]);
-  assert.equal(getEligibleActivityQuestions({ ...baseConfig, workType: "development" }, catalog).length, 4);
+  assert.equal(getEligibleActivityQuestions({ ...baseConfig, workType: "development" }, catalog).length, 3);
 });
 
 test("Socrato attend la réponse pour toutes les réponses courtes", async () => {

@@ -16,6 +16,7 @@ import { createCatalogLearningSessionQuestions } from "@/lib/student-learning-se
 type TestRequest = { notionId: string; questionId: string; content: string; attemptNumber: number; priorTurn?: StudentResponse["priorTurn"] };
 
 const TEST_NOTIONS = {
+  "milieux-urbains": "Milieux urbains",
   "politique-interieure-canadienne": "Politique intérieure canadienne",
   "deuxieme-phase-d-industrialisation": "Deuxième phase d’industrialisation",
   "seconde-guerre-mondiale": "Seconde Guerre mondiale",

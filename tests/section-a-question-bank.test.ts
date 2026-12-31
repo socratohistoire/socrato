@@ -43,7 +43,7 @@ test("le choix aléatoire de section A ne réintroduit jamais les développement
   }
 });
 
-test("les onze développements demeurent disponibles en section C", () => {
+test("les développements demeurent disponibles en section C", () => {
   const expected = ready.filter(q => q.format === "development-150");
   assert.ok(expected.length > 0);
   const eligible = getEligibleActivityQuestions({ ...config, workType: "development" }, catalog);

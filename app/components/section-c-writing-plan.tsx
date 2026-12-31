@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { SECTION_C_MARKERS } from "@/lib/student-learning-session/arp-review";
 import { parseSectionCPlan, sectionCPlanColumns, sectionCSchema, type SectionCMethod, type SectionCPlan, type SectionCPlanField } from "@/lib/student-learning-session/section-c-writing-plan";
 import "./section-c-writing-plan.css";
 
-export function SectionCWritingPlan({ questionId, storageKey, backup, method, projected = false }: { method?: SectionCMethod; projected?: boolean; questionId: string; storageKey: string; backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void } }) {
+export function SectionCWritingPlan({ questionId, storageKey, backup, method, projected = false, startClosed = false, taskReminder }: {
+  startClosed?: boolean;
+  method?: SectionCMethod;
+  projected?: boolean;
+  questionId: string;
+  storageKey: string;
+  taskReminder?: ReactNode;
+  backup?: { plan: SectionCPlan; disabled: boolean; change: (plan: SectionCPlan) => void };
+}) {
   const [localPlan, setPlan] = useState(() => parseSectionCPlan(null));
   const plan = backup?.plan ?? localPlan;
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(startClosed);
+  const [showMarkers, setShowMarkers] = useState(false);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [pinned, setPinned] = useState<{ left: number; width: number; height: number; top: number } | null>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -23,11 +33,12 @@ export function SectionCWritingPlan({ questionId, storageKey, backup, method, pr
       let saved: string | null = null;
       try { saved = window.sessionStorage.getItem(storageKey); } catch { /* Stockage indisponible. */ }
       setPlan(parseSectionCPlan(saved));
-      setCollapsed(window.matchMedia("(max-height: 800px)").matches);
+      setShowMarkers(false);
+      setCollapsed(startClosed || window.matchMedia("(max-height: 800px)").matches);
       setLoadedKey(storageKey);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [storageKey, projected]);
+  }, [storageKey, projected, startClosed]);
   useEffect(() => {
     if (loadedKey !== storageKey || backup) return;
     try { window.sessionStorage.setItem(storageKey, JSON.stringify(plan)); } catch { /* Les notes restent dans la page. */ }
@@ -94,7 +105,19 @@ export function SectionCWritingPlan({ questionId, storageKey, backup, method, pr
 
   return <div ref={slotRef} className="section-c-plan-slot" style={pinned ? { minHeight: pinned.height } : undefined}>
     <section ref={panelRef} className={`section-c-plan${pinned ? " section-c-plan--pinned" : ""}${collapsed ? " section-c-plan--collapsed" : ""}`} style={pinned ? { left: pinned.left, width: pinned.width, top: `calc(${pinned.top ?? 4}px + env(safe-area-inset-top))` } : undefined} aria-label="Plan de rédaction — non évalué">
-      <header><h4>{schema ? "Schéma facultatif" : "Mon plan ARP"}</h4><button type="button" className="section-c-plan-toggle" aria-expanded={!collapsed} aria-controls={`${questionId}-plan-fields`} onClick={() => setCollapsed((current) => !current)}><span aria-hidden="true">{collapsed ? "+" : "−"}</span> {collapsed ? "Ouvrir mon plan" : "Réduire le plan"}</button></header>
+      <header>
+        <h4>{schema ? "Mon plan" : "Mon plan ARP"}</h4>
+        {pinned && taskReminder}
+        <button type="button" className="section-c-plan-toggle section-c-markers-toggle" aria-expanded={showMarkers} aria-controls={`${questionId}-markers`} onClick={() => setShowMarkers(!showMarkers)}>
+          <MarkerBulb /> Marqueurs de relation <span aria-hidden="true">{showMarkers ? "−" : "+"}</span>
+        </button>
+        <button type="button" className="section-c-plan-toggle" aria-expanded={!collapsed} aria-controls={`${questionId}-plan-fields`} onClick={() => setCollapsed((current) => !current)}><span aria-hidden="true">{collapsed ? "+" : "−"}</span> {collapsed ? "Ouvrir mon plan" : "Réduire le plan"}</button>
+      </header>
+      <div id={`${questionId}-markers`} hidden={!showMarkers} className="section-c-markers">
+        <dl>{Object.values(SECTION_C_MARKERS).map(({ label, examples }) =>
+          <div key={label}><dt>{label}</dt>{examples.map(example => <dd key={example}>{example}</dd>)}</div>
+        )}</dl>
+      </div>
       <div id={`${questionId}-plan-fields`} hidden={collapsed}>
       <table>
         {!schema && <thead><tr><th scope="col">{columns[0]}</th><th scope="col">{columns[1]}</th></tr></thead>}
@@ -107,4 +130,10 @@ export function SectionCWritingPlan({ questionId, storageKey, backup, method, pr
       </div>
     </section>
   </div>;
+}
+
+export function MarkerBulb() {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9ZM9 20h6m-5 3h4M9 8a3 3 0 0 1 3-3" />
+  </svg>;
 }
