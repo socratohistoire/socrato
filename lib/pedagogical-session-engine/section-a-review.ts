@@ -7,6 +7,7 @@ import { alignQuoteToSource } from "./align-quote.ts";
 import { validReview, statuses, type SectionAReview, type Status } from "./section-a-state.ts";
 import { retractsHousingInference } from "../pedagogical-reference/section-a/premiere-phase-d-industrialisation.ts";
 import { foreignCapitalFollowUp, isForeignCapitalCrossover } from "../pedagogical-reference/section-a/deuxieme-phase-d-industrialisation.ts";
+import { prairieRecruitmentFollowUp } from "../pedagogical-reference/section-a/flux-migratoires.ts";
 import { partHint, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import type { PedagogicalQuestionDefinition, StudentResponse, StructuredResponseAnalysis } from "./types.ts";
 import { hasUnexpectedFeedbackScript } from "./feedback-language.ts";
@@ -220,8 +221,13 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
   });
   const current = items[target];
   const numericHint = numericHints.get(target);
-  const followUp = !numericHint && !clarify && current?.status === "incorrect" && !current.level && changed.has(target)
-    ? foreignCapitalFollowUp(question.id, positive.map(i => items[i].evidence), current.error) : undefined;
+  const firstLink = question.primaryOperationId === "causal_connections" && target === 2
+    && items[0]?.status === "accepted" && items[1]?.status === "accepted";
+  const firstHint = !numericHint && !clarify && !current?.level;
+  const followUp = firstHint && current?.status === "incorrect" && changed.has(target)
+    ? foreignCapitalFollowUp(question.id, positive.map(i => items[i].evidence), current.error)
+    : firstHint && firstLink && current?.status === "missing" && question.id === "question:flux-migratoires:causalite-peuplement-ouest"
+      ? prairieRecruitmentFollowUp(items[1].evidence + " " + answer) : undefined;
   const corrections: NonNullable<StructuredResponseAnalysis["correctionPassages"]> = [];
   const missing: string[] = [];
   const hintLevel = current?.level ? 2 : 1;
@@ -274,8 +280,6 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
   const opening = !success && !clarify && !copied && !numericHint && !onlyRecruitment
     ? followUp?.recognition ?? briefRecognition(result.recognition, items, answer) : undefined;
   // Reconnaître les observations sans attribuer un raisonnement encore absent.
-  const firstLink = question.primaryOperationId === "causal_connections" && target === 2
-    && items[0]?.status === "accepted" && items[1]?.status === "accepted";
   // Ici, chaque critère validé est déjà une association complète entre deux sources.
   const matchedPair = question.id === "question:affaires-indiennes:document-interpretation-001"
     && items.some((item, i) => changed.has(i) && item.status === "accepted");

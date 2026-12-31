@@ -859,6 +859,22 @@ test("un constat partiel bien cité malgré un contrôle discordant permet de gu
   assert.deepEqual(result.correctionPassages,[]);
 });
 
+test("Prairies — guider vers la décision des familles une fois le premier lien établi", () => {
+  const def = questionFor("question:flux-migratoires:causalite-peuplement-ouest");
+  for (const [means, prompt] of [
+    ["diffuse des affiches en Europe pour offrir des terres gratuites", "Que décident de faire les familles attirées par cette offre?"],
+    ["envoie des agents en Angleterre", "Que décident de faire les familles intéressées par ces campagnes?"],
+  ]) {
+    const response = attempt(def, "Pour peupler l’Ouest, le gouvernement " + means + ".");
+    const result = reviewSectionA(raw(observation(1, "accepted", "peupler l’Ouest"),
+      observation(2, "accepted", means), observation(3, "missing")), response, def);
+    const feedback = createPedagogicalFeedback(result, def, 0).studentFacingText;
+    assert.match(feedback, /^Bon début ! Tu as bien expliqué pourquoi le gouvernement/u);
+    assert.ok(feedback.endsWith(prompt), feedback);
+    assert.equal(feedback.includes("publicité"), means.includes("affiches"));
+  }
+});
+
 test("Bagot et Ryerson — reconnaître la première association complète et guider vers la seconde", () => {
   const def = questionFor("question:affaires-indiennes:document-interpretation-001");
   const answer = "Bagot propose des écoles industrielles et Ryerson y prévoit des cours de jardinage.";
