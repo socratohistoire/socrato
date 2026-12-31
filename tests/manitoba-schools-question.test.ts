@@ -12,7 +12,7 @@ test("Manitoba schools question explains provincial authority and conditional fe
   assert.match(q.expectedAnswer, /réforme manitobaine.*retire le soutien public/iu);
   assert.match(q.expectedAnswer, /plainte catholique.*autorités fédérales.*autonomie scolaire provinciale/iu);
   assert.match(q.expectedAnswer, /grief scolaire.*recours fédéral.*autonomie provinciale.*suffisent/iu);
-  assert.match(q.instruction, /chaîne causale/);
+  assert.match(q.instruction, /minorité catholique[\s\S]*autorités fédérales[\s\S]*autonomie/);
   assert.equal(q.review.approvedAt, null);
   assert.ok(FEDERAL_PROVINCIAL_RELATIONS_PRIMARY_DOCUMENTS.some(({ id }) => id === "RFP-T-006"));
   assert.deepEqual(validateHistoricalDocument(MANITOBA_SCHOOLS_DOCUMENT), {});

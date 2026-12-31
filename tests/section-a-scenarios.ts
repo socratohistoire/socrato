@@ -583,6 +583,106 @@ export const studentCases: Readonly<Record<string, readonly [start: string, fini
     "Chaque monopole local impose ses tarifs, elles ne peuvent pas magasiner ailleurs.",
     "Le monopole donne plus de fournisseurs au consommateur.",
   ],
+  "question:milieux-urbains:causalite-goutte-de-lait": [
+    "Comme le lait contaminé rend les bébés malades, les dispensaires offrent aux familles un lait de meilleure qualité.",
+    "Les bébés ont donc moins de maladies graves et ils sont moins nombreux à mourir.",
+    "Les dispensaires distribuent du lait contaminé, ce qui augmente la mortalité infantile.",
+  ],
+  "question:milieux-urbains:causalite-expansion": [
+    "Les gens quittent les campagnes pour travailler dans les nouvelles usines en ville.",
+    "Pour les loger, on construit de nouveaux quartiers qui agrandissent la ville.",
+    "Les usines attirent des familles qui quittent les villes pour aller travailler à la ferme.",
+  ],
+  "question:milieux-urbains:aqueduc-egouts": [
+    "L’aqueduc amène l’eau dans les maisons.",
+    "Les égouts servent à faire partir l’eau qu’on a utilisée.",
+    "L’aqueduc évacue l’eau sale et les égouts fournissent l’eau aux robinets.",
+  ],
+  "question:milieux-urbains:conditions-sanitaires": [
+    "Dans le quartier ouvrier, beaucoup de familles utilisent des toilettes extérieures à fosse.",
+    "Ce type de toilettes n’existe pas dans le secteur bourgeois.",
+    "Le taux de mortalité est plus élevé chez les bourgeois que chez les ouvriers.",
+  ],
+  "question:milieux-urbains:consequence-egouts": [
+    "Les égouts évacuent les eaux sales.",
+    "Les rues sont donc plus propres pour les familles qui y circulent.",
+    "Les égouts apportent de l’eau potable aux habitations.",
+  ],
+  "question:milieux-urbains:arvida-aluminerie": [
+    "Des ouvriers arrivent pour travailler à l’aluminerie.",
+    "C’est pour leur donner un endroit où habiter.",
+    "Elle construit ce quartier pour produire l’électricité nécessaire à l’usine.",
+  ],
+  "question:milieux-urbains:filtration-atwater": [
+    "Les soupçons se portent sur l’eau de l’aqueduc municipal.",
+    "C’est pour éviter que les gens tombent malades en buvant cette eau.",
+    "L’usine sert à évacuer les eaux usées des maisons.",
+  ],
+  "question:milieux-urbains:goutte-de-lait": [
+    "On y donne du lait et des conseils aux mères.",
+    "C’est pour que moins de bébés meurent.",
+    "Les dispensaires veulent faire augmenter le nombre de naissances.",
+  ],
+  "question:milieux-urbains:mortalite-infantile": [
+    "C’est lié au lait que les bébés buvaient.",
+    "Le lait donné aux bébés était mal conservé pendant le transport.",
+    "Tous les trains réfrigéraient le lait et les microbes se développaient à cause du froid.",
+  ],
+  "question:milieux-urbains:maladies-infectieuses": [
+    "Les familles étaient nombreuses dans une seule pièce.",
+    "Elles étaient donc très proches et un malade pouvait facilement contaminer les autres.",
+    "On voit sur la photo que les familles n’ont pas de toilettes dans leur logement.",
+  ],
+  "question:milieux-urbains:croissance-villes": [
+    "Les emplois attirent des familles de la campagne qui s’installent en ville.",
+    "Des immigrants s’installent aussi en ville après les travaux sur les chemins de fer.",
+    "Ce sont les départs des citadins vers la campagne qui font grossir les villes.",
+  ],
+  "question:milieux-urbains:objectif-commun": [
+    "Les bains permettent aux gens de se laver et les dispensaires donnent du lait.",
+    "Les deux cherchent donc à prévenir les maladies.",
+    "Les deux cherchent à nourrir les bébés.",
+  ],
+  "question:milieux-urbains:causalite-transport": [
+    "La ville grandit, alors il y a plus de gens qui doivent se déplacer pour travailler.",
+    "Les compagnies prolongent les lignes de tramway pour transporter ces personnes.",
+    "Comme la population augmente, moins de gens ont besoin de se déplacer et on supprime les lignes.",
+  ],
+  "question:milieux-urbains:construction-bains-publics": [
+    "Les municipalités veulent aider les familles du quartier.",
+    "Elles leur offrent un endroit où se laver parce que beaucoup n’ont pas de baignoire.",
+    "Elles veulent organiser des compétitions internationales de natation.",
+  ],
+  "question:milieux-urbains:bains-publics": [
+    "Au début, les gens y vont pour se laver.",
+    "Dans les années 1930, on peut aussi y organiser des compétitions de natation.",
+    "Dans les années 1930, on ferme tous les bains publics de Montréal.",
+  ],
+  "question:milieux-urbains:tramways-quebec": [
+    "À la fin du XIXe siècle, des chevaux tiraient les tramways.",
+    "Au début du XXe siècle, ils avancent grâce au courant.",
+    "Les autobus à essence remplacent les tramways au début du XXe siècle.",
+  ],
+  "question:flux-migratoires:causalite-peuplement-ouest": [
+    "Pour peupler l’Ouest, le gouvernement canadien fait de la publicité en Europe.",
+    "Les terres offertes attirent des familles qui s’installent dans les Prairies, ce qui augmente la population.",
+    "Le gouvernement veut empêcher les immigrants de venir dans l’Ouest. Les campagnes font donc diminuer la population des Prairies.",
+  ],
+  "question:flux-migratoires:encourager-immigration": [
+    "Il offre des terres aux immigrants.",
+    "C’est pour peupler les Prairies.",
+    "Il veut empêcher les familles de s’installer dans l’Ouest.",
+  ],
+  "question:flux-migratoires:origines-1901-1921": [
+    "En 1905, les Italiens représentent 2,37 % des immigrants.",
+    "En 1914, ils représentent 6,42 % des arrivées.",
+    "La part des immigrants italiens diminue entre 1905 et 1914.",
+  ],
+  "question:milieux-urbains:repartition-1901-1921": [
+    "En 1901, la plupart des Québécois vivent à la campagne.",
+    "En 1921, ils sont plus nombreux en ville qu’à la campagne.",
+    "La population est surtout urbaine en 1901 et surtout rurale en 1921.",
+  ],
   "question:deuxieme-phase-d-industrialisation:provenance-investissements-etrangers": [
     "En 1900 c’est surtout le Royaume-Uni.",
     "En 1929 les États-Unis le dépassent.",

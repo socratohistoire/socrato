@@ -1087,6 +1087,13 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   .development-dossier dialog .historical-timeline-document :is(p, h4, article > strong) { font-size: 20px; }
   .development-dossier dialog .historical-timeline-document img { height: 170px; object-fit: contain; }
 }
+.population-table-wrap table.comparison-triple { table-layout: auto; }
+.population-table-wrap .comparison-triple tr > :not(:first-child) {
+  width: 21%;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .population-table-wrap table.comparison-pair { table-layout: auto; }
 .population-table-wrap .comparison-pair tr > :not(:first-child) {
   width: 27%;
@@ -2234,7 +2241,7 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 
 /* Shared tactile labels for association, classification and timeline activities.
    Keep each activity's dimensions and image layouts intact. */
-.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number, .competency-category__dropzone > button:not(.competency-category__place)) {
+.learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number, .competency-category__dropzone > button:not(.competency-category__place)) {
   border-color: #977335;
   background: #efd59e;
   color: #192d3d;
@@ -2242,25 +2249,25 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   box-shadow: 0 3px 0 #977335, 0 5px 9px #00000018;
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
-.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled) {
+.learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled) {
   cursor: grab;
 }
-.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number)[aria-pressed="true"] {
+.learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number)[aria-pressed="true"] {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):focus-visible {
+.learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  .learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled):hover {
+  .learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled):hover {
     transform: translateY(-3px);
     background: #ffe9b9;
     box-shadow: 0 5px 0 #977335, 0 9px 14px #00000024;
   }
 }
-.learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled):active {
+.learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number):not(:disabled):active {
   cursor: grabbing;
   transform: translateY(1px);
   box-shadow: 0 1px 0 #977335;
@@ -2302,7 +2309,7 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   transform: translateY(1px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .learning-session :is(.association-pool > div > button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number, .timeline-question__footer > button, .timeline-question__actions > button, .multiple-choice-check) {
+  .learning-session :is(.association-pool > div > button, .city-census button, .association-document-select, .timeline-card-pool > div > button, .migration-document-number, .timeline-question__footer > button, .timeline-question__actions > button, .multiple-choice-check) {
     animation: none !important;
     transition: none;
     transform: none !important;
@@ -2667,6 +2674,28 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
 .learning-session .industrial-regions .association-pool h3 { font-size: clamp(17px, 1.4vw, 22px); }
 .learning-session .industrial-regions .association-pool > div { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
 .learning-session .industrial-regions .association-pool > div:empty { display: none; }
+.learning-session .city-census {
+  width: 100%; border-spacing: 0 6px; font-size: clamp(15px, 1.24vw, 19px);
+  font-variant-numeric: tabular-nums; line-height: 1.2; color: inherit;
+}
+.city-census th:first-child { width: 43%; text-align: center; }
+.city-census :is(td,th) { padding: 1px; text-align: right; white-space: nowrap; }
+.city-census thead { color: var(--muted); font-size: .94em; }
+.learning-session .city-census button {
+  width: 100%; min-height: clamp(34px, 5dvh, 46px); padding: 3px;
+  border: 2px solid #977335; border-radius: 9px; font-size: inherit; font-weight: 750;
+}
+.learning-session .association-pool .city-census-expand {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  color: inherit; font-size: 14px; font-weight: 600; min-height: 28px; margin-top: 4px;
+  background: transparent; border: none; box-shadow: none; padding: 2px; cursor: pointer;
+}
+.city-census-expand svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.city-census-expand:hover { text-decoration: underline; }
+@media (max-height: 660px) {
+  .learning-session .city-census { border-spacing: 0 7px; }
+  .learning-session .city-census button { min-height: 30px; }
+}
 .learning-session .industrial-regions .association-pool > div > button {
   width: 100%; padding: 6px 8px; min-height: clamp(40px, 6dvh, 65px);
   font-size: clamp(15px, 1.36vw, 21px); line-height: 1.16;
@@ -3070,6 +3099,33 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   }
 }
 
+/* Section A : les légendes et les extraits déterminent la hauteur des rangées.
+   L’image occupe la place restante sans imposer son rapport largeur/hauteur
+   au calcul de la police commune. La visionneuse reste indépendante. */
+@media (min-width: 720px) {
+  .learning-session[data-section-a] .session-layout--fit-documents .document-system-card--fit .stacked-document-list {
+    &[data-compact] { --image-column: 32%; }
+    & .document-content-group-visual .document-visual-viewport .historical-document-figure[data-side-caption] {
+      position: relative;
+      align-self: stretch;
+      grid-template-rows: minmax(max-content, 1fr);
+      min-height: clamp(80px, 14dvh, 160px);
+      & > .historical-document-image {
+        position: absolute;
+        inset: 0;
+        grid-area: 1 / 1 / 2 / 2;
+        min-height: 0;
+        height: 100%;
+        &:only-child { grid-column: 1 / -1; }
+      }
+      & > figcaption { grid-column: 2; }
+    }
+    &[data-compact] .document-visual-viewport .historical-document-figure[data-side-caption] {
+      min-height: min(10dvh, 90px);
+    }
+  }
+}
+
 /* Même commande d’agrandissement dans le dossier et dans les exercices interactifs. */
 .learning-session[data-section-a] .session-layout button:is(
   .expand-document, .association-document-expand, .association-image-expand,
@@ -3130,6 +3186,13 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   }
 }
 
+/* La courte série de recensements reste centrée sous le titre de la fiche. */
+.learning-session[data-question-id="question:milieux-urbains:repartition-1901-1921"] .stacked-document .population-table-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
 /* Le schéma conserve ses deux colonnes et ses deux rangées après l’envoi. */
 .arp-text-review .arp-check[data-schema-part] {
   --arp-color:var(--schema-color);
@@ -3159,4 +3222,69 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
     grid-template-rows:subgrid;
     align-items:stretch;
   }
+}
+
+/* Vignettes interactives de la section A, avant et après le déplacement. */
+.learning-session[data-section-a] .session-layout--timeline {
+  & button:is(.association-document-expand, .association-image-expand, .association-placed-expand, .classification-expand, .expand-document) {
+    min-height: 24px;
+    padding: 2px 5px;
+    gap: 3px;
+    font-size: 11px;
+    border-radius: 5px;
+    & svg { width: 12px; height: 12px; }
+
+    @media (861px <= width < 1140px), (max-width: 520px) {
+      width: 26px;
+      min-width: 26px;
+      font-size: 0;
+      gap: 0;
+      & svg { width: 14px; height: 14px; }
+    }
+  }
+  & button.association-document-expand { top: 4px; right: 5px; }
+  & .association-document-choice__meta {
+    padding-right: 78px;
+    gap: 5px;
+    @media (861px <= width < 1140px), (max-width: 520px) { padding-right: 32px; }
+  }
+}
+
+/* Les quatre photos de services urbains restent à portée de leurs cibles. */
+.learning-session .association-question--services .association-document-choice__meta,
+.learning-session .association-question--services .association-document-choice__meta small,
+.learning-session .association-question--services .association-document-choice__author { color: #132d40; }
+@media (min-width: 861px) {
+  .learning-session .association-question--services { gap: 7px; }
+  .learning-session .association-question--services .timeline-question__header { padding: 7px 14px; }
+  .learning-session .association-question--services .timeline-question__header h2 { font-size: clamp(17px,1.5vw,24px); font-weight: 700; }
+  .learning-session .association-question--services .association-question__intro { display:none; }
+  .learning-session .association-question--services .association-pool--documents { padding: 6px 9px; }
+  .learning-session .association-question--services .association-pool--documents > div,
+  .learning-session .association-question--services .association-targets { grid-template-columns: repeat(4,minmax(0,1fr)); gap:8px; }
+  .learning-session .association-question--services .association-pool--documents > div { margin-top:4px; }
+  .learning-session .association-question--services .association-document-choice,
+  .learning-session .association-question--services .association-pool--documents .association-document-select { min-height: 0; }
+  .learning-session .association-question--services .association-pool--documents .association-document-select { padding: 6px; gap: 4px; }
+  .learning-session .association-question--services .association-document-choice__meta { padding-block: 2px 5px; font-size:12px; }
+  .learning-session .association-question--services .association-document-choice__image { height:clamp(96px, calc(36dvh - 133px), 200px); object-fit: contain; }
+  .learning-session .association-question--services .association-document-choice__author { display:none; }
+  .learning-session .association-question--services .association-targets article { min-height: 74px; grid-template-columns: 1fr; padding: 7px; gap: 5px; }
+  .learning-session .association-question--services .association-targets article > span { text-align: center; font-size:clamp(14px,1.1vw,18px); }
+  .learning-session .association-question--services .association-targets article > .association-assigned-document { grid-column:1; grid-template-columns:1fr; gap:4px; }
+  .learning-session .association-question--services .association-assigned-document__preview { min-height: 0; padding: 4px 6px !important; }
+  .learning-session .association-question--services .association-assigned-document__image { object-fit:contain; height:clamp(46px,calc(27dvh - 130px),120px); }
+  .learning-session .association-question--services .association-assigned-document__remove { min-height:30px; padding:4px; }
+  .learning-session .association-question--services .association-pool--documents:has(> div:empty) { display: none; }
+  @media (max-height: 800px) {
+    .learning-session .association-question--services:has(.association-assigned-document) .association-pool--documents > h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .learning-session .association-question--services:has(.association-assigned-document) .association-pool--documents .association-document-choice__image { height: clamp(80px, calc(36dvh - 152px), 132px); }
+  }
+  .learning-session .association-question--services .timeline-question__footer { padding-block: 5px; }
 }

@@ -19,7 +19,7 @@ function sentenceCount(text: string) {
 test("la question fait établir des liens de causalité entre les trois composantes", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION), {});
   assert.equal(POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION.operationId, "causal_connections");
-  assert.match(POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION.prompt, /tarifs douaniers.*chemin de fer Canadien Pacifique.*colonisation de l’Ouest/i);
+  assert.match(POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION.instruction, /chemin de fer[\s\S]*familles dans l’Ouest[\s\S]*fabricants[\s\S]*tarif/i);
   assert.deepEqual(POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION.historicalDocumentIds, ["PN-T-001", "PN-T-003", "PN-T-004"]);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION.id));
 });

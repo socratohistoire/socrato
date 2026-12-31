@@ -47,7 +47,7 @@ test("les documents alternatifs ne deviennent pas tous obligatoires et les deux 
   assert.match(criteria("scieries-cours-eau"), /DEUX rôles distincts/);
   assert.match(criteria("scieries-cours-eau"), /pas la production d’électricité/);
   assert.match(criteria("facteurs-regions-exploitation"), /pas de deux facteurs indépendants/);
-  assert.match(criteria("scieries-villages-saguenay"), /UN appui documentaire précis suffit/);
+  assert.match(criteria("scieries-villages-saguenay"), /Les deux liens suffisent/);
 });
 
 test("une transformation étayée suffit sans faire disparaître le bois équarri ni imposer les marchés", () => {

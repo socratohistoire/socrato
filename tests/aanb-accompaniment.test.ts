@@ -65,7 +65,7 @@ test("les données visibles et les institutions du schéma sont réellement tran
 
 test("les consignes rendent explicites les appuis requis sans ajouter tous les exemples du corrigé", () => {
   assert.match(definition("document-interpretation-002").questionPrompt!, /chacun, appuyée sur son texte/);
-  assert.match(definition("document-interpretation-004").questionPrompt!, /trois documents/);
+  assert.match(definition("document-interpretation-004").instruction!, /Grande Coalition[\s\S]*projet de fédération/);
   assert.match(definition("document-interpretation-005").questionPrompt!, /deux données du tableau/);
   assert.match(definition("document-interpretation-006").questionPrompt!, /deux documents de ton choix/);
   assert.match(criteria("document-interpretation-006"), /Ne pas imposer les trois sources/);

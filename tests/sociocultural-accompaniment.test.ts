@@ -33,11 +33,11 @@ test("les trois questions transmettent leur corrigé, leur indice et leurs crit�
   assert.equal(socioculturalAccompaniment("question:migrations:short-answer-001"), undefined);
 });
 
-test("le patriotisme demande un lien expliqué avec les deux sources sans imposer deux causes", () => {
+test("le patriotisme demande une explication sans imposer deux causes ou deux preuves", () => {
   assert.doesNotMatch(session.questions[0].prompt, /Indiquez deux éléments/);
   assert.match(criteria(1), /UN lien/);
   assert.match(criteria(1), /ne pas exiger deux causes distinctes/);
-  assert.match(criteria(1), /demander seulement l’autre fait documentaire manquant/);
+  assert.match(criteria(1), /ne pas réclamer un deuxième exemple/);
   const docs = definition(1).evaluationContext!.approvedDocuments;
   assert.match(docs[0].content, /banni de ses foyers/);
   assert.match(docs[1].content, /Union des Canadas/);

@@ -22,7 +22,7 @@ test("présente deux sources primaires complémentaires sur le patriotisme", () 
 
 test("relie le contexte politique à la production d’œuvres patriotiques", () => {
   assert.deepEqual(validateApprovedQuestion(MANIFESTATIONS_OEUVRES_PATRIOTIQUES_QUESTION), {});
-  assert.equal(MANIFESTATIONS_OEUVRES_PATRIOTIQUES_QUESTION.operationId, "causal_connections");
+  assert.equal(MANIFESTATIONS_OEUVRES_PATRIOTIQUES_QUESTION.operationId, "causes_and_consequences");
   assert.deepEqual(MANIFESTATIONS_OEUVRES_PATRIOTIQUES_QUESTION.historicalDocumentIds, ["MSC-T-001", "MSC-T-004"]);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MANIFESTATIONS_OEUVRES_PATRIOTIQUES_QUESTION.id));
 });

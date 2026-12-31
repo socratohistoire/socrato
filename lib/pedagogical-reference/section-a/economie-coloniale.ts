@@ -6,10 +6,13 @@ export default {
   ],
   "question:economie-coloniale:document-interpretation-002": [
     ["Perte d’un avantage britannique", ["EC-T-003"], "Que change l’abolition pour les exportateurs canadiens?", "Pourquoi obtiennent-ils plus difficilement des conditions favorables en Grande-Bretagne?"],
-    ["Recherche de débouchés américains", ["EC-T-004"], "Où le gouvernement cherche-t-il de nouveaux acheteurs?", "Pourquoi la perte de l’avantage britannique incite-t-elle la colonie à chercher de nouveaux débouchés ?"],
+    ["La fin de la préférence britannique expose les exportateurs à plus de concurrence ou rend les ventes moins avantageuses.", ["EC-T-003"], "Comment la nouvelle règle touche-t-elle les exportateurs canadiens?", "Quel effet la concurrence peut-elle avoir sur leurs ventes en Grande-Bretagne?"],
+    ["La difficulté de vendre en Grande-Bretagne pousse à rechercher des débouchés aux États-Unis.", ["EC-T-004"], "Pourquoi se tourner alors vers le marché américain?", "Quel débouché les démarches commerciales visent-elles à obtenir pour compenser cette difficulté?"],
   ],
   "question:economie-coloniale:document-interpretation-003": [
-    ["Réaction américaine et fin du traité", ["EC-T-005"], "Que reproche Washington à Londres?", "Comment cette tension incite-t-elle les États-Unis à revoir leur accord commercial?"],
+    ["Londres reconnaît les Confédérés comme partie au conflit. Une reformulation exacte suffit.", ["EC-T-005"], "Quelle décision britannique est évoquée dans la dépêche?", "Quel statut Londres accorde-t-elle aux États du Sud dans le conflit?"],
+    ["La décision britannique provoque le mécontentement américain ou dégrade les relations.", ["EC-T-005"], "Comment réagissent les États-Unis à cette décision?", "Quel effet le geste de Londres a-t-il sur les relations entre les deux pays?"],
+    ["La tension rend Washington moins disposé à maintenir le traité. Accepter une cause parmi d’autres.", ["EC-T-005"], "Comment cette réaction influence-t-elle le sort du traité?", "Pourquoi cette tension rend-elle plus difficile la poursuite de l’accord commercial?"],
   ],
   "question:economie-coloniale:document-interpretation-004": [
     ["Valeur avant le traité", ["EC-G-001"], "Quel niveau les exportations atteignent-elles avant l’accord?", "Quelle valeur lis-tu en 1853 ou en 1854, en tenant compte de l’unité ?"],

@@ -3,6 +3,26 @@
 // Pour les notions déjà indexées, les sections viennent directement de leur monographie.
 type Link = { precisions: number[]; sections?: string[] };
 export const sectionAReferences: Readonly<Record<string, Link>> = {
+  "question:milieux-urbains:aqueduc-egouts": { precisions: [2], sections: ["mono:milieux-urbains:eau"] },
+  "question:milieux-urbains:conditions-sanitaires": { precisions: [1], sections: ["mono:milieux-urbains:habitat", "mono:milieux-urbains:sante"] },
+  "question:milieux-urbains:consequence-egouts": { precisions: [1, 2], sections: ["mono:milieux-urbains:habitat", "mono:milieux-urbains:eau"] },
+  "question:milieux-urbains:arvida-aluminerie": { precisions: [2], sections: ["mono:milieux-urbains:habitat"] },
+  "question:milieux-urbains:filtration-atwater": { precisions: [1, 2], sections: ["mono:milieux-urbains:eau"] },
+  "question:milieux-urbains:goutte-de-lait": { precisions: [1], sections: ["mono:milieux-urbains:sante"] },
+  "question:milieux-urbains:mortalite-infantile": { precisions: [1], sections: ["mono:milieux-urbains:sante"] },
+  "question:milieux-urbains:maladies-infectieuses": { precisions: [1], sections: ["mono:milieux-urbains:sante", "mono:milieux-urbains:habitat"] },
+  "question:milieux-urbains:causalite-goutte-de-lait": { precisions: [1], sections: ["mono:milieux-urbains:sante"] },
+  "question:milieux-urbains:causalite-expansion": { precisions: [2], sections: ["mono:milieux-urbains:urbanisation", "mono:milieux-urbains:habitat"] },
+  "question:milieux-urbains:croissance-villes": { precisions: [2], sections: ["mono:milieux-urbains:urbanisation"] },
+  "question:milieux-urbains:objectif-commun": { precisions: [1, 3], sections: ["mono:milieux-urbains:services", "mono:milieux-urbains:sante"] },
+  "question:milieux-urbains:causalite-transport": { precisions: [2, 3], sections: ["mono:milieux-urbains:urbanisation", "mono:milieux-urbains:mobilite"] },
+  "question:milieux-urbains:construction-bains-publics": { precisions: [3], sections: ["mono:milieux-urbains:services"] },
+  "question:milieux-urbains:bains-publics": { precisions: [3], sections: ["mono:milieux-urbains:services"] },
+  "question:milieux-urbains:tramways-quebec": { precisions: [2, 3], sections: ["mono:milieux-urbains:mobilite"] },
+  "question:flux-migratoires:origines-1901-1921": { precisions: [1], sections: ["mono:flux-migratoires:origines"] },
+  "question:flux-migratoires:causalite-peuplement-ouest": { precisions: [1], sections: ["mono:flux-migratoires:origines"] },
+  "question:flux-migratoires:encourager-immigration": { precisions: [1, 2], sections: ["mono:flux-migratoires:origines", "mono:flux-migratoires:accueil"] },
+  "question:milieux-urbains:repartition-1901-1921": { precisions: [2], sections: ["mono:milieux-urbains:urbanisation"] },
   // politique-interieure-canadienne
   "question:politique-interieure-canadienne:reglement-17-positions": { precisions: [3] },
   "question:politique-interieure-canadienne:election-laurier-1896": { precisions: [1] },

@@ -47,6 +47,7 @@ function documentText(document: LearningSessionDocument) {
     ...content.rows.map(row => {
       const data = "secondValue" in row
         ? `${content.headers[1]} = ${row.value}, ${content.headers[2]} = ${row.secondValue}`
+          + ("thirdValue" in row ? `, ${content.headers[3]} = ${row.thirdValue}` : "")
         : row.value;
       return `${row.label}: ${data}`;
     }),

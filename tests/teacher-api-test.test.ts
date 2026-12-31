@@ -92,11 +92,11 @@ test("présente les trois éléments à relier et trois documents pour l’insta
   assert.deepEqual(catalog.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["GR-T-011", "GR-T-012", "GR-T-007"]);
   assert.equal(catalog.documents.length, 3);
   const [instruction, ...elements] = catalog.questions[0].instruction.split("\n");
-  assert.match(instruction, /deux liens/);
+  assert.match(instruction, /en précisant les éléments.*en les liant entre eux/);
   assert.deepEqual(elements, [
-    "La difficulté de conserver une majorité à l’Assemblée",
-    "L’instabilité ministérielle",
-    "La formation de la Grande Coalition en 1864",
+    "L’appui des députés à l’Assemblée",
+    "La durée des gouvernements",
+    "La décision des adversaires politiques en 1864",
   ]);
   for (const document of catalog.documents) {
     assert.equal(document.content.kind, "historical_excerpt");
@@ -128,7 +128,7 @@ test("ajoute un second extrait sur l’avancement politique à la question d’a
   const question = approved.find(({ id }) => id === "question:acte-union:document-interpretation-009");
   assert.ok(question);
   assert.deepEqual(question.historicalDocumentIds, ["historical-presentation:acte-union:durham-anglicisation", "historical-presentation:acte-union:durham-anglicisation-avancement"]);
-  assert.match(question.prompt, /deux changements.*assimilation/);
+  assert.match(question.prompt, /deux mesures.*assimilation/);
   const { questions: [student] } = createCatalogLearningSessionQuestions([question.id]);
   assert.doesNotMatch([student.prompt, student.instruction, student.localHint].join(" "), /union législative|majorité anglaise|progression de l’anglais|immigration anglaise|fonctions politiques/);
   assert.deepEqual(student.requiredDocumentIds, []);

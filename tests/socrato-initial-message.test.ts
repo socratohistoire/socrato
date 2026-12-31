@@ -17,7 +17,7 @@ test("utilise seulement le message d’attente dans les questions du catalogue",
 
 test("uniformise aussi les activités interactives de démonstration", () => {
   for (const activityId of ["demo-activity-timeline", "demo-activity-association", "demo-activity-causal-chain"]) {
-    const session = createDemoStudentLearningSession(activityId, "acte-union");
+    const session = createDemoStudentLearningSession(activityId, activityId === "demo-activity-association" ? "acte-union" : "gouvernement-responsable");
     assert.ok(session);
     assert.deepEqual(session.questions[0]?.initialMessages.map(({ content }) => content), [SOCRATO_INITIAL_RESPONSE_PROMPT]);
   }

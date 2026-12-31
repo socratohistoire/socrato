@@ -24,11 +24,11 @@ test("ajoute uniquement les quatre questions de couverture conservées", () => {
 });
 
 test("couvre les quatre précisions historiques choisies avec les opérations attendues", () => {
-  assert.match(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.prompt, /Quel est le motif qui amène Honoré Mercier.*deux revendications/);
+  assert.match(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.prompt, /Pourquoi Honoré Mercier.*deux revendications/);
   assert.doesNotMatch(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.instruction, /explique à quel problème chacun répond/);
   assert.match(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.expectedAnswer, /Ne pas exiger.*chaque revendication/);
   assert.deepEqual(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.historicalDocumentIds, ["RFP-T-024", "RFP-T-025"]);
-  assert.equal(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.operationId, "causal_connections");
+  assert.equal(INTERPROVINCIAL_CONFERENCE_CAUSES_CLAIMS_QUESTION.operationId, "causes_and_consequences");
   const mercierDocument = FEDERAL_PROVINCIAL_RELATIONS_COVERAGE_DOCUMENTS.find(({ id }) => id === "RFP-T-024");
   assert.match(mercierDocument?.transcription ?? "", /Suppression du pouvoir de désaveu du gouvernement fédéral/);
   assert.doesNotMatch(mercierDocument?.transcription ?? "", /La conférence proposée des gouvernements provinciaux/);

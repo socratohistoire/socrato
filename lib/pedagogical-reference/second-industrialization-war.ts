@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import type { LearningSessionDocument } from "../student-learning-session/types.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -90,13 +91,12 @@ export const WAR_INDUSTRY_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   operationId,
-  prompt: "Établis un lien de causalité entre les trois éléments suivants durant la Deuxième Guerre mondiale.",
-  instruction: [
-    "Précise chaque élément et explique les deux liens.",
-    "Les besoins militaires des Alliés",
-    "La transformation de la production industrielle canadienne",
+  prompt: "Explique comment les besoins militaires des Alliés influencent le travail des femmes au Canada pendant la Deuxième Guerre mondiale.",
+  instruction: causalInstruction(
+    "Une demande des Alliés",
+    "La production des usines canadiennes",
     "La participation des femmes au marché du travail",
-  ].join("\n"),
+  ),
   expectedAnswer: "Les Alliés ont besoin de grandes quantités de matériel militaire. Pour répondre à leurs commandes, des usines canadiennes se reconvertissent ou augmentent leur production de matériel de guerre, comme les munitions. Cette production exige davantage de main-d’œuvre, ce qui amène les usines à embaucher plus de femmes.",
   historicalDocumentIds: WAR_INDUSTRY_DOCUMENTS.map(doc => doc.id),
   commonErrors: [

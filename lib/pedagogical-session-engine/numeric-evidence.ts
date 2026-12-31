@@ -120,7 +120,8 @@ export const numberedNumericSchema = (allowRubric = false) => ({
 export type NumberedPair = NumericPair & { document: number };
 export type NumericSource = { number: number; content: string };
 
-export const numericInstructions = `Dans donnees, compare uniquement les valeurs que l’élève affirme dans cet élément du dernier envoi. Pour chaque date, montant, quantité ou pourcentage directement comparable, indique le numéro du document autorisé et recopie mot pour mot les deux valeurs complètes avec unité (eleve, source). Même événement, ligne, colonne, période et échelle, y compris celles de l’en-tête. Ne compare pas un calcul, une conversion, une citation ni un numéro de document. [] si aucune paire. Accepte équivalents et arrondis raisonnables, sans exiger un chiffre facultatif. En cas de donnée fausse, controle=contradiction, conserve l’idée juste séparément et cible uniquement la valeur dans la relance sans révéler la solution.`;
+export const numericComparisonInstructions = `Dans donnees, compare uniquement les valeurs que l’élève affirme dans cet élément du dernier envoi. Pour chaque date, montant, quantité ou pourcentage directement comparable, indique le numéro du document autorisé et recopie mot pour mot les deux valeurs complètes avec unité (eleve, source). Même événement, ligne, colonne, période et échelle, y compris celles de l’en-tête. Ne compare pas un calcul, une conversion, une citation ni un numéro de document. [] si aucune paire. Accepte équivalents et arrondis raisonnables, sans exiger un chiffre facultatif. En cas de donnée fausse, controle=contradiction, conserve l’idée juste séparément`;
+export const numericInstructions = numericComparisonInstructions + ` et cible uniquement la valeur dans la relance sans révéler la solution.`;
 
 // Ne jamais souligner une valeur absente de la dernière réponse ou comparer
 // avec une autre case, une notice de source ou un document non pertinent.

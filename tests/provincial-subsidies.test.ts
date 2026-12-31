@@ -5,7 +5,7 @@ import { PEDAGOGICAL_QUESTION_CATALOG } from "../lib/pedagogical-reference/quest
 import { ACTE_UNION_DOCUMENTS } from "../lib/student-learning-session/document-catalog.ts";
 
 test("subventions : explique une demande avec deux sources primaires existantes", () => {
-  assert.equal(q.prompt, "Explique pourquoi les provinces réclament une augmentation des subventions fédérales.");
+  assert.equal(q.prompt, "Explique comment la situation financière des provinces les amène à présenter une demande à Ottawa en 1887.");
   assert.equal(q.operationId, "causal_connections");
   assert.equal(PEDAGOGICAL_QUESTION_CATALOG.filter(({id}) => id === q.id).length, 1);
   assert.deepEqual(q.historicalDocumentIds, ["RFP-T-009", "RFP-T-013"]);

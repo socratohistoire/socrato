@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import type { LearningSessionDocument } from "../student-learning-session/types.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -102,13 +103,12 @@ export const ALUMINUM_CAUSALITY_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   operationId,
-  prompt: "Établis un lien de causalité entre les trois éléments suivants au Québec au début du XXᵉ siècle.",
-  instruction: [
-    "Précise chaque élément et explique les deux liens.",
-    "Les ressources hydrauliques du Québec",
+  prompt: "Explique comment les ressources hydrauliques du Québec favorisent l’implantation d’alumineries au début du XXᵉ siècle.",
+  instruction: causalInstruction(
+    "Une caractéristique des cours d’eau",
     "La production d’électricité",
-    "L’implantation des alumineries",
-  ].join("\n"),
+    "Les besoins des alumineries",
+  ),
   expectedAnswer: "Au Québec, les nombreuses rivières et leurs chutes permettent aux centrales de produire beaucoup d’électricité grâce à la force de l’eau. Comme la fabrication de l’aluminium exige beaucoup de courant, cette électricité abondante favorise l’installation et le développement d’alumineries, notamment à Shawinigan.",
   historicalDocumentIds: ALUMINUM_CAUSALITY_DOCUMENTS.map(doc => doc.id),
   commonErrors: [

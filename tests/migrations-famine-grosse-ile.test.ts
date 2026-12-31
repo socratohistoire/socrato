@@ -34,9 +34,9 @@ test("documente la famine, les arrivées et l’inspection avec trois sources, s
 
 test("fait construire la chaîne famine, immigration transatlantique et quarantaine", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION), {});
-  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.prompt, /Grande Famine.*Irlande.*immigration transatlantique.*1847.*Grosse-Île.*Québec/iu);
+  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.prompt, /Grande Famine.*Irlande.*interventions sanitaires.*Grosse-Île.*1847/iu);
   assert.equal(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.operationId, "causal_connections");
-  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.instruction, /fonction sanitaire précise.*inspection.*suffit.*facultatives/iu);
+  assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.instruction, /conditions de vie[\s\S]*déplacement[\s\S]*intervention à Grosse-Île/iu);
   assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.expectedAnswer, /famine.*traverser l’Atlantique.*inspecter les navires ou passagers/iu);
   assert.match(MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.expectedAnswer, /une seule.*fonctions sanitaires.*suffit.*ne pas exiger.*quarantaine.*soins/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION.id));

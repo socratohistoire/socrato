@@ -24,10 +24,10 @@ test("documente deux influences distinctes sur les déplacements de population",
   assert.match(MIGRATIONS_RAILWAY_NEW_ENGLAND_MOVEMENT_DOCUMENT.rightsStatement, /domaine public/i);
 });
 
-test("exige deux liens de causalité entre 1840 et 1896", () => {
+test("distingue deux facteurs de l’émigration entre 1840 et 1896", () => {
   assert.deepEqual(validateApprovedQuestion(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION), {});
-  assert.match(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.prompt, /industrialisation.*transports.*déplacements.*Québec.*1840 et 1896.*lien de causalité pour chacun/iu);
-  assert.equal(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.operationId, "causal_connections");
+  assert.match(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.prompt, /industrialisation.*transports.*émigration.*États-Unis.*1840 et 1896.*facteur par document/iu);
+  assert.equal(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.operationId, "causes_and_consequences");
   assert.match(MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.expectedAnswer, /filatures.*familles canadiennes-françaises.*liaisons ferroviaires.*déplacement.*centres industriels américains/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.id));
 });
@@ -36,7 +36,7 @@ test("publie un aperçu avec les deux documents dans l’ordre", () => {
   const session = createDemoStudentLearningSession("demo-activity-migrations-industrialization-transport", "migrations");
   assert.ok(session);
   assert.equal(session.questions[0]?.id, MIGRATIONS_INDUSTRIALIZATION_TRANSPORT_QUESTION.id);
-  assert.equal(session.questions[0]?.intellectualOperations[0]?.label, "Établir des liens de causalité");
+  assert.equal(session.questions[0]?.intellectualOperations[0]?.label, "Déterminer des causes et des conséquences");
   assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["MIG-T-012", "MIG-T-013"]);
   assert.deepEqual(session.questions[0]?.documentRelations.map(({ displayOrder }) => displayOrder), [1, 2]);
   const beaugrand = session.documentCatalog.find(({ id }) => id === "MIG-T-012");

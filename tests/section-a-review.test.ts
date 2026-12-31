@@ -45,9 +45,9 @@ function attempt(question: PedagogicalQuestionDefinition, content: string): Stud
 }
 
 test("toute la banque écrite a un corrigé, des erreurs et deux pistes par élément, sans déborder sur les autres formats", () => {
-  assert.equal(written.length,145);
+  assert.equal(written.length,165);
   assert.ok(written.some(q => q.id === "question:gouvernement-responsable:short-answer-008"));
-  assert.equal(new Set(written.map(q=>q.knowledgeHeadingId)).size,19);
+  assert.equal(new Set(written.map(q=>q.knowledgeHeadingId)).size,21);
   for (const q of catalog.questions) {
     if (q.format === "development-150" || q.format === "multiple-choice" || q.causalChainInteraction || q.format.startsWith("interactive")) {
       assert.equal(sectionAGuide(q.id),undefined,q.id);
@@ -138,7 +138,8 @@ for (const notion of new Set(written.map(q => q.knowledgeHeadingId))) {
           const analysis=validateStructuredAnalysis(reviewSectionA({...mock, coaching},response,def),def);
           assert.equal(analysis.sectionA!.target,index);
           assert.deepEqual(analysis.missingElements,[part[2]]);
-          const opening = status === "partial" || parts.length > 1 ? recognition
+          const opening = parts.length > 1 && status !== "incorrect" ? "Bon début ! " + recognition
+            : status === "partial" || parts.length > 1 ? recognition
             : status === "incorrect" ? "Un détail est à corriger." : "Reprenons une idée à la fois.";
           assert.equal(createPedagogicalFeedback(analysis,def,0).studentFacingText, opening+" "+part[2],q.id);
           assert.equal(analysis.correctionPassages!.length,status==="incorrect"?1:0);
@@ -170,7 +171,7 @@ test("réponse incomplète en section A : résumer les acquis puis demander seul
     return createPedagogicalFeedback(analysis,def,0).studentFacingText;
   };
   const summary = "Tu as bien expliqué la course aux armements et le rôle des alliances.";
-  assert.equal(feedback(summary), summary + " Quel événement déclenche ensuite la crise?");
+  assert.equal(feedback(summary), "Bon début ! " + summary + " Quel événement déclenche ensuite la crise?");
   for (const invalid of ["", "Tu as bien dit « " + one + " ».", "Tu as bien expliqué que " + one + ".", "Tu as bien compris. Quelle date?", "Tu as bien compris mais il manque la date."]) {
     assert.equal(feedback(invalid), "Bon début! Quel événement déclenche ensuite la crise?");
   }
@@ -182,6 +183,8 @@ test("Québec en 1918 — une conséquence appelle un complément, la deuxième 
   const second = "Des personnes sont aussi arrêtées.";
   const partial = reviewSectionA(raw(observation(1, "accepted", first), observation(2, "missing")), attempt(def, first), def);
   assert.equal(partial.pedagogicalOutcome, "partially_satisfactory");
+  assert.equal(createPedagogicalFeedback(partial, def, 0).studentFacingText,
+    "Bon début ! Tu as trouvé un des deux éléments. " + partial.missingElements[0]);
   assert.match(partial.missingElements.join(" "), /autre conséquence/);
   const follow = reviewSectionA(raw(observation(1, "unchanged"), observation(2, "accepted", second)), {
     ...attempt(def, second), attemptNumber: 2,
@@ -509,6 +512,67 @@ test("les indices de lecture doivent correspondre au critère et à une source v
   assert.equal(feedback.priorityPrompt, undefined);
 });
 
+test("Rue Roy — renvoyer au rapport uniquement en cas de confusion avec les déchets solides", () => {
+  const q = questionFor("question:milieux-urbains:consequence-egouts");
+  for (const quote of ["ramasser les déchets dans la cour", "enlever les ordures", "évacuer les déchets solides"]) {
+    const a = attempt(q, "Les égouts permettent de " + quote + ".");
+    const result = reviewSectionA(raw(observation(1, "incorrect", "", quote)), a, q);
+    assert.match(result.missingElements[0], /^Document 2.*écurie.*évacuation pour les habitants/u);
+    assert.equal(result.correctionPassages?.[0].quote, quote);
+  }
+  const other = attempt(q, "Les égouts ne ramassent pas les ordures, ils fournissent de l’eau potable.");
+  const result = reviewSectionA(raw(observation(1, "incorrect", "", "fournissent de l’eau potable")), other, q);
+  assert.doesNotMatch(result.missingElements[0], /écurie/u);
+  const partial = attempt(q, "Les égouts évacuent les eaux usées et non les déchets solides.");
+  const prompt = reviewSectionA(raw(observation(1, "partial", partial.content)), partial, q);
+  assert.equal(prompt.missingElements[0], partHint(q.id, q.documentIds, 0, 1)?.text);
+});
+
+test("Transport — distinguer la demande de la plainte et revenir au second lien", () => {
+  const q = questionFor("question:milieux-urbains:causalite-transport");
+  const wrong = "la plainte de 1916 est la seule cause du contrat de 1918";
+  const r = attempt(q, "La ville grandit donc les voyageurs sont plus nombreux et " + wrong + ".");
+  const review = {
+    ...raw(observation(1, "accepted", "La ville grandit"), observation(2, "accepted", "les voyageurs sont plus nombreux"),
+      observation(3, "incorrect", "", wrong)),
+    recognition: "Tu as bien relié la croissance urbaine aux déplacements.",
+    coaching: { target: 3, difficulty: "time", question: "Comment les dates permettent-elles d’ordonner le projet et la protestation ?",
+      document: 3, anchor: "la rue Iberville" },
+  };
+  const result = reviewSectionA(review, r, q);
+  assert.match(result.observedStrengths[0], /relié la croissance/u);
+  assert.match(result.missingElements[0], /Documents 2 et 3.*besoin des ouvriers.*travaux/u);
+  assert.equal(result.correctionPassages?.[0].quote, wrong);
+  q.documentIds.reverse();
+  assert.match(reviewSectionA(review, r, q).missingElements[0], /Documents 1 et 2/u);
+});
+
+test("Section A — les détails isolés cèdent la place au critère, même sans erreur de date", () => {
+  for (const [id, prompt] of [
+    ["milieux-urbains:objectif-commun", "Qui a écrit ce communiqué ?"],
+    ["milieux-urbains:bains-publics", "Quelle année figure sur la photo ?"],
+    ["milieux-urbains:causalite-transport", "Comment les dates permettent-elles d’ordonner les événements ?"],
+    ["milieux-urbains:filtration-atwater", "Quel chiffre lis-tu dans le texte ?"],
+  ]) {
+    const q = questionFor("question:" + id);
+    const parts = sectionAGuide(q.id)!;
+    const a = attempt(q, "Je remarque un détail.");
+    const data = raw(observation(1, "partial", a.content), ...parts.slice(1).map((_, i) => observation(i + 2, "missing")));
+    const coach = { target: 1, difficulty: "missing", document: 0, anchor: "" };
+    const result = reviewSectionA({ ...data, coaching: { ...coach, question: prompt } }, a, q);
+    assert.equal(result.missingElements[0], parts[0][2], id);
+  }
+});
+
+test("Section A — préserver la chronologie quand la consigne demande de situer un événement", () => {
+  const q = questionFor("question:acte-union:short-answer-005");
+  const a = attempt(q, "La loi entre en vigueur.");
+  const prompt = "Quand la loi commence-t-elle à s’appliquer ?";
+  const result = reviewSectionA({ ...raw(observation(1,"missing"), observation(2,"partial",a.content)),
+    coaching: { target: 2, difficulty: "time", question: prompt, document: 0, anchor: "" } }, a, q);
+  assert.equal(result.missingElements[0], prompt);
+});
+
 test("1849 — distinguer une accusation satirique d’un fait et suivre l’ordre des documents", () => {
   const q = questionFor("question:gouvernement-responsable:document-interpretation-002");
   q.documentIds.reverse();
@@ -611,6 +675,20 @@ test("A — une date du critère sans document ne crée pas de renvoi fictif",()
   assert.doesNotMatch(result.missingElements[0],/document|1848/i);
 });
 
+test("A — une année accessoire erronée ne remplace pas la lecture de la tendance", () => {
+  const q = questionFor("question:milieux-urbains:causalite-transport");
+  const r = attempt(q, "Le premier recensement du tableau est en 1905.");
+  const data = raw(observation(1, "incorrect", "", "1905"), observation(2, "missing"), observation(3, "missing"));
+  const result = reviewSectionA({ ...data,
+    coaching: { target: 1, difficulty: "task", document: 1, question: "Quelle année lis-tu ?", anchor: "1901" },
+    items: data.items.map(item => item.number !== 1 ? item : { ...item,
+      donnees: [{ nature: "date", document: 1, eleve: "1905", source: "1901" }] }),
+  }, r, q);
+  assert.equal(result.correctionPassages?.[0].quote, "1905");
+  assert.match(result.missingElements[0], /date.*Quelle tendance/u);
+  assert.equal(result.missingElements[0].match(/\?/g)?.length, 1);
+});
+
 test("aucune relance écrite ne dirige l’élève vers un document distracteur", () => {
   for (const q of catalog.questions) {
     const guide = sectionAGuide(q.id);
@@ -689,13 +767,13 @@ test("logement ouvrier — les façades ne révèlent pas le nombre d’occupant
 test("section A — juxtaposer les faits ne suffit pas à expliquer la chaîne causale", () => {
   const def = questionFor("question:industrie-forestiere:scieries-villages-saguenay");
   const response = attempt(def, "Les scieries ouvrent et les villages grossissent.");
-  const data = raw(observation(1, "missing"), observation(2, "accepted", "les villages grossissent"));
+  const data = raw(observation(1, "accepted", "Les scieries ouvrent"), observation(2, "missing"), observation(3, "partial", "les villages grossissent"));
   const feedback = (recognition: string) => createPedagogicalFeedback(
     reviewSectionA({ ...data, recognition }, response, def), def, 0).studentFacingText;
   const text = feedback("Tu as bien lié les scieries à la croissance des villages.");
   assert.doesNotMatch(text, /bien lié/u);
   assert.match(text, /Pourquoi des familles.*scieries\?$/u);
-  assert.match(feedback("Tu as bien repéré la croissance des villages."), /^Tu as bien repéré/u);
+  assert.match(feedback("Tu as bien repéré la croissance des villages."), /^Bon début ! Tu as bien repéré/u);
 });
 
 test("causes et conséquences — guider sur le seul obstacle, sans imposer une autre réponse", () => {
@@ -723,7 +801,8 @@ test("causes et conséquences — guider sur le seul obstacle, sans imposer une 
     recognition:"Tu as bien expliqué les tensions liées à la conscription.",
     coaching:{...coach, target:2, difficulty:"missing", strategy:"element_manquant", question:"Quel autre effet la guerre a-t-elle sur le travail des femmes ?"}},
     attempt(social, effect),social);
-  assert.match(createPedagogicalFeedback(missing, social, 0).studentFacingText, /^Tu as bien expliqué.*Quel autre effet/u);
+  assert.equal(createPedagogicalFeedback(missing, social, 0).studentFacingText,
+    "Bon début ! Tu as bien expliqué les tensions liées à la conscription. Quel autre effet la guerre a-t-elle sur le travail des femmes ?");
 });
 
 test("établir des faits — répéter la mesure demandée ne démontre pas un acquis", () => {
@@ -778,4 +857,16 @@ test("un constat partiel bien cité malgré un contrôle discordant permet de gu
   assert.equal(result.sectionA?.items[0].status,"missing");
   assert.match(result.missingElements[0],/recrutement volontaire/);
   assert.deepEqual(result.correctionPassages,[]);
+});
+
+test("Bagot et Ryerson — reconnaître la première association complète et guider vers la seconde", () => {
+  const def = questionFor("question:affaires-indiennes:document-interpretation-001");
+  const answer = "Bagot propose des écoles industrielles et Ryerson y prévoit des cours de jardinage.";
+  const response = attempt(def, answer);
+  const recognition = "Tu as bien relié les écoles industrielles au jardinage.";
+  const data = raw(observation(1, "accepted", answer), observation(2, "missing"));
+  const result = reviewSectionA({ ...data, recognition }, response, def);
+  const feedback = createPedagogicalFeedback(result, def, 0).studentFacingText;
+  assert.ok(feedback.includes(recognition), feedback);
+  assert.match(feedback, /Qui participerait à ces écoles\s*\?/u);
 });

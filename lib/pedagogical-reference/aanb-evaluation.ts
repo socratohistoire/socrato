@@ -17,7 +17,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Dans le discours de Brown, quel problème persiste malgré les élections et pousse les adversaires à s’allier?",
   },
   "document-interpretation-004": {
-    criteria: ["Expliquer les deux liens : les crises politiques poussent des adversaires à coopérer dans la Grande Coalition; cette coalition fait négocier et élaborer un projet fédéral qui conduit au Dominion. Un élément de chaque document doit soutenir la chaîne, mais une paraphrase des crises, de la coopération et des négociations suffit. Ne pas exiger tous les dirigeants, les dates, le nombre de résolutions ou les noms des deux conférences. Conserver un lien acquis et demander seulement l’autre lors d’une correction."],
+    criteria: ["Expliquer les deux liens : les crises politiques poussent des adversaires à coopérer dans la Grande Coalition; cette coalition fait négocier et élaborer un projet fédéral qui conduit au Dominion. Une explication des crises, de la coopération et des négociations suffit sans réclamer un appui distinct par document. Ne pas exiger tous les dirigeants, les dates, le nombre de résolutions ou les noms des deux conférences. Conserver un lien acquis et demander seulement l’autre lors d’une correction."],
     hint: "Quel problème pousse les adversaires à coopérer? Que leur gouvernement entreprend-il ensuite avec les autres colonies?",
   },
   "document-interpretation-005": {

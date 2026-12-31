@@ -1,4 +1,4 @@
-import { findNumericError, numberedNumericSchema, numericInstructions, type NumberedPair } from "./numeric-evidence.ts";
+import { findNumericError, numberedNumericSchema, numericComparisonInstructions, type NumberedPair } from "./numeric-evidence.ts";
 import { consistentCheck, controlSchema, pedagogicalCheck } from "./pedagogical-check.ts";
 import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
 import { asksForEvidence, minimumAnswer } from "../pedagogical-reference/section-a/expectations.ts";
@@ -21,12 +21,12 @@ Analyse le complément à la lumière de priorTurn.sectionA, même si très cour
 evidence = bref passage EXACT, continu et juste (un seul fragment de la réponse, sans montage, ellipse ajoutée ou jonction de phrases distantes) de studentResponse pour accepted ou partial, éventuellement la partie juste pour incorrect. error = plus petit passage faux compréhensible et unique de studentResponse, seulement pour incorrect. Ne cite jamais un tour antérieur. Ne rajoute ni guillemets ni ponctuation. Une erreur de verbe ou de date se cite avec ce seul mot ou cette seule date quand le sens reste clair. Pour un oubli, ne cite aucune erreur. Sépare les parties exactes des erreurs. Si une affirmation généralise à tort (« les deux », « tout »), isole la généralisation. Ne crédite jamais la même citation comme juste et fausse. Mets "" en absence de passage. usedDocumentIds indique les sources effectivement mobilisées même si paraphrasées.
 Une proposition historique, même fausse, est substantive. Utilise help_request pour une demande d’aide seule. Remplis toujours une entrée par critère dans l’ordre, y compris les critères absents. Pour un message sans proposition, indique unchanged partout avec des citations vides. confidence=low si l’interprétation est incertaine.
 recognition : une seule phrase française très brève (vise 8 mots, 12 maximum), uniquement sur le DERNIER message. Ne répète jamais un acquis déjà reconnu, même en le reformulant. Ne cite pas l’élève, ne révèle rien de ce qui manque et ne pose aucune question.
-- Progrès incomplet : commence par « Tu as bien » et nomme brièvement l’aspect réussi. Résume seulement les NOUVELLES idées justes attestées par evidence, distinctes des erreurs. Distingue nommer et expliquer. Si deux faits sont juxtaposés sans mécanisme explicatif, reconnais seulement les faits repérés. Ne dis jamais que le lien est établi.
+- Progrès incomplet : commence par « Tu as bien » et nomme brièvement l’aspect réussi. Quand un élément sur deux est acquis, précise toujours lequel en quelques mots, sans ajouter de félicitations (le site les ajoute). Résume seulement les NOUVELLES idées justes attestées par evidence, distinctes des erreurs. Distingue nommer et expliquer. Si deux faits sont juxtaposés sans mécanisme explicatif, reconnais seulement les faits repérés. Si un premier lien est juste, nomme précisément ce qu’il explique, sans féliciter pour l’ensemble.
 - Idée liée au sujet mais qui répond à autre chose : commence par « Tu évoques » et nomme brièvement cette idée de façon neutre, sans la valider, la contredire ni lui attribuer une valeur historique non établie. Le site enchaîne sur le critère manquant.
 - Répétition, doute, réussite complète ou erreur seule : retourne "".
 ${coachingInstructions}
 ${pedagogicalCheck}
-${numericInstructions} Pour chaque item, utilise les documents associés au critère par leur numéro dans associatedDocuments. Sans document associé, utilise document=0 seulement pour une valeur directement confirmée par le critère ou expectedAnswer. Utilise status=incorrect et error pour la donnée contredite. Une correction ciblée du nombre suffit si le reste était acquis.`;
+${numericComparisonInstructions}. Pour chaque item, utilise les documents associés au critère par leur numéro dans associatedDocuments. Sans document associé, utilise document=0 seulement pour une valeur directement confirmée par le critère ou expectedAnswer. Utilise status=incorrect et error pour la donnée contredite. Si le raisonnement reste à construire, indique la difficulté de raisonnement dans coaching et relance sur le critère. Une correction ciblée du nombre suffit si le reste était acquis.`;
 
 export const REVIEW_SCHEMA = {
   type: "object", additionalProperties: false,
@@ -147,7 +147,14 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
       const issue = findNumericError(answer, sources, part.donnees, passage, true);
       if (issue) {
         changed.add(i);
-        numericHints.set(i, issue.message);
+        // Une donnée fausse se corrige seule si le raisonnement est déjà juste.
+        // Sinon le constat reste visible, suivi d’une seule question sur le critère.
+        const obstacle = result.coaching?.target === i + 1 ? result.coaching.difficulty : undefined;
+        const needsReasoning = (status === "partial" || (status === "incorrect" && (obstacle === "cause" || obstacle === "task" || obstacle === "missing")))
+          && !asksForEvidence(question.questionPrompt ?? "");
+        numericHints.set(i, needsReasoning
+          ? issue.message.split(". ")[0] + ". " + parts[i][old.level ? 3 : 2]
+          : issue.message);
         const keep = exactQuote(answer, part.evidence);
         const evidence = keep.length <= 350 && !keep.includes(issue.quote) && !issue.quote.includes(keep) ? keep : "";
         return { status: "incorrect" as const, error: issue.quote, evidence, level: old.level };
@@ -196,7 +203,11 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
     }
   }
   const first = (status: Status) => items.findIndex(item => item.status === status);
-  const target = [uncertain, first("incorrect"), first("partial"), first("missing")].find(i => i >= 0 && items[i].status !== "accepted") ?? -1;
+  // Dans une chaîne, compléter le premier maillon manquant avant de préciser le suivant.
+  const incomplete = question.primaryOperationId === "causal_connections"
+    ? [items.findIndex(item => item.status === "missing" || item.status === "partial")]
+    : [first("partial"), first("missing")];
+  const target = [uncertain, first("incorrect"), ...incomplete].find(i => i >= 0 && items[i].status !== "accepted") ?? -1;
   const clarify = low || uncertain >= 0;
   const review: SectionAReview = { questionId: question.id, target, items, clarify };
   const success = target < 0 && !clarify;
@@ -263,7 +274,12 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
   const opening = !success && !clarify && !copied && !numericHint && !onlyRecruitment
     ? followUp?.recognition ?? briefRecognition(result.recognition, items, answer) : undefined;
   // Reconnaître les observations sans attribuer un raisonnement encore absent.
-  const overstatesLink = (["causal_connections", "relationships_between_facts"].includes(question.primaryOperationId)
+  const firstLink = question.primaryOperationId === "causal_connections" && target === 2
+    && items[0]?.status === "accepted" && items[1]?.status === "accepted";
+  // Ici, chaque critère validé est déjà une association complète entre deux sources.
+  const matchedPair = question.id === "question:affaires-indiennes:document-interpretation-001"
+    && items.some((item, i) => changed.has(i) && item.status === "accepted");
+  const overstatesLink = !matchedPair && !firstLink && (["causal_connections", "relationships_between_facts"].includes(question.primaryOperationId)
     || (question.primaryOperationId === "causes_and_consequences" && !achieved && current?.status === "partial"))
     && (/^Tu as bien (?:relié|lié|fait le lien|établi le lien|montré le lien) /iu.test(opening ?? "")
       || (!achieved && /^Tu as bien expliqué /iu.test(opening ?? "")));

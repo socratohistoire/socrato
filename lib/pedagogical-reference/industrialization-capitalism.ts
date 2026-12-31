@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import type { LearningSessionDocument } from "../student-learning-session/types.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -94,8 +95,12 @@ export const INDUSTRIALIZATION_CAPITALISM_QUESTION = {
   historicalRecordId: "historical-record:premiere-phase-d-industrialisation",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Explique comment le capital investi par les bourgeois leur permet de faire des profits grâce au travail des ouvriers dans les manufactures du Québec entre 1850 et 1896.",
-  instruction: "Explique le lien entre l’argent investi et le travail des ouvriers, puis entre ce travail et les profits.",
+  prompt: "Explique comment les investissements de la bourgeoisie industrielle lui permettent de réaliser des profits au Québec entre 1850 et 1896.",
+  instruction: causalInstruction(
+    "Une utilisation du capital investi dans les manufactures",
+    "Le travail des ouvriers",
+    "L’origine des profits des propriétaires",
+  ),
   expectedAnswer: "Les bourgeois utilisent leur argent pour équiper les manufactures ou embaucher des ouvriers. Les ouvriers fabriquent des biens dont la vente procure un profit aux propriétaires si les recettes dépassent les coûts. Accepter ces deux liens dans les mots de l’élève. Les chiffres, les dividendes et les citations sont facultatifs. Le recensement ne donne ni les ventes ni toutes les dépenses.",
   historicalDocumentIds: INDUSTRIALIZATION_CAPITALISM_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

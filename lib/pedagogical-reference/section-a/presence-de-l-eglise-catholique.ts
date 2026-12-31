@@ -10,8 +10,8 @@ export default {
     ["Action scolaire et effet", ["EGL-T-004"], "Que transmet-on à l’école?", "Quelle pratique scolaire peut maintenir cette identité chez les enfants?"],
   ],
   "question:presence-de-l-eglise-catholique:short-answer-004": [
-    ["Organisation confessionnelle", ["EGL-D-005"], "Comment l’enseignement est-il organisé?", "Quels groupes se retrouvent dans la structure scolaire?"],
-    ["Lien avec la composition religieuse", ["EGL-S-006"], "Quelle place ces groupes occupent-ils dans la population?", "Quelle donnée sur la religion aide à comprendre les divisions scolaires?"],
+    ["Le tableau indique la présence de catholiques et de protestants. Un rapprochement clair des deux documents suffit.", ["EGL-S-006"], "Quels groupes religieux le tableau permet-il de repérer?", "Quelles confessions sont représentées dans les deux documents?"],
+    ["Le schéma présente une organisation par confession correspondant aux groupes. Ne pas exiger de pourcentages.", ["EGL-D-005"], "Comment retrouve-t-on ces groupes dans l’organisation des écoles?", "Quelle correspondance observes-tu entre les comités du schéma et les religions du tableau?"],
   ],
   "question:presence-de-l-eglise-catholique:short-answer-005": [
     ["Fait de la première époque", ["EGL-T-007"], "Dans quel domaine Bourget veut-il agir?", "Quelle intervention son projet prévoit-il pour les maîtres?"],

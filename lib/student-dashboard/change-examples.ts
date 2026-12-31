@@ -71,6 +71,22 @@ export const changeExamples: Partial<Record<string, ChangeExample>> = {
   "question:deuxieme-phase-d-industrialisation:localisation-industries": {
     marker:"Repère", steps: ["Durant la première phase d’industrialisation, les manufactures se concentrent dans les grandes villes.", "La deuxième phase d’industrialisation débute.", "Des centres industriels se développent [aussi] en région, notamment en Mauricie."],
   },
+  "question:milieux-urbains:bains-publics": {
+    marker: "Période",
+    steps: ["Au début du siècle, on va aux bains publics pour se laver.", "En 1931, la piscine du bain Hogan est assez longue pour accueillir des concours de natation.", "Les bains publics servent [aussi] à pratiquer une activité sportive."],
+  },
+  "question:milieux-urbains:tramways-quebec": {
+    marker: "Repère",
+    steps: ["Des chevaux tirent les tramways de Québec.", "Le réseau change en 1897.", "Les tramways fonctionnent [désormais] à l’électricité."],
+  },
+  "question:flux-migratoires:origines-1901-1921": {
+    marker: "Changement",
+    steps: ["En 1905, les Italiens représentent 2,37 % des arrivées au Canada.", "On compare leur part dans les arrivées aux deux dates.", "En 1914, cette part a [augmenté] et atteint 6,42 %."],
+  },
+  "question:milieux-urbains:repartition-1901-1921": {
+    marker: "Période",
+    steps: ["En 1901, la plupart des Québécois vivent à la campagne.", "On compare les recensements de 1901 et de 1921.", "En 1921, la majorité vit [désormais] en ville."],
+  },
   "question:deuxieme-phase-d-industrialisation:provenance-investissements-etrangers": {
     marker: "Changement",
     steps: ["En 1900, le Royaume-Uni est le premier investisseur étranger au Canada.", "Entre 1900 et 1929, le principal pays investisseur change.", "En 1929, ce sont [désormais] les États-Unis qui arrivent en tête."],

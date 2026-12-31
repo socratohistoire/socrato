@@ -17,6 +17,7 @@ export function precisionLabel(code: PrecisionCode) {
 // Ces indices départagent uniquement les critères à ordre libre, APRÈS un
 // constat d'erreur factuelle. Une mention seule ne constitue jamais une erreur.
 const anchors: Partial<Record<PrecisionCode, RegExp>> = {
+  "7b": /tarifs? (?:protecteurs?|douaniers?)|droits? de douane|protectionnisme/iu,
   "7c": /ferroviaire|chemin de fer|canadien pacifique|train/iu,
   "7d": /peuplement|colons|colonisation|terres/iu,
   "26c": /conscription|service militaire|enrôlement|recrutement|émeutes|volontariat/iu,

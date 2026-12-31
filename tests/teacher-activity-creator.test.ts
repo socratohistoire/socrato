@@ -324,7 +324,7 @@ test("génère un aperçu déterministe depuis les documents approuvés", async 
   assert.equal(catalog.questions.some(({ id }) => id === "question:acte-union:document-interpretation-005"), false);
   assert.equal(first.operationLabel, "Établir des liens de causalité");
   assert.equal(first.question, catalog.questions.find(({ id }) => id === first.questionId)?.prompt);
-  assert.match(first.question, /lien de causalité/);
+  assert.match(first.question, /Explique comment.*Patriotes.*radicalisation/);
   assert.match(first.instruction, /réponse du gouvernement britannique/);
   assert.equal(first.guidance[0], "Je suis prêt à t’aider…");
   assert.equal(first.questionId, getEligibleActivityQuestions(unlimitedRevisionConfig, catalog)[0]?.id);

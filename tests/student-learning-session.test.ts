@@ -377,12 +377,15 @@ test("ne répète pas automatiquement un appel d’analyse externe en échec", (
   assert.match(actionSource, /const analysis = validateStructuredAnalysis/);
 });
 
-test("réserve Entrée au saut de ligne et conserve l’envoi par le formulaire", () => {
+test("Entrée envoie par le formulaire uniquement dans la conversation écrite de section A", () => {
   const responseTextarea = viewSource.match(/<textarea ref=\{responseInputRef\}[^>]*>/)?.[0] ?? "";
   const sharedSender = viewSource.match(/async function sendLocalResponse[\s\S]*?\n  \}/)?.[0] ?? "";
   assert.ok(responseTextarea);
-  assert.doesNotMatch(responseTextarea, /onKeyDown|onKeyPress/);
-  assert.doesNotMatch(viewSource, /function handleResponseKeyDown/);
+  assert.match(viewSource, /const isSectionA = !isDevelopment && !schema;/);
+  assert.match(viewSource, /const isWrittenSectionA = isSectionA && \(question\?\.type === "question_with_documents" \|\| question\?\.type === "question_without_documents"\)/);
+  assert.match(responseTextarea, /onKeyDown=\{isWrittenSectionA \?/);
+  assert.match(viewSource, /event\.key !== "Enter" .*event\.shiftKey .*event\.ctrlKey .*event\.altKey .*event\.metaKey/);
+  assert.match(viewSource, /event\.nativeEvent\.isComposing .*keyCode === 229\) return;\s*event\.preventDefault\(\);\s*if \(!event\.repeat && !sendUnavailable\) event\.currentTarget\.form\?\.requestSubmit\(\)/);
   assert.match(viewSource, /function submitLocalResponse[\s\S]*void sendLocalResponse\(\)/);
   assert.equal(viewSource.match(/submitStudentResponse\(engineDefinition, engineState, content, analyzer, undefined, override\?\.target\)/g)?.length, 1);
   assert.match(sharedSender, /const content = \(override\?\.content \?\? response\)\.trim\(\)/);
@@ -412,9 +415,8 @@ test("protège la composition, le double envoi et restaure le focus du champ", (
   assert.match(viewSource, /submissionLockRef\.current = true/);
   assert.match(viewSource, /finally \{\s*submissionLockRef\.current = false;\s*setSubmitting\(false\)/);
   assert.match(viewSource, /responseInputRef\.current\?\.focus\(\{ preventScroll: isDevelopment \}\)/);
-  assert.doesNotMatch(viewSource, /onKeyDown=\{handleResponseKeyDown\}/);
   assert.match(viewSource, /id="student-response" aria-label="Réponse de l’élève"/);
-  assert.doesNotMatch(viewSource, /Entrée pour envoyer · Maj \+ Entrée pour aller à la ligne|student-response-help|response-keyboard-help/);
+  assert.doesNotMatch(viewSource, /Relis ta réponse avant de l’envoyer|Entrée pour envoyer|student-response-help|response-keyboard-help/);
   assert.doesNotMatch(cssSource, /response-keyboard-help|local-analysis-notice/);
 });
 
@@ -463,9 +465,9 @@ test("transpose la question approuvée avec ses trois documents ordonnés unique
   const data = createDemoStudentLearningSession(); assert.ok(data);
   const question = getCurrentLearningQuestion(data); assert.ok(question);
   assert.equal(question.type, "question_with_documents");
-  assert.match(question.prompt, /lien de causalité/);
-  assert.match(question.instruction.split("\n").join(" "), /revendication.*réponse du gouvernement britannique.*radicalisation/);
-  assert.match(question.instruction, /trois documents.*deux liens/);
+  assert.match(question.prompt, /Explique comment.*Patriotes.*radicalisation/);
+  assert.match(question.instruction.split("\n").join(" "), /revendication.*réponse du gouvernement britannique.*réaction des Patriotes/);
+  assert.match(question.instruction, /en précisant les éléments.*en les liant entre eux/);
   const documents = getQuestionDocuments(data);
   assert.equal(documents.length, 3);
   assert.deepEqual(documents.map(({ displayOrder }) => displayOrder), [1, 2, 3]);
@@ -525,7 +527,7 @@ test("adapte l’association interactive aux concepts, aux lettres et au nombre 
 });
 
 test("garde les documents à droite de la conversation sur un petit ordinateur", () => {
-  assert.match(viewSource, /questionDocuments\.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank \? " session-layout--with-documents"/);
+  assert.match(viewSource, /questionDocuments\.length > 0 && !usesEmbeddedMapDocuments && !usesEmbeddedAssociationDocumentBank \? " session-layout--with-documents"/);
   assert.match(cssSource, /@media \(min-width:900px\)\{\.learning-session \.session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\)/);
   assert.match(cssSource, /\.session-layout--with-documents:not\(\.session-layout--timeline\):not\(\.session-layout--development\) \.documents-pane\{grid-column:2;grid-row:2\}/);
 });
@@ -592,8 +594,8 @@ test("utilise le premier texte approuvé comme document initial", () => {
   const data = createDemoStudentLearningSession(); assert.ok(data);
   const question = getCurrentLearningQuestion(data); assert.ok(question);
   const document = getQuestionDocuments(data)[0];
-  assert.match(question.prompt, /lien de causalité/);
-  assert.match(question.instruction.split("\n").join(" "), /revendication.*réponse du gouvernement britannique.*radicalisation/);
+  assert.match(question.prompt, /Explique comment.*Patriotes.*radicalisation/);
+  assert.match(question.instruction.split("\n").join(" "), /revendication.*réponse du gouvernement britannique.*réaction des Patriotes/);
   assert.equal(document.displayOrder, 1);
   assert.equal(document.id, "PAT-T-002");
   assert.equal(question.featuredDocumentId, document.id);
@@ -785,7 +787,7 @@ test("affiche les choix A à D et remplace la réponse libre pour une question �
   assert.match(viewSource, /<div className="documents-heading-copy">\s*<h2 id="documents-title"/);
   assert.match(viewSource, /<strong>Socrato<\/strong><p>\{SOCRATO_INITIAL_RESPONSE_PROMPT\}<\/p>/);
   assert.match(viewSource, /isMultipleChoice \? \(question\.answerOptions\?\.some\(option => option\.imageUrl\)/);
-  assert.match(viewSource, /\{questionDocuments\.length === 0 \|\| usesEmbeddedCauseDocumentBank \? null : <>/);
+  assert.match(viewSource, /\{questionDocuments\.length === 0 \|\| usesEmbeddedMapDocuments \? null : <>/);
   assert.match(cssSource, /\.multiple-choice-socrato-panel \{/);
   assert.match(viewSource, /session-layout--choice-no-documents/);
   assert.match(cssSource, /\.learning-session \.session-layout--choice-no-documents\{[^}]*max-width:1600px[^}]*grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
@@ -934,7 +936,7 @@ test("préserve les thèmes clair et sombre et les contrats accessibles", () => 
 
 test("guide l’élève sous la chaîne après une tentative imparfaite", () => {
   assert.match(viewSource, /className="causal-chain-socrato-help" role="status" aria-live="polite"/);
-  assert.match(viewSource, /Reprends seulement les maillons suivants/);
+  assert.match(viewSource, /Reprends seulement les cases indiquées/);
   assert.match(viewSource, /matchesCausalChainAnswer\(/);
   assert.match(viewSource, /gr-chain-cause[^\n]*deux sections/);
   assert.match(cssSource, /\.causal-chain-socrato-help\{[^}]*border-radius:18px/);

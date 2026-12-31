@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import type { LearningSessionDocument } from "../student-learning-session/types.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -106,8 +107,12 @@ export const FORESTRY_SAGUENAY_VILLAGES_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   prompt: "Explique comment l’industrie forestière favorise le peuplement du Saguenay–Lac-Saint-Jean au XIXᵉ siècle.",
-  instruction: "Établis un lien entre les emplois forestiers, l’installation des familles et le développement des localités.",
-  expectedAnswer: "Relier les emplois forestiers à l’arrivée et à l’installation des familles, puis à la croissance des localités, suffit avec un appui documentaire pertinent. Les scieries et les chantiers offrent du travail; des familles viennent gagner leur vie, s’installent près des établissements et font croître les villages par les maisons, les lots occupés, les commerces ou les services. Un fait précis suffit, comme les familles attirées par les emplois chez Papineau ou les nouvelles maisons autour des établissements chez Pilote. Une relation spatiale entre scierie et localités sur la carte peut aussi appuyer l’explication. Ne pas rendre les trois documents obligatoires ni exiger les 120 travailleurs, les trois scieries, tous les métiers et tous les services. La carte ne prouve pas que toutes les scieries fonctionnent en 1880. Le territoire ancestral innu était déjà habité; ne pas exiger cette nuance supplémentaire si l’élève n’affirme pas le contraire.",
+  instruction: causalInstruction(
+    "Les emplois liés à la forêt",
+    "La décision des familles",
+    "Le développement des localités",
+  ),
+  expectedAnswer: "Relier les emplois forestiers à l’arrivée et à l’installation des familles, puis à la croissance des localités, suffit. Les scieries et les chantiers offrent du travail; des familles viennent gagner leur vie, s’installent près des établissements et font croître les villages par les maisons, les lots occupés, les commerces ou les services. Exemples d’appuis possibles, comme les familles attirées par les emplois chez Papineau ou les nouvelles maisons autour des établissements chez Pilote. Une relation spatiale entre scierie et localités sur la carte peut aussi appuyer l’explication. Ne pas rendre les trois documents obligatoires ni exiger les 120 travailleurs, les trois scieries, tous les métiers et tous les services. La carte ne prouve pas que toutes les scieries fonctionnent en 1880. Le territoire ancestral innu était déjà habité; ne pas exiger cette nuance supplémentaire si l’élève n’affirme pas le contraire.",
   historicalDocumentIds: FORESTRY_SAGUENAY_VILLAGES_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Décrire seulement la fabrication des planches sans expliquer la croissance des villages.",

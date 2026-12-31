@@ -169,14 +169,15 @@ test("Les 219 précisions du PFEQ appartiennent à 56 notions dans l’ordre du 
 });
 
 test("Le bilan cible les faits validés sans extrapoler à l’opération, à la lecture ou aux autres critères",()=>{
-  const input={questionId:"question:politique-nationale:document-interpretation-003",topics:["Tarifs douaniers","Canadien Pacifique","Marché intérieur"]};
+  const input={questionId:"question:politique-nationale:document-interpretation-003",topics:["Canadien Pacifique","Colonisation de l’Ouest","Marché intérieur"]};
   assert.deepEqual(suggestedRevisions([input]),[]);
   const verdict={context:"none",facts:["independent","error","unknown"],reasoning:"independent"} as const;
   const item={...input,verdict:{...verdict,facts:[...verdict.facts]}};
-  assert.deepEqual(suggestedRevisions([item,item]),["7c"]);
+  assert.deepEqual(suggestedRevisions([item,item]),["7d"]);
   assert.deepEqual(suggestedRevisions([{...input,verdict:{...item.verdict,context:"source"}}]),[]);
   assert.deepEqual(suggestedRevisions([{...input,verdict:{...item.verdict,reasoning:"error",facts:["independent","guided","unknown"]}}]),[]);
   assert.deepEqual(suggestedRevisions([{...input,verdict:{...item.verdict,facts:["unknown","unknown","partial"]}}]),[]);
+  assert.deepEqual(suggestedRevisions([{...input,quotes:["","","les droits de douane"],verdict:{...item.verdict,facts:["unknown","unknown","partial"]}}]),["7b"]);
 });
 
 test("Après une reprise partielle, seules les précisions en difficulté non reprises restent disponibles",()=>{

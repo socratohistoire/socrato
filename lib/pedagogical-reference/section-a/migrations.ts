@@ -13,11 +13,13 @@ export default {
     ["Autre facteur expliqué, distinct du premier", ["MIG-T-003"], "Quelle autre difficulté peut pousser les familles à quitter la campagne?", "Dans le rapport, quel autre obstacle empêche les familles de vivre de leur terre?"],
   ],
   "question:migrations:short-answer-003": [
-    ["Émigration et réaction au Québec", ["MIG-T-002", "MIG-T-003"], "Quel problème les autorités cherchent-elles à freiner?", "Pourquoi les difficultés des familles poussent-elles à chercher une solution au Québec?"],
+    ["Des Canadiens français quittent le Québec pour les États-Unis.", ["MIG-T-003", "MIG-T-001"], "Quel déplacement préoccupe les autorités québécoises?", "Vers quelle destination des familles quittent-elles le Québec?"],
+    ["Les départs incitent le gouvernement à chercher à retenir les familles au Québec.", ["MIG-T-003", "MIG-T-001"], "Quelle réaction ces départs suscitent-ils au Québec?", "Quel changement dans les déplacements le gouvernement souhaite-t-il obtenir?"],
     ["Chemins et installation au Québec", ["MIG-T-002", "MIG-T-001"], "À quoi servent les chemins financés?", "En quoi l’accès à des terres pourrait-il convaincre les familles de rester?"],
   ],
   "question:migrations:short-answer-004": [
-    ["Famine et départs transatlantiques", ["MIG-I-002"], "Pourquoi quitter l’Irlande en 1847?", "Comment la situation alimentaire des familles explique-t-elle la traversée vers le Québec ?"],
+    ["La famine entraîne un manque de nourriture en Irlande.", ["MIG-I-002"], "Que vivent des familles en Irlande à cette époque?", "Quelle difficulté du quotidien l’illustration évoque-t-elle?"],
+    ["Les difficultés alimentaires poussent les familles à émigrer vers le Québec.", ["MIG-I-002", "MIG-S-002"], "Pourquoi ces familles entreprennent-elles la traversée?", "Quel lien fais-tu entre la situation en Irlande et les arrivées par bateau en 1847?"],
     ["Arrivées et fonction sanitaire", ["MIG-S-002", "MIG-T-006"], "Pourquoi les navires passent-ils à Grosse-Île?", "Quelle action précise y est menée pour protéger la santé à l’arrivée?"],
   ],
   "question:migrations:short-answer-005": [

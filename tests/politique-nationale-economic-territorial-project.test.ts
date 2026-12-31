@@ -12,8 +12,8 @@ import { createDemoStudentLearningSession } from "../lib/student-learning-sessio
 
 test("la question relie les quatre composantes du projet économique et territorial", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION), {});
-  assert.equal(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.prompt, "Explique comment la crise de 1873, le tarif protecteur, le Canadien Pacifique et la colonisation de l’Ouest forment un même projet économique et territorial.");
-  assert.equal(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.operationId, "causal_connections");
+  assert.equal(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.prompt, "À l’aide des quatre documents, relie la crise de 1873 au tarif protecteur, puis montre comment le Canadien Pacifique et la colonisation de l’Ouest complètent ce projet économique.");
+  assert.equal(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.operationId, "relationships_between_facts");
   assert.deepEqual(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.historicalDocumentIds, ["PN-S-002", "PN-T-001", "PN-T-003", "PN-T-004"]);
   assert.deepEqual(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.distractors, []);
   assert.match(POLITIQUE_NATIONALE_ECONOMIC_TERRITORIAL_PROJECT_QUESTION.expectedAnswer, /soutien au Canadien Pacifique.*liaison/iu);

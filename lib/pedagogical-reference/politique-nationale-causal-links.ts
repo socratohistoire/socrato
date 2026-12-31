@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import { POLITIQUE_NATIONALE_MANUFACTURER_TARIFF_DOCUMENT } from "./politique-nationale-tariff-comparison.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -133,9 +134,13 @@ export const POLITIQUE_NATIONALE_TARIFF_RAILWAY_SETTLEMENT_CAUSAL_QUESTION = {
   historicalRecordId: "historical-record:politique-nationale",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Établis des liens de causalité entre les tarifs douaniers de la Politique nationale, le chemin de fer Canadien Pacifique et la colonisation de l’Ouest.",
-  instruction: "À l’aide des trois documents, explique comment ces mesures se renforcent : le tarif et le marché canadien, le soutien au chemin de fer et l’accès aux terres de l’Ouest, puis la colonisation et les échanges. Il n’est pas nécessaire de les présenter comme une suite chronologique unique.",
-  expectedAnswer: "Les tarifs protègent les ventes des fabricants canadiens, dont les machines agricoles trouvent un marché dans l’Ouest selon Tilley. Le soutien public en argent ou en terres aide à construire le Canadien Pacifique. Le rail facilite l’accès aux terres ou le transport des récoltes et encourage ainsi l’établissement agricole. Les colons deviennent à leur tour des acheteurs de produits canadiens : le réseau relie ce marché aux manufactures protégées de l’Est. Les trois éléments doivent être reliés dans un mécanisme cohérent avec un élément de chaque document. Ne pas imposer un ordre unique tarifs puis rail puis colonisation, ni prétendre que le tarif a créé à lui seul le projet ferroviaire. Les montants de 25 millions de dollars et d’acres, toutes les distances et la liste complète des marchandises sont facultatifs.",
+  prompt: "Explique comment le Canadien Pacifique et le peuplement de l’Ouest renforcent le marché visé par la Politique nationale.",
+  instruction: causalInstruction(
+    "Le rôle du chemin de fer",
+    "L’établissement de familles dans l’Ouest",
+    "Les ventes des fabricants canadiens protégés par le tarif",
+  ),
+  expectedAnswer: "Le Canadien Pacifique rend les terres de l’Ouest plus accessibles, ce qui favorise l’installation de familles agricoles. Ces familles achètent de l’outillage et d’autres produits aux fabricants canadiens, dont les ventes sont favorisées par le tarif protecteur. Accepter tout enchaînement équivalent reliant le rail, l’établissement des familles et les débouchés des manufactures canadiennes. Ne pas exiger les modalités du financement du chemin de fer ni une citation par document. Le tarif ne crée pas à lui seul le chemin de fer.",
   historicalDocumentIds: POLITIQUE_NATIONALE_CAUSAL_LINKS_DOCUMENTS.map(({ id }) => id),
   commonErrors: [
     "Énumérer les tarifs, le chemin de fer et la colonisation sans employer de relation de cause à effet.",

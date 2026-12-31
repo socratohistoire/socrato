@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
@@ -176,9 +177,12 @@ export const MIGRATIONS_FAMINE_GROSSE_ILE_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Explique le lien entre la Grande Famine en Irlande, l’immigration transatlantique de 1847 et le rôle joué par Grosse-Île au Québec.",
-  instruction: "Relie le manque de nourriture en Irlande, le départ vers le Québec et une fonction sanitaire précise de Grosse-Île. L’inspection des navires ou des passagers suffit; les autres fonctions et les statistiques sont facultatives.",
-  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
+  prompt: "Explique comment la Grande Famine en Irlande entraîne des interventions sanitaires à Grosse-Île en 1847.",
+  instruction: causalInstruction(
+    "Les conditions de vie en Irlande",
+    "Le déplacement des familles irlandaises",
+    "Une intervention à Grosse-Île à leur arrivée",
+  ),
   expectedAnswer: "La famine et le manque de nourriture poussent des familles à quitter l’Irlande et à traverser l’Atlantique vers le Québec en 1847. Grosse-Île intervient à l’arrivée pour inspecter les navires ou passagers, isoler les personnes exposées ou soigner les malades. Une seule de ces fonctions sanitaires, correctement reliée au déplacement, suffit. Ne pas exiger de cumuler inspection, quarantaine et soins, de citer les chiffres ou de détailler le typhus. La quarantaine n’est pas un projet d’interdiction de toute immigration, et le texte rapporte aussi les attentes des passagers, pas la réalisation immédiate de tous les soins espérés.",
   historicalDocumentIds: MIGRATIONS_FAMINE_GROSSE_ILE_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

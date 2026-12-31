@@ -26,9 +26,9 @@ test("demande deux liens entre l’action de l’Église et la préservation de 
   assert.deepEqual(validateApprovedQuestion(EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION), {});
   assert.equal(
     EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION.prompt,
-    "Expliquez comment l’action de l’Église catholique contribue à la préservation de l’identité canadienne-française entre 1840 et 1896. Indiquez deux éléments.",
+    "Explique comment deux actions de l’Église catholique contribuent à préserver l’identité canadienne-française entre 1840 et 1896. Utilise les deux documents.",
   );
-  assert.equal(EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION.operationId, "causal_connections");
+  assert.equal(EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION.operationId, "causes_and_consequences");
   assert.match(EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION.expectedAnswer, /nationalisme de survivance[\s\S]*enseignement religieux[\s\S]*jeunes générations/i);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.some(({ id }) => id === EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION.id));
 });
@@ -40,7 +40,7 @@ test("publie l’aperçu avec les deux documents dans l’ordre", () => {
   );
   assert.ok(session);
   assert.equal(session.questions[0]?.id, EGLISE_IDENTITE_CANADIENNE_FRANCAISE_QUESTION.id);
-  assert.equal(session.questions[0]?.intellectualOperations[0]?.label, "Établir des liens de causalité");
+  assert.equal(session.questions[0]?.intellectualOperations[0]?.label, "Déterminer des causes et des conséquences");
   assert.deepEqual(session.questions[0]?.documentRelations.map(({ documentId }) => documentId), ["EGL-T-003", "EGL-T-004"]);
   assert.deepEqual(session.questions[0]?.documentRelations.map(({ displayOrder }) => displayOrder), [1, 2]);
 });

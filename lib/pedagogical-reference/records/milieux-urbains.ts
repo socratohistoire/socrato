@@ -26,6 +26,9 @@ const sources = {
   bains: source("bains", "museum-or-archive", "Prendre un bain aux bains", "Encyclopédie du MEM, Montréal",
     "https://ville.montreal.qc.ca/memoiresdesmontrealais/prendre-un-bain-aux-bains",
     "Équipement des logements vers 1900, premiers bains couverts et cours de natation au bain Maisonneuve en 1931."),
+  hogan: source("hogan", "museum-or-archive", "Le bain Hogan va être sous peu inauguré", "La Presse, BAnQ numérique",
+    "https://numerique.banq.qc.ca/patrimoine/details/52327/2958817",
+    "27 novembre 1931, p. 2, description de la piscine sous la rubrique « Aménagement moderne »."),
   atwater: source("atwater", "government", "Usine Atwater, avis A15-SO-01", "Conseil du patrimoine de Montréal",
     "https://ville.montreal.qc.ca/pls/portal/docs/PAGE/CONSEIL_PATRIMOINE_MTL_FR/MEDIA/DOCUMENTS/A15-SO-01%20USINE%20ATWATER.PDF",
     "P. 1-2, historique de l’aqueduc, décision de 1910 et construction de l’usine de filtration de 1912 à 1918."),
@@ -105,7 +108,7 @@ const sections: HistoricalManualSection[] = [
     title: "Comment le tramway rapproche les quartiers",
     purpose: "Montrer comment les réseaux de transport modifient les déplacements et le paysage urbain.",
     paragraphs: [
-      claim("mobilite:electrification", "fact", "À Québec, l’électricité sert déjà à éclairer des rues et des places publiques à la fin du XIXe siècle. En 1897, les tramways électriques relient notamment la basse-ville à la haute-ville. Pour leur permettre de gravir la côte du Palais, on aménage un viaduc. Le relief de la ville influence donc le tracé du réseau.", "quebec", "tramway"),
+      claim("mobilite:electrification", "fact", "À Québec, l’électricité sert déjà à éclairer des rues et des places publiques à la fin du XIXe siècle. En 1897, les tramways électriques remplacent les voitures tirées par des chevaux et relient notamment la basse-ville à la haute-ville. Pour leur permettre de gravir la côte du Palais, on aménage un viaduc. Le relief de la ville influence donc le tracé du réseau.", "quebec", "tramway"),
       claim("mobilite:extension", "interpretation", "Au début des années 1910, le réseau de tramway s’étend vers Sillery et la côte de Beauport. Les personnes qui vivent près des lignes peuvent plus facilement rejoindre d’autres quartiers pour travailler, faire leurs achats ou se divertir. Habiter plus loin de sa destination quotidienne devient alors plus pratique.", "tramway", "quebec", "programme"),
       claim("mobilite:autobus", "nuance", "Le réseau de transport en commun change par étapes. À partir de 1937, à Québec, la Quebec Power Company remplace progressivement les tramways par des autobus. Ces deux moyens de transport coexistent encore en 1945. Le service de transport collectif se poursuit alors que les véhicules et les équipements utilisés changent.", "tramway"),
     ],
@@ -116,7 +119,7 @@ const sections: HistoricalManualSection[] = [
     purpose: "Reconnaître les services urbains et expliquer les différences d’accès.",
     paragraphs: [
       claim("services:bains", "fact", "Vers 1900, à Montréal, de nombreux ménages ont l’eau courante, mais peu ont une baignoire ou de l’eau chaude. Les bains publics offrent donc aux habitants des quartiers ouvriers un endroit où se laver. En 1908, un établissement chauffé permet de le faire toute l’année.", "bains", "sante"),
-      claim("services:loisirs", "fact", "Un même équipement peut remplir plusieurs fonctions. En 1931, le bain Maisonneuve, à Montréal, offre des cours de natation. À Québec, le parc Victoria, inauguré en 1897 comme lieu de détente, accueille des balançoires et des piscines en 1928. Ces aménagements donnent aux familles de nouvelles possibilités de loisirs en ville.", "bains", "quebec"),
+      claim("services:loisirs", "fact", "Un même équipement peut remplir plusieurs fonctions. En 1931, le bain Maisonneuve, à Montréal, offre des cours de natation. La même année, avant l’ouverture du bain Hogan, La Presse décrit une piscine assez longue pour accueillir des compétitions. À Québec, le parc Victoria, inauguré en 1897 comme lieu de détente, accueille des balançoires et des piscines en 1928. Ces aménagements donnent aux familles de nouvelles possibilités de loisirs en ville.", "bains", "hogan", "quebec"),
       claim("services:commerce", "fact", "Dans le quartier Saint-Roch de Québec, les boutiques, les hôtels et les lieux de divertissement se côtoient rue Saint-Joseph. Les commerces de Québec attirent aussi les habitants de la région. Les transports et les communications facilitent les échanges avec la campagne, même si les services restent plus concentrés en ville.", "quebec", "programme"),
       claim("services:acteurs", "nuance", "Qui fournit ces services? Une municipalité peut construire un bain public, une compagnie exploiter une ligne de tramway et une association ouvrir un dispensaire. Le mot « service » désigne ce que les habitants peuvent faire ou obtenir. Pour savoir s’ils en bénéficient vraiment, il faut aussi regarder le quartier desservi, la période d’ouverture et les personnes admises.", "bains", "sante", "tramway"),
     ],

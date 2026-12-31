@@ -53,7 +53,7 @@ test("les trois dossiers contiennent uniquement les appuis attendus", () => {
 test("les liens entre mesures n’imposent plus une causalité linéaire artificielle", () => {
   const q = definition("document-interpretation-003");
   assert.doesNotMatch(q.instruction!, /chaque élément entraîne.*le suivant/);
-  assert.match(q.instruction!, /se renforcent/);
+  assert.match(q.instruction!, /chemin de fer[\s\S]*familles[\s\S]*fabricants canadiens/);
   assert.match(criteria(3), /ne prouvent pas que le tarif crée directement le projet/);
   assert.match(criteria(8), /Ne pas imposer une chronologie unique/);
 });

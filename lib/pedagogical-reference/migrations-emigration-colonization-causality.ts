@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import { SOCRATO_INITIAL_RESPONSE_PROMPT } from "../student-learning-session/initial-message.ts";
 import { MIGRATIONS_QUEBEC_SETTLEMENT_INTERVENTION_DOCUMENT, MIGRATIONS_RURAL_LAND_SHORTAGE_DISTRACTOR_DOCUMENT } from "./migrations-colonization-intervention.ts";
 import { MIGRATIONS_EMIGRATION_CAUSES_REPORT_DOCUMENT } from "./migrations-spatial-causality.ts";
@@ -37,9 +38,12 @@ export const MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_QUESTION = {
   historicalRecordId: "historical-record:migrations",
   status: "ready-for-review",
   format: "short-answer",
-  prompt: "Établis un lien de causalité entre l’émigration des Canadiens français vers les États-Unis et le financement de chemins de colonisation au Québec à la fin du XIXe siècle.",
-  instruction: "Présente le phénomène de départ, le but de l’intervention et la façon dont elle cherche à modifier les déplacements.",
-  initialGuidance: SOCRATO_INITIAL_RESPONSE_PROMPT,
+  prompt: "Explique comment l’émigration vers les États-Unis influence la politique de colonisation du Québec à la fin du XIXᵉ siècle.",
+  instruction: causalInstruction(
+    "Les départs de Canadiens français",
+    "L’objectif du gouvernement du Québec",
+    "Le rôle des chemins de colonisation",
+  ),
   expectedAnswer: "Les départs vers les États-Unis incitent à chercher des moyens de garder des familles au Québec. Le gouvernement finance des chemins de colonisation pour rendre des terres de nouvelles régions plus accessibles et y faciliter l’établissement. Ils offrent ainsi une destination au Québec, comme le Lac-Saint-Jean dans le texte sur le chemin Kenogami, plutôt que les États-Unis. Ce lien entre départs, objectif gouvernemental et mécanisme territorial suffit. Le manque de terres, les dettes et les récoltes peuvent situer les départs, mais ne pas exiger tous ces facteurs ni le commentaire séparé des trois documents. Le nom exact du chemin, le montant investi et une baisse générale chiffrée de l’émigration sont facultatifs.",
   historicalDocumentIds: MIGRATIONS_EMIGRATION_COLONIZATION_CAUSALITY_DOCUMENTS.map(({ id }) => id),
   commonErrors: [

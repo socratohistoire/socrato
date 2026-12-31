@@ -37,7 +37,7 @@ test("les trois notions couvrent 34 questions écrites et 300 situations de cont
 });
 
 test("aucune double pénalité sans preuve distincte, aucune confusion entre consigne, source et opération",()=>{
-  assert.deepEqual(first.decision.facts,["independent","error"]);
+  assert.deepEqual(first.decision.facts,["independent","independent","error"]);
   assert.equal(first.decision.reasoning,"unknown");
   assert.equal(advice(first)[0],"Connaissance à vérifier");
   const data = {facts:[{number:1,status:"error",quote:"aux États-Unis"}],reasoning:"partial",reasoningQuote:"aux États-Unis",independentIssue:true};
@@ -64,7 +64,7 @@ test("une difficulté récurrente exige des questions distinctes et tient compte
   assert.match(history([row,row]),/à confirmer/);
   assert.doesNotMatch(history([row,row]),/récurrente/);
   assert.match(history([row,another]),/récurrente/);
-  assert.doesNotMatch(history([row,another,{...row,verdict:{...first.decision,facts:["independent","independent"],note:""}}]),/récurrente/);
+  assert.doesNotMatch(history([row,another,{...row,verdict:{...first.decision,facts:["independent","independent","independent"],note:""}}]),/récurrente/);
 });
 
 test("une seule requête, aucun diagnostic dans le résultat élève, encouragements sans répétition",async()=>{
@@ -81,20 +81,21 @@ test("une seule requête, aucun diagnostic dans le résultat élève, encouragem
     const output={responseDisposition:"substantive",confidence:"high",usedDocumentIds:[],
       recognition:"Tu as bien expliqué le rôle du train.",
       items:[{number:1,controle:"explicite",status:"accepted",evidence:first.parts[0].quote,error:"",revised:false},
-        {number:2,controle:"manque",status:"missing",evidence:"",error:"",revised:false}],
+        {number:2,controle:"manque",status:"missing",evidence:"",error:"",revised:false},
+        {number:3,controle:"manque",status:"missing",evidence:"",error:"",revised:false}],
       diagnostic:{facts:[{number:1,status:"correct",quote:first.parts[0].quote}]}};
     return Response.json({output:[{content:[{type:"output_text",text:JSON.stringify(output)}]}]});
   }});
   let stored:Diagnostic|undefined;
   const result=await analyzer.analyze(response,q,undefined,d=>{stored=d;});
   assert.equal(calls,1);
-  assert.deepEqual(stored?.decision.facts,["independent","unknown"]);
+  assert.deepEqual(stored?.decision.facts,["independent","unknown","unknown"]);
   assert.deepEqual(result,await analyzer.analyze(response,q));
   assert.ok(!("diagnostic" in result));
   const feedback=createPedagogicalFeedback(result,q,0);
   const vary=createEncouragements();
   const line=vary(feedback,result,false);
-  assert.match(line, /^Tu as bien /u);
+  assert.match(line, /^Bon début ! Tu as bien expliqué le rôle du train\./u);
   assert.equal(line, feedback.studentFacingText);
   const generic = {...feedback, studentFacingText: "Bon début! Quel autre effet observes-tu ?"};
   const firstGreeting = vary(generic,result,false);

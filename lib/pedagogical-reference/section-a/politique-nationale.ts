@@ -10,9 +10,9 @@ export default {
     ["Tendance des faillites avec deux valeurs", ["PN-S-002"], "Comment évoluent les montants liés aux faillites entre les deux années?", "Regarde les montants, plutôt que le nombre de faillites. Quelles sommes peux-tu comparer ?"],
   ],
   "question:politique-nationale:document-interpretation-003": [
-    ["Tarif et ventes nationales", ["PN-T-001"], "Qui bénéficie des droits sur les importations?", "Pourquoi les fabricants s’intéressent-ils aux acheteurs de l’Ouest?"],
-    ["Soutien au chemin de fer", ["PN-T-003"], "Que fait le gouvernement pour rendre la liaison possible?", "Quelle aide facilite la construction de la voie?"],
-    ["Rail, peuplement et marché", ["PN-T-004"], "Que change la liaison pour les colons?", "Comment leur installation crée-t-elle des débouchés pour les produits canadiens?"],
+    ["Le rail facilite l’accès aux terres de l’Ouest. Le financement précis est facultatif.", ["PN-T-003", "PN-T-004"], "Que change la voie ferrée pour les familles qui se dirigent vers l’Ouest?", "Quel avantage les terres situées près du rail offrent-elles?"],
+    ["La facilité d’accès favorise l’installation des familles agricoles dans l’Ouest.", ["PN-T-004"], "Comment cet avantage influence-t-il le choix d’une terre?", "Pourquoi la proximité du chemin de fer peut-elle encourager une famille à s’établir dans l’Ouest?"],
+    ["Les familles établies dans l’Ouest achètent les produits des fabricants canadiens protégés. Accepter le lien implicite.", ["PN-T-001", "PN-T-004"], "Que représente cette nouvelle population pour les fabricants du pays?", "À qui les fabricants évoqués par Tilley peuvent-ils vendre leurs machines et pourquoi?"],
   ],
   "question:politique-nationale:document-interpretation-004": [
     ["Mesure et objectif", ["PN-I-001"], "Qu’offre l’affiche aux familles?", "Pourquoi faire cette offre à des personnes qui pourraient s’établir dans l’Ouest?"],
@@ -22,6 +22,7 @@ export default {
     ["Autre raison expliquée", ["PN-T-005"], "Quel autre objectif poursuit-il?", "Quelle autre raison liée aux échanges ou à la concurrence justifie sa politique ?"],
   ],
   "question:politique-nationale:document-interpretation-006": [
+    ["Le chemin de fer relie les régions ou facilite le déplacement des personnes et des marchandises.", ["PN-T-006"], "Quelles régions le Canadien Pacifique relie-t-il?", "À quoi cette liaison sert-elle pour les personnes ou les marchandises?"],
     ["Rail et établissement à l’Ouest", ["PN-T-006"], "Comment cette liaison facilite-t-elle l’établissement des familles dans l’Ouest?", "Comment le transport facilite-t-il leur installation ou leur production?"],
     ["Effet sur le marché intérieur", ["PN-T-006"], "Qui vend à qui dans le pays?", "Suis une marchandise entre les régions. Comment son trajet favorise-t-il les échanges ?"],
   ],

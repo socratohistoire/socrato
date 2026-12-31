@@ -2,8 +2,8 @@ import type { GuideBank } from "./types.ts";
 
 export default {
   "question:affaires-indiennes:document-interpretation-001": [
-    ["Une recommandation et son application scolaire", ["AI-T-005", "AI-T-006"], "Quel enseignement Bagot souhaite-t-il mettre en place?", "Quelle activité prévue par Ryerson illustre le type d’école qu’il propose ?"],
-    ["Autre recommandation et mise en œuvre", ["AI-T-005", "AI-T-006"], "Qui participerait à ces écoles?", "Quel rôle précis Ryerson confie-t-il aux organismes évoqués par Bagot?"],
+    ["Écoles industrielles de Bagot et exemple de formation prévu par Ryerson. Accepter aussi une autre association scolaire justifiée.", ["AI-T-005", "AI-T-006"], "Quel enseignement Bagot souhaite-t-il mettre en place?", "Quelle activité prévue par Ryerson illustre le type d’école qu’il propose ?"],
+    ["Coopération religieuse et rôle concret prévu par Ryerson, ou autre association distincte et justifiée. Accepter les deux associations dans tout ordre.", ["AI-T-005", "AI-T-006"], "Qui participerait à ces écoles?", "Quel rôle précis Ryerson confie-t-il aux organismes évoqués par Bagot?"],
   ],
   "question:affaires-indiennes:document-interpretation-002": [
     ["Un changement visible", ["AI-I-001", "AI-I-002"], "Quel détail diffère entre les deux portraits?", "En observant la même partie de son apparence sur les deux images, quel changement vois-tu ?"],

@@ -809,7 +809,7 @@ export function createDemoStudentLearningSession(
         prompt: RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION.prompt,
         instruction: RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION.instruction,
         primaryOperationId: RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION.operationId,
-        intellectualOperations: [{ id: "causal_connections", label: "Établir des liens de causalité" }],
+        intellectualOperations: [{ id: RESPONSIBLE_GOVERNMENT_CAUSAL_CHAIN_QUESTION.operationId, label: "Établir des faits" }],
         historicalKnowledgeIds: ["gouvernement-responsable", "instabilite-ministerielle", "grande-coalition"],
         documentRelations: [], requiredDocumentIds: [],
         localHint: "Suis les événements de 1848 à 1864 : accomplissement, loi, réaction, problème politique, cause du problème, puis solution.",

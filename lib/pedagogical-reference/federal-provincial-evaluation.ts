@@ -13,7 +13,7 @@ const GUIDES: Readonly<Record<string, Accompaniment>> = {
     hint: "Quelle nouvelle unité politique la loi de 1870 crée-t-elle à l’intérieur du Canada?",
   },
   "004": {
-    criteria: ["Relier le grief scolaire catholique à une demande de protection fédérale, puis à la tension avec l’autonomie provinciale en éducation. Trois liens expliqués brièvement suffisent, sans numéro d’article, nom de tribunal, citation ou récit détaillé des procès. Le jugement que les écoles publiques prolongent les écoles protestantes est celui de Taché. Ne pas demander spontanément de préciser toutes les limites confessionnelles si la réponse ne confond pas ces droits avec une garantie linguistique universelle. L’éducation ne devient pas fédérale et appel réparateur et désaveu sont distincts."],
+    criteria: ["Relier le grief scolaire catholique à une demande de protection fédérale, puis à la tension avec l’autonomie provinciale en éducation. Ces trois éléments reliés par deux liens suffisent, sans numéro d’article, nom de tribunal, citation ou récit détaillé des procès. Le jugement que les écoles publiques prolongent les écoles protestantes est celui de Taché. Ne pas demander spontanément de préciser toutes les limites confessionnelles si la réponse ne confond pas ces droits avec une garantie linguistique universelle. L’éducation ne devient pas fédérale et appel réparateur et désaveu sont distincts."],
     hint: "Quel grief amène Taché à demander l’intervention fédérale? Pourquoi cette demande touche-t-elle l’autonomie de la province?",
   },
   "005": {

@@ -402,7 +402,7 @@ test("documente les quatre précisions de l’AANB de secondaire 4 et son évolu
   assert.deepEqual(railwayCondition?.historicalDocumentIds, ["AANB-T-004", "AANB-T-005"]);
   assert.match(railwayCondition?.expectedAnswer ?? "", /chemin de fer reliant les colonies.*Intercolonial/iu);
   const coalitionInterpretation = questions.find(({ id }) => id === "question:gouvernement-responsable:document-interpretation-005");
-  assert.equal(coalitionInterpretation?.prompt, "Pourquoi d’anciens adversaires politiques forment-ils la Grande Coalition en 1864?");
+  assert.equal(coalitionInterpretation?.prompt, "Quelle difficulté politique pousse d’anciens adversaires à former la Grande Coalition en 1864?");
   assert.deepEqual(coalitionInterpretation?.historicalDocumentIds, ["GR-T-007"]);
   const coalitionCausal = questions.find(({ id }) => id === "question:acte-de-l-amerique-du-nord-britannique:document-interpretation-004");
   assert.equal(coalitionCausal?.operationId, "causal_connections");
@@ -622,7 +622,7 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   const indianAffairsQuestions = getQuestionsForKnowledgeHeading("affaires-indiennes");
   assert.equal(indianAffairsQuestions.length, 11);
   assert.equal(indianAffairsQuestions[0]?.id, "question:affaires-indiennes:document-interpretation-001");
-  assert.equal(indianAffairsQuestions[0]?.operationId, "causal_connections");
+  assert.equal(indianAffairsQuestions[0]?.operationId, "relationships_between_facts");
   assert.deepEqual(indianAffairsQuestions[0]?.historicalDocumentIds, ["AI-T-005", "AI-T-006"]);
   assert.match(indianAffairsQuestions[0]?.expectedAnswer ?? "", /Bagot.*écoles industrielles.*Ryerson.*enseignement en anglais/iu);
   assert.equal(indianAffairsQuestions[1]?.id, "question:affaires-indiennes:document-interpretation-002");
@@ -712,9 +712,9 @@ test("prépare les dossiers pilotes, les questions approuvées et les questions 
   assert.ok(!ids.includes("question:gouvernement-responsable:development-001"));
   assert.ok(!ids.includes("question:acte-union:development-002"));
   const elginRole = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:short-answer-008");
-  assert.equal(elginRole?.prompt, "Comment le principe du gouvernement responsable influence-t-il les décisions de lord Elgin? Appuie ta réponse sur un fait précis tiré du dossier documentaire.");
+  assert.equal(elginRole?.prompt, "Explique comment le gouvernement responsable influence une décision de lord Elgin. Appuie ta réponse sur un fait précis du dossier.");
   assert.equal(elginRole?.format, "short-answer");
-  assert.equal(elginRole?.operationId, "causal_connections");
+  assert.equal(elginRole?.operationId, "causes_and_consequences");
   const elginLetterInterpretation = getQuestionsForKnowledgeHeading("gouvernement-responsable").find(({ id }) => id === "question:gouvernement-responsable:document-interpretation-004");
   assert.equal(elginLetterInterpretation?.operationId, "relationships_between_facts");
   assert.deepEqual(elginLetterInterpretation?.historicalDocumentIds, ["GR-T-006"]);

@@ -1,5 +1,11 @@
 // Les choix multiples permettent deux reprises, les manipulations une seule.
 export const sectionARetries: Readonly<Record<string, readonly [string, string?]>> = {
+  "question:milieux-urbains:services-urbains": [
+    "Observe le matériel et les gestes sur les photos à revoir. À quoi servent les objets que tu reconnais ?",
+  ],
+  "question:milieux-urbains:carte-villes": [
+    "Quelles villes se trouvent sur le fleuve Saint-Laurent et dans quel ordre les rencontres-tu vers le nord-est ?",
+  ],
   "question:industrie-forestiere:association-bois-marches": [
     "Quel type de bois associes-tu aux planches pour les maisons et lequel aux grosses pièces de charpente des navires ?",
   ],
@@ -34,7 +40,7 @@ export const sectionARetries: Readonly<Record<string, readonly [string, string?]
     "Quel changement politique précède la sanction de la loi d’indemnisation par le gouverneur ?",
   ],
   "question:gouvernement-responsable:short-answer-007": [
-    "Pour le premier maillon à revoir, quel lien peux-tu faire entre la date indiquée et l’événement qui précède ou qui suit ?",
+    "Observe la date et la consigne de la première case à revoir. Quel fait correspond à ces indices ?",
   ],
   "question:gouvernement-responsable:multiple-choice-001": [
     "De qui le ministère doit-il conserver la confiance pour rester au pouvoir ?",

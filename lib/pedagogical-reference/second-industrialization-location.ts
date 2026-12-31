@@ -2,7 +2,7 @@ import type { LearningSessionDocument } from "../student-learning-session/types.
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
 const knowledgeHeadingId = "deuxieme-phase-d-industrialisation";
-const operationId = "causal_connections";
+const operationId = "causes_and_consequences";
 const sources = [
   {
     id: "document-source:IND2-IMPLANTATION-CENTRALE",
@@ -75,7 +75,7 @@ export const INDUSTRIAL_LOCATION_QUESTION = {
   status: "ready-for-review",
   format: "document-interpretation",
   operationId,
-  prompt: "Explique comment le développement de l’hydroélectricité favorise l’implantation de nouvelles industries au Québec.",
+  prompt: "Pourquoi le développement de l’hydroélectricité attire-t-il de nouvelles industries dans certaines régions du Québec au début du XXᵉ siècle?",
   instruction: "Relie les besoins d’une usine au choix de son emplacement.",
   expectedAnswer: "Les centrales fournissent beaucoup d’électricité à faible coût. Les entreprises qui ont besoin de grandes quantités d’énergie, par exemple pour alimenter leurs fours, choisissent de s’installer dans les régions desservies par ces centrales pour réduire leurs coûts de production.",
   historicalDocumentIds: INDUSTRIAL_LOCATION_DOCUMENTS.map(document => document.id),

@@ -12,9 +12,9 @@ import { validateHistoricalDocument } from "../lib/pedagogical-reference/histori
 import { PEDAGOGICAL_QUESTION_CATALOG, RIEL_POLITICAL_DILEMMA_QUESTION } from "../lib/pedagogical-reference/question-catalog.ts";
 
 test("la question sur le dilemme politique de Macdonald réunit la caricature et le mémoire officiel", () => {
-  assert.equal(RIEL_POLITICAL_DILEMMA_QUESTION.operationId, "causal_connections");
+  assert.equal(RIEL_POLITICAL_DILEMMA_QUESTION.operationId, "causes_and_consequences");
   assert.deepEqual(RIEL_POLITICAL_DILEMMA_QUESTION.historicalDocumentIds, ["RFP-I-004", "RFP-T-022", "RFP-T-023"]);
-  assert.match(RIEL_POLITICAL_DILEMMA_QUESTION.prompt, /deux éléments de la caricature/);
+  assert.match(RIEL_POLITICAL_DILEMMA_QUESTION.prompt, /deux détails de la caricature/);
   assert.match(RIEL_POLITICAL_DILEMMA_QUESTION.expectedAnswer, /Influence anglaise.*Influence française/iu);
   assert.ok(PEDAGOGICAL_QUESTION_CATALOG.includes(RIEL_POLITICAL_DILEMMA_QUESTION));
 });

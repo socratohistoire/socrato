@@ -26,6 +26,7 @@ export default {
     ["Continuité dans la fonction", ["GR-T-002", "GR-T-003"], "Quel rôle conserve le gouverneur dans les deux cas?", "Quelle fonction officielle demeure malgré le changement dans la manière d’exercer le pouvoir ?"],
   ],
   "question:gouvernement-responsable:short-answer-005": [
+    ["Des ministères peinent à conserver assez d’appuis à l’Assemblée. Ne pas imposer le terme double majorité.", ["GR-T-011"], "Quelle difficulté les ministres rencontrent-ils à l’Assemblée?", "Que montrent les votes au sujet de l’appui des députés au ministère?"],
     ["De la perte des appuis parlementaires aux changements fréquents de gouvernement", ["GR-T-011", "GR-T-012"], "Comment la perte d’appuis à l’Assemblée peut-elle entraîner un changement de gouvernement?", "Que fait le ministère après le vote défavorable et qu’arrive-t-il si cette situation se répète?"],
     ["De l’instabilité persistante à l’alliance entre adversaires en 1864", ["GR-T-007"], "Pourquoi les changements répétés de gouvernement poussent-ils des adversaires à s’allier?", "D’après Brown, quel problème les élections successives n’ont-elles pas réglé et que cherchent les adversaires en s’alliant?"],
   ],

@@ -14,8 +14,9 @@ export default {
     ["Changement de la composition du Canada", ["RFP-T-005"], "Quelle unité politique la loi fait-elle apparaître?", "Quelle province est issue de ces négociations ?"],
   ],
   "question:relations-federales-provinciales:document-interpretation-004": [
-    ["Enjeu de la compétence provinciale", ["RFP-T-018"], "Quelle décision scolaire touche la minorité catholique?", "Quel changement du financement provoque la contestation?"],
-    ["Motif d’intervention fédérale", ["RFP-T-006", "RFP-T-018"], "Pourquoi la question dépasse-t-elle la province?", "Quel recours ou quelle protection peut conduire Ottawa à intervenir?"],
+    ["Une objection catholique au changement du financement scolaire au Manitoba.", ["RFP-T-018"], "Quelle décision de la province suscite la contestation?", "Que reproche la minorité au nouveau financement des écoles?"],
+    ["La minorité s’adresse au fédéral pour protéger ses droits scolaires.", ["RFP-T-006", "RFP-T-018"], "Pourquoi cette minorité se tourne-t-elle vers Ottawa?", "Quelle protection recherche-t-elle en faisant appel au gouvernement fédéral?"],
+    ["Une intervention fédérale dans un domaine provincial soulève un conflit de compétences.", ["RFP-T-006"], "Pourquoi ce recours risque-t-il de provoquer un conflit entre gouvernements?", "Quel pouvoir de la province entre en jeu si Ottawa intervient?"],
   ],
   "question:relations-federales-provinciales:document-interpretation-005": [
     ["Modification scolaire contestée", ["RFP-T-007"], "Que devient le lien entre école et religion?", "Quel effet la réforme a-t-elle sur les écoles catholiques ou leur financement?"],
@@ -49,7 +50,8 @@ export default {
     ["Effet politique après 1885 et contraste", ["RFP-T-004"], "Quelle réaction politique suit le sort réservé à Riel?", "En quoi la mobilisation décrite par Mercier diffère-t-elle de l’issue de 1870?"],
   ],
   "question:relations-federales-provinciales:document-interpretation-013": [
-    ["Besoins et ressources provinciales", ["RFP-T-009"], "Quelles dépenses les provinces doivent-elles assumer?", "Comment les ressources des provinces se comparent-elles au coût de leurs responsabilités ?"],
+    ["Les provinces ont des responsabilités à financer et des dépenses croissantes.", ["RFP-T-009", "RFP-T-013"], "Que doivent financer les provinces?", "Qu’arrive-t-il aux dépenses liées à leurs responsabilités?"],
+    ["Leurs revenus ou allocations ne suffisent pas à couvrir les dépenses supplémentaires.", ["RFP-T-009", "RFP-T-013"], "Comment leurs ressources se comparent-elles aux dépenses à assumer?", "Pourquoi les provinces disent-elles avoir du mal à couvrir les nouveaux frais?"],
     ["Lien avec les subventions", ["RFP-T-013"], "Pourquoi les provinces s’adressent-elles à Ottawa?", "À quelle difficulté budgétaire une hausse des versements répondrait-elle?"],
   ],
   "question:relations-federales-provinciales:document-interpretation-019": [

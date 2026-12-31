@@ -12,7 +12,7 @@ import { createDemoStudentLearningSession } from "../lib/student-learning-sessio
 
 test("la question relie la colonisation de l’Ouest au développement du marché intérieur", () => {
   assert.deepEqual(validateApprovedQuestion(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION), {});
-  assert.equal(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.prompt, "Explique comment le Canadien Pacifique relie la colonisation de l’Ouest au développement du marché intérieur.");
+  assert.equal(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.prompt, "Explique comment le Canadien Pacifique contribue au développement du marché intérieur canadien à la fin du XIXᵉ siècle.");
   assert.equal(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.operationId, "causal_connections");
   assert.deepEqual(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.historicalDocumentIds, ["PN-T-006"]);
   assert.deepEqual(POLITIQUE_NATIONALE_CPR_MARKET_QUESTION.distractors, []);

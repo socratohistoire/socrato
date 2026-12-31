@@ -62,7 +62,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:industrie-forestiere:scieries-villages-saguenay": {
     example: "Les scieries attirent des travailleurs qui s’installent avec leurs familles. La construction de maisons près des scieries fait grandir les villages du Saguenay–Lac-Saint-Jean.",
-    focus: ["Explique ce qui attire les familles.", "Précise comment l’installation des familles contribue à la croissance des villages."],
+    focus: ["Nomme une activité liée à la forêt.", "Explique ce qui attire les familles.", "Relie leur installation à la croissance des villages."],
   },
   "question:industrie-forestiere:scieries-cours-eau": {
     example: "Les billots flottent jusqu’aux scieries et la force de l’eau actionne les scies.",
@@ -160,7 +160,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:gouvernement-responsable:short-answer-007": {
     example: "1848 : gouvernement responsable. 1849 : loi d’indemnisation. 1849 : émeutes et incendie du Parlement. 1854-1864 : instabilité ministérielle. Cause : coalitions fragiles et difficulté de conserver la double majorité. 1864 : Grande Coalition.",
-    focus: ["Distingue les événements qui précèdent l’instabilité ministérielle de ceux qui en découlent."],
+    focus: ["Pour chaque case, utilise la date et l’indice pour identifier le fait précis demandé."],
   },
   "question:gouvernement-responsable:short-answer-003": {
     example: "Le parti majoritaire à l’Assemblée forme le gouvernement. Son chef choisit les ministres du Conseil exécutif et le gouverneur les nomme officiellement. Le Conseil exécutif administre et applique les lois, tout en devant conserver la confiance de la majorité des élus.",
@@ -184,7 +184,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:gouvernement-responsable:short-answer-005": {
     example: "Quand des ministères perdent l’appui de députés lors de votes importants, ils démissionnent et les gouvernements se succèdent rapidement. Comme ces changements ne règlent pas les désaccords, des adversaires s’allient en 1864 pour sortir de l’impasse en formant la Grande Coalition.",
-    focus: ["Explique comment la perte d’appuis entraîne des changements de gouvernement.", "Explique pourquoi ces changements répétés incitent les adversaires à s’allier."],
+    focus: ["Précise la difficulté à l’Assemblée.", "Relie cette difficulté à la durée des gouvernements.", "Explique la décision des adversaires en 1864."],
   },
   "question:gouvernement-responsable:document-interpretation-001": {
     example: "Lord Elgin approuve la loi d’indemnisation des victimes des rébellions de 1837 et 1838.",
@@ -214,11 +214,11 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:economie-coloniale:document-interpretation-002": {
     example: "L’abolition des Corn Laws réduit l’avantage tarifaire des produits canadiens sur le marché britannique et provoque des difficultés pour les entreprises qui y exportent. Elles doivent affronter davantage de concurrence et cherchent d’autres débouchés. Les démarches auprès des États-Unis visent alors l’accès sans droits à un marché voisin.",
-    focus: ["Montre quel avantage le Canada perd au Royaume-Uni.", "Explique pourquoi les marchands se tournent vers le marché américain."],
+    focus: ["Compare les conditions d’accès au marché britannique.", "Dégage l’effet pour les exportateurs.", "Relie cette difficulté à la recherche d’un marché."],
   },
   "question:economie-coloniale:document-interpretation-003": {
     example: "Selon la dépêche américaine, la reconnaissance des Confédérés comme partie au conflit par la Grande-Bretagne nuit aux relations avec les États-Unis. Ces tensions rendent le gouvernement américain moins disposé à maintenir la réciprocité dans sa forme existante et contribuent donc à sa fin.",
-    focus: ["Relie la réaction des Américains à la fin du traité."],
+    focus: ["Précise la décision britannique.", "Explique la réaction américaine.", "Relie cette réaction à l’avenir du traité."],
   },
   "question:economie-coloniale:document-interpretation-004": {
     example: "La valeur des exportations augmente fortement après l’entrée en vigueur du traité. Par exemple, elle passe d’environ 2,08 millions de livres en 1854 à 4,17 millions en 1855, soit environ le double.",
@@ -336,7 +336,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:relations-federales-provinciales:document-interpretation-004": {
     example: "La réforme manitobaine retire le soutien public du réseau confessionnel, ce qui suscite une plainte catholique : Taché refuse de devoir financer des écoles publiques qu’il juge protestantes. La minorité réclame la protection des autorités fédérales prévue par la Loi sur le Manitoba, alors que l’éducation relève de la province. L’intervention réclamée entre donc en tension avec l’autonomie scolaire provinciale.",
-    focus: ["Identifie le pouvoir de la province en éducation.", "Explique le motif de l’intervention demandée à Ottawa."],
+    focus: ["Précise l’objection de la minorité.", "Explique son recours à Ottawa.", "Relie ce recours aux pouvoirs de la province."],
   },
   "question:relations-federales-provinciales:document-interpretation-005": {
     example: "Le Nouveau-Brunswick réserve le financement public aux écoles non confessionnelles. Les écoles catholiques perdent donc ce financement.",
@@ -372,7 +372,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:relations-federales-provinciales:document-interpretation-013": {
     example: "Les provinces doivent financer leurs gouvernements et leurs responsabilités à partir notamment de la taxation directe, des terres et forêts publiques, des licences et des subventions fédérales prévues en 1867. Elles jugent ces ressources insuffisantes pour couvrir leurs dépenses et demandent donc plus d’argent à Ottawa.",
-    focus: ["Compare les besoins financiers des provinces à leurs revenus.", "Explique pourquoi les provinces ont besoin de subventions."],
+    focus: ["Indique les dépenses à assumer.", "Compare les ressources à ces dépenses.", "Relie cet écart à la demande des provinces."],
   },
   "question:transversal:chronology-1867": {
     example: "Avant 1867 : adoption de l’Acte d’Union (1840) et formation de la Grande Coalition (1864). Après 1867 : adoption de la Loi sur les Indiens (1876) et résistance métisse du Nord-Ouest (1885). L’Acte d’Union est adopté en 1840 et entre en vigueur en 1841.",
@@ -422,8 +422,8 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
     focus: ["Compare deux prix à des dates différentes.", "Compare le montant des faillites à deux dates."],
   },
   "question:politique-nationale:document-interpretation-003": {
-    example: "Les tarifs protègent les ventes des fabricants canadiens, dont les machines agricoles trouvent un marché dans l’Ouest selon Tilley. Le soutien public en argent ou en terres aide à construire le Canadien Pacifique. Le rail facilite l’accès aux terres ou le transport des récoltes et encourage ainsi l’établissement agricole.",
-    focus: ["Relie les tarifs aux ventes canadiennes.", "Explique l’appui au chemin de fer.", "Relie le peuplement de l’Ouest au marché intérieur."],
+    example: "Le rail facilite l’accès aux terres de l’Ouest et encourage les familles à s’y établir. En achetant des machines agricoles, elles élargissent le marché des fabricants canadiens protégés par le tarif.",
+    focus: ["Décris le rôle du rail.", "Relie l’accès aux terres à l’installation des familles.", "Explique l’effet pour les fabricants canadiens."],
   },
   "question:politique-nationale:document-interpretation-004": {
     example: "L’affiche offre 160 acres de terres pour attirer des familles et peupler l’Ouest.",
@@ -435,7 +435,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:politique-nationale:document-interpretation-006": {
     example: "Le Canadien Pacifique facilite l’accès aux terres de l’Ouest. Les familles peuvent ainsi s’y établir et expédier leurs récoltes. Leurs échanges avec l’Est élargissent donc le marché intérieur.",
-    focus: ["Montre comment le rail facilite l’installation dans l’Ouest.", "Explique comment le peuplement stimule les échanges."],
+    focus: ["Précise le service offert par le rail.", "Relie ce service à la colonisation agricole.", "Explique un échange entre les régions."],
   },
   "question:politique-nationale:document-interpretation-007": {
     example: "Le chemin de fer joue un rôle économique en transportant le grain vers l’Est. Il joue aussi un rôle territorial en reliant la Colombie-Britannique aux autres provinces.",
@@ -469,11 +469,11 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:migrations:short-answer-003": {
     example: "Les départs vers les États-Unis incitent à chercher des moyens de garder des familles au Québec. Le gouvernement finance des chemins de colonisation pour rendre des terres de nouvelles régions plus accessibles et y faciliter l’établissement. Ils offrent ainsi une destination au Québec, comme le Lac-Saint-Jean dans le texte sur le chemin Kenogami, plutôt que les États-Unis.",
-    focus: ["Relie l’émigration à la réaction au Québec.", "Explique le rôle des chemins dans le peuplement."],
+    focus: ["Indique la destination des familles.", "Explique l’objectif de l’intervention.", "Relie l’aménagement des chemins au choix d’une destination."],
   },
   "question:migrations:short-answer-004": {
     example: "La famine et le manque de nourriture poussent des familles à quitter l’Irlande et à traverser l’Atlantique vers le Québec en 1847. Grosse-Île intervient à l’arrivée pour inspecter les navires ou passagers, isoler les personnes exposées ou soigner les malades.",
-    focus: ["Explique la cause des départs.", "Précise le rôle sanitaire des installations à l’arrivée."],
+    focus: ["Décris la situation en Irlande.", "Relie-la au départ des familles.", "Explique une intervention à l’arrivée."],
   },
   "question:migrations:short-answer-005": {
     example: "Des familles rurales cherchent de meilleures conditions de vie dans les deux cas. Certaines quittent la campagne pour Montréal sans quitter le Québec, d’autres traversent la frontière vers la Nouvelle-Angleterre.",
@@ -503,7 +503,7 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   },
   "question:presence-de-l-eglise-catholique:short-answer-004": {
     example: "Le système scolaire comporte deux secteurs confessionnels parallèles, catholique et protestant, qui correspondent à une population majoritairement catholique et à la présence d’une minorité protestante.",
-    focus: ["Décris l’organisation des écoles selon la religion.", "Relie-la à la composition religieuse de la population."],
+    focus: ["Repère les groupes présents dans la population.", "Associe-les aux divisions de la structure scolaire."],
   },
   "question:presence-de-l-eglise-catholique:short-answer-005": {
     example: "L’Église conserve son influence en éducation. Bourget veut former des maîtres catholiques et, plus tard, les règlements scolaires accordent encore la priorité à la religion.",
@@ -562,6 +562,94 @@ export const sectionAExamples: Readonly<Record<string, { example: string; focus?
   "question:deuxieme-phase-d-industrialisation:monopoles-consommateurs": {
     example: "Quand une seule entreprise distribue l’électricité dans leur ville, les consommateurs ne peuvent pas changer de fournisseur pour obtenir un meilleur prix. Ils risquent donc de payer plus cher.",
     focus: ["Relie le prix payé par les familles à la présence d’un seul fournisseur."],
+  },
+  "question:milieux-urbains:aqueduc-egouts": {
+    example: "L’aqueduc amène l’eau jusqu’aux robinets, tandis que les égouts emportent l’eau après son utilisation.",
+    focus: ["Compare le trajet de l’eau dans les deux réseaux en prenant la maison comme point de repère."],
+  },
+  "question:milieux-urbains:conditions-sanitaires": {
+    example: "Les toilettes extérieures à fosse sont fréquentes en milieu ouvrier, tandis qu’elles sont absentes du secteur bourgeois étudié.",
+    focus: ["Compare les deux milieux sur un même aspect."],
+  },
+  "question:milieux-urbains:consequence-egouts": {
+    example: "Grâce aux égouts, les eaux usées ne se répandent plus dans les rues. Les passants risquent donc moins d’entrer en contact avec de l’eau contaminée.",
+    focus: ["Pars du rôle des égouts et explique un changement dans la vie quotidienne des familles."],
+  },
+  "question:milieux-urbains:arvida-aluminerie": {
+    example: "L’entreprise veut permettre aux ouvriers et à leurs familles de se loger près de l’aluminerie.",
+    focus: ["Explique le but de la décision en t’aidant des indices du texte et de la photo."],
+  },
+  "question:milieux-urbains:filtration-atwater": {
+    example: "Montréal décide de filtrer l’eau de l’aqueduc parce que cette eau peut transmettre des maladies comme la fièvre typhoïde.",
+    focus: ["Relie les soupçons du journal au risque que la Ville veut réduire."],
+  },
+  "question:milieux-urbains:goutte-de-lait": {
+    example: "On crée ces dispensaires pour réduire la mortalité infantile.",
+    focus: ["Distingue le service offert du résultat qu’on espère obtenir."],
+  },
+  "question:milieux-urbains:mortalite-infantile": {
+    example: "Le lait donné aux bébés est parfois mal conservé pendant le transport.",
+    focus: ["Nomme un facteur qui met la santé des nourrissons en danger."],
+  },
+  "question:milieux-urbains:maladies-infectieuses": {
+    example: "Quand toute une famille vit dans une seule pièce, les contacts sont fréquents et une personne malade risque de contaminer ses proches.",
+    focus: ["Choisis une condition de logement et explique comment elle facilite la transmission de la maladie."],
+  },
+  "question:milieux-urbains:carte-villes": {
+    example: "A — Hull, en Outaouais. B — Montréal, sur une île du Saint-Laurent. C — Québec, au nord-est de Montréal. D — Sherbrooke, en Estrie.",
+    focus: ["Repère d’abord le fleuve et la frontière avec l’Ontario."],
+  },
+  "question:milieux-urbains:causalite-goutte-de-lait": {
+    example: "Comme le lait contaminé rend des bébés malades, les dispensaires offrent aux familles un lait plus sûr. Cela prévient des maladies graves et contribue à réduire le nombre de décès chez les nourrissons.",
+    focus: ["Précise le risque lié au lait.", "Relie ce risque à une intervention du dispensaire.", "Explique l’effet de cette intervention sur la mortalité infantile."],
+  },
+  "question:milieux-urbains:causalite-expansion": {
+    example: "Les usines offrent des emplois qui attirent des travailleurs en ville. Pour loger ces nouveaux habitants, on construit des maisons dans de nouveaux quartiers, ce qui agrandit la ville.",
+    focus: ["Précise ce que les usines offrent.", "Explique pourquoi des familles se déplacent.", "Relie leur installation à l’extension de l’espace bâti."],
+  },
+  "question:milieux-urbains:croissance-villes": {
+    example: "Les emplois en usine attirent des gens de la campagne qui s’installent en ville. Des immigrants venus travailler à la construction des chemins de fer s’établissent aussi en ville à la fin des travaux. Ces deux groupes font augmenter la population urbaine.",
+    focus: ["Explique comment une première cause fait augmenter le nombre d’habitants en ville.", "Explique l’effet d’une deuxième cause distincte."],
+  },
+  "question:milieux-urbains:objectif-commun": {
+    example: "Les deux services visent à protéger la santé de la population en prévenant les maladies.",
+    focus: ["Distingue les moyens utilisés du résultat recherché par les deux services."],
+  },
+  "question:milieux-urbains:services-urbains": {
+    example: "Les contenants sur le trottoir évoquent la collecte des déchets, les bouteilles de lait les soins préventifs, la voiture sur rails le transport en commun et les lances la protection contre les incendies.",
+    focus: ["Relie un objet visible sur chaque photo à l’usage qu’on en fait."],
+  },
+  "question:milieux-urbains:causalite-transport": {
+    example: "Avec la croissance des villes, davantage de personnes doivent se déplacer pour aller au travail. Pour transporter ces voyageurs, les compagnies prolongent les lignes de tramway vers de nouveaux quartiers.",
+    focus: ["Précise ce qui change en ville.", "Explique l’effet de ce changement sur les trajets.", "Montre comment le réseau s’adapte."],
+  },
+  "question:milieux-urbains:construction-bains-publics": {
+    example: "Les municipalités offrent aux familles ouvrières un endroit où se laver parce que beaucoup de logements n’ont pas de baignoire.",
+    focus: ["Relie la situation décrite dans le journal à la décision des municipalités."],
+  },
+  "question:milieux-urbains:bains-publics": {
+    example: "Au début du XXᵉ siècle, on va surtout aux bains publics pour se laver. Dans les années 1930, on peut aussi y pratiquer la natation en compétition.",
+    focus: ["Compare ce que les gens viennent faire aux bains publics à chaque époque."],
+  },
+  "question:milieux-urbains:tramways-quebec": {
+    example: "À Québec, les tramways électriques remplacent les tramways tirés par des chevaux.",
+    focus: ["Compare ce qui fait avancer le véhicule à chacune des deux périodes."],
+  },
+  "question:flux-migratoires:causalite-peuplement-ouest": {
+    example: "Pour peupler l’Ouest, le gouvernement canadien fait de la publicité à l’étranger. L’offre de terres agricoles attire des familles qui s’installent dans les Prairies et contribuent ainsi à la croissance de la population.",
+    focus: ["Précise le but du gouvernement.", "Relie ce but au choix du public visé par la campagne.", "Explique comment la décision des familles se reflète dans le tableau."],
+  },
+  "question:flux-migratoires:encourager-immigration": {
+    example: "Le gouvernement canadien encourage l’immigration pour peupler les Prairies.",
+    focus: ["Distingue ce que le gouvernement propose aux immigrants de ce qu’il souhaite obtenir."],
+  },
+  "question:flux-migratoires:origines-1901-1921": {
+    example: "Les origines des immigrants se diversifient. Les Italiens et les Polonais représentent une plus grande part des arrivées en 1914 qu’en 1905.",
+    focus: ["Compare la part d’un même groupe dans les arrivées au début et à la fin de la période."],
+  },
+  "question:milieux-urbains:repartition-1901-1921": {
+    example: "La population du Québec passe d’une majorité rurale en 1901 à une majorité urbaine en 1921.",
+    focus: ["Compare le milieu où vit la majorité des Québécois au début et à la fin de la période."],
   },
   "question:deuxieme-phase-d-industrialisation:provenance-investissements-etrangers": {
     example: "En 1900, les investissements étrangers au Canada proviennent surtout du Royaume-Uni. En 1929, ils proviennent surtout des États-Unis.",

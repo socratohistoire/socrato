@@ -164,6 +164,15 @@ export function createPedagogicalFeedback(
     // Les anciennes analyses conservent des citations pour le bilan uniquement.
     const recognition = partial && analysis.observedStrengths[0]?.startsWith("Tu as bien ")
       ? analysis.observedStrengths[0] : undefined;
+    const target = review.items[review.target];
+    const firstIncomplete = partial && target?.level === 1
+      && (target.status === "missing" || target.status === "partial")
+      && review.items.some(item => item.status === "accepted")
+      && !analysis.correctionPassages?.length;
+    // La synthèse est déjà filtrée par la grille. Ne jamais citer l'élève si elle manque.
+    const progress = firstIncomplete && (recognition || review.items.length === 2)
+      ? "Bon début ! " + (recognition ?? "Tu as trouvé un des deux éléments.")
+      : recognition;
     const success = analysis.pedagogicalOutcome === "satisfactory";
     const priorityPrompt = success || questionClosing ? undefined : analysis.missingElements[0];
     const example = questionClosing && !success && !review.clarify ? sectionAExamples[question.id] : undefined;
@@ -172,9 +181,9 @@ export function createPedagogicalFeedback(
       : example ? [focus, "Exemple de réponse\n" + example.example].filter(Boolean).join("\n\n")
       : questionClosing ? closingAssessment
       : review.clarify ? "Cette demande de précision ne compte pas comme un essai."
-      : review.refocus ?? recognition ?? (review.items[review.target]?.status === "incorrect"
+      : review.refocus ?? progress ?? (target?.status === "incorrect"
         ? review.difficulty === "source" ? "" : "Un détail est à corriger."
-        : review.items[review.target]?.level === 2 ? "" : briefOpening ?? "Reprenons une idée à la fois.");
+        : target?.level === 2 ? "" : briefOpening ?? "Reprenons une idée à la fois.");
     return {
       assessment, priorityPrompt, missingElement: priorityPrompt,
       studentFacingText: joinParts([assessment, priorityPrompt]),

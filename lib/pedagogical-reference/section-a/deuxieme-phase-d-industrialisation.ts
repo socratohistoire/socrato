@@ -37,8 +37,8 @@ export default {
     ["Dénivellation du terrain", ["IND2-HYDRO-LIVERNOIS"], "Comment le terrain modifie-t-il le parcours de l’eau?", "Que se passe-t-il quand la hauteur du sol varie brusquement le long de la rivière?"],
   ],
   "question:deuxieme-phase-d-industrialisation:hydroelectricite-implantation-industries": [
-    ["Avantage énergétique", ["IND2-IMPLANTATION-CENTRALE"], "Quelle ressource les centrales fournissent-elles?", "Quelle caractéristique de cette énergie intéresse les entreprises?"],
-    ["Lien avec la localisation", ["IND2-IMPLANTATION-CARBURE"], "Pourquoi une usine choisirait-elle ce site?", "Que peut obtenir l’usine à cet endroit pour répondre à ses besoins de production ?"],
+    ["L’accès à beaucoup d’électricité ou à de l’électricité abordable, selon le besoin expliqué.", ["IND2-IMPLANTATION-CENTRALE", "IND2-IMPLANTATION-CARBURE"], "Quel avantage énergétique les centrales offrent-elles aux entreprises?", "Que peuvent obtenir les usines installées dans la région de Shawinigan?"],
+    ["Cet avantage répond à un besoin de fabrication ou réduit les coûts et attire les entreprises. Une explication cohérente suffit.", ["IND2-IMPLANTATION-CARBURE"], "Pourquoi cet avantage influence-t-il le choix de l’emplacement?", "Comment les besoins de l’usine évoquée dans le texte peuvent-ils expliquer le choix de cette région?"],
   ],
   "question:deuxieme-phase-d-industrialisation:changement-sources-energie": [
     ["Énergie de la première phase", ["IND2-ENERGIE-GRAVEL"], "Qu’est-ce qui fait fonctionner les premières machines?", "Quelle force met en mouvement les machines qui travaillent le bois ?"],

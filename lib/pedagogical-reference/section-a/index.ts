@@ -13,6 +13,8 @@ import Migrations from "./migrations.ts";
 import PresenceDeLEgliseCatholique from "./presence-de-l-eglise-catholique.ts";
 import ManifestationsSocioculturelles from "./manifestations-socioculturelles.ts";
 import PremierePhaseDIndustrialisation from "./premiere-phase-d-industrialisation.ts";
+import FluxMigratoires from "./flux-migratoires.ts";
+import MilieuxUrbains from "./milieux-urbains.ts";
 import DeuxiemePhaseDIndustrialisation from "./deuxieme-phase-d-industrialisation.ts";
 import StatutDuCanadaDansLEmpireBritannique from "./statut-du-canada-dans-l-empire-britannique.ts";
 import SecondeGuerreMondiale from "./seconde-guerre-mondiale.ts";
@@ -35,6 +37,8 @@ const guides: GuideBank = {
   ...PresenceDeLEgliseCatholique,
   ...ManifestationsSocioculturelles,
   ...PremierePhaseDIndustrialisation,
+  ...FluxMigratoires,
+  ...MilieuxUrbains,
   ...DeuxiemePhaseDIndustrialisation,
   ...StatutDuCanadaDansLEmpireBritannique,
   ...SecondeGuerreMondiale,

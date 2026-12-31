@@ -23,7 +23,7 @@ export function createEncouragements() {
     if (!analysis?.sectionA || analysis.sectionA.clarify || feedback.technicalNotice) return text;
     if (analysis.pedagogicalOutcome === "satisfactory") return pick(success, "success");
     if (analysis.pedagogicalOutcome !== "partially_satisfactory") return text;
-    // Une reconnaissance précise suffit à encourager l’élève.
+    // Varier seulement la formule générique. Garder « Bon début ! » suivi de l’acquis.
     if (!text.startsWith("Bon début!")) return text;
     return pick(followUp ? progress : first, "partial") + " " + text.replace(/^Bon début!\s*/u, "");
   };

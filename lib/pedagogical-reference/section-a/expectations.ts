@@ -29,7 +29,7 @@ export const operationGuidance: Readonly<Record<string, string>> = {
   changes_and_continuities: "Vérifier la transition ou le maintien demandé, sans exiger deux descriptions complètes.",
   causes_and_consequences: "Distingue cause et conséquence pour chaque élément. Nommer, indiquer ou déterminer sans demande d’explication : un fait précis suffit. Expliquer : accepte un lien bref ou implicite clair. Ne confonds pas le nombre de critères et le nombre d’effets demandés.",
   relationships_between_facts: "Vérifier le rapport entre les faits demandés sans imposer une causalité supplémentaire.",
-  causal_connections: "Vérifier le sens des liens demandés. Accepter des liens clairs sans connecteur imposé.",
+  causal_connections: "Vérifier le fait de départ puis les deux liens. Pour accepter le deuxième ou le troisième critère, il faut que le fait soit relié au précédent. Un fait juste isolé reste partiel. Accepter les liens implicites clairs, même dans le désordre ou en plusieurs messages. Ne pas exiger de connecteur, citation, date ou chiffre en plus. Relancer uniquement sur le premier lien manquant, même si le second est juste.",
 };
 
 export function visibleInstruction(operation: string, instruction: string) {

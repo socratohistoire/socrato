@@ -6,8 +6,9 @@ export default {
     ["Effet sur la production ou les débouchés des scieries québécoises. La seule demande de planches aux États-Unis reste insuffisante.", ["FOR-CITIES-GERIN"], "Comment les besoins de construction influencent-ils les commandes aux scieries du Québec ?", "Quand les commandes augmentent, que doivent faire les scieries du Québec ?"],
   ],
   "question:industrie-forestiere:scieries-villages-saguenay": [
+    ["Le travail offert dans les scieries ou les chantiers forestiers.", ["FOR-VILLAGES-PAPINEAU"], "Que proposent les entreprises forestières dans la région?", "Comment les personnes qui arrivent près des scieries peuvent-elles gagner leur vie?"],
     ["Attraction des familles par le travail", ["FOR-VILLAGES-PAPINEAU", "FOR-VILLAGES-PILOTE"], "Pourquoi des familles se déplaceraient-elles vers les scieries?", "Quel moyen de gagner sa vie peut les inciter à s’y installer?"],
-    ["Effet des installations sur le peuplement", ["FOR-VILLAGES-PILOTE", "FOR-VILLAGES-MAP"], "Comment la présence des scieries amène-t-elle de nouveaux habitants dans les villages ?", "Quel lien fais-tu entre ces installations et les localités que tu repères sur la carte ?"],
+    ["L’établissement des familles fait croître les localités. Un seul indice concret suffit.", ["FOR-VILLAGES-PILOTE", "FOR-VILLAGES-MAP"], "Comment l’arrivée des familles transforme-t-elle les lieux?", "Qu’est-ce qui se construit près des établissements quand les familles restent sur place?"],
   ],
   "question:industrie-forestiere:scieries-cours-eau": [
     ["Arrivée des billots par l’eau", ["FOR-WATER-CARON"], "Comment le bois arrive-t-il au moulin?", "Suis le trajet des billots depuis la forêt. Quel avantage offre cet emplacement ?"],

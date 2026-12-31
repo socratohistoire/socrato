@@ -35,7 +35,7 @@ const retries = {
   },
   causal_connections: {
     intermediaire: "Départ et résultat juxtaposés : fais trouver une étape intermédiaire concrète entre les deux.",
-    lien_manquant: "Un seul lien expliqué : garde le lien juste et demande comment le fait précédent entraîne le suivant.",
+    lien_manquant: "Un seul lien expliqué : conserve-le, même si c’est le second. Interroge uniquement le passage encore inexpliqué, du fait initial au fait intermédiaire ou de celui-ci au résultat.",
     direction: "Lien inversé : fais repartir du fait déclencheur et retrouver son effet immédiat.",
   },
 } satisfies Record<IntellectualOperationId, Record<string, string>>;

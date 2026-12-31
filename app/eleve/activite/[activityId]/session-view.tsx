@@ -395,6 +395,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   const completionHref = `${data.dashboardHref.replace(/#.*$/, "")}${data.dashboardHref.includes("?") ? "&" : "?"}reveal=bilan#bilan`;
   const heading = getLearningSessionHeading(question?.individualContext ? { ...data, notionTitle: question.individualContext.title } : data);
   const isSectionA = !isDevelopment && !schema;
+  const isWrittenSectionA = isSectionA && (question?.type === "question_with_documents" || question?.type === "question_without_documents");
   const duplicateNotion = isSectionA && heading.contextualNotion &&
     heading.primaryTitle.trim().replace(/^(?:la |le |les |l[’'])/iu, "").localeCompare(
       heading.contextualNotion.trim().replace(/^(?:la |le |les |l[’'])/iu, ""), "fr-CA", { sensitivity: "base" }) === 0;
@@ -930,7 +931,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
     <h3><QuestionTextHighlighter text={question.prompt} storageKey={`${questionHighlightKey}:prompt`} /></h3>
     {taskInstructions}
   </SectionCTaskReminder>;
-  const usesEmbeddedCauseDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.causeDocuments?.length);
+  const usesEmbeddedMapDocuments = interactiveEnhancementsReady && isInteractiveAssociation && (isUrbanCityMap(question.id) || Boolean(question.associationInteraction?.causeDocuments?.length));
   const usesEmbeddedAssociationDocumentBank = interactiveEnhancementsReady && isInteractiveAssociation && Boolean(question.associationInteraction?.items.some(({ documentId }) => documentId));
   const fitAllDocuments = questionDocuments.length > 0 && !isDevelopment && !isInteractive;
   const useStackedDocuments = questionDocuments.length > 0 && !isInteractiveTimeline && !isInteractiveAssociation;
@@ -1189,7 +1190,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
       </header>
       {persistenceMessage && !analysisUnavailable ? <div className="session-data-error" role="alert"><p>{persistenceMessage}</p></div> : null}
 
-      <div data-writing-workspace={writingWorkspace || undefined} className={`session-layout${isInteractive ? " session-layout--timeline" : ""}${fitAllDocuments ? " session-layout--fit-documents" : ""}${questionDocuments.length > 0 && !usesEmbeddedCauseDocumentBank && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
+      <div data-writing-workspace={writingWorkspace || undefined} className={`session-layout${isInteractive ? " session-layout--timeline" : ""}${fitAllDocuments ? " session-layout--fit-documents" : ""}${questionDocuments.length > 0 && !usesEmbeddedMapDocuments && !usesEmbeddedAssociationDocumentBank ? " session-layout--with-documents" : ""}${isMultipleChoice && questionDocuments.length > 0 ? " session-layout--choice-with-documents" : ""}${questionDocuments.length === 0 && isMultipleChoice ? " session-layout--choice-no-documents" : ""}${isShortAnswerWithoutDocuments ? " session-layout--short-answer-no-documents" : ""}${isDevelopment ? " session-layout--development" : ""}`}>
         {isInteractiveCausalChain && question.causalChainInteraction ? (
           <InteractiveCausalChainQuestion key={question.id} {...interactiveProps} />
         ) : isInteractiveTimeline && question.timelineInteraction ? (
@@ -1321,7 +1322,16 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
               <div className={`response-composer-slot${isDevelopment && latestARPReviewIndex >= 0 && !analysisUnavailable ? " response-composer-slot--arp-review" : ""}`}>
               <form className="response-composer" onSubmit={submitLocalResponse}>
                 <div className="response-composer-shell">
-                  <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève" value={response} onChange={(event) => { setResponse(event.target.value); backup.update({ response: event.target.value }); }} rows={hasWrittenAnswer ? 1 : 3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
+                  <textarea ref={responseInputRef} id="student-response" aria-label="Réponse de l’élève"
+                    enterKeyHint={isWrittenSectionA ? "send" : undefined}
+                    onKeyDown={isWrittenSectionA ? (event) => {
+                      if (event.key !== "Enter" || event.defaultPrevented || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+                      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                      event.preventDefault();
+                      if (!event.repeat && !sendUnavailable) event.currentTarget.form?.requestSubmit();
+                    } : undefined}
+                    value={response} onChange={(event) => { setResponse(event.target.value); backup.update({ response: event.target.value }); }}
+                    rows={hasWrittenAnswer ? 1 : 3} placeholder="Écris ta réponse ici…" disabled={responseUnavailable} />
                   <div className="composer-toolbar">
                   <button type="submit" className="composer-icon-button submit-button" disabled={sendUnavailable} aria-label="Envoyer ma réponse" title="Envoyer ma réponse">
                     <svg className="submit-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
@@ -1339,7 +1349,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
           </div>
         </section>
 
-        {questionDocuments.length === 0 || usesEmbeddedCauseDocumentBank ? null : <>
+        {questionDocuments.length === 0 || usesEmbeddedMapDocuments ? null : <>
         <div className="documents-heading">
           <div className="documents-heading-copy">
             <h2 id="documents-title" tabIndex={writingWorkspace ? -1 : undefined} className="column-title">{isDevelopment ? "Dossier documentaire" : "Documents historiques"}</h2>
@@ -1510,7 +1520,7 @@ function InteractiveCausalChainQuestion({ highlightScope, continuation, question
   const interaction = question.causalChainInteraction as CausalChainInteraction;
   const { values: answers, edit: setAnswers, results, check, reveal } = useInteractiveAnswers(clearScore);
   const showHint = !projected && initialHintLevel > 0;
-  const [feedback, setFeedback] = useState("Complète les six maillons de gauche à droite.");
+  const [feedback, setFeedback] = useState("Complète les six cases de gauche à droite.");
   const stepsToReview = interaction.steps.filter(step => results[step.id] === "incorrect").map(step => step.id);
   const answered = interaction.steps.filter(({ id }) => answers[id]?.trim()).length;
 
@@ -1525,8 +1535,8 @@ function InteractiveCausalChainQuestion({ highlightScope, continuation, question
     const correctCount = check(expected);
     const nextAttempt = validate(correctCount, interaction.steps.length, setFeedback);
     if (projected) return;
-    if (correctCount === interaction.steps.length) { setCompleted(true); setFeedback("Bravo! Les six maillons forment la bonne chaîne de causalité."); onComplete(true, nextAttempt); return; }
-    if (nextAttempt >= 2) { reveal(expected); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length, true)} Socrato a corrigé les maillons en rouge.`); onComplete(false, nextAttempt, interaction.steps.filter(step => answers[step.id] !== expected[step.id]).map(step => step.id)); return; }
+    if (correctCount === interaction.steps.length) { setCompleted(true); setFeedback("Bravo! Tu as identifié les six faits historiques."); onComplete(true, nextAttempt); return; }
+    if (nextAttempt >= 2) { reveal(expected); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length, true)} Socrato a corrigé les cases en rouge.`); onComplete(false, nextAttempt, interaction.steps.filter(step => answers[step.id] !== expected[step.id]).map(step => step.id)); return; }
     setFeedback(`${correctAnswerCount(correctCount, interaction.steps.length)} ${sectionARetry(question.id)}`);
   }
 
@@ -1542,15 +1552,19 @@ function InteractiveCausalChainQuestion({ highlightScope, continuation, question
         <input value={answers[step.id] ?? ""} onChange={event => {
           setAnswers({ ...answers, [step.id]: event.target.value });
           setFeedbackOutcome(null);
-          if (attempts) setFeedback("Vérifie de nouveau la chaîne quand tu as terminé.");
+          if (attempts) setFeedback("Vérifie de nouveau tes réponses quand tu as terminé.");
         }} placeholder="Écris ta réponse…" />
       </label>}
     </article>{index < interaction.steps.length - 1 ? <span className="causal-chain-arrow" aria-hidden="true">→</span> : null}</div>)}</div>
-    {!projected && !completed && stepsToReview.length > 0 ? <aside className="causal-chain-socrato-help" role="status" aria-live="polite"><strong>Socrato</strong><p>{stepsToReview.length === interaction.steps.length ? "Aucun maillon n’est encore correct. Reprends les maillons suivants :" : "Tu as déjà trouvé une partie de la chaîne. Reprends seulement les maillons suivants :"}</p><ul>{stepsToReview.map((stepId) => <li key={stepId}>{stepId === "gr-chain-1849-law" ? "Pour la loi de 1849, cherche les mots qui relient une indemnité aux Rébellions." : stepId === "gr-chain-instability" ? "Pour 1854–1864, nomme le problème politique créé par les changements fréquents de ministère." : stepId === "gr-chain-cause" ? "Demande-toi pourquoi un ministère perd l’appui nécessaire dans les deux sections." : `Relis le maillon « ${interaction.steps.find(({ id }) => id === stepId)?.prompt ?? "à corriger"} » et précise le fait historique demandé.`}</li>)}</ul><p>Tu peux corriger ces réponses, puis vérifier une deuxième fois.</p></aside> : null}
+    {!projected && !completed && stepsToReview.length > 0 ? <aside className="causal-chain-socrato-help" role="status" aria-live="polite"><strong>Socrato</strong><p>{stepsToReview.length === interaction.steps.length ? "Reprends les six faits en t’aidant des dates." : "Tu as déjà identifié certains faits. Reprends seulement les cases indiquées."}</p><ul>{stepsToReview.map((stepId) => <li key={stepId}>{stepId === "gr-chain-1849-law" ? "Pour la loi de 1849, cherche les mots qui relient une indemnité aux Rébellions." : stepId === "gr-chain-instability" ? "Pour 1854–1864, nomme le problème politique créé par les changements fréquents de ministère." : stepId === "gr-chain-cause" ? "Demande-toi pourquoi un ministère perd l’appui nécessaire dans les deux sections." : `Relis la consigne « ${interaction.steps.find(({ id }) => id === stepId)?.prompt ?? "à corriger"} » et précise le fait historique demandé.`}</li>)}</ul><p>Tu peux corriger ces réponses, puis vérifier une deuxième fois.</p></aside> : null}
     <InteractiveFooter message={feedback} outcome={feedbackOutcome} attempt={attempts} continuation={continuation}>
       <button type="button" disabled={answered !== interaction.steps.length || completed} onClick={verify}>{completed ? "Réponse vérifiée" : attempts && !projected ? "Vérifier ma deuxième tentative" : "Vérifier mes réponses"}</button>
     </InteractiveFooter>
   </section>;
+}
+
+function isUrbanCityMap(id: string) {
+  return id === "question:milieux-urbains:carte-villes";
 }
 
 function InteractiveAssociationQuestion({ highlightScope, question, documents, continuation, operationLabel, initialAttempts, initialHintLevel, onAttempt, onHint, onComplete }: ObjectiveQuestionProps & { documents: LearningSessionDocument[] }) {
@@ -1567,9 +1581,15 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedCauseDocumentId, setSelectedCauseDocumentId] = useState<string | null>(null);
   const isIndustrialMap = question.id === "question:deuxieme-phase-d-industrialisation:carte-regions-industrielles";
+  const isUrbanServices = question.id === "question:milieux-urbains:services-urbains";
+  const isCityMap = isUrbanCityMap(question.id);
+  const census = isCityMap ? documents.find(doc => doc.content.kind === "comparison_table") : undefined;
+  const isQuebecMap = isIndustrialMap || isCityMap;
   const [feedback, setFeedback] = useState(() => {
+    if (isCityMap) return question.instruction;
     if (isIndustrialMap) return "Clique sur une industrie, puis sur sa région.";
     if (causeDocuments.length) return `Commence par placer les ${interaction.items.length} mouvements sur les trajets en pointillés.`;
+    if (isUrbanServices) return "Sélectionne une photo, puis le service correspondant.";
     if (hasDocumentItems) return "Sélectionne un document, puis le concept qu’il illustre.";
     return "Sélectionne un élément, puis l’emplacement auquel il correspond.";
   });
@@ -1593,7 +1613,8 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
   const learningDocumentById = new Map(documents.map((document) => [document.id, document]));
   const expandedCauseReference = causeDocuments.find(({ documentId }) => documentId === expandedCauseDocumentId);
   const expandedCauseDocumentBase = expandedCauseDocumentId ? learningDocumentById.get(expandedCauseDocumentId) : undefined;
-  const expandedCauseDocument = expandedCauseReference && expandedCauseDocumentBase ? { ...expandedCauseDocumentBase, displayOrder: expandedCauseReference.number } : null;
+  const expandedCauseDocument = expandedCauseDocumentBase && (expandedCauseReference || census?.id === expandedCauseDocumentId)
+    ? { ...expandedCauseDocumentBase, displayOrder: expandedCauseReference?.number ?? 1 } : null;
   const hasImageTargets = interaction.targets.some(({ imageUrl }) => imageUrl);
   const hasImageItems = interaction.items.some(({ imageUrl }) => imageUrl);
   const hasMapLayout = Boolean(interaction.map);
@@ -1631,11 +1652,11 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
     setAssignments((current) => ({ ...Object.fromEntries(Object.entries(current).filter(([, value]) => value !== itemId)), [targetId]: itemId }));
     setSelectedItemId(null);
     setFeedbackOutcome(null);
-    if (isIndustrialMap) {
-      setFeedback("Clique sur une industrie placée pour la retirer.");
+    if (isQuebecMap) {
+      setFeedback(isCityMap ? "Clique sur une ville placée pour la retirer." : "Clique sur une industrie placée pour la retirer.");
       return;
     }
-    setFeedback(hasCauseLayer ? "Mouvement placé. Continue avec les autres trajets, puis associe les documents-causes." : hasDocumentItems ? `Document placé. Continue jusqu’à ce que les ${interaction.targets.length} concepts soient complétés.` : `Association placée. Continue jusqu’à ce que les ${interaction.targets.length} associations soient complétées.`);
+    setFeedback(hasCauseLayer ? "Mouvement placé. Continue avec les autres trajets, puis associe les documents-causes." : isUrbanServices ? "Photo placée. Poursuis tes associations." : hasDocumentItems ? `Document placé. Continue jusqu’à ce que les ${interaction.targets.length} concepts soient complétés.` : `Association placée. Continue jusqu’à ce que les ${interaction.targets.length} associations soient complétées.`);
   }
   function assignCause(targetId: string, documentId = selectedCauseDocumentId) {
     if (!documentId || !causeDocumentById.has(documentId) || completed) return;
@@ -1659,13 +1680,22 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
     const expectedCount = interaction.targets.length + causeTargets.length;
     const nextAttempt = validate(correctCount, expectedCount, setFeedback);
     if (projected) return;
-    if (correctCount === expectedCount) { setCompleted(true); setFeedback(isIndustrialMap ? "Bravo ! Tu as associé les quatre industries aux bonnes régions." : hasCauseLayer ? `Bravo! Les ${interaction.items.length} mouvements et leurs ${causeDocuments.length} causes sont placés correctement.` : hasMapLayout ? `Bravo! Les ${interaction.targets.length} éléments sont placés dans la bonne zone de la carte.` : hasDocumentItems ? `Bravo! Les ${interaction.targets.length} documents sont associés au bon concept.` : `Bravo! Les ${interaction.targets.length} éléments sont associés à la bonne description.`); onComplete(true, nextAttempt); return; }
+    if (correctCount === expectedCount) { setCompleted(true); setFeedback(isCityMap ? "Bravo ! Tu as bien situé les quatre villes." : isIndustrialMap ? "Bravo ! Tu as associé les quatre industries aux bonnes régions." : hasCauseLayer ? `Bravo! Les ${interaction.items.length} mouvements et leurs ${causeDocuments.length} causes sont placés correctement.` : hasMapLayout ? `Bravo! Les ${interaction.targets.length} éléments sont placés dans la bonne zone de la carte.` : isUrbanServices ? "Bravo ! Les quatre photos sont associées au bon service." : hasDocumentItems ? `Bravo! Les ${interaction.targets.length} documents sont associés au bon concept.` : `Bravo! Les ${interaction.targets.length} éléments sont associés à la bonne description.`); onComplete(true, nextAttempt); return; }
     if (nextAttempt >= 2) { reveal(expected); causes.reveal(expectedCauses); setCompleted(true); setFeedback(`${correctAnswerCount(correctCount, expectedCount, true)} Socrato a corrigé les associations en rouge.`); onComplete(false, nextAttempt, [
         ...interaction.targets.filter(t => assignments[t.id] !== t.correctItemId).map(t => t.id),
         ...causeTargets.filter(t => causeAssignments[t.id] !== t.correctDocumentId).map(t => t.id),
       ]); return; }
     const movementNeedsReview = correctMovementCount < interaction.targets.length;
     const causeNeedsReview = correctCauseCount < causeTargets.length;
+    if (isCityMap) {
+      const hint = assignments["ville-a"] !== expected["ville-a"]
+        ? "Quel repère se trouve sur la rivière des Outaouais, face à Ottawa ?"
+        : assignments["ville-d"] !== expected["ville-d"]
+          ? "Quelle ville de l’Estrie est située au sud du fleuve, près des États-Unis ?"
+          : sectionARetry(question.id);
+      setFeedback(correctAnswerCount(correctCount, expectedCount) + " " + hint);
+      return;
+    }
     if (isIndustrialMap) {
       const miningError = ["abitibi", "thetford"].some(id => assignments[id] !== expected[id]);
       const hint = miningError
@@ -1717,19 +1747,38 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
     return <button key={item.id} type="button" draggable={!completed} aria-pressed={selectedItemId === item.id} onDragStart={(event) => beginDrag(event, item.id)} onClick={() => setSelectedItemId(item.id)}><span>{item.label}</span></button>;
   }
 
-  const mapBoard = hasMapLayout && interaction.map ? <div className={`association-map-board${hasCauseLayer ? " migration-map-board" : ""}`}><Image className="association-map-image" src={interaction.map.imageUrl} alt={interaction.map.imageAlt} width={isIndustrialMap ? 1200 : 1600} height={isIndustrialMap ? 760 : 1220} unoptimized />{interaction.targets.map((target) => { const item = itemById.get(assignments[target.id]); const zone = target.zone; if (!zone) return null; return <article className={`association-map-zone association-map-zone--${target.id}`} key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); assign(target.id, droppedMovement(event.dataTransfer.getData("text/plain"))); }}><span>{isIndustrialMap ? <label htmlFor={target.id}>{target.label}</label> : target.label}</span>{item ? <button id={isIndustrialMap ? target.id : undefined} className="association-map-date" aria-label={isIndustrialMap ? [target.label, item.label, results[target.id] === "correct" ? "Bonne réponse" : results[target.id] ? completed ? "Corrigé par Socrato" : "À corriger" : "", completed ? "" : "Retirer"].filter(Boolean).join(", ") : undefined} data-result={results[target.id]} type="button" disabled={completed} onClick={() => {
+  const mapBoard = hasMapLayout && interaction.map ? <div className={`association-map-board${hasCauseLayer ? " migration-map-board" : ""}`}><Image className="association-map-image" src={interaction.map.imageUrl} alt={interaction.map.imageAlt} width={isQuebecMap ? 1200 : 1600} height={isQuebecMap ? 760 : 1220} unoptimized />{interaction.targets.map((target) => { const item = itemById.get(assignments[target.id]); const zone = target.zone; if (!zone) return null; return <article className={`association-map-zone association-map-zone--${target.id}`} key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); assign(target.id, droppedMovement(event.dataTransfer.getData("text/plain"))); }}><span>{isQuebecMap ? <label htmlFor={target.id}>{target.label}</label> : target.label}</span>{item ? <button id={isQuebecMap ? target.id : undefined} className="association-map-date" aria-label={isQuebecMap ? [target.label, item.label, results[target.id] === "correct" ? "Bonne réponse" : results[target.id] ? completed ? "Corrigé par Socrato" : "À corriger" : "", completed ? "" : "Retirer"].filter(Boolean).join(", ") : undefined} data-result={results[target.id]} type="button" disabled={completed} onClick={() => {
       setAssignments(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id)));
-      if (isIndustrialMap) {
+      if (isQuebecMap) {
         setFeedbackOutcome(null);
-        setFeedback("Choisis une industrie pour la case libre.");
+        setFeedback(isCityMap ? "Choisis une ville pour le repère libre." : "Choisis une industrie pour la case libre.");
       }
-    }}><ResultMark result={results[target.id]} />{item.label}<small>{completed ? "" : "Retirer"}</small></button> : <button id={isIndustrialMap ? target.id : undefined} className="association-map-drop" type="button" disabled={!selectedItemId || completed} aria-label={isIndustrialMap ? target.description : hasCauseLayer ? `Emplacement : ${target.description}` : undefined} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : hasCauseLayer ? "" : interaction.map?.dropLabel ?? "Date"}</button>}</article>; })}{causeTargets.map((target) => { const documentReference = causeDocumentById.get(causeAssignments[target.id]); const zone = target.zone; return <article className="migration-cause-target" key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const payload = event.dataTransfer.getData("text/plain"); if (payload.startsWith("cause:")) assignCause(target.id, payload.slice("cause:".length)); }}><span>{target.label}</span><button type="button" data-result={causes.results[target.id]} disabled={completed || (!documentReference && !selectedCauseDocumentId)} aria-label={documentReference ? `Document ${documentReference.number} placé comme cause${completed ? "" : ", retirer"}${causes.results[target.id] === "correct" ? ", correct" : causes.results[target.id] ? ", erreur" : ""}` : "Déposer le numéro du document-cause"} onClick={() => documentReference ? setCauseAssignments((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id))) : assignCause(target.id)}><ResultMark result={causes.results[target.id]} />{documentReference?.number ?? "?"}</button></article>; })}</div> : null;
+    }}><ResultMark result={results[target.id]} />{item.label}<small>{completed ? "" : "Retirer"}</small></button> : <button id={isQuebecMap ? target.id : undefined} className="association-map-drop" type="button" disabled={!selectedItemId || completed} aria-label={isQuebecMap ? target.description : hasCauseLayer ? `Emplacement : ${target.description}` : undefined} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : hasCauseLayer ? "" : interaction.map?.dropLabel ?? "Date"}</button>}</article>; })}{causeTargets.map((target) => { const documentReference = causeDocumentById.get(causeAssignments[target.id]); const zone = target.zone; return <article className="migration-cause-target" key={target.id} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.width}%`, height: `${zone.height}%` }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const payload = event.dataTransfer.getData("text/plain"); if (payload.startsWith("cause:")) assignCause(target.id, payload.slice("cause:".length)); }}><span>{target.label}</span><button type="button" data-result={causes.results[target.id]} disabled={completed || (!documentReference && !selectedCauseDocumentId)} aria-label={documentReference ? `Document ${documentReference.number} placé comme cause${completed ? "" : ", retirer"}${causes.results[target.id] === "correct" ? ", correct" : causes.results[target.id] ? ", erreur" : ""}` : "Déposer le numéro du document-cause"} onClick={() => documentReference ? setCauseAssignments((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== target.id))) : assignCause(target.id)}><ResultMark result={causes.results[target.id]} />{documentReference?.number ?? "?"}</button></article>; })}</div> : null;
 
-  return <section className={`association-question${isIndustrialMap ? " industrial-regions" : ""}${question.id === "question:industrie-forestiere:association-bois-marches" ? " association-question--forestry-markets" : ""}${useCompactDateLayout ? " association-question--compact-dates association-question--date-timeline" : ""}${hasMapLayout ? " association-question--map" : ""}${hasDocumentItems ? " association-question--documents" : ""}`} aria-labelledby="association-question-title">
+  return <section className={`association-question${isUrbanServices ? " association-question--services" : ""}${isQuebecMap ? " industrial-regions" : ""}${question.id === "question:industrie-forestiere:association-bois-marches" ? " association-question--forestry-markets" : ""}${useCompactDateLayout ? " association-question--compact-dates association-question--date-timeline" : ""}${hasMapLayout ? " association-question--map" : ""}${hasDocumentItems ? " association-question--documents" : ""}`} aria-labelledby="association-question-title">
     <header className="timeline-question__header"><div><div className="association-question__meta"><p>Question {question.number}</p><OperationHelp operationId={question.primaryOperationId} label={operationLabel} /></div><h2 id="association-question-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${highlightScope}:prompt`} /></h2>{hasDocumentItems && question.instruction && question.instruction !== question.prompt ? <p className="association-question__intro"><QuestionTextHighlighter text={question.instruction} storageKey={`${highlightScope}:instruction`} /></p> : null}</div></header>
     {showHint ? <p className="timeline-question__hint" role="status">{question.localHint}</p> : null}
-    <section className={`association-pool${hasImageItems ? " association-pool--images" : ""}${hasDocumentItems ? " association-pool--documents" : ""}${hasCauseLayer ? " migration-movement-pool" : ""}`} aria-labelledby="association-pool-title">{hasCauseLayer ? <header className="migration-step-heading"><span>A</span><h3 id="association-pool-title">Place les mouvements migratoires</h3></header> : <h3 id="association-pool-title">{isIndustrialMap ? `Industries · ${assignedItemIds.size}/${interaction.items.length}` : hasDocumentItems ? "Documents à associer" : "Éléments à associer"}</h3>}<div>{interaction.items.filter(({ id }) => !assignedItemIds.has(id)).map(renderAssociationItem)}</div></section>
-    {isIndustrialMap || question.id === "question:politique-interieure-canadienne:carte-ordre-provinces-territoire" ? <div className="association-map-fit-stage">{mapBoard}</div> : mapBoard}
+    <section className={`association-pool${hasImageItems ? " association-pool--images" : ""}${hasDocumentItems ? " association-pool--documents" : ""}${hasCauseLayer ? " migration-movement-pool" : ""}`} aria-labelledby="association-pool-title">{hasCauseLayer ? <header className="migration-step-heading"><span>A</span><h3 id="association-pool-title">Place les mouvements migratoires</h3></header> : <h3 id="association-pool-title">{isQuebecMap ? `${isCityMap ? "Population des villes" : "Industries"} · ${assignedItemIds.size}/${interaction.items.length}` : hasDocumentItems ? "Documents à associer" : "Éléments à associer"}</h3>}
+      {census?.content.kind === "comparison_table" ? <>
+        <table className="city-census" aria-label={census.content.caption}>
+          <thead><tr>{census.content.headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
+          <tbody>{census.content.rows.map(row => {
+            const city = interaction.items.find(item => item.label === row.label);
+            const placed = city && interaction.targets.find(target => assignments[target.id] === city.id);
+            return <tr key={row.label}>
+              <th scope="row">{city && !placed ? renderAssociationItem(city) : <span>{row.label} · {placed?.label}</span>}</th>
+              <td>{row.value}</td><td>{"secondValue" in row ? row.secondValue : "—"}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+        <button type="button" className="city-census-expand" aria-label="Agrandir le tableau des recensements du Canada" onClick={event => {
+          if (projectDocument(census.id)) return;
+          causeOpener.current = event.currentTarget;
+          setExpandedCauseDocumentId(census.id);
+        }}><DocumentExpandIcon /> Recensements du Canada</button>
+      </> : <div>{interaction.items.filter(({ id }) => !assignedItemIds.has(id)).map(renderAssociationItem)}</div>}
+    </section>
+    {isQuebecMap || question.id === "question:politique-interieure-canadienne:carte-ordre-provinces-territoire" ? <div className="association-map-fit-stage">{mapBoard}</div> : mapBoard}
     {hasCauseLayer ? <section className="migration-document-bank" aria-labelledby="migration-document-bank-title"><header><div className="migration-step-heading"><span>B</span><h3 id="migration-document-bank-title">Associe les documents-causes</h3></div><p>Lis chaque document, puis déplace seulement son numéro dans un cercle « Cause ».</p></header><div>{causeDocuments.map((reference) => { const document = learningDocumentById.get(reference.documentId); if (!document) return null; const assigned = causeTargets.find(target => causeAssignments[target.id] === reference.documentId); const result = assigned && causes.results[assigned.id]; const expandDocument = (button: HTMLButtonElement | null) => { if (projectDocument(reference.documentId)) return; causeOpener.current = button; setCauseDocumentImageZoom(1); setExpandedCauseDocumentId(reference.documentId); }; return <DocumentCard onOpen={card => expandDocument(card.querySelector<HTMLButtonElement>(".migration-document-expand"))} className={`migration-document-card${assigned ? " migration-document-card--assigned" : ""}`} data-result={result} key={reference.documentId} onClick={(event) => { if ((event.target as HTMLElement).closest("button, details, a, .question-selectable-text")) return; expandDocument(event.currentTarget.querySelector<HTMLButtonElement>(".migration-document-expand")); }}><button className="migration-document-number" disabled={completed} type="button" draggable={!completed} aria-pressed={selectedCauseDocumentId === reference.documentId} aria-label={`Sélectionner le document ${reference.number} comme cause`} onDragStart={(event) => beginCauseDrag(event, reference.documentId)} onClick={() => setSelectedCauseDocumentId(reference.documentId)}>{reference.number}</button><div className="migration-document-card__content"><div><span><ResultMark result={result} />Document {reference.number}</span><small>{document.dateLabel}</small></div>{document.content.kind === "historical_excerpt" ? <blockquote>{highlightDocumentExcerpt(document)}</blockquote> : document.content.kind === "historical_image" ? <figure><Image src={document.content.localSrc} alt={document.content.alt} width={320} height={190} sizes="(max-width: 760px) 42vw, 250px" draggable={false} unoptimized /><figcaption>{highlightDocumentText(document, document.content.visibleCaption ?? document.content.description, document.content.visibleCaption ? "caption" : "description")}</figcaption></figure> : null}<div className="migration-document-card__actions"><button className="expand-document migration-document-expand" type="button" aria-haspopup="dialog" onClick={event => expandDocument(event.currentTarget)}><DocumentExpandIcon />Agrandir</button><details><summary>Source et droits</summary><p>{document.sourceLabel}</p><p>{document.rightsLabel}</p></details></div></div></DocumentCard>; })}</div></section> : null}
     <div className={`association-targets${hasImageTargets ? " association-targets--maps" : ""}${hideTargetLabels ? " association-targets--without-labels" : ""}${hasDescriptiveTargetLabels ? " association-targets--descriptive-labels" : ""}${useCompactDateLayout ? ` association-targets--date-timeline association-targets--count-${interaction.targets.length}` : ""}`} role={useCompactDateLayout ? "list" : undefined} aria-label={useCompactDateLayout ? "Ligne du temps de l’expansion territoriale du Canada" : undefined}>{interaction.targets.map((target, index) => {
       const item = itemById.get(assignments[target.id]);
@@ -1743,7 +1792,7 @@ function InteractiveAssociationQuestion({ highlightScope, question, documents, c
           <button className="association-assigned-document__preview" type="button" aria-label={`Agrandir ${item.label}`} onClick={(event) => { if ((event.target as HTMLElement).closest(".question-selectable-text")) return; if (projectDocument(item.documentId)) return; setCauseDocumentImageZoom(1); setExpandedItemId(item.id); }}>
             <span className="association-assigned-document__meta"><strong><ResultMark result={results[target.id]} />{item.label}</strong><small>{assignedDocument.dateLabel}</small></span>
             {assignedDocument.content.kind === "historical_excerpt" ? <span className="association-assigned-document__excerpt">{highlightDocumentExcerpt(assignedDocument)}</span> : assignedDocument.content.kind === "historical_image" ? <Image className="association-assigned-document__image" src={assignedDocument.content.localSrc} alt={assignedDocument.content.alt} width={460} height={270} sizes="(max-width: 800px) 80vw, 32vw" draggable={false} unoptimized /> : <span className="association-assigned-document__excerpt">{assignedDocument.title}</span>}
-            <span className="association-assigned-document__source">{assignedDocument.sourceLabel}</span>
+            {!isUrbanServices && <span className="association-assigned-document__source">{assignedDocument.sourceLabel}</span>}
           </button>
           {!completed ? <button className="association-assigned-document__remove" type="button" onClick={removeAssignedItem}>Retirer</button> : null}
         </DocumentCard> : <><button className={`association-assigned-item${item.imageUrl ? " association-assigned-item--image" : ""}`} type="button" disabled={completed} onClick={removeAssignedItem}>{item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt ?? item.label} width={460} height={350} sizes="(max-width: 620px) 70vw, 22vw" draggable={false} unoptimized /> : null}<span><ResultMark result={results[target.id]} />{item.label}</span><small>{completed ? "" : "Retirer"}</small></button>{item.imageUrl ? <button className="association-placed-expand" type="button" aria-label={`Agrandir ${item.label}`} onClick={() => setExpandedItemId(item.id)}><DocumentExpandIcon /> Agrandir</button> : null}</> : <button type="button" disabled={!selectedItemId || completed} onClick={() => assign(target.id)}>{selectedItemId ? "Déposer ici" : "Choisis un élément"}</button>}
@@ -2184,6 +2233,28 @@ function fitDocumentReading(list: HTMLElement) {
   }
 }
 
+// Une photo horizontale peut utiliser la hauteur libre sans réduire la police
+// des autres documents. Ne pas élargir la colonne si la légende ne tient plus.
+function fitLandscapePhotos(images: HTMLImageElement[]) {
+  if (!window.matchMedia("(min-width: 720px)").matches) return;
+  for (const image of images) {
+    const figure = image.closest("figure");
+    const caption = figure?.querySelector("figcaption");
+    if (!figure || !caption || !figure.clientWidth) continue;
+    const viewport = figure.parentElement;
+    if (!viewport) continue;
+    const height = viewport.clientHeight;
+    const target = Math.min(figure.clientWidth * .62, (height - 14) * image.naturalWidth / image.naturalHeight);
+    const initial = image.clientWidth;
+    for (let width = Math.floor(target); width > initial; width -= 24) {
+      figure.style.setProperty("--image-column", width + "px");
+      if (figure.clientHeight <= height && caption.scrollHeight <= caption.clientHeight + 1
+        && caption.scrollWidth <= caption.clientWidth + 1) break;
+      figure.style.removeProperty("--image-column");
+    }
+  }
+}
+
 function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll = false, highlightScope }: { documents: OrderedDocument[]; initialDocumentId: string | null; stacked?: boolean; fitAll?: boolean; highlightScope?: string }) {
   const projection = useHistoryProjection();
   const [selectedId, setSelectedId] = useState(initialDocumentId);
@@ -2217,11 +2288,16 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
       if (fitAll && list.clientHeight) {
         list.style.setProperty("grid-template-columns", "minmax(0, 1fr)", "important");
         const imageFitWeight = Number.parseFloat(window.getComputedStyle(list).getPropertyValue("--document-image-fit-weight")) || 220;
-        const weights = documents.map((document) => {
+        const landscapes: HTMLImageElement[] = [];
+        const weights = documents.map((document, index) => {
           if (document.content.kind === "historical_excerpt") return 100 + document.content.excerpt.length * 119 / Math.max(1, list.clientWidth);
           if (document.content.kind === "historical_image") {
             const captionLength = (document.content.visibleCaption ?? document.title).length + (document.content.visibleCaptionNote?.length ?? 0);
-            return imageFitWeight + captionLength / 6;
+            const image = list.children[index]?.querySelector<HTMLImageElement>(".historical-document-image");
+            const landscape = image && image.naturalWidth > image.naturalHeight;
+            image?.closest("figure")?.style.removeProperty("--image-column");
+            if (landscape) landscapes.push(image);
+            return imageFitWeight * (landscape ? 1.25 : 1) + captionLength / 6;
           }
           if (document.content.kind === "comparison_table" || document.content.kind === "population_table") {
             // Reserve more of the stack for long tables before fitting the text.
@@ -2236,6 +2312,7 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
         });
         list.style.setProperty("grid-template-rows", rows.join(" "), "important");
         fitDocumentReading(list);
+        fitLandscapePhotos(landscapes);
         return;
       }
 
@@ -2360,6 +2437,7 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
 }
 
 function getNeutralDocumentType(document: OrderedDocument) {
+  if (document.id === "MU-LIGNES-QUEBEC") return document.typeLabel;
   return document.content.kind === "population_table" || document.content.kind === "comparison_table" ? "Tableau statistique" : document.content.kind === "historical_comparison_chart" ? "Graphique statistique" : document.typeLabel;
 }
 
@@ -2388,6 +2466,7 @@ function DocumentThumbnailPreview({ document }: { document: OrderedDocument }) {
         <th>{row.label}</th>
         <td>{row.value}</td>
         {"secondValue" in row && <td>{row.secondValue}</td>}
+        {"thirdValue" in row && <td>{row.thirdValue}</td>}
       </tr>).slice(0, 3)}
     </tbody></table></div>;
   }
@@ -2446,13 +2525,14 @@ function WrittenDocument({ document, highlightScope }: { document: OrderedDocume
     </div>
   ) : document.content.kind === "comparison_table" ? (
     <div className="population-table-wrap">
-      <table className={document.content.headers.length === 3 ? "comparison-pair" : undefined}>
+      <table className={document.content.headers.length === 4 ? "comparison-triple" : document.content.headers.length === 3 ? "comparison-pair" : undefined}>
         <caption className={document.content.caption.startsWith("Université ") ? "university-table-title" : undefined}>{highlightText(document.content.caption,"table-caption")}</caption>
         <thead><tr>{document.content.headers.map((header) => <th scope="col" key={header}>{highlightText(header,`header:${header}`)}</th>)}</tr></thead>
         <tbody>{document.content.rows.map(row => <tr key={row.label}>
           <th scope="row">{highlightText(row.label,`label:${row.label}`)}</th>
           <td>{highlightText(row.value,`value:${row.label}`)}</td>
           {"secondValue" in row && <td>{highlightText(row.secondValue,`secondValue:${row.label}`)}</td>}
+          {"thirdValue" in row && <td>{highlightText(row.thirdValue,`thirdValue:${row.label}`)}</td>}
         </tr>)}</tbody>
       </table>
     </div>
@@ -2577,7 +2657,7 @@ function DocumentContent({ document, expanded = false, compact = false, imageOnL
   const hasCaption = document.id !== "IND-I-005" && document.id !== "IND-I-006";
   // Toutes les vignettes de la section A ont la légende à droite. La visionneuse conserve son format.
   const sideCaption = imageOnLeft || portrait || document.id === "PN-I-003";
-  const creditInCaption = sideCaption && hasCaption;
+  const creditInCaption = document.content.kind === "historical_image" && sideCaption && hasCaption;
   const zoomViewportRef = useRef<HTMLDivElement>(null);
   const liveImageZoomRef = useRef(imageZoom);
   const zoomAnchorRef = useRef<{ x: number; y: number; left: number; top: number; width: number; height: number } | null>(null);
@@ -2653,7 +2733,7 @@ function DocumentContent({ document, expanded = false, compact = false, imageOnL
             <figure className={`historical-document-figure${imageZoom > 1 ? " is-zoomed" : ""}`} data-document-id={document.id} data-side-caption={sideCaption || undefined} style={imageZoom > 1 ? { width: `${imageZoom * 100}%`, height: `${imageZoom * 100}%` } : undefined}>
               <Image className="historical-document-image" loading={compact ? "eager" : undefined} src={document.content.localSrc} alt={document.content.alt} width={1600} height={1100} unoptimized onLoad={imageOnLeft ? undefined : onLoad} />
               {hasCaption ? <figcaption className={document.content.visibleCaption ? "historical-document-caption historical-document-caption--expanded" : "historical-document-caption"}>
-                {document.content.visibleCaption ? <>{document.id !== "RFP-I-003" && document.id !== "MIG-I-002" ? <strong>{["RFP-I-001", "IND2-ETAT-ECOLE", "IND2-HQ-BEAUHARNOIS", "IND2-CRISE-MEURLING", "IND2-FILAGE-CAP", "IND2-FILAGE-SHAWINIGAN"].includes(document.id) ? "Description factuelle" : "Description traduite"}</strong> : null}<span>{highlightText(document.content.visibleCaption,"caption")}</span>{document.content.visibleCaptionNote ? <small>{highlightText(document.content.visibleCaptionNote,"caption-note")}</small> : null}</> : highlightText(document.title,"caption")}
+                {document.content.visibleCaption ? <>{document.id !== "RFP-I-003" && document.id !== "MIG-I-002" && !document.id.startsWith("MU-BAIN-") && !["MU-SAINT-JEAN-1900", "MU-SAINT-HENRI-1910", "MU-PANET-1938", "MU-GUICHET-1912"].includes(document.id) ? <strong>{["RFP-I-001", "IND2-ETAT-ECOLE", "IND2-HQ-BEAUHARNOIS", "IND2-CRISE-MEURLING", "IND2-FILAGE-CAP", "IND2-FILAGE-SHAWINIGAN"].includes(document.id) ? "Description factuelle" : "Description traduite"}</strong> : null}<span>{highlightText(document.content.visibleCaption,"caption")}</span>{document.content.visibleCaptionNote ? <small>{highlightText(document.content.visibleCaptionNote,"caption-note")}</small> : null}</> : highlightText(document.title,"caption")}
                 {creditInCaption && <span className="document-identification">{highlightText(identification, "identification")}</span>}
               </figcaption> : null}
             </figure>

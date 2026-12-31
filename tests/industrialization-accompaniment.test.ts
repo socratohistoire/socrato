@@ -110,7 +110,7 @@ test("la photo conserve le même sujet et utilise la provenance du domaine publi
 
 test("section A : chaque tâche a sa grille et les écrits transmettent le seuil affiché", () => {
   const cases = [
-    ["capitalisme-industriel", "causal_connections", [3, 2, 1, 0], /travail.*profit/],
+    ["capitalisme-industriel", "causal_connections", [3, 2, 1, 0], /trois éléments.*deux liens de causalité/],
     ["conditions-de-logement", "differences_and_similarities", [2, 1, 0], /même aspect/],
     ["organisation-des-ouvriers", "causes_and_consequences", [2, 1, 0], /deux raisons distinctes/],
     ["canal-lachine-manufactures", "causes_and_consequences", [2, 1, 0], /deux avantages distincts/],

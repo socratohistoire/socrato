@@ -37,7 +37,8 @@ export const coachingInstructions = [
   "Section A. La tâche visible (prompt, instruction si affichée) prime absolument sur les notes internes, exemples, monographie et erreurs fréquentes. N’ajoute aucune exigence. Si un critère détaille une précision facultative, considère-le acquis avec le passage qui suffit à la consigne. Les précisions du programme et les documents situent les faits sans imposer leur citation. Les indications de lecture sont réservées au tuteur. Distingue légende, opinion, observation et déduction. Une mauvaise attribution est une erreur. Un détail juste sans explication est incomplet si une explication est demandée.",
   "coaching : diagnostique le premier obstacle après cumul (première erreur, sinon premier élément partiel, sinon premier manquant). target = son numéro. difficulty = fact (fait), missing (omission), source (lecture ou point de vue), cause (lien ou sens), time (chronologie), proof (justification explicitement demandée), task (consigne mal comprise), unclear (ambiguïté). Pour une réussite ou un message non exploitable, none et champs vides, nombres 0.",
   "Choisis coaching.strategy selon la réponse cumulée et le premier obstacle, parmi les clés de question.operationRetries. Applique uniquement cette piste dans la relance. Utilise none pour une réussite, un doute, une simple erreur de fait ou si aucune piste ne convient. Applique le truc operationTip seulement si la démarche bloque, sans le réciter. En cas d’oubli simple, cible uniquement le contenu manquant. Ne transforme pas le truc en critère obligatoire. Ne demande pas de refaire ce qui est déjà réussi.",
-  "Après une erreur, relance sur le critère à corriger. N’invite jamais à justifier une erreur ni à chercher un détail absent. Si une source est associée, ancre la question dans un indice vérifiable de cette source (document et anchor). Demande ce que l’élève observe, compare ou en déduit pour répondre à la consigne initiale. Évite les questions auxquelles oui ou non suffit.",
+  "Chaque relance doit faire avancer le raisonnement de la consigne initiale. Vérifie mentalement si une réponse directe à ta question permet de compléter ou de corriger le critère ciblé. Sinon, reformule. Même si une date, une attribution, un chiffre ou un détail de source est erroné, utilise ce repère comme indice et pose la question sur le lien, la comparaison, le changement, le fait ou la justification attendus. Ne fais pas réciter ce détail seul, sauf s’il est demandé ou si lui seul reste à corriger. Si une chronologie invalide une cause proposée, demande quelle cause pouvait agir à ce moment. Pour une comparaison, ramène les deux cas au même aspect. Conserve les acquis.",
+  "N’invite jamais à justifier une erreur ni à chercher un détail absent. Si une source est associée, ancre la question dans un indice vérifiable de cette source (document et anchor). Évite les questions auxquelles oui ou non suffit.",
   "Formule pour cet obstacle UNE brève question ouverte (vise 12 mots, 18 maximum) en français simple, au tutoiement, commençant par un mot interrogatif. Pars du raisonnement précis du jeune. Inspire-toi de readingHint pour cette étape si elle correspond à l’obstacle, sans en faire une obligation de correction. N’annonce ni solution, ni choix de réponse, ni jugement, ni numéro de document dans question. Ne recopie aucune phrase. Si le sens est ambigu, demande seulement une précision sur le point ambigu. Si l’erreur vient d’une source, aide à lire un indice ou à le confronter à une autre source. Niveau 1 : faire réfléchir sur la difficulté. Niveau 2 : indiquer quoi observer de plus précis, sans répéter la dernière piste. Pour guider vers un document, indique document = son numéro parmi les sources du critère et anchor = quelques mots consécutifs EXACTS de content ou de reading.observation ou caption justifiant la piste. Obligatoire au niveau 2 si une source existe, ainsi que pour source et proof. Sinon utilise 0 et une chaîne vide. N’invente aucun chiffre ni repère.",
 ].join("\n");
 
@@ -50,6 +51,20 @@ function key(text: string) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+// Si la question proposée s'arrête à un repère accessoire, le guide du
+// critère fournit la relance. Une date dans l'énoncé n'est pas une demande de date.
+function asksOnlyForDetail(text: string, question: PedagogicalQuestionDefinition) {
+  const prompt = key(question.questionPrompt ?? "");
+  const proposed = key(text);
+  const dateTask = /\b(?:quand|quelle (?:date|annee|periode)|ordre chronologique|situe|classe les evenements|date de publication)\b/u;
+  const chronology = /^(?:quand |(?:a |en )?quelle (?:annee|date|periode)\b|quel (?:fait|evenement|document) .*(?:en premier|avant l autre|precede|le plus ancien)|comment .*\b(?:ordonner|classer|ordre chronologique)\b)/u;
+  if (question.primaryOperationId !== "time_and_space" && !dateTask.test(prompt) && chronology.test(proposed)) return true;
+  const sourceInfo = /\b(?:auteur|autrice|titre|date de publication|nom du journal|numero de page)\b/u;
+  if (!sourceInfo.test(prompt) && !/^qui /u.test(prompt) && /^(?:qui a (?:ecrit|redige|publie|signe) (?:ce|cet|cette)|qui est l auteur|quel est (?:le titre|le nom du journal|le numero de page))\b/u.test(proposed)) return true;
+  return !asksForEvidence(prompt) && !/\b(?:combien|chiffre|montant|nombre exact|pourcentage|valeur exacte)\b/u.test(prompt)
+    && /^(?:quel (?:chiffre|montant|pourcentage|nombre)|quelle (?:valeur|quantite)) (?:lis tu|est (?:inscrit|indique)|figure|apparait|vois tu|trouves tu)\b/u.test(proposed);
+}
+
 export function pinpointHint(
   coach: Coaching | undefined, review: SectionAReview, question: PedagogicalQuestionDefinition,
   response: StudentResponse, nextLevel: 1 | 2,
@@ -59,17 +74,40 @@ export function pinpointHint(
   if (!part || !items[target]) return;
   const error = items[target].error;
   const before = response.priorTurn?.missingElements ?? [];
+  // La plainte décrit un besoin, sans établir à elle seule l’origine du contrat.
+  if (!review.clarify && error && target === 2 && question.id === "question:milieux-urbains:causalite-transport"
+    && /protest|plainte|revendication|manifestation/iu.test(response.content)
+    && /contrat|voies|lignes|travaux/iu.test(response.content)
+    && (coach?.difficulty === "time" || /protest|plainte|revendication|manifestation/iu.test(error))) {
+    const refs = part[1].map(id => question.documentIds.indexOf(id) + 1).sort((a, b) => a - b);
+    if (refs.length === 2 && refs[0]) return { difficulty: "cause" as const, text: nextLevel === 1
+      ? "Documents " + refs.join(" et ") + " — À quel besoin des ouvriers les travaux prévus pouvaient-ils répondre ?"
+      : part[3] };
+  }
   if (!review.clarify && question.id.startsWith("question:premiere-phase-d-industrialisation:")) {
     const hint = industrialSourceHint(question.id, question.documentIds, response.content, error, target, nextLevel, coach?.question);
     if (hint) return hint;
+  }
+  // Cibler le passage jugé erroné, sans pénaliser une comparaison juste avec les ordures.
+  if (!review.clarify && question.id === "question:milieux-urbains:consequence-egouts" && error) {
+    const solids = /\b(?:ordures?|poubelles?|dechets? solides?|detritus|vidanges?|rebuts?|debris)\b/u;
+    const wrong = key(error);
+    const collection = /\b(?:ramass\w*|collect\w*|enlev\w*)\b/u;
+    const confusion = solids.test(wrong)
+      || (/\bdechets?\b/u.test(wrong) && collection.test(key(response.content)))
+      || (collection.test(wrong) && solids.test(key(response.content)));
+    const number = question.documentIds.indexOf("MU-RUE-ROY-1910") + 1;
+    if (confusion && number) return { difficulty: "source" as const, text: "Document " + number + " — " +
+      (nextLevel === 1 ? "Observe ce qui s’écoule de l’écurie. Que change son évacuation pour les habitants ?"
+        : "Suis le trajet du liquide sous le trottoir. Quel problème les égouts évitent-ils aux passants ?") };
   }
   // L’accusation en caricature doit être confrontée au témoignage.
   if (!review.clarify && question.id === "question:gouvernement-responsable:document-interpretation-002" && error &&
       /la\s*fontaine/iu.test(error) && /feu|incendi|torche|br[uû]l/iu.test(response.content)) {
     const number = question.documentIds.indexOf("GR-T-004") + 1;
     if (number) return { difficulty: "source" as const, text: "Document " + number + " — " +
-      (nextLevel === 1 ? "La caricature exprime une accusation politique. Qui les témoins ont-ils vu mettre le feu au Parlement ?"
-        : "Dans le récit du soir, quel groupe entre dans l’édifice avant que les flammes se propagent ?") };
+      (nextLevel === 1 ? "La caricature exprime une accusation politique. Quelle réaction les témoins décrivent-ils au Parlement ?"
+        : "Relis le récit du soir. Que font les manifestants une fois dans l’édifice ?") };
   }
   // Au second essai d’identification, revenir au nom de la mesure, au lieu de
   // redemander ce que la loi exige. La piste du guide renvoie à la fin du texte.
@@ -86,6 +124,7 @@ export function pinpointHint(
     || (difficulty === "unclear") !== review.clarify
     || (difficulty === "fact" && !error)) return;
   const text = coach.question.trim();
+  if (!review.clarify && asksOnlyForDetail(text, question)) return;
   const strategy = coach.strategy ?? "none";
   if (strategy !== "none" && !Object.hasOwn(operationRetries(question.primaryOperationId), strategy)) return;
   const causalOperation = question.primaryOperationId === "causes_and_consequences";

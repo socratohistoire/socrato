@@ -1,3 +1,4 @@
+import { causalInstruction } from "./section-a/causal-instruction.ts";
 import type { HistoricalDocumentRecord } from "./historical-document.ts";
 import type { ApprovedQuestion, ReferenceSource } from "./types.ts";
 
@@ -103,10 +104,13 @@ export const POLITIQUE_NATIONALE_CPR_MARKET_QUESTION = {
   historicalRecordId: "historical-record:politique-nationale",
   status: "ready-for-review",
   format: "document-interpretation",
-  prompt: "Explique comment le Canadien Pacifique relie la colonisation de l’Ouest au développement du marché intérieur.",
-  instruction: "Appuie-toi sur le document, puis explique comment le chemin de fer favorise à la fois le peuplement de l’Ouest et les échanges entre l’Ouest et l’Est du Canada.",
-  initialGuidance: "Je suis prêt à t’aider…",
-  expectedAnswer: "Le chemin de fer facilite l’établissement ou la production agricole dans l’Ouest, puis relie cette population aux échanges à l’intérieur du Canada. Un appui précis au texte suffit, par exemple les récoltes acheminées de l’Ouest aux marchés de l’Est OU les produits manufacturés de l’Est vendus aux nouveaux consommateurs de l’Ouest. L’un de ces flux, relié à la colonisation et au développement du marché intérieur, suffit; présenter les deux enrichit la réponse sans être obligatoire.",
+  prompt: "Explique comment le Canadien Pacifique contribue au développement du marché intérieur canadien à la fin du XIXᵉ siècle.",
+  instruction: causalInstruction(
+    "Le transport ferroviaire",
+    "La colonisation agricole de l’Ouest",
+    "Un échange commercial entre l’Ouest et l’Est",
+  ),
+  expectedAnswer: "Le chemin de fer facilite l’établissement ou la production agricole dans l’Ouest, puis relie cette population aux échanges à l’intérieur du Canada. Exemples de liens acceptés, au choix : les récoltes acheminées de l’Ouest aux marchés de l’Est OU les produits manufacturés de l’Est vendus aux nouveaux consommateurs de l’Ouest. L’un de ces flux, relié à la colonisation et au développement du marché intérieur, suffit; présenter les deux enrichit la réponse sans être obligatoire.",
   historicalDocumentIds: [POLITIQUE_NATIONALE_CPR_MARKET_SPEECH_DOCUMENT.id],
   commonErrors: [
     "Expliquer seulement que le chemin de fer transporte des personnes sans relier les colons aux échanges de marchandises.",
