@@ -109,8 +109,8 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
   "question:milieux-urbains:developpement-services": {
     precisions: [1, 2, 3], sections: ["mono:milieux-urbains:eau", "mono:milieux-urbains:mobilite", "mono:milieux-urbains:urbanisation"],
     criteria: [
-      "A = la transformation seule. Si l’élève indique que la Ville désinfecte désormais l’eau ou que le réseau permet de passer d’une ligne de tramway à une autre, cette idée est complète (present, explicite). R = comment cette transformation améliore le quotidien. Si cet effet manque, relancer uniquement en R, sans pénaliser A ni y demander l’effet. P = un fait pertinent du dossier par volet, sans chiffre ni date obligatoires.",
-      "Accepter notamment la désinfection ou la filtration pour le volet sanitaire, le prolongement des lignes ou les correspondances pour le transport. Respecter la chronologie et distinguer prolongement d’une ligne et changement de ligne.",
+      "A = la transformation seule. Si l’élève indique que la Ville désinfecte désormais l’eau ou que le tramway dessert des quartiers plus éloignés, cette idée est complète (present, explicite). R = comment cette transformation améliore le quotidien. Si cet effet manque, relancer uniquement en R, sans pénaliser A ni y demander l’effet. P = un fait pertinent du dossier par volet, sans chiffre ni date obligatoires.",
+      "Accepter notamment la désinfection ou la filtration pour le volet sanitaire, le prolongement des lignes ou le recours accru au tramway pour desservir les quartiers éloignés. Accepter le lien entre tramway et possibilité de se loger à moindre coût loin du centre. Un fait pertinent du document 3 suffit sans exiger de citer le 5, et inversement. La hausse des loyers seule est une cause du déménagement et non un avantage du transport.",
       "Le recensement situe la croissance de Montréal. Cette croissance seule ne démontre aucune amélioration des conditions de vie.",
     ],
     axes: [
@@ -121,10 +121,10 @@ export const writingGuides: Partial<Record<string, WritingGuide>> = {
       } },
       { topic: "le transport en commun", hint: "Comment ce changement facilite-t-il les déplacements quotidiens des Montréalais ?",
         reasonHints: {
-          "MU-C-CORRESPONDANCES": "Que permet la correspondance à une personne dont le travail se trouve sur une autre ligne de tramway ?",
+          "MU-C-PAYETTE": "Quel avantage le tramway offre-t-il aux familles qui trouvent les loyers du centre-ville trop chers ?",
         },
         facts: {
-          "MU-C-CORRESPONDANCES": "Le contrat de 1918 prévoit des correspondances aux croisements des lignes ou aux endroits désignés. Selon le cas, elles sont gratuites ou payantes. Un même billet ne permet pas le retour. Accepter l’accès à des lieux non desservis par la première ligne, une marche moins longue ou une économie si la correspondance est gratuite. Le contrat ne date pas la création des correspondances et ne précise pas les horaires.",
+          "MU-C-PAYETTE": "En janvier 1922, A. Payette rapporte que des gens s’installent à Saint-Henri à cause des loyers élevés du centre et prennent le tramway plus souvent. Accepter une reformulation de ce fait. Le témoignage permet de déduire qu’on peut chercher un logement moins cher plus loin et continuer ses déplacements quotidiens. Il ne dit ni que les loyers ont baissé ni que les tramways passent plus souvent. Les deux lignes du document 5 ne sont pas identifiées comme celles de Saint-Henri.",
           "MU-C-LIGNES": "Deux lignes prolongées en 1921 avec 2,62 milles (environ 4,2 km) de voie simple. Les 13,38 milles (environ 21,5 km) de voies remises en état peuvent appuyer une explication de la fiabilité du service, mais ne sont pas des voies nouvelles. Les prolongements de 1922 sont des projets.",
       } },
     ],

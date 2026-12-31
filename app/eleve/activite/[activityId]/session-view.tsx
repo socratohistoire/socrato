@@ -1268,7 +1268,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
             {isDevelopment && !writingWorkspace && questionDocuments.length > 0 ? <div className="documentary-dossier-toolbar"><a className="documentary-dossier-link" href="#documents-title"><span aria-hidden="true">▤</span><span><strong>Dossier documentaire</strong><small>{questionDocuments.length} documents sous la conversation</small></span><span>Voir les documents ↓</span></a></div> : null}
             <div ref={messagesRegionRef} className="message-list" aria-live="polite" aria-relevant="additions">
               {messages.map((message, index) => (
-                (isDevelopment && message.author === "student" && message.arpAnnotation) ||
+                (isDevelopment && message.author === "student" && (message.arpAnnotation || (drafting && submitting))) ||
                 (writingWorkspace && index === 0 && message.author === "socrato" && message.content === SOCRATO_INITIAL_RESPONSE_PROMPT && !message.arpReview)
               ) ? null : (
                 <article ref={index === messages.length - 1 ? newestMessageRef : undefined} key={message.id} className={`message message-${message.author}${message.id.startsWith("socrato-analysis-unavailable-") ? " message--analysis-error" : ""}${isDevelopment && index === 0 && message.author === "socrato" ? " message--with-writing-plan" : ""}`}>
@@ -1310,7 +1310,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
             {backup.status}
             {hasWrittenRubric && completionAction ? completionAction : writingWorkspace ? (
               drafting && (
-                <div className="section-c-writing" key={question.id}>
+                <div className="section-c-writing" key={question.id} hidden={submitting}>
                   <SectionCWritingPlan startClosed method={data.sectionCMethod} questionId={question.id} storageKey={planKey} backup={planBackup} taskReminder={taskReminder} />
                   <SectionCEditor value={response} disabled={!interactiveEnhancementsReady || responseUnavailable} busy={submitting}
                     onChange={text => { setResponse(text); backup.update({ response: text }); }}

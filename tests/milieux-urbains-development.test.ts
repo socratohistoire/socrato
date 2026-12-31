@@ -29,12 +29,14 @@ test("la section C de 1896–1945 ouvre le dossier des milieux urbains au comple
   assert.deepEqual(preview.documents.map(d => d.content.kind), [
     "comparison_table", "historical_image", "historical_excerpt", "historical_excerpt", "historical_excerpt", "historical_image",
   ]);
-  const transfer = preview.documents[2];
-  assert.equal(transfer.id, "MU-C-CORRESPONDANCES");
-  assert.ok(transfer.content.kind === "historical_excerpt");
-  assert.match(transfer.content.excerpt, /poursuivre son trajet sur une autre ligne/);
-  assert.match(transfer.content.excerpt, /gratuite ou offerte au tarif/);
-  assert.doesNotMatch(question.expectedAnswer, /Sainte-Catherine/);
+  const testimony = preview.documents[2];
+  assert.equal(testimony.id, "MU-C-PAYETTE");
+  assert.ok(testimony.content.kind === "historical_excerpt" && testimony.content.adapted);
+  assert.match(testimony.authorLabel ?? "", /A. Payette/);
+  assert.match(testimony.sourceLabel, /Men’s Wear Review, janvier 1922, p. 34/);
+  assert.match(testimony.content.excerpt, /loyers.*tramway plus souvent.*Saint-Henri/);
+  assert.match(question.expectedAnswer, /logement moins cher/);
+  assert.doesNotMatch(question.expectedAnswer, /Sainte-Catherine|correspondance|contrat de 1918/);
   for (const doc of preview.documents) {
     assert.ok(doc.sourceUrls.length && doc.rightsLabel);
     if (doc.content.kind === "historical_image") assert.ok(existsSync("public" + doc.content.localSrc));
@@ -54,7 +56,7 @@ test("les deux plans suivent les mêmes volets, sans imposer la citation des six
   assert.deepEqual(axes.map(axis => axis.preuvesPossibles.map(proof => proof.document)), [[2, 4, 6], [3, 5]]);
 });
 
-test("la relance sur les correspondances laisse déduire l’effet sans orienter un élève qui parle des lignes", () => {
+test("la relance sur le témoignage de Payette laisse déduire l’effet sans orienter un élève qui parle des lignes", () => {
   const { questions: [q], documents } = createCatalogLearningSessionQuestions([question.id]);
   const d = createPedagogicalQuestionDefinition(q, question.knowledgeHeadingId, "test", documents);
   const part = (quote: string) => ({ quote, status: "present", controle: "explicite", comment: "", contradiction: false });
@@ -69,8 +71,8 @@ test("la relance sur les correspondances laisse déduire l’effet sans orienter
       operationIds: d.operationIds, historicalKnowledgeIds: d.historicalKnowledgeIds, documentIds: d.documentIds, attemptNumber: 1, hintLevel: 0, content,
     }, d, () => false).arpAnalysis![1].reason.comment;
   };
-  assert.equal(check(3, "On peut passer d’une ligne à une autre.", "Le contrat de 1918 prévoit des correspondances aux croisements.", "Comment ce changement aide-t-il les usagers ?"),
-    "Document 3 — Que permet la correspondance à une personne dont le travail se trouve sur une autre ligne de tramway ?");
+  assert.equal(check(3, "Le tramway dessert des quartiers plus éloignés.", "Selon Payette, des gens prennent le tramway plus souvent à Saint-Henri.", "Comment ce changement aide-t-il les usagers ?"),
+    "Document 3 — Quel avantage le tramway offre-t-il aux familles qui trouvent les loyers du centre-ville trop chers ?");
   assert.equal(check(5, "La compagnie agrandit son réseau.", "Elle prolonge deux lignes.", "Comment ces prolongements facilitent-ils les déplacements ?"),
     "Document 5 — Comment ces prolongements facilitent-ils les déplacements ?");
 });
