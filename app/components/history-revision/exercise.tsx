@@ -6,6 +6,7 @@ import Link from "next/link";
 import { latestSave, restoreStep, type RevisionSave, type RevisionStep } from "@/lib/history-revisions/progress";
 import { Fragment, useEffect, useRef, useState, type PointerEvent } from "react";
 import { ThemeToggle } from "@/app/eleve/tableau-de-bord/theme-toggle";
+import { readingNotes, type VocabularyNote } from "@/lib/history-revisions/vocabulary";
 import type { Revision } from "@/lib/history-revisions/bank";
 import { buildQuiz, checkText, gradeQuiz, nearestSlot, nextTextIndex, placeWord, pageSize, quizPage, revisionsToRetry, textsBeforeRetry, scoresByRevision } from "@/lib/history-revisions/exercise";
 import s from "./exercise.module.css";
@@ -265,10 +266,31 @@ function Exercise({ revisions: original, returnTo, storageKey, saved, saveAction
   </main>;
 }
 
+function Reference({ note }: { note?: VocabularyNote }) {
+  return note ? <sup className={s.reference} aria-hidden="true">{note.number}</sup> : null;
+}
+
+function PassagePart({ parts }: { parts: ReturnType<typeof readingNotes>["parts"][number] }) {
+  return parts.map(({text,note},i) => note
+    ? <span key={i} className={s.term}>{text}<Reference note={note}/></span> : text);
+}
+
+function Vocabulary({ notes }: { notes: VocabularyNote[] }) {
+  if (!notes.length) return null;
+  return <aside className={s.vocabulary} aria-label="Vocabulaire">
+    <h3>Vocabulaire</h3>
+    <ol>{notes.map(note=><li key={note.term}>
+      <strong>{note.term}</strong> — {note.definition}
+    </li>)}</ol>
+  </aside>;
+}
+
 function CompletedText({item}:{item:Revision}) {
+  const {parts, bank, notes} = readingNotes({...item,words:item.answers});
   return <div className={s.completedText}><p>
-    {item.fragments.map((part,i)=><Fragment key={i}>{part}{item.answers[i] && <mark>{item.answers[i]}</mark>}</Fragment>)}
-  </p></div>;
+    {parts.map((part,i)=><Fragment key={i}><PassagePart parts={part}/>{item.answers[i] &&
+      <mark>{item.answers[i]}<Reference note={bank.get(item.answers[i])}/></mark>}</Fragment>)}
+  </p><Vocabulary notes={notes}/></div>;
 }
 
 function Report({revisions, history, firstScores, retried, start, returnTo}: {
@@ -354,6 +376,7 @@ type ClozeProps = {
 };
 
 function Cloze({revision:r,ready,onSuccess,onAdvance,number,done,hidden,slots,saveSlots}:ClozeProps) {
+  const vocabulary = readingNotes(done ? {...r,words:slots} : r);
   const card = useRef<HTMLElement>(null);
   function setSlots(updated:string[]) {
     setNotice("");
@@ -470,7 +493,7 @@ function Cloze({revision:r,ready,onSuccess,onAdvance,number,done,hidden,slots,sa
       <span aria-hidden="true" className={s.ghost} data-snap={ghost.target>=0}
         style={{left:ghost.x,top:ghost.y}}>{ghost.word}</span>,document.body)}
     <div className={s.passage}>
-      {r.fragments.map((part,i)=><Fragment key={i}>{part}{i<slots.length &&
+      {vocabulary.parts.map((part,i)=><Fragment key={i}><PassagePart parts={part}/>{i<slots.length &&
         <button className={s.slot} disabled={checked[i]} data-retry={checked[i]===false && !slots[i]} data-active={!ghost && active===i} data-over={ghost?.target===i}
           data-filled={!!slots[i]} aria-label={`Case ${i+1}, ${slots[i] || "vide"}${checked[i]?", bonne réponse":slots[i]?", retirer":""}`}
           aria-pressed={active===i}
@@ -481,7 +504,7 @@ function Cloze({revision:r,ready,onSuccess,onAdvance,number,done,hidden,slots,sa
             if(slots[i])setSlots(slots.map((w,j)=>j===i?"":w));
             setActive(i);
           }}>
-          {slots[i] || i+1}{slots[i] && <small aria-hidden="true">{checked[i]?"✓":"×"}</small>}
+          {slots[i] || i+1}<Reference note={vocabulary.bank.get(slots[i])}/>{slots[i] && <small aria-hidden="true">{checked[i]?"✓":"×"}</small>}
         </button>}
       </Fragment>)}
     </div>
@@ -511,7 +534,7 @@ function Cloze({revision:r,ready,onSuccess,onAdvance,number,done,hidden,slots,sa
           if(full) setNotice("Glisse ce mot sur celui à remplacer ou clique sur un mot placé pour le retirer.");
           else put(active,word);
         }}>
-          <span aria-hidden="true">{used?"✓":"⠿"}</span>{word}
+          <span aria-hidden="true">{used?"✓":"⠿"}</span>{word}<Reference note={vocabulary.bank.get(word)}/>
         </button>;
       })}</div>
     </div>
@@ -529,5 +552,6 @@ function Cloze({revision:r,ready,onSuccess,onAdvance,number,done,hidden,slots,sa
       </button>
     </div>
     </>}
+    <Vocabulary notes={vocabulary.notes}/>
   </section>;
 }

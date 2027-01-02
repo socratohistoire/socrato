@@ -7,7 +7,8 @@ import { alignQuoteToSource } from "./align-quote.ts";
 import { validReview, statuses, type SectionAReview, type Status } from "./section-a-state.ts";
 import { retractsHousingInference } from "../pedagogical-reference/section-a/premiere-phase-d-industrialisation.ts";
 import { foreignCapitalFollowUp, isForeignCapitalCrossover } from "../pedagogical-reference/section-a/deuxieme-phase-d-industrialisation.ts";
-import { prairieRecruitmentFollowUp } from "../pedagogical-reference/section-a/flux-migratoires.ts";
+import { familyExceptionFollowUp, immigrationOppositionHint, passportExceptionFollowUp, petitionFollowUp, prairieRecruitmentFollowUp } from "../pedagogical-reference/section-a/flux-migratoires.ts";
+import { arvidaRestartHint, indemnityHint, labourRelationsHint, strikePressureHint, unionGrowthHint, wageProtectionHint } from "../pedagogical-reference/section-a/mouvement-syndical.ts";
 import { partHint, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import type { PedagogicalQuestionDefinition, StudentResponse, StructuredResponseAnalysis } from "./types.ts";
 import { hasUnexpectedFeedbackScript } from "./feedback-language.ts";
@@ -224,10 +225,41 @@ export function reviewSectionA(raw: unknown, response: StudentResponse, question
   const firstLink = question.primaryOperationId === "causal_connections" && target === 2
     && items[0]?.status === "accepted" && items[1]?.status === "accepted";
   const firstHint = !numericHint && !clarify && !current?.level;
-  const followUp = firstHint && current?.status === "incorrect" && changed.has(target)
+  const passportHint = question.id === "question:flux-migratoires:traitement-immigrants" && target === 0
+    && !numericHint && !clarify && current.status === "incorrect" && changed.has(target)
+    ? passportExceptionFollowUp(current.error, question.documentIds, items[1]?.status === "accepted" ? items[1].evidence : "") : undefined;
+  // Nommer l’attitude dans l’encouragement résoudrait la comparaison à la place de l’élève.
+  const attitudePending = question.id === "question:flux-migratoires:attitude-entre-deux-guerres"
+    && target === 0 && !clarify && !numericHint && !current.error
+    && (items[1].status === "accepted" || items[2].status === "accepted")
+    && (current.status === "missing" || current.status === "partial");
+  const observationHint = attitudePending ? {
+    prompt: partHint(question.id, question.documentIds, target, current.level ? 2 : 1)!.text,
+    recognition: !/exclu|rejet|repouss|discrimin|racis|xénophob|hostil|méfian|peur|haine|écart|menace|intolér|ségrég|refus|boycott|deux mesures/iu.test(result.recognition ?? "")
+      ? undefined
+      : items[1].status === "accepted" && items[2].status === "accepted"
+      ? "Tu as bien relevé un élément dans chaque document."
+      : items[1].status === "accepted" ? "Tu as bien repéré le geste du personnage."
+      : "Tu as bien repéré une proposition dans l’article.",
+  } : undefined;
+  const partialHint = !numericHint && !clarify && current?.status === "partial" && current.evidence && !current.error
+    ? strikePressureHint(question.id, current.evidence, question.documentIds, !firstHint, response.priorTurn?.observedStrengths)
+      ?? (firstHint && changed.has(target)
+        ? arvidaRestartHint(question.id, current.evidence, question.documentIds)
+          ?? indemnityHint(question.id, current.evidence)
+          ?? immigrationOppositionHint(question.id, answer, question.documentIds) ?? unionGrowthHint(question.id, answer)
+        : undefined)
+    : undefined;
+  const labourHint = firstHint && changed.has(target) && (current?.status === "incorrect" || current?.status === "partial")
+    ? wageProtectionHint(question.id, answer, current.error, question.documentIds)
+      ?? labourRelationsHint(question.id, answer, current.error, question.documentIds)
+    : undefined;
+  const followUp: { prompt: string; recognition?: string } | undefined = labourHint ?? observationHint ?? partialHint ?? passportHint ?? (firstHint && current?.status === "incorrect" && changed.has(target)
     ? foreignCapitalFollowUp(question.id, positive.map(i => items[i].evidence), current.error)
+      ?? petitionFollowUp(question.id, current.error, answer, question.documentIds)
+      ?? familyExceptionFollowUp(question.id, current.error, answer, question.documentIds)
     : firstHint && firstLink && current?.status === "missing" && question.id === "question:flux-migratoires:causalite-peuplement-ouest"
-      ? prairieRecruitmentFollowUp(items[1].evidence + " " + answer) : undefined;
+      ? prairieRecruitmentFollowUp(items[1].evidence + " " + answer) : undefined);
   const corrections: NonNullable<StructuredResponseAnalysis["correctionPassages"]> = [];
   const missing: string[] = [];
   const hintLevel = current?.level ? 2 : 1;

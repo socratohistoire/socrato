@@ -2,7 +2,9 @@ import type { Question, Revision } from "./bank.ts";
 import { SECONDARY_FOUR_KNOWLEDGE_HEADINGS, SECONDARY_FOUR_PROGRAM_SOURCE, getSecondaryFourPeriod } from "../pedagogical-reference/secondary-four.ts";
 import { program } from "./content/program.ts";
 import { archives } from "./content/archives.ts";
-import { targets } from "./content/targets.ts";
+import { topicLessons } from "./content/topic-lessons.ts";
+import { revisionTopics, type TopicId } from "./content/topics.ts";
+import { questionTarget, targets } from "./content/targets.ts";
 import { period1 } from "./content/period-1.ts";
 import { period2 } from "./content/period-2.ts";
 import { period3 } from "./content/period-3.ts";
@@ -133,4 +135,27 @@ export function createCatalog(originals:Revision[]) {
   const byCode = new Map(lessons.map(item => [item.code, item]));
   const additions = lessons.map(item => ({ ...exercise(item, byCode), ...metadata(item.code) }));
   return [...existing, ...additions];
+}
+
+// Les variantes conservent la précision ministérielle, mais ont un identifiant
+// distinct pour ne pas confondre deux exercices lors de la reprise.
+export function createTopicCatalog() {
+  const groups: Record<string, TopicId[]> = {
+    "19": ["urbanisation", "logement", "tramways", "nourrissons"],
+    "22": ["pression", "eglise", "salaires", "aluminium"],
+    "25": ["origines", "port", "prairies", "exclusion"],
+  };
+  const practices = revisionTopics.map(topic => {
+    const code = questionTarget(topic.questionIds[0])!.primary;
+    const [text, labels, prompts, choices, example, transfer, concept] = topicLessons[topic.id];
+    const peers = groups[code.slice(0, 2)].filter(id => id !== topic.id).slice(0, 3);
+    const item = readLesson([code, text, [topic.title, ...labels], prompts, choices,
+      [peers[0], peers[1], peers[2]], example, transfer, concept]);
+    return { topic, item };
+  });
+  const byTopic = new Map<string, Item>(practices.map(({topic, item}) => [topic.id, item]));
+  return practices.map(({topic, item}) => ({
+    ...exercise(item, byTopic), ...metadata(item.code), questionIds:topic.questionIds,
+    id:"sujet-" + topic.id, title:topic.title, photo:undefined,
+  }));
 }

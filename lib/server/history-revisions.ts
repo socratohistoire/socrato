@@ -2,8 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { restoreStep } from "../history-revisions/progress";
 import { getSocratoDatabase } from "./database";
-import { revisionBank } from "../history-revisions/bank";
-import { suggestedRevisions, type Observation } from "../history-revisions/suggestions";
+import { exercisesFor, revisionBank } from "../history-revisions/bank";
+import { suggestedExercises, suggestedRevisions, type Observation } from "../history-revisions/suggestions";
 import type { StudentActivity } from "../student-dashboard/types";
 
 export async function revisionsForActivity(student:string, activity?:StudentActivity) {
@@ -39,13 +39,22 @@ export async function dashboardRevisions(student: string, activities: StudentAct
     console.warn("Validation manuelle indisponible. Utilisation des corrections de l’activité.");
   }
   for (const activity of completed) {
-    const codes = suggestedRevisions(rows.filter(row=>row.activityId===activity.id),activity.revisionEvidence);
-    const revisions = revisionBank.filter(r=>codes.some(code=>code===r.code))
-      .sort((a,b)=>a.page-b.page || a.code.localeCompare(b.code,"fr",{numeric:true}));
-    result.set(activity.id,revisions);
-    const key = "socrato:revision:" + createHash("sha256").update(JSON.stringify([
-      student, activity.id, activity.completedAt, revisions.map(r=>r.id),
+    const observations = rows.filter(row=>row.activityId===activity.id);
+    const selection = suggestedExercises(observations,activity.revisionEvidence);
+    const keyFor = (items: typeof revisionBank) => "socrato:revision:" + createHash("sha256").update(JSON.stringify([
+      student, activity.id, activity.completedAt, items.map(r=>r.id),
     ])).digest("hex");
+    const inProgramOrder = (items: typeof revisionBank) => items.sort((a,b) =>
+      a.page-b.page || a.code.localeCompare(b.code,"fr",{numeric:true}));
+    let revisions = inProgramOrder(exercisesFor(selection));
+    // Une révision enregistrée avant les variantes garde ses textes et son ordre.
+    if (activity.revisionSave && keyFor(revisions) !== activity.revisionSave.key) {
+      const previous = suggestedRevisions(observations, activity.revisionEvidence?.filter(row => !row.guided));
+      const original = inProgramOrder(revisionBank.filter(r=>previous.some(code=>code===r.code)));
+      if (keyFor(original) === activity.revisionSave.key) revisions = original;
+    }
+    result.set(activity.id,revisions);
+    const key = keyFor(revisions);
     activity.revisionKey = revisions.length ? key : undefined;
     const saved = activity.revisionSave;
     if (saved && (saved.key !== key || !restoreStep(revisions,saved.step))) activity.revisionSave = undefined;

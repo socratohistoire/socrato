@@ -63,6 +63,35 @@
 .question-card-heading-row { display:block; }
 .question-card-heading-row h3 { width:100%; max-width:none; }
 .question-card-heading-row h3::after { content:""; display:block; clear:both; }
+.question-card-heading-row .question-vocabulary-note {
+  margin: .6em 0 0;
+  padding-top: .5em;
+  border-top: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+  color: inherit;
+  font-size: clamp(14px, .9em, 18px);
+  line-height: 1.35;
+  font-weight: 450;
+}
+.document-context-note {
+  display: grid;
+  gap: .55em;
+  margin-block: .65em;
+  padding: .45em .8em;
+  border-inline-start: 3px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+  color: inherit;
+  font-size: max(14px, calc(var(--document-unit, 1em) * .9));
+  line-height: 1.35;
+}
+.document-content-expanded .document-context-note {
+  max-width: 78ch;
+  font-size: clamp(1.15rem, 1.8vw, 1.8rem);
+}
+.document-context-note .document-vocabulary-note {
+  font-size: max(13px, .85em);
+  line-height: 1.35;
+}
 .section-a-rubric {
   flex:none;
   margin-top:10px;
@@ -264,6 +293,13 @@
 .historical-document-image[src$="riel-trial-1885-public-domain.jpg"] { border:0; border-radius:0; }
 .historical-document-figure figcaption { margin-top:7px; color:var(--ink); font-size:13px; font-weight:750; line-height:1.35; }
 .population-table-wrap { margin-top:15px; }
+.population-table-wrap .document-table-note {
+  margin: .45em 0 0;
+  font-size: clamp(1rem, var(--table-font-size, 1.25rem), 1.25rem);
+  line-height: 1.25;
+  text-align: left;
+  text-wrap: pretty;
+}
 .population-table-wrap table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; line-height:1.4; }
 .population-table-wrap caption { margin-bottom:8px; color:var(--muted); font-weight:700; text-align:left; }
 .population-table-wrap caption.university-table-title { color:var(--ink); font-size:clamp(1.05rem,1.35vw,1.3rem); font-weight:800; line-height:1.2; }
@@ -3186,11 +3222,19 @@ body:has(.session-layout--development) { height: auto; overflow: visible; }
   }
 }
 
-/* La courte série de recensements reste centrée sous le titre de la fiche. */
+/* Les courtes séries statistiques restent centrées sous le titre de la fiche. */
+.learning-session[data-question-id="question:mouvement-syndical:continuite-internationaux"] .stacked-document .population-table-wrap,
 .learning-session[data-question-id="question:milieux-urbains:repartition-1901-1921"] .stacked-document .population-table-wrap {
   display: flex;
   flex-direction: column;
   justify-content: safe center;
+}
+
+.learning-session[data-question-id="question:mouvement-syndical:continuite-internationaux"] .population-table-wrap {
+  & tr > :first-child { width: 23%; white-space: nowrap; }
+  & tr > * { text-align: center; vertical-align: middle; padding-block: .55em; }
+  & thead th { text-wrap: balance; }
+  & thead th:first-child { white-space: nowrap; }
 }
 
 /* Le schéma conserve ses deux colonnes et ses deux rangées après l’envoi. */

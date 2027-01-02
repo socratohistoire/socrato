@@ -1,6 +1,8 @@
 import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
 import type { PedagogicalFeedback, PedagogicalQuestionDefinition, StructuredResponseAnalysis } from "./types.ts";
 import { sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
+import { oppositionRecognition } from "../pedagogical-reference/section-a/flux-migratoires.ts";
+import { arvidaRecognition, indemnityRecognition, strikeRecognition, unionGrowthRecognition, wage1919Recognition } from "../pedagogical-reference/section-a/mouvement-syndical.ts";
 import type { HelpRequestKind } from "./help-request.ts";
 
 function joinParts(parts: Array<string | undefined>) {
@@ -167,7 +169,13 @@ export function createPedagogicalFeedback(
     const target = review.items[review.target];
     const firstIncomplete = partial && target?.level === 1
       && (target.status === "missing" || target.status === "partial")
-      && review.items.some(item => item.status === "accepted")
+      && (review.items.some(item => item.status === "accepted")
+        || (question.id === "question:flux-migratoires:antisemitisme-immigration-1939" && target.status === "partial" && recognition === oppositionRecognition)
+        || (question.id === "question:mouvement-syndical:pression-greve" && target.status === "partial" && recognition === strikeRecognition)
+        || (question.id === "question:mouvement-syndical:arvida-1941" && target.status === "partial" && recognition === arvidaRecognition)
+        || (question.id === "question:mouvement-syndical:accidents-travail-1909" && target.status === "partial" && recognition === indemnityRecognition)
+        || (question.id === "question:mouvement-syndical:salaires-1919-1937" && target.status === "partial" && recognition === wage1919Recognition)
+        || (question.id === "question:mouvement-syndical:objectif-eglise" && target.status === "partial" && recognition === unionGrowthRecognition))
       && !analysis.correctionPassages?.length;
     // La synthèse est déjà filtrée par la grille. Ne jamais citer l'élève si elle manque.
     const progress = firstIncomplete && (recognition || review.items.length === 2)

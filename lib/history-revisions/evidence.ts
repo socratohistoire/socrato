@@ -35,7 +35,26 @@ export function partCode(target: Target, index: number, quote = "") {
 }
 
 type Runtime = StudentQuestionRuntimeProgress & { result?: { status: string } };
-export type RevisionEvidence = { questionId: string; attempt: number; codes: PrecisionCode[] };
+export type RevisionEvidence = { questionId: string; attempt: number; codes: PrecisionCode[]; guided?: boolean };
+
+// La dernière analyse conserve le niveau de relance de chaque critère.
+// Un simple deuxième envoi, une demande d’aide ou une clarification ne suffit pas.
+function guidedSuccess(state: Runtime, target: Target): PrecisionCode[] {
+  const analysis = state.lastAnalysis;
+  const review = analysis?.sectionA;
+  // Dans les deux associations urbaines, la deuxième validation fait suite à des placements erronés.
+  if (!analysis && ["question:milieux-urbains:carte-villes", "question:milieux-urbains:services-urbains"].includes(state.questionId)
+    && state.attemptNumber > 1 && (state.resultStatus ?? state.result?.status) === "to_consolidate") return [target.primary];
+  if (!review || review.questionId !== state.questionId || review.clarify || review.target !== -1
+    || analysis.responseDisposition !== "substantive" || analysis.confidence === "low"
+    || analysis.pedagogicalOutcome !== "satisfactory" || state.attemptNumber < 2
+    || !review.items.every(item => item.status === "accepted")) return [];
+  return review.items.flatMap((item, index) => {
+    if (!item.level || !item.evidence.trim()) return [];
+    const code = partCode(target, index, item.evidence);
+    return code ? [code] : [];
+  });
+}
 
 function finalErrors(state: Runtime, target: Target): PrecisionCode[] {
   const analysis = state.lastAnalysis;
@@ -77,7 +96,9 @@ export function revisionEvidence(ids: readonly string[], states?: readonly Runti
   return (states ?? []).flatMap(state => {
     const target = questionTarget(state.questionId);
     if (!target || !assigned.has(state.questionId) || state.status !== "completed" || state.skippedWithoutEvaluation) return [];
+    const guided = guidedSuccess(state, target);
     return [{ questionId: state.questionId, attempt: state.attemptNumber,
-      codes: [...new Set(finalErrors(state, target))] }];
+      codes: [...new Set(guided.length ? guided : finalErrors(state, target))],
+      ...(guided.length ? { guided: true } : {}) }];
   });
 }

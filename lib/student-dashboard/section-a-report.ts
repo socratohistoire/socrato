@@ -3,6 +3,7 @@ import type { StudentProgressResultStatus, StudentQuestionRuntimeProgress } from
 import { sectionAExamples } from "./section-a-examples.ts";
 import { changeExamples, type ChangeExample } from "./change-examples.ts";
 import { guidanceCard, type GuidanceCard } from "./guidance-bank.ts";
+import { revisionTopic } from "../history-revisions/content/topics.ts";
 import { precisionLabel, revisionEvidence } from "../history-revisions/evidence.ts";
 import { operationTip } from "./concise-summary.ts";
 
@@ -55,11 +56,11 @@ const factReminders: Record<string,string> = {
   "question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931": "Tu as compris qu’en 1931, le Canada obtient son autonomie législative sans pouvoir modifier seul toute sa Constitution.",
 };
 
-function shortFact(id:string) {
-  const example = sectionAExamples[id]?.example;
-  // Garder les comparaisons, les nuances et les chaînes causales entières.
-  if (!example || example.length>140 || !/^[A-ZÀ-Ü][^.!?«»:\n]+[.]$/u.test(example)) return;
-  return example;
+// Utiliser le texte élève entier pour préserver les deux côtés d’une comparaison
+// ou les deux liens d’une explication. Les corrigés longs ont un résumé dédié.
+function confirmedFact(id: string) {
+  const entry = sectionAExamples[id];
+  return factReminders[id] ?? choiceStrengths[id] ?? entry?.strength ?? entry?.example;
 }
 
 const shortFocus: Record<string, string[]> = {
@@ -106,7 +107,7 @@ function buildReport(questions: readonly LearningSessionQuestion[], states?: rea
   const partialCounts: string[] = [];
   const revisionFocus: Record<string, string> = {};
   const priorities: Review[] = [];
-  const correct: number[] = [];
+
   let unavailable = 0;
   let practiceTip: string | undefined;
   for (const [index, state] of states.entries()) {
@@ -123,10 +124,18 @@ function buildReport(questions: readonly LearningSessionQuestion[], states?: rea
     const review = feedback(question, state, index + 1);
     // Associer la piste au critère factuel manqué, jamais au rang de la notion dans la liste.
     const assessment = state.lastAnalysis?.sectionA;
+    if (status === "to_consolidate") {
+      const evidence = revisionEvidence([question.id], [state])[0];
+      if (evidence?.guided) for (const code of evidence.codes) {
+        revisionFocus[revisionTopic(question.id)?.title ?? precisionLabel(code)] ??= assessment
+          ? "Tu as réussi après une relance. Entraîne-toi à retrouver cette réponse sans aide."
+          : "Tu as corrigé tes associations au deuxième essai.";
+      }
+    }
     if (assessment && status === "to_work_on") {
       const detail = shortFocus[question.id]?.[assessment.target] ?? sectionAExamples[question.id]?.focus?.[assessment.target];
       const code = revisionEvidence([question.id], [state])[0]?.codes[0];
-      if (code && detail && detail.length <= 128) revisionFocus[precisionLabel(code)] ??= detail;
+      if (code && detail && detail.length <= 128) revisionFocus[revisionTopic(question.id)?.title ?? precisionLabel(code)] = detail;
     }
     // En cas d’égalité, garder la première question travaillée de la séance.
     const card = guidanceCard(id, question.id);
@@ -145,14 +154,17 @@ function buildReport(questions: readonly LearningSessionQuestion[], states?: rea
       && s.length <= 170 && !/[?«»\n]|\b(mais|reste|manque|cependant|pourrais|dois)\b/iu.test(s));
     const confirmed = status!=="to_work_on" && state.lastAnalysis?.confidence!=="low"
       && (!assessment || (!assessment.clarify && assessment.items.every(item=>item.status==="accepted")));
-    const fact = confirmed && shortFact(question.id);
-    if (confirmed && factReminders[question.id]) strengths.add(factReminders[question.id]);
-    else if (observations?.length) observations.forEach(text => strengths.add(text.trim()));
-    else if (status === "mastered" && question.format === "multiple-choice" && choiceStrengths[question.id]) {
-      strengths.add(choiceStrengths[question.id]);
-    } else if (fact) {
-      strengths.add(fact);
-    } else if (state.lastAnalysis?.sectionA && status === "to_work_on") {
+    const fact = confirmed && confirmedFact(question.id);
+    if (fact) strengths.add(fact);
+    else if (assessment && sectionAExamples[question.id]?.parts) {
+      if (assessment.questionId === question.id && !assessment.clarify && state.lastAnalysis?.confidence !== "low") {
+        const parts = sectionAExamples[question.id].parts!;
+        assessment.items.forEach((item, i) => {
+          if (item.status === "accepted" && parts[i]) strengths.add(parts[i]);
+        });
+      }
+    } else if (observations?.length) observations.forEach(text => strengths.add(text.trim()));
+    else if (state.lastAnalysis?.sectionA && status === "to_work_on") {
       const parts = state.lastAnalysis.sectionA.items;
       const accepted = parts.filter(item => item.status === "accepted").length;
       if (accepted) partialCounts.push("À la question " + (index + 1) + ", tu as bien expliqué " + accepted + " des " + parts.length + " éléments demandés.");
@@ -160,15 +172,10 @@ function buildReport(questions: readonly LearningSessionQuestion[], states?: rea
     if (status === "to_work_on") {
       if (priorities.length < 2) priorities.push(review);
     } else {
-      correct.push(index + 1);
       if (status === "to_consolidate" || !practiceTip) practiceTip = operationTip(id, true);
     }
   }
   if (!strengths.size && partialCounts.length) partialCounts.forEach(item=>strengths.add(item));
-  if (!strengths.size && correct.length) {
-    strengths.add(correct.length === 1 ? "Tu as réussi la question " + correct[0] + "."
-      : "Tu as réussi " + correct.length + " questions dans cette activité.");
-  }
   return { operations: [...operations.values()], revisionFocus, strengths: [...strengths], priorities,
     tip: priorities[0]?.tip ?? practiceTip, unavailable };
 }

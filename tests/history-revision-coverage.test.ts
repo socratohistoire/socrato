@@ -154,3 +154,28 @@ test("Schéma B assigné seul, de la séance au bilan de deux élèves du même 
     if (url === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = url;
   }
 });
+
+test("Une réussite guidée suggère la fiche du seul critère retravaillé, après les erreurs restantes", () => {
+  function guided(id: string, index = 0) {
+    const state = wrong(id, index);
+    state.resultStatus = "to_consolidate";
+    const analysis = state.lastAnalysis!;
+    analysis.pedagogicalOutcome = "satisfactory";
+    analysis.historicalAccuracy = "demonstrated";
+    const review = analysis.sectionA!;
+    review.target = -1;
+    review.difficulty = undefined;
+    review.items[index] = { status:"accepted", evidence:"une réponse corrigée", level:1, error:"" };
+    return state;
+  }
+  const law = guided("question:mouvement-syndical:relations-ouvrieres-1944");
+  assert.deepEqual(suggestions(law), ["22c"]);
+  assert.match(revisionBank.find(item=>item.code==="22c")!.takeaway, /1944.*négocier/);
+  assert.deepEqual(suggestions(guided("question:politique-nationale:document-interpretation-008",1)), ["7c"]);
+  assert.deepEqual(suggestions(law, wrong(west), wrong(war)), ["15d","26c","22c"]);
+  assert.deepEqual(suggestions({...law, attemptNumber:1}), []);
+  assert.deepEqual(suggestions({...law, skippedWithoutEvaluation:true}), []);
+  assert.deepEqual(suggestions({...law, lastAnalysis:{...law.lastAnalysis!,confidence:"low"}}), []);
+  law.lastAnalysis!.sectionA!.items[0].level = 0;
+  assert.deepEqual(suggestions(law), []);
+});

@@ -380,10 +380,10 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   // Une consolidation élève peut aussi désactiver la sauvegarde de progression.
   const pathname = usePathname();
   const temporaryDashboard = !classroomMode && !persistProgress && (teacherPreview || teacherApiTest || pathname.startsWith("/preview/"));
-  const [showPreview, setShowPreview] = useState(false);
+  const [showPreview, setShowPreview] = useState<boolean | "revision">(false);
   useEffect(() => {
     if (!temporaryDashboard || !completionReady) return;
-    function followHistory() { setShowPreview(window.location.hash === "#bilan"); }
+    function followHistory() { setShowPreview(window.location.hash === "#bilan-revision" ? "revision" : window.location.hash === "#bilan"); }
     window.addEventListener("hashchange", followHistory);
     return () => window.removeEventListener("hashchange", followHistory);
   }, [temporaryDashboard, completionReady]);
@@ -1146,7 +1146,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
   };
 
   if (schema && data.sectionBScope) {
-    if (previewOpen && engineState.summary) return <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} />;
+    if (previewOpen && engineState.summary) return <PreviewDashboard revision={showPreview === "revision"} data={data} summary={engineState.summary} questionStates={engineState.questionStates} />;
     return <ClassroomDocuments.Provider value={classroomMode}><SectionBSession key={question.id} template={schema.id} scope={data.sectionBScope} backHref={classroomMode ? classroomHref : undefined}
       onComplete={interactiveProps.onComplete}>
       <aside className="schema-session-nav" aria-label="Progression de l’activité">
@@ -1161,7 +1161,7 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
 
   return (
     <ClassroomDocuments.Provider value={classroomMode}>
-    {previewOpen && engineState.summary ? <PreviewDashboard data={data} summary={engineState.summary} questionStates={engineState.questionStates} /> : null}
+    {previewOpen && engineState.summary ? <PreviewDashboard revision={showPreview === "revision"} data={data} summary={engineState.summary} questionStates={engineState.questionStates} /> : null}
     <main style={previewOpen ? { display: "none" } : undefined} data-question-id={question.id} data-section-a={isSectionA || undefined} data-writing-expanded={conversationEnlarged || undefined} ref={sessionRootRef} className={`learning-session min-h-screen${teacherPreview && !teacherApiTest ? " teacher-preview-session" : ""}${classroomMode ? " classroom-session" : ""}`}>
       {teacherPreview && !teacherApiTest ? <nav className="teacher-preview-navigation" aria-label="Navigation du test enseignant"><strong>Mode test enseignant · aucune réponse enregistrée</strong><div><button type="button" disabled={engineState.currentQuestionIndex === 0} onClick={() => moveToQuestion(-1)}>← Question précédente</button><span>{progress.current === progress.total ? `Dernière question · ${progress.current} sur ${progress.total}` : `Question ${progress.current} sur ${progress.total}`}</span><button type="button" disabled={engineState.currentQuestionIndex >= data.questions.length - 1} onClick={() => moveToQuestion(1)}>Question suivante →</button><button type="button" className="teacher-preview-close" onClick={exitTeacherPreview}>Fermer l’aperçu</button></div></nav> : null}
       <header ref={sessionHeaderRef} className="session-header">
@@ -1219,6 +1219,11 @@ function QuestionSession({ data, previewNavigation = false, teacherPreview = fal
               {taskContext}
               <div className="question-card-heading-row">
                 <h3 id="question-title"><QuestionTextHighlighter text={question.prompt} storageKey={`${questionHighlightKey}:prompt`} /></h3>
+                {question.vocabularyNote && (
+                  <p className="question-vocabulary-note">
+                    <strong>{question.vocabularyNote.term}</strong> — {question.vocabularyNote.definition}
+                  </p>
+                )}
               </div>
               {isDevelopment ? (
                 <div style={{ marginTop: 8 }}>
@@ -2290,7 +2295,10 @@ function DocumentsPane({ documents, initialDocumentId, stacked = false, fitAll =
         const imageFitWeight = Number.parseFloat(window.getComputedStyle(list).getPropertyValue("--document-image-fit-weight")) || 220;
         const landscapes: HTMLImageElement[] = [];
         const weights = documents.map((document, index) => {
-          if (document.content.kind === "historical_excerpt") return 100 + document.content.excerpt.length * 119 / Math.max(1, list.clientWidth);
+          if (document.content.kind === "historical_excerpt") {
+            const length = document.content.excerpt.length + (document.content.contextNote?.length ?? 0) + (document.content.vocabularyNote?.length ?? 0);
+            return 100 + length * 119 / Math.max(1, list.clientWidth);
+          }
           if (document.content.kind === "historical_image") {
             const captionLength = (document.content.visibleCaption ?? document.title).length + (document.content.visibleCaptionNote?.length ?? 0);
             const image = list.children[index]?.querySelector<HTMLImageElement>(".historical-document-image");
@@ -2535,6 +2543,7 @@ function WrittenDocument({ document, highlightScope }: { document: OrderedDocume
           {"thirdValue" in row && <td>{highlightText(row.thirdValue,`thirdValue:${row.label}`)}</td>}
         </tr>)}</tbody>
       </table>
+      {document.visibleTableNote && <p className="document-table-note">{highlightText(document.visibleTableNote, "table-note")}</p>}
     </div>
   ) : document.content.kind === "historical_comparison_chart" ? (
     <HistoricalComparisonChart chart={document.content.chart} />
@@ -2572,7 +2581,17 @@ function WrittenDocument({ document, highlightScope }: { document: OrderedDocume
       <div className="ps-council-links"><span><b>Le Conseil propose des mesures ↓</b><em>L’Assemblée vote les lois et les crédits ↑</em></span><span><b>Le Conseil étudie et adopte les projets ↓</b><em>L’Assemblée débat, vote et transmet les projets ↑</em></span></div><div className="ps-node ps-assembly"><small>Élue</small><strong>Assemblée législative · 84 députés</strong><span>Débat, vote les lois et les taxes</span><div><b>Canada-Ouest · 42</b><b>Canada-Est · 42</b></div></div><div className="ps-arrow">élisent ↑</div>
       <div className="ps-node ps-voters"><strong>Électeurs admissibles</strong></div>
     </div>
-  ) : document.content.kind === "historical_excerpt" ? <blockquote style={highlightScope ? { userSelect: "text", WebkitUserSelect: "text" } : undefined}>{highlightScope ? highlightText(document.content.adapted ? document.content.excerpt : `« ${document.content.excerpt} »`,"excerpt") : document.content.adapted ? document.content.excerpt : <>« {document.content.excerpt} »</>}</blockquote> : null;
+  ) : document.content.kind === "historical_excerpt" ? (
+    <>
+      <blockquote style={highlightScope ? { userSelect: "text", WebkitUserSelect: "text" } : undefined}>{highlightText(document.content.adapted ? document.content.excerpt : `« ${document.content.excerpt} »`, "excerpt")}</blockquote>
+      {(document.content.vocabularyNote || document.content.contextNote) && (
+        <aside className="document-context-note">
+          {document.content.contextNote && <div><strong>Contexte</strong> — {highlightText(document.content.contextNote, "context-note")}</div>}
+          {document.content.vocabularyNote && <div className="document-vocabulary-note">{highlightText(document.content.vocabularyNote, "vocabulary-note")}</div>}
+        </aside>
+      )}
+    </>
+  ) : null;
 }
 
 function projectionItems(documents: OrderedDocument[], highlightScope?: string) {

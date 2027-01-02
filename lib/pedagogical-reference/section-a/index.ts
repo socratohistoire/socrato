@@ -13,6 +13,7 @@ import Migrations from "./migrations.ts";
 import PresenceDeLEgliseCatholique from "./presence-de-l-eglise-catholique.ts";
 import ManifestationsSocioculturelles from "./manifestations-socioculturelles.ts";
 import PremierePhaseDIndustrialisation from "./premiere-phase-d-industrialisation.ts";
+import MouvementSyndical from "./mouvement-syndical.ts";
 import FluxMigratoires from "./flux-migratoires.ts";
 import MilieuxUrbains from "./milieux-urbains.ts";
 import DeuxiemePhaseDIndustrialisation from "./deuxieme-phase-d-industrialisation.ts";
@@ -37,6 +38,7 @@ const guides: GuideBank = {
   ...PresenceDeLEgliseCatholique,
   ...ManifestationsSocioculturelles,
   ...PremierePhaseDIndustrialisation,
+  ...MouvementSyndical,
   ...FluxMigratoires,
   ...MilieuxUrbains,
   ...DeuxiemePhaseDIndustrialisation,

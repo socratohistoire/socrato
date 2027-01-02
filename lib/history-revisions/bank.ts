@@ -1,4 +1,5 @@
-import { createCatalog } from "./catalog.ts";
+import type { RevisionKey } from "./content/topics.ts";
+import { createCatalog, createTopicCatalog } from "./catalog.ts";
 
 export type Question = {
   prompt: string;
@@ -316,6 +317,10 @@ const originals: Revision[] = [
 ];
 
 export const revisionBank = createCatalog(originals);
+export const revisionExercises = [...revisionBank, ...createTopicCatalog()];
+export function exercisesFor(keys: readonly RevisionKey[]) {
+  return keys.map(key => revisionExercises.find(r => r.id === "sujet-" + key || r.code === key)!);
+}
 
 // L'appelant fournit uniquement les questions dont la difficulté de connaissance est établie.
 export function selectRevisions(questionIds: string[]) {

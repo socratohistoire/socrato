@@ -32,7 +32,7 @@ export type LearningSessionDocumentContent =
       entries: Array<{ date: string; phase: string; title: string; description: string; imageUrl: string; imageAlt: string; credit: string }>;
     }
   | { kind: "political_structure_diagram"; period?: "acte-union" | "gouvernement-responsable" }
-  | { kind: "historical_excerpt"; excerpt: string; adapted?: boolean }
+  | { kind: "historical_excerpt"; excerpt: string; adapted?: boolean; contextNote?: string; vocabularyNote?: string }
   | { kind: "historical_image"; localSrc: string; alt: string; description: string; visibleCaption?: string; visibleCaptionNote?: string };
 
 export type LearningSessionDocument = {
@@ -43,6 +43,7 @@ export type LearningSessionDocument = {
   authorLabel?: string;
   institutionLabel?: string;
   originalDocumentLabel?: string;
+  visibleTableNote?: string;
   publicationLabel?: string;
   sourceLabel: string;
   sourceUrls: string[];
@@ -75,6 +76,7 @@ export type LearningSessionQuestion = {
   number: number;
   prompt: string;
   instruction: string;
+  vocabularyNote?: { term: string; definition: string };
   developmentContext?: string;
   primaryOperationId: string;
   featuredDocumentId?: string;

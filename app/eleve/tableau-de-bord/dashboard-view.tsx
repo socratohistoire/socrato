@@ -331,7 +331,7 @@ function SummaryPanel({ activity, reveal, preview }: { activity: StudentActivity
   const hasActionableConsolidation = confirmedTargets.length > 0 && consolidationEntries.length > 0 && !preview;
   const consolidationHref = hasActionableConsolidation ? getConsolidationSessionUrl(activity.id, activity.notionIds[0] ?? "acte-union", targetOperation?.id, effectiveTargetKnowledge?.id, priorityStrategy, priorityStrategyAdvice) : null;
   const strategy = consolidationEntries[0];
-  const revisionHref = preview === true ? null : revisionUrl(activity.id, preview === "revision");
+  const revisionHref = preview === true ? "#bilan-revision" : revisionUrl(activity.id, preview === "revision");
   return <StudentReport activity={activity} reveal={reveal} revisionHref={revisionHref}
     strategy={strategy} consolidationHref={consolidationHref}
     progress={consolidationProgress && <details className="history-progress-note">

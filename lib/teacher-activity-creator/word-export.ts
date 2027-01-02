@@ -60,7 +60,11 @@ export function createActivityWordFile(config: ActivityConfiguration, catalog: A
     const metadata = [document.typeLabel, document.dateLabel, document.authorLabel, document.institutionLabel].filter(Boolean).join(" · ");
     if (metadata) body.push(p(metadata, "Caption"));
     if (document.content.kind === "population_table") body.push(table([["Région", "Population", "Représentation"], ...document.content.rows.map((row) => [row.region, row.population, row.representatives])], [2200, 4300, 2860]));
-    if (document.content.kind === "historical_excerpt") body.push(p(document.content.excerpt, "Quote"));
+    if (document.content.kind === "historical_excerpt") {
+      body.push(p(document.content.excerpt, "Quote"));
+      if (document.content.contextNote) body.push(p("Contexte — " + document.content.contextNote, "Caption"));
+      if (document.content.vocabularyNote) body.push(p(document.content.vocabularyNote, "Caption"));
+    }
     if (document.content.kind === "historical_image") body.push(p(`[Document iconographique] ${document.content.description}`, "Quote"));
     body.push(p(`Source : ${document.sourceLabel}`, "Caption"));
     if (document.editorialNote) body.push(p(`Note éditoriale : ${document.editorialNote}`, "Caption"));

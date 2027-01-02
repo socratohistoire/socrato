@@ -86,6 +86,7 @@ export default async function StudentActivityPreviewPage({ searchParams }: { sea
     number: requestedIds.length === 1 ? Math.max(1, Number.parseInt(questionNumber ?? "1", 10) || 1) : index + 1,
     prompt: preview.question,
     instruction: preview.instruction,
+    vocabularyNote: eligibleQuestions[variants[index]]?.vocabularyNote,
     developmentContext: eligibleQuestions[variants[index]]?.developmentContext,
     primaryOperationId: preview.operationId,
     featuredDocumentId: preview.documents[0]?.id,

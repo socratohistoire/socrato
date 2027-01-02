@@ -44,10 +44,132 @@ function attempt(question: PedagogicalQuestionDefinition, content: string): Stud
     attemptNumber:1,hintLevel:0,content };
 }
 
+test("Salaires — distinguer les deux situations isolées, l’égalité salariale et la continuité", () => {
+  const def = questionFor("question:mouvement-syndical:salaires-1919-1937");
+  const feedback = (text: string, status: string, error = "") => {
+    const result = reviewSectionA(raw(observation(1, status, error ? "" : text, error)), attempt(def, text), def);
+    return createPedagogicalFeedback(result, def, 0);
+  };
+  assert.equal(feedback("En 1919, la loi protège le salaire des femmes dans les usines.", "partial").studentFacingText,
+    "Bon début ! Tu as bien identifié les personnes protégées en 1919. Qu’est-ce qui change en 1937?");
+  for (const text of ["En 1937, les femmes et les hommes sont protégés par la loi.", "La deuxième loi protège les salariés des deux sexes."]) {
+    assert.equal(feedback(text, "partial").studentFacingText,
+      "Tu as bien identifié les personnes protégées en 1937. Quelle était la situation en 1919?");
+  }
+  assert.doesNotMatch(feedback("En 1937, on peut réclamer le salaire minimum.", "partial").studentFacingText, /bien identifié les personnes/);
+  assert.equal(feedback("Les hommes et les femmes gagnent le même salaire.", "incorrect", "gagnent le même salaire").priorityPrompt,
+    "Relis la définition du mot « salarié » dans le document 2. Qui peut maintenant bénéficier de cette protection?");
+  assert.equal(feedback("Les deux lois protègent le salaire des femmes.", "partial").studentFacingText,
+    "Tu as bien relevé une protection présente dans les deux lois. Qu’est-ce qui change concernant les personnes visées?");
+  assert.doesNotMatch(feedback("La commission est créée en 1925.", "partial").studentFacingText, /bien identifié|bien relevé une protection/);
+  assert.equal(feedback("Les hommes aussi sont désormais protégés.", "accepted").priorityPrompt, undefined);
+});
+
+test("Accidents de 1909 — reconnaître l’indemnité et faire comparer les conditions", () => {
+  const def = questionFor("question:mouvement-syndical:accidents-travail-1909");
+  const feedback = (text: string) => createPedagogicalFeedback(
+    reviewSectionA(raw(observation(1, "partial", text)), attempt(def, text), def), def, 0
+  ).studentFacingText;
+  assert.equal(feedback("Les ouvriers peuvent recevoir de l’argent après un accident."),
+    "Bon début ! Tu as bien relevé la possibilité de recevoir une indemnité. En comparant les deux documents, qu’est-ce qui change dans les conditions pour l’obtenir?");
+  assert.doesNotMatch(feedback("Greaves n’a reçu aucune indemnité."), /la possibilité de recevoir/);
+});
+
+test("Arvida — valider la reprise et guider vers son importance en temps de guerre", () => {
+  const def = questionFor("question:mouvement-syndical:arvida-1941");
+  const first = "Le gouvernement veut faire reprendre la production d’aluminium.";
+  const response = attempt(def, first);
+  const result = reviewSectionA(raw(observation(1, "partial", first)), response, def);
+  assert.equal(createPedagogicalFeedback(result, def, 0).studentFacingText,
+    "Bon début ! Tu as bien repéré que le gouvernement veut relancer la production. D’après la légende du document 1, que risque-t-il de se passer si la grève se prolonge?");
+  const soldiers = "Les soldats sont arrivés le 27 juillet.";
+  const other = reviewSectionA(raw(observation(1, "partial", soldiers)), attempt(def, soldiers), def);
+  assert.doesNotMatch(createPedagogicalFeedback(other, def, 0).studentFacingText, /veut relancer la production/);
+});
+
+test("Midinettes — distinguer le contrat déjà nommé de la pression déjà expliquée", () => {
+  const def = questionFor("question:mouvement-syndical:causalite-midinettes-1937");
+  const first = "Les salaires sont faibles, donc elles font la grève.";
+  const observations = [observation(1, "accepted", "salaires sont faibles"), observation(2, "accepted", "donc elles font la grève")];
+  const contract = "Après, ils signent un contrat.";
+  const response = attempt(def, first + " " + contract);
+  const result = reviewSectionA({
+    ...raw(...observations, observation(3, "partial", contract)),
+    coaching: { target: 3, difficulty: "missing", document: 0, anchor: "", question: "Quand le contrat est-il signé?" },
+  }, response, def);
+  assert.equal(result.pedagogicalOutcome, "partially_satisfactory");
+  assert.match(result.missingElements[0], /Pourquoi les employeurs ont-ils intérêt/);
+  const again = reviewSectionA(raw(...[1, 2, 3].map(i => observation(i, "unchanged"))), {
+    ...response, attemptNumber: 2, priorTurn: { pedagogicalOutcome: result.pedagogicalOutcome,
+      observedStrengths: result.observedStrengths, missingElements: result.missingElements, sectionA: result.sectionA },
+  }, def);
+  assert.match(again.missingElements[0], /Documents 1, 2 .*ateliers restent à l’arrêt/);
+  const pressure = "Les patrons veulent éviter de perdre des commandes.";
+  const missingContract = reviewSectionA(raw(...observations, observation(3, "partial", pressure)), attempt(def, first + " " + pressure), def);
+  assert.match(missingContract.missingElements[0], /Qu’acceptent de faire certains employeurs/);
+});
+
+test("Dominion Textile — distinguer les motifs du refus de la question en litige", () => {
+  const def = questionFor("question:mouvement-syndical:dominion-textile-1937");
+  for (const text of ["La compagnie craint la concurrence étrangère.", "Elle craint de ne pas pouvoir s’adapter aux changements technologiques."]) {
+    const response = attempt(def, text);
+    const first = reviewSectionA(raw(observation(1, "partial", text)), response, def);
+    assert.equal(first.pedagogicalOutcome, "partially_satisfactory");
+    assert.equal(first.correctionPassages?.length, 0);
+    assert.match(first.missingElements[0], /demande de la Fédération.*refus de la direction/);
+    const second = reviewSectionA(raw(observation(1, "unchanged")), {
+      ...response, attemptNumber: 2, priorTurn: { pedagogicalOutcome: first.pedagogicalOutcome,
+        observedStrengths: first.observedStrengths, missingElements: first.missingElements, sectionA: first.sectionA },
+    }, def);
+    assert.match(second.missingElements[0], /au nom des ouvriers.*directement avec ses employés/);
+  }
+});
+
+test("Dominion Textile — maintenir la comparaison lorsque la relance proposée ne vise qu’un acteur", () => {
+  const def = questionFor("question:mouvement-syndical:dominion-textile-1937");
+  const text = "Ils ne sont pas d’accord sur les conditions de travail.";
+  const result = reviewSectionA({
+    ...raw(observation(1, "partial", "les conditions de travail")),
+    coaching: { target: 1, difficulty: "missing", document: 0, anchor: "",
+      question: "Qui les représentants syndicaux veulent-ils représenter auprès de la direction?" },
+  }, attempt(def, text), def);
+  assert.match(result.missingElements[0], /demande de la Fédération et la réponse de la direction/);
+});
+
+test("Grève — reconnaître l’arrêt, puis guider vers les commandes sans présumer d’une perte", () => {
+  const def = questionFor("question:mouvement-syndical:pression-greve");
+  const text = "Les ouvriers arrêtent de travailler et la production s’arrête.";
+  const response = attempt(def, text);
+  const first = reviewSectionA(raw(observation(1, "partial", text)), response, def);
+  assert.equal(createPedagogicalFeedback(first, def, 0).studentFacingText,
+    "Bon début ! Tu as bien relevé l’interruption de la production. Quelles difficultés cela peut-il entraîner pour l’employeur?");
+  const second = reviewSectionA(raw(observation(1, "partial", text)), {
+    ...response, priorTurn: { pedagogicalOutcome: first.pedagogicalOutcome, observedStrengths: first.observedStrengths,
+      missingElements: first.missingElements, sectionA: first.sectionA },
+  }, def);
+  assert.equal(createPedagogicalFeedback(second, def, 0).studentFacingText,
+    "Relis le document 2. Que risque l’entreprise si elle ne peut pas remplir les commandes de ses clients?");
+  const motive = "Les travailleurs protestent contre une baisse de salaire.";
+  const other = reviewSectionA(raw(observation(1, "partial", motive)), attempt(def, motive), def);
+  assert.doesNotMatch(createPedagogicalFeedback(other, def, 0).studentFacingText, /Tu as bien relevé l’interruption/);
+});
+
+test("Mouvement syndical — le constat de la hausse mène à une relance sur le point de vue de l’Église", () => {
+  const def = questionFor("question:mouvement-syndical:objectif-eglise");
+  for (const text of ["Le nombre de syndicats internationaux augmente.", "Le nombre de membres des syndicats internationaux passe de 6 000 à 55 000."]) {
+    const result = reviewSectionA(raw(observation(1, "partial", text)), attempt(def, text), def);
+    assert.equal(createPedagogicalFeedback(result, def, 0).studentFacingText,
+      "Bon début ! Tu as bien relevé la progression des syndicats internationaux. D’après le discours de l’archevêque, pourquoi cette progression pourrait-elle inquiéter l’Église?");
+  }
+  const wrong = "Le nombre de syndicats internationaux diminue.";
+  const result = reviewSectionA(raw(observation(1, "incorrect", "", "diminue")), attempt(def, wrong), def);
+  assert.doesNotMatch(createPedagogicalFeedback(result, def, 0).studentFacingText, /Bon début|cette progression/);
+});
+
 test("toute la banque écrite a un corrigé, des erreurs et deux pistes par élément, sans déborder sur les autres formats", () => {
-  assert.equal(written.length,165);
+  assert.equal(written.length,186);
   assert.ok(written.some(q => q.id === "question:gouvernement-responsable:short-answer-008"));
-  assert.equal(new Set(written.map(q=>q.knowledgeHeadingId)).size,21);
+  assert.equal(new Set(written.map(q=>q.knowledgeHeadingId)).size,22);
   for (const q of catalog.questions) {
     if (q.format === "development-150" || q.format === "multiple-choice" || q.causalChainInteraction || q.format.startsWith("interactive")) {
       assert.equal(sectionAGuide(q.id),undefined,q.id);
@@ -875,6 +997,25 @@ test("Prairies — guider vers la décision des familles une fois le premier lie
   }
 });
 
+test("Immigration — distinguer la dispense de passeport d’une entrée sans conditions", () => {
+  const q = questionFor("question:flux-migratoires:traitement-immigrants");
+  assert.match(q.questionPrompt!, /entre les mesures prises.*britanniques et celles prises.*chinois/);
+  const tax = "les immigrants chinois doivent payer une taxe";
+  for (const error of ["sans aucune condition", "sans conditions", "sans formalités"]) {
+    const result = reviewSectionA(raw(observation(1, "incorrect", "", error), observation(2, "accepted", tax)),
+      attempt(q, "Les Britanniques entrent " + error + ", alors que " + tax + "."), q);
+    assert.equal(result.correctionPassages?.[0]?.quote, error);
+    assert.match(createPedagogicalFeedback(result, q, 0).studentFacingText,
+      /Tu as bien relevé la taxe imposée aux immigrants chinois\. D’après le document 3, de quelle obligation précise les Britanniques sont-ils dispensés\?/);
+  }
+  const missing = reviewSectionA(raw(observation(1, "missing"), observation(2, "accepted", tax)), attempt(q, tax), q);
+  assert.equal(missing.missingElements[0], partHint(q.id, q.documentIds, 0, 1)?.text);
+  const error = "sont interdits de séjour";
+  const unrelated = reviewSectionA(raw(observation(1, "incorrect", "", error), observation(2, "missing")),
+    attempt(q, "Les Britanniques " + error + "."), q);
+  assert.doesNotMatch(unrelated.missingElements[0], /dispensés/);
+});
+
 test("Bagot et Ryerson — reconnaître la première association complète et guider vers la seconde", () => {
   const def = questionFor("question:affaires-indiennes:document-interpretation-001");
   const answer = "Bagot propose des écoles industrielles et Ryerson y prévoit des cours de jardinage.";
@@ -885,4 +1026,122 @@ test("Bagot et Ryerson — reconnaître la première association complète et gu
   const feedback = createPedagogicalFeedback(result, def, 0).studentFacingText;
   assert.ok(feedback.includes(recognition), feedback);
   assert.match(feedback, /Qui participerait à ces écoles\s*\?/u);
+});
+
+test("Immigration chinoise — distinguer le contresens sur l’exception et l’absence de conséquence familiale", () => {
+  const q = questionFor("question:flux-migratoires:separation-familles");
+  const error = "peuvent maintenant venir au Canada";
+  const wrong = reviewSectionA(raw(observation(1, "incorrect", "", error)),
+    attempt(q, "Les femmes et les enfants " + error + "."), q);
+  assert.match(wrong.missingElements[0], /^Document 2 — Relis la dernière phrase.*Willoughby/);
+  assert.equal(wrong.correctionPassages?.[0]?.quote, error);
+  const measure = "La loi limite l’immigration chinoise.";
+  const missing = reviewSectionA(raw(observation(1, "missing")), attempt(q, measure), q);
+  assert.equal(missing.pedagogicalOutcome, "insufficient");
+  assert.match(missing.missingElements[0], /vivre ensemble/);
+  const effect = "Les familles restent séparées pendant plusieurs années.";
+  const complete = reviewSectionA(raw(observation(1, "accepted", effect)), attempt(q, effect), q);
+  assert.equal(complete.nextAction, "complete_question");
+});
+
+test("Immigration chinoise — cibler le lien manquant sans répéter la même relance", () => {
+  const q = questionFor("question:flux-migratoires:causalite-exclusion-1923");
+  const demand = "Des groupes demandent de freiner l’immigration chinoise.";
+  const decision = "Le Parlement adopte une loi en 1923.";
+  const trend = "Les admissions baissent.";
+  const list = reviewSectionA(raw(observation(1, "accepted", demand), observation(2, "partial", decision),
+    observation(3, "partial", trend)), attempt(q, [demand, decision, trend].join(" ")), q);
+  assert.match(list.missingElements[0], /demandes.*décision du Parlement/);
+  const first = "Sous cette pression, le Parlement adopte une loi en 1923.";
+  const oneLink = reviewSectionA(raw(observation(1, "accepted", demand), observation(2, "accepted", first),
+    observation(3, "missing")), attempt(q, demand + " " + first), q);
+  assert.match(oneLink.missingElements[0], /conditions.*chiffres du tableau/);
+  const sloan = "Sloan réclame une interdiction totale de l’immigration asiatique.";
+  const error = "interdit à tous les immigrants chinois sans exception";
+  const mistaken = reviewSectionA(raw(observation(1, "accepted", sloan), observation(2, "accepted", first),
+    observation(3, "incorrect", "", error)), attempt(q, sloan + " " + first + " Elle " + error + " de venir au Canada."), q);
+  assert.match(mistaken.missingElements[0], /^Document 3 — .*article 5.*Sloan/);
+  assert.equal(mistaken.correctionPassages?.[0]?.quote, error);
+  const accurate = reviewSectionA(raw(observation(1, "accepted", sloan), observation(2, "accepted", first),
+    observation(3, "missing")), attempt(q, sloan + " " + first), q);
+  assert.match(accurate.missingElements[0], /conditions.*chiffres du tableau/);
+  const second = "Elle ne permet qu’à certains groupes d’entrer, donc les admissions chutent.";
+  const full = reviewSectionA(raw(observation(1, "accepted", demand), observation(2, "accepted", first),
+    observation(3, "accepted", second)), attempt(q, [demand, first, second].join(" ")), q);
+  assert.equal(full.nextAction, "complete_question");
+});
+
+test("Flux migratoires — valider les deux observations sans souffler leur interprétation", () => {
+  const q = questionFor("question:flux-migratoires:attitude-entre-deux-guerres");
+  const drawing = "Le personnage donne un coup de pied.";
+  const article = "On propose de les faire habiter dans un seul quartier.";
+  const analysis = reviewSectionA({
+    ...raw(observation(1, "missing"), observation(2, "accepted", drawing), observation(3, "accepted", article)),
+    recognition: "Tu as bien relevé les deux mesures d’exclusion.",
+  }, attempt(q, drawing + " " + article), q);
+  const feedback = createPedagogicalFeedback(analysis, q, 0).studentFacingText;
+  assert.match(feedback, /un élément dans chaque document/);
+  assert.match(feedback, /attitude commune/);
+  assert.doesNotMatch(feedback, /exclusion|rejet|discrimination|xénophobie/i);
+});
+
+test("Saint Louis — une relance sur Blair seul revient à la décision qui oppose les auteurs", () => {
+  const q = questionFor("question:flux-migratoires:saint-louis-1939");
+  const coaching = { target: 1, difficulty: "source" as const, question: "Quelles réserves Blair exprime-t-il?", document: 2, anchor: "protestations" };
+  for (const finding of [observation(1, "incorrect", "", "Les deux auteurs souhaitent accueillir les passagers"),
+    observation(1, "partial", "Blair craint des protestations")]) {
+    const result = reviewSectionA({ ...raw(finding), coaching }, attempt(q, finding.error || finding.evidence), q);
+    assert.match(result.missingElements[0], /signataires.*Blair.*décision.*s’opposent/);
+    assert.equal(result.correctionPassages?.[0]?.quote, finding.error || undefined);
+  }
+  const answer = "L’accueil des passagers au Canada.";
+  const correct = reviewSectionA({ ...raw(observation(1, "accepted", answer)), coaching }, attempt(q, answer), q);
+  assert.equal(correct.nextAction, "complete_question");
+});
+
+test("Xénophobie — accepter la conséquence seule et distinguer pétition, condition et interdiction", () => {
+  const q = questionFor("question:flux-migratoires:antisemitisme-immigration-1939");
+  const explanation = "Les préjugés freinent l’immigration juive.";
+  const correct = reviewSectionA(raw(observation(1, "accepted", explanation)), attempt(q, explanation), q);
+  assert.deepEqual(correct.missingElements, []);
+  const petition = "Des gens s’opposent à l’immigration juive.";
+  const partial = reviewSectionA(raw(observation(1, "partial", petition)), attempt(q, petition), q);
+  assert.equal(createPedagogicalFeedback(partial, q, 0).studentFacingText,
+    "Bon début ! Tu as bien identifié l’opposition à l’immigration. D’après le document 2, comment cette opposition peut-elle se traduire dans les conditions d’entrée au Canada?");
+  const reversed = { ...q, documentIds: [...q.documentIds].reverse() };
+  const against = "Des gens signent une pétition contre l’immigration juive.";
+  const otherOrder = reviewSectionA(raw(observation(1, "partial", against)), attempt(reversed, against), reversed);
+  assert.match(otherOrder.missingElements[0], /^D’après le document 1,/);
+  const vague = "Il y a une pétition.";
+  const noPosition = reviewSectionA(raw(observation(1, "partial", vague)), attempt(q, vague), q);
+  assert.doesNotMatch(createPedagogicalFeedback(noPosition, q, 0).studentFacingText, /identifié l’opposition/);
+  for (const [error, hint] of [
+    ["La pétition est devenue une loi", /^Document 1 — Que demandent les signataires/],
+    ["Tous les réfugiés sont interdits d’entrée", /^Document 2 — Que doivent obtenir/],
+    ["Seuls les Juifs ont besoin d’une autorisation", /^Document 2 — .*quels réfugiés/],
+  ] as const) {
+    const wrong = reviewSectionA(raw(observation(1, "incorrect", "", error)), attempt(q, error + "."), q);
+    assert.match(wrong.missingElements[0], hint);
+    assert.equal(wrong.correctionPassages?.[0]?.quote, error);
+  }
+});
+
+test("Relations ouvrières — cibler l’effet pour les salariés, distinguer négociation et résultat", () => {
+  const def = questionFor("question:mouvement-syndical:relations-ouvrieres-1944");
+  const feedback = (text: string, status: string) => {
+    const error = status === "incorrect";
+    const result = reviewSectionA(raw(observation(1, status, error ? "" : text, error ? text : "")), attempt(def, text), def);
+    return createPedagogicalFeedback(result, def, 0);
+  };
+  for (const answer of ["Le patron risque une amende.", "L’employeur doit payer une amende.", "Il risque une sanction."]) {
+    assert.equal(feedback(answer, "partial").studentFacingText,
+      "Tu as bien repéré la sanction prévue par la loi. Quel avantage les couturières du document 1 auraient-elles eu si cette loi avait existé en 1937?");
+  }
+  assert.doesNotMatch(feedback("Les couturières doivent payer une amende.", "incorrect").studentFacingText, /Tu as bien repéré/);
+  assert.equal(feedback("Le patron aurait dû négocier avec leur syndicat pour éviter une amende.", "accepted").priorityPrompt, undefined);
+  assert.match(feedback("Ils ont plus de poids.", "partial").priorityPrompt!, /refuser de faire/);
+  for (const text of ["La loi garantit une hausse de salaire.", "Le patron doit signer la convention."]) {
+    assert.match(feedback(text, "incorrect").priorityPrompt!, /quelle démarche.*résultat des discussions/);
+  }
+  assert.equal(feedback("Le boss doit discuter avec le syndicat des ouvriers.", "accepted").priorityPrompt, undefined);
 });

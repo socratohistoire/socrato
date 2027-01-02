@@ -65,7 +65,7 @@ type Props = {
 
 export function StudentReport({ activity, reveal, revisionHref, strategy, consolidationHref, progress }: Props) {
   const report = activity.activityType === "development" ? undefined : activity.summary.sectionA;
-  const strengths = conciseStrengths(report?.strengths.length ? report.strengths : activity.summary.strengths);
+  const strengths = report?.strengths.length ? report.strengths.slice(0, 3) : conciseStrengths(activity.summary.strengths);
   const focus = activity.revisionTitles !== undefined ? [] : report ? [...new Set(report.priorities.map(item => item.focus))].slice(0, 2)
     : strategy ? [conciseStrategy(strategy)] : [];
   const titles = [...new Set(activity.revisionTitles ?? [])].slice(0,3);
@@ -82,16 +82,18 @@ export function StudentReport({ activity, reveal, revisionHref, strategy, consol
           <h3><SymbolIcon name="target"/>Les connaissances à revoir</h3>
           {titles.length ? <>
             <ul className="history-precisions">{titles.map(title => {
-              const detail = report?.revisionFocus?.[title];
+              const detail = saved?.finished ? undefined : report?.revisionFocus?.[title];
               return <li key={title}>{title}{detail && <span className="history-detail">{detail}</span>}</li>;
             })}</ul>
             {saved?.finished ? <p className="revision-finished">
               <span aria-hidden="true">✓</span> Révision terminée le {reportDate(new Date(saved.updated).toISOString())}
             </p> : revisionHref && <>
               <p>{saved ? "Reprends ta révision là où tu l’as laissée." : <>Je t’ai préparé une courte révision d’environ <strong className="revision-duration">5 minutes</strong> pour consolider ces connaissances.</>}</p>
-              <Link className="history-action" href={revisionHref} prefetch={false}>
+              {revisionHref.startsWith("#") ? <a className="history-action" href={revisionHref}>
                 {saved ? "Poursuivre ma révision" : "Commencer ma révision"} <span aria-hidden="true">→</span>
-              </Link>
+              </a> : <Link className="history-action" href={revisionHref} prefetch={false}>
+                {saved ? "Poursuivre ma révision" : "Commencer ma révision"} <span aria-hidden="true">→</span>
+              </Link>}
             </>}
           </> : focus.length ? <>
             <ul>{focus.map(text => <li key={text}>{text}</li>)}</ul>

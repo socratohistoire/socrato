@@ -5,6 +5,16 @@ export type ChangeExample = {
   afterLabel?: "Pendant la guerre";
 };
 export const changeExamples: Partial<Record<string, ChangeExample>> = {
+  "question:mouvement-syndical:salaires-1919-1937": {
+    steps: ["[Au départ], la loi de 1919 vise le salaire des femmes dans l’industrie.", "En 1937, le Québec adopte la Loi des salaires raisonnables.", "Dans de nombreux métiers, les hommes bénéficient [désormais] eux aussi d’une protection salariale."],
+  },
+  "question:mouvement-syndical:accidents-travail-1909": {
+    steps: ["[Auparavant], un ouvrier devait généralement prouver qu’une faute de son employeur avait causé l’accident pour obtenir une indemnité.", "Le Québec adopte une loi sur les accidents du travail en 1909.", "Les ouvriers visés peuvent [désormais] être indemnisés sans avoir à prouver cette faute."],
+  },
+  "question:mouvement-syndical:continuite-internationaux": {
+    marker: "Repère",
+    steps: ["En 1911, 79 % des syndiqués québécois sont membres d’un syndicat international.", "En 1921, cette part descend à 56 %.", "En 1931, elle remonte à 76 %. Les syndicats internationaux regroupent [toujours] la majorité des syndiqués."],
+  },
   "question:statut-du-canada-dans-l-empire-britannique:westminster-autonomie-1931": {
     steps: ["[Auparavant], une loi canadienne pouvait être invalidée si elle contredisait une loi britannique applicable au Canada.", "En 1931, le Statut de Westminster est adopté.", "Le Parlement canadien peut [désormais] adopter des lois contraires aux lois britanniques. [Cependant], Londres doit [encore] intervenir pour certaines modifications de la Constitution."],
   },

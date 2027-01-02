@@ -30,7 +30,11 @@ import type { PedagogicalQuestionDefinition } from "./types.ts";
 
 function documentText(document: LearningSessionDocument) {
   const content = document.content;
-  if (content.kind === "historical_excerpt") return content.excerpt;
+  if (content.kind === "historical_excerpt") return [
+    content.excerpt,
+    content.contextNote && "Note de contexte de Socrato — " + content.contextNote,
+    content.vocabularyNote,
+  ].filter(Boolean).join("\n");
   if (document.id === "AANB-D-002" && content.kind === "historical_image") return [content.alt, content.description].filter(Boolean).join("\n");
   if (document.id === "RFP-I-004" && content.kind === "historical_image") return [content.description, "Observations de l’image : Macdonald porte Riel sur ses épaules, avec un pied sur chacun de deux chevaux qui vont dans des directions différentes. Les chevaux portent les inscriptions English Influence et French Influence, traduites dans l’image par Influence anglaise et Influence française. Macdonald tente de garder son équilibre."].filter(Boolean).join("\n");
   if (["FOR-I-001", "FOR-I-003", "FOR-VILLAGES-MAP"].includes(document.id) && content.kind === "historical_image") return [content.alt, content.description, content.visibleCaption].filter(Boolean).join("\n");
@@ -51,6 +55,7 @@ function documentText(document: LearningSessionDocument) {
         : row.value;
       return `${row.label}: ${data}`;
     }),
+    ...(document.visibleTableNote ? [document.visibleTableNote] : []),
   ].join("\n");
   if (document.id === "AU-D-001") return "Sous l’Acte d’Union : la Couronne britannique nomme le gouverneur. Le gouverneur représente la Couronne et nomme les conseils. Le Conseil exécutif nommé conseille le gouverneur et administre; il n’est pas encore obligé de conserver la confiance de l’Assemblée. Le Conseil législatif nommé étudie et adopte les projets de loi. L’Assemblée législative élue compte 84 députés : Canada-Ouest, 42; Canada-Est, 42. Elle débat et vote les lois et les taxes. Les électeurs des deux sections choisissent leurs députés.";
   if (content.kind === "political_structure_diagram" && content.period === "gouvernement-responsable") return "Schéma de 1848 : la Couronne agit par le gouvernement britannique, qui recommande la nomination du gouverneur. Le parti majoritaire à l’Assemblée forme le gouvernement; son chef choisit les ministres du Conseil exécutif, que le gouverneur nomme officiellement. Le Conseil exécutif conseille le gouverneur, administre et met les lois en application; il doit conserver la confiance de l’Assemblée élue. Le Conseil législatif nommé et l’Assemblée étudient et adoptent les lois. Les électeurs du Canada-Est et du Canada-Ouest élisent chacun 42 députés. Le gouverneur conserve sa fonction et ses pouvoirs officiels tout en suivant normalement les avis d’un ministère appuyé par les élus.";

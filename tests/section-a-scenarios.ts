@@ -663,10 +663,115 @@ export const studentCases: Readonly<Record<string, readonly [start: string, fini
     "Au début du XXe siècle, ils avancent grâce au courant.",
     "Les autobus à essence remplacent les tramways au début du XXe siècle.",
   ],
+  "question:flux-migratoires:causalite-exclusion-1923": [
+    "Des groupes veulent empêcher l’immigration chinoise. Sous leur pression, le Parlement adopte la loi de 1923.",
+    "Elle réserve l’entrée à quelques catégories de personnes, donc le nombre d’immigrants chinois admis chute.",
+    "Les opposants veulent attirer plus de travailleurs chinois. Le Parlement facilite leur arrivée et les admissions augmentent.",
+  ],
   "question:flux-migratoires:causalite-peuplement-ouest": [
     "Pour peupler l’Ouest, le gouvernement canadien fait de la publicité en Europe.",
     "Les terres offertes attirent des familles qui s’installent dans les Prairies, ce qui augmente la population.",
     "Le gouvernement veut empêcher les immigrants de venir dans l’Ouest. Les campagnes font donc diminuer la population des Prairies.",
+  ],
+  "question:flux-migratoires:agents-organismes": [
+    "Les agents vérifient si les personnes peuvent entrer au Canada.",
+    "Les organismes aident les nouveaux arrivants à trouver un logement.",
+    "Les agents trouvent un emploi aux immigrants et les organismes décident qui a le droit d’entrer au Canada.",
+  ],
+  "question:flux-migratoires:saint-louis-1939": [
+    "Les signataires demandent au gouvernement de faire quelque chose pour les réfugiés.",
+    "Le désaccord porte sur la décision de les accueillir ou non au Canada.",
+    "Blair et les signataires veulent tous faire entrer le groupe au Canada.",
+  ],
+  "question:flux-migratoires:enfants-refugies-1938-1939": [
+    "Le Royaume-Uni aide les enfants à venir étudier.",
+    "Au Canada, ceux qui ont encore leur famille ne peuvent pas venir seuls.",
+    "Le Canada accueille tous les enfants sans condition et le Royaume-Uni les refuse tous.",
+  ],
+  "question:flux-migratoires:antisemitisme-immigration-1939": [
+    "Des gens signent une pétition contre l’immigration juive.",
+    "Ces pressions contribuent à rendre l’entrée au Canada plus difficile pour les réfugiés juifs.",
+    "La pétition devient une loi qui interdit à tous les réfugiés d’entrer au Canada.",
+  ],
+  "question:flux-migratoires:attitude-entre-deux-guerres": [
+    "On les rejette. Dans le dessin, le grand personnage les chasse à coups de pied.",
+    "O’Connell propose de les obliger à vivre dans un seul quartier.",
+    "On les accueille à bras ouverts. O’Connell veut que tout le monde achète leurs produits.",
+  ],
+  "question:flux-migratoires:traitement-immigrants": [
+    "Le gouvernement veut attirer les Britanniques au Canada.",
+    "Il impose une taxe aux immigrants chinois.",
+    "Le Canada donne de l’argent aux immigrants chinois et décourage les Britanniques de venir.",
+  ],
+  "question:flux-migratoires:separation-familles": [
+    "La loi limite l’entrée des personnes d’origine chinoise au Canada.",
+    "Des enfants grandissent donc loin de leur père installé au Canada.",
+    "Le Sénat permet à toutes les familles de venir immédiatement au Canada.",
+  ],
+  "question:flux-migratoires:port-quebec": [
+    "Au port, un inspecteur vérifie les papiers des immigrants.",
+    "Ils peuvent aussi prendre un train pour rejoindre leur destination.",
+    "Tous les immigrants doivent rester à Québec et le port empêche leur départ.",
+  ],
+  "question:mouvement-syndical:principes-syndicats": [
+    "Les syndicats catholiques suivent les enseignements du pape.",
+    "Les syndicats internationaux sont laïques tandis que les syndicats catholiques s’inspirent de l’Église.",
+    "Les syndicats internationaux suivent les règles du pape et les syndicats catholiques sont neutres.",
+  ],
+  "question:mouvement-syndical:continuite-internationaux": [
+    "La proportion baisse puis elle remonte.",
+    "Plus de la moitié des syndiqués font toujours partie des syndicats internationaux.",
+    "Les syndicats internationaux sont minoritaires aux trois dates.",
+  ],
+  "question:mouvement-syndical:causalite-midinettes-1937": [
+    "Les ouvrières sont mal payées, alors elles font la grève.",
+    "Comme la production est arrêtée, les patrons acceptent de signer un contrat pour que le travail reprenne.",
+    "Les salaires ont augmenté avant la grève et le contrat a provoqué l’arrêt du travail.",
+  ],
+  "question:mouvement-syndical:dominion-textile-1937": [
+    "Ils ne sont pas d’accord sur les conditions de travail.",
+    "Ils ne s’entendent pas sur qui doit représenter les ouvriers dans les discussions avec la compagnie.",
+    "Les deux parties veulent que le syndicat négocie pour les ouvriers.",
+  ],
+  "question:mouvement-syndical:relations-ouvrieres-1944": [
+    "Les travailleurs ont plus de pouvoir.",
+    "Le patron ne peut plus refuser de discuter des conditions de travail avec leur syndicat.",
+    "La loi oblige le patron à augmenter automatiquement les salaires.",
+  ],
+  "question:mouvement-syndical:salaires-1919-1937": [
+    "En 1919, la loi protège le salaire des femmes dans les usines.",
+    "La protection du salaire minimum s’étend aussi aux hommes en 1937.",
+    "En 1937, le salaire minimum est aboli.",
+  ],
+  "question:mouvement-syndical:accidents-travail-1909": [
+    "Ils peuvent recevoir de l’argent après un accident.",
+    "Ils n’ont plus besoin de prouver que c’est la faute du patron pour être indemnisés.",
+    "La loi interdit les indemnités aux ouvriers blessés.",
+  ],
+  "question:mouvement-syndical:mobilisation-crise-1930": [
+    "Il y a beaucoup plus de chômage qu’en 1929.",
+    "Les ouvriers ont peur de faire grève parce qu’en pleine crise ils auraient du mal à retrouver un emploi.",
+    "La crise empêche les patrons de trouver des remplaçants parce que tout le monde a déjà un emploi.",
+  ],
+  "question:mouvement-syndical:arvida-1941": [
+    "Le gouvernement veut faire reprendre la production d’aluminium.",
+    "Le gouvernement veut éviter de manquer d’aluminium pour fabriquer les avions militaires.",
+    "Le gouvernement veut faire fermer l’usine pour empêcher le Canada de fabriquer des avions.",
+  ],
+  "question:mouvement-syndical:pression-greve": [
+    "Les ouvriers cessent de travailler.",
+    "Pendant la grève, le patron risque de perdre ses clients parce qu’il ne peut plus livrer les commandes.",
+    "Le patron est obligé par la loi d’accepter toutes les demandes dès le premier jour de grève.",
+  ],
+  "question:mouvement-syndical:objectif-eglise": [
+    "Le nombre de syndicats internationaux augmente.",
+    "L’Église veut garder son influence sur les travailleurs.",
+    "Elle veut interdire tous les syndicats.",
+  ],
+  "question:mouvement-syndical:regroupement-travailleurs": [
+    "Les ouvriers travaillent 60 heures par semaine.",
+    "Ils se regroupent pour négocier une réduction de leurs heures de travail.",
+    "Ils veulent augmenter les profits de leur employeur.",
   ],
   "question:flux-migratoires:encourager-immigration": [
     "Il offre des terres aux immigrants.",

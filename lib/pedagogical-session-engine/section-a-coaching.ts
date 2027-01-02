@@ -1,6 +1,6 @@
 import { operationRetries } from "../pedagogical-reference/section-a/operation-retries.ts";
 import { industrialSourceHint } from "../pedagogical-reference/section-a/premiere-phase-d-industrialisation.ts";
-import { sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
+import { partHint, sectionAGuide } from "../pedagogical-reference/section-a/index.ts";
 import { asksForEvidence } from "../pedagogical-reference/section-a/expectations.ts";
 import { sectionAExamples } from "../student-dashboard/section-a-examples.ts";
 import { hasUnexpectedFeedbackScript } from "./feedback-language.ts";
@@ -74,6 +74,20 @@ export function pinpointHint(
   if (!part || !items[target]) return;
   const error = items[target].error;
   const before = response.priorTurn?.missingElements ?? [];
+  // Distinguer la décision politique de son effet sur les admissions.
+  if (!review.clarify && question.id === "question:flux-migratoires:causalite-exclusion-1923" && target > 0) {
+    // Une interdiction totale correspond à la demande de Sloan, pas à l’article 5.
+    const article = question.documentIds.indexOf("FM-LOI-1923") + 1;
+    if (article && error && /\b(?:sans (?:aucune )?exceptions?|aucune exception|interdiction totale|interdit (?:a tous|totalement|completement)|tous les (?:immigrants )?chinois|personne ne peut|aucun chinois)\b/u.test(key(error))) {
+      return { difficulty: "source" as const, text: "Document " + article + " — " + (nextLevel === 1
+        ? "D’après l’article 5, en quoi la loi diffère-t-elle de ce que réclamait William Sloan?"
+        : "Relis la liste de l’article 5. Qui peut encore entrer au Canada malgré les restrictions?") };
+    }
+    if (items[target].status === "partial" || items[target].status === "missing") {
+      const hint = partHint(question.id, question.documentIds, target, nextLevel);
+      if (hint) return { difficulty: "cause" as const, text: hint.text };
+    }
+  }
   // La plainte décrit un besoin, sans établir à elle seule l’origine du contrat.
   if (!review.clarify && error && target === 2 && question.id === "question:milieux-urbains:causalite-transport"
     && /protest|plainte|revendication|manifestation/iu.test(response.content)
@@ -109,10 +123,32 @@ export function pinpointHint(
       (nextLevel === 1 ? "La caricature exprime une accusation politique. Quelle réaction les témoins décrivent-ils au Parlement ?"
         : "Relis le récit du soir. Que font les manifestants une fois dans l’édifice ?") };
   }
+  // En cas de difficulté persistante, ramener l’élève à l’intérêt d’agir ensemble.
+  if (question.id === "question:mouvement-syndical:regroupement-travailleurs"
+    && !review.clarify && nextLevel === 2 && !error) return;
   // Au second essai d’identification, revenir au nom de la mesure, au lieu de
   // redemander ce que la loi exige. La piste du guide renvoie à la fin du texte.
   if (question.id === "question:premiere-guerre-mondiale:identifier-conscription-1917"
     && !review.clarify && nextLevel === 2) return;
+  // Si le contrat est seulement situé dans le temps, reprendre les pistes sur l’intérêt des fabricants.
+  if (question.id === "question:mouvement-syndical:causalite-midinettes-1937"
+    && target === 2 && !review.clarify && !error) {
+    const evidence = key(items[target].evidence);
+    if (items[target].status === "missing" || /\b(?:contrat|entente|accord|convention|sign\w*)\b/u.test(evidence)) return;
+    if (/\b(?:pertes?|perdr\w*|pression|commandes?|reprendre|relancer|reprise)\b/u.test(evidence)) {
+      return { difficulty: "missing" as const, text: nextLevel === 1
+        ? "Qu’acceptent de faire certains employeurs pour que le travail reprenne?"
+        : "Relis la note entre crochets du document 2. Quel engagement les employeurs prennent-ils pour que le travail reprenne?" };
+    }
+  }
+  // En divergence, les pistes du guide ramènent à l’enjeu commun des deux positions.
+  if (!review.clarify && question.id === "question:flux-migratoires:saint-louis-1939") return;
+  if (!review.clarify && question.id === "question:mouvement-syndical:dominion-textile-1937") {
+    if (nextLevel === 1 && /\b(?:concurrence|competitiv\w*|technolog\w*|rigid\w*)\b/u.test(key(response.content))) {
+      return { difficulty: "task" as const, text: "Relis la demande de la Fédération. Sur quoi porte le refus de la direction?" };
+    }
+    return;
+  }
   if (!review.clarify && nextLevel === 1 && repeatsRecruitmentPrompt(question.id, response.content)) {
     return { difficulty: "task" as const, text: "Comment appelle-t-on le recrutement imposé aux hommes par cette loi ?" };
   }

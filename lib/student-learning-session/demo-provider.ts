@@ -109,6 +109,7 @@ export function createCatalogLearningSessionQuestions(questionIds: readonly stri
       number: index + 1,
       prompt: question.prompt,
       instruction: question.instruction,
+      vocabularyNote: question.vocabularyNote,
       developmentContext: question.developmentContext,
       primaryOperationId: question.operationId,
       featuredDocumentId: documents[0]?.id,

@@ -105,3 +105,31 @@ test("le bilan nomme le fait reconnu dans un QCM réussi sans l’attribuer à u
   assert.match(createSectionAReport(questions,[{...base,questionId}])!.strengths[0],/autant de députés/);
   assert.deepEqual(createSectionAReport(questions,[{...base,questionId,resultStatus:"to_work_on"}])!.strengths,[]);
 });
+
+test("chaque réussite du catalogue A rappelle un acquis historique précis, sans numéro ni texte du corrigé enseignant", () => {
+  const ids = PEDAGOGICAL_QUESTION_CATALOG.filter(q => q.format !== "development-150").map(q => q.id);
+  const {questions} = createCatalogLearningSessionQuestions(ids);
+  for (const q of questions) {
+    const report = createSectionAReport([q], [{...base, questionId:q.id}])!;
+    const strength = report.strengths[0];
+    assert.ok(strength && strength.length <= 215, q.id + " " + strength);
+    assert.doesNotMatch(strength, /Tu as réussi (?:la question|\d)|ne pas exiger|accepter aussi|tu peux garder|l’élève doit/iu);
+  }
+});
+
+test("la loi de 1944 est comprise après une relance et reste proposée en révision", () => {
+  const questionId = "question:mouvement-syndical:relations-ouvrieres-1944";
+  const {questions} = createCatalogLearningSessionQuestions([questionId], true);
+  const state: State = {...base, questionId, attemptNumber:2, resultStatus:"to_consolidate",lastAnalysis:{
+    responseDisposition:"substantive", confidence:"high", historicalAccuracy:"demonstrated", pedagogicalOutcome:"satisfactory",
+    observedStrengths:["Tu peux garder « négocier »."],
+    sectionA:{questionId, target:-1,clarify:false,items:[
+      {status:"accepted",level:1,error:"",evidence:"Les patrons auraient été obligés de négocier avec le syndicat."},
+    ]},
+  } as State["lastAnalysis"]};
+  const report = createSectionAReport(questions,[state])!;
+  assert.match(report.strengths[0], /1944.*négocier.*syndicat/);
+  assert.match(report.revisionFocus!["Législation ouvrière"], /réussi après une relance/);
+  assert.equal(report.operations[0].counts.to_consolidate,1);
+  assert.equal(report.priorities.length,0);
+});

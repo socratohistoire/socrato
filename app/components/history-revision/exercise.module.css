@@ -317,3 +317,14 @@
 .reread .completedText p {font-size:clamp(1.12rem,1.8vw,1.42rem);line-height:1.85}
 .reread>p {color:var(--muted);line-height:1.45}
 .reread .primary {white-space:normal}
+
+/* Les notes suivent les commandes, sans repousser le bouton de validation. */
+.term {text-decoration:underline dotted var(--gold);text-underline-offset:.2em}
+.reference {font:750 .72rem/1 var(--font-geist-sans),sans-serif;vertical-align:super;margin-left:.12em;color:var(--gold)}
+.words button .reference,.slot .reference {position:static;align-self:center;transform:translateY(-.4em);margin-left:-.25em;color:inherit}
+.vocabulary {border-top:1px solid var(--line);margin-top:1rem;padding-top:.75rem;font:400 .96rem/1.45 var(--font-geist-sans),sans-serif;color:var(--muted)}
+.vocabulary h3 {font-size:1rem;color:var(--ink);font-weight:700;margin-bottom:.35rem}
+.vocabulary ol {list-style:decimal outside;padding-inline-start:1.35rem}
+.vocabulary li {padding-left:.2rem;margin-block:.22rem;overflow-wrap:anywhere}
+.vocabulary li::marker {color:var(--gold);font-weight:750}
+.vocabulary strong {color:var(--ink);font-weight:650}

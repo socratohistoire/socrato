@@ -1,6 +1,6 @@
 import { getSocratoDatabase } from "@/lib/server/database";
 import { restoreStep, type RevisionSave } from "@/lib/history-revisions/progress";
-import { revisionBank } from "@/lib/history-revisions/bank";
+import { revisionExercises } from "@/lib/history-revisions/bank";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { RevisionExercise } from "@/app/components/history-revision/exercise";
@@ -30,7 +30,7 @@ export default async function Review({ params }: {params:Promise<{id:string}>}) 
     const current = await authorizedStudentId(session,getStudentAccessRuntime().sessions).catch(()=>null);
     if (!current || current!==student || !finishedAt || value?.key!==key ||
         !Number.isSafeInteger(value.updated) || value.updated <= 0 || value.updated > Date.now()+300000) return false;
-    const items = revisionIds.map(code=>revisionBank.find(r=>r.id===code)!);
+    const items = revisionIds.map(code=>revisionExercises.find(r=>r.id===code)!);
     const restored = restoreStep(items,value.step);
     if (!restored) return false;
     const save = {key, updated:value.updated, finished:restored.finished, step:restored.step};
