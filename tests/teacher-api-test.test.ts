@@ -236,6 +236,9 @@ test("demande les deux correspondances territoriales figurant au corrigé", () =
 test("réserve le banc d’essai à l’enseignant et ne touche pas à la progression élève", async () => {
   const page = await readFile(new URL("../app/teacher/api-test/page.tsx", import.meta.url), "utf8");
   const action = await readFile(new URL("../app/teacher/api-test/actions.ts", import.meta.url), "utf8");
+  for (const id of ["milieux-urbains", "mouvement-syndical", "flux-migratoires"]) {
+    assert.ok(action.includes(`"${id}":`), "Aperçu élève indisponible pour " + id);
+  }
   const studentView = await readFile(new URL("../app/eleve/activite/[activityId]/session-view.tsx", import.meta.url), "utf8");
   const dashboard = await readFile(new URL("../app/teacher/teacher-dashboard-view.tsx", import.meta.url), "utf8");
   assert.match(page, /requireTeacherActor/);
