@@ -10,6 +10,7 @@ type TeacherApiTestQuery = { notion?: string };
 
 const TEST_NOTIONS = {
   "flux-migratoires": { title: "Flux migratoires", startYear: 1896, endYear: 1945 },
+  "mouvement-syndical": { title: "Mouvement syndical", startYear: 1896, endYear: 1945 },
   "acte-union": { title: "Acte d’Union", startYear: 1840, endYear: 1896 },
   "gouvernement-responsable": { title: "Gouvernement responsable", startYear: 1840, endYear: 1896 },
   "acte-de-l-amerique-du-nord-britannique": { title: "Acte de l’Amérique du Nord britannique", startYear: 1840, endYear: 1896 },

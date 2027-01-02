@@ -17,6 +17,7 @@ type TestRequest = { notionId: string; questionId: string; content: string; atte
 
 const TEST_NOTIONS = {
   "flux-migratoires": "Flux migratoires",
+  "mouvement-syndical": "Mouvement syndical",
   "milieux-urbains": "Milieux urbains",
   "politique-interieure-canadienne": "Politique intérieure canadienne",
   "deuxieme-phase-d-industrialisation": "Deuxième phase d’industrialisation",
